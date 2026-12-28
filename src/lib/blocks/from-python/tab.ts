@@ -21,6 +21,7 @@ import {
 } from '../functions';
 import { WHEN_BLOCK } from '../events';
 import { generateTabs, rule, type GenerateOptions } from '../generator';
+import { blockText } from '../language';
 import { motorCount, moreMotorsMark } from '../more-motors';
 import { isDeviceType, type DeviceType } from '../pybricks';
 import { registerBlocks } from '../register';
@@ -280,7 +281,7 @@ export function readTabPython(
   });
   const tab = tabs.find((each) => each.id === tabId);
   const main = tabs[0];
-  if (!tab || !main) return failed([{ from: 0, to: 0, message: 'This tab is gone.' }]);
+  if (!tab || !main) return failed([{ from: 0, to: 0, message: blockText('This tab is gone.') }]);
   const isMain = tab === main;
   const source = new Source(text);
   const { tree, problems: syntax } = parsePython(text);
@@ -314,7 +315,9 @@ export function readTabPython(
         problems.push({
           from: node.from,
           to: node.to,
-          message: 'Only functions (def …) go in the “Functions” part. Put this under Main.',
+          message: blockText(
+            'Only functions (def …) go in the “Functions” part. Put this under Main.',
+          ),
         });
     } else if (section === MAIN && isMain) {
       const finallyWord =
@@ -401,7 +404,11 @@ export function readTabPython(
     const nameNode = node.getChild('VariableName');
     const params = node.getChild('ParamList');
     if (!nameNode || !params) {
-      problems.push({ from: node.from, to: node.to, message: 'A function is def name(inputs):.' });
+      problems.push({
+        from: node.from,
+        to: node.to,
+        message: blockText('A function is def name(inputs):.'),
+      });
       continue;
     }
     const name = source.of(nameNode);
@@ -409,26 +416,37 @@ export function readTabPython(
     if (!PYTHON_NAME.test(name) || name.length > FUNCTION_NAME_MAX_LENGTH) {
       problems.push({
         ...where,
-        message: `A function name starts with a letter, then letters, numbers or _, at most ${FUNCTION_NAME_MAX_LENGTH} characters.`,
+        message: blockText(
+          'A function name starts with a letter, then letters, numbers or _, at most {max} characters.',
+          { max: FUNCTION_NAME_MAX_LENGTH },
+        ),
       });
       continue;
     }
     if (isReservedName(name) || tabModuleNames.includes(name) || devices.has(name)) {
       problems.push({
         ...where,
-        message: `“${name}” is already a name the program uses. Choose another name.`,
+        message: blockText('“{name}” is already a name the program uses. Choose another name.', {
+          name,
+        }),
       });
       continue;
     }
     if (takenElsewhere.has(name)) {
       problems.push({
         ...where,
-        message: `The tab “${takenElsewhere.get(name)}” already has a function “${name}”.`,
+        message: blockText('The tab “{tab}” already has a function “{name}”.', {
+          tab: takenElsewhere.get(name)!,
+          name,
+        }),
       });
       continue;
     }
     if (ownFunctions.has(name)) {
-      problems.push({ ...where, message: `There are two functions called “${name}”.` });
+      problems.push({
+        ...where,
+        message: blockText('There are two functions called “{name}”.', { name }),
+      });
       continue;
     }
     const inputNames: string[] = [];
@@ -438,7 +456,7 @@ export function readTabPython(
         problems.push({
           from: param.from,
           to: param.to,
-          message: 'Function inputs are names only, without default values.',
+          message: blockText('Function inputs are names only, without default values.'),
         });
       } else if (
         !PYTHON_NAME.test(paramName) ||
@@ -448,13 +466,15 @@ export function readTabPython(
         problems.push({
           from: param.from,
           to: param.to,
-          message: `“${paramName}” cannot be an input name. Choose another name.`,
+          message: blockText('“{name}” cannot be an input name. Choose another name.', {
+            name: paramName,
+          }),
         });
       } else if (inputNames.includes(paramName)) {
         problems.push({
           from: param.from,
           to: param.to,
-          message: `Two inputs are called “${paramName}”.`,
+          message: blockText('Two inputs are called “{name}”.', { name: paramName }),
         });
       } else {
         inputNames.push(paramName);
@@ -464,7 +484,7 @@ export function readTabPython(
       problems.push({
         from: params.from,
         to: params.to,
-        message: `A function has at most ${MAX_FUNCTION_INPUTS} inputs.`,
+        message: blockText('A function has at most {max} inputs.', { max: MAX_FUNCTION_INPUTS }),
       });
     }
     const old = oldOwn.get(name);
@@ -522,12 +542,12 @@ export function readTabPython(
     for (const [index, node] of readable.entries()) {
       if (offered.has(defines[index]!.type)) continue;
       const name = node.getChild('VariableName') ?? node;
-      problems.push({ from: name.from, to: name.to, message: NOT_OFFERED });
+      problems.push({ from: name.from, to: name.to, message: blockText(NOT_OFFERED) });
     }
     for (const def of whenDefs) {
       if (offered.has(WHEN_BLOCK)) continue;
       const name = def.getChild('VariableName') ?? def;
-      problems.push({ from: name.from, to: name.to, message: NOT_OFFERED });
+      problems.push({ from: name.from, to: name.to, message: blockText(NOT_OFFERED) });
     }
   }
   if (problems.length > 0) return failed(problems.sort((a, b) => a.from - b.from));
@@ -655,7 +675,7 @@ export function readTabPython(
         {
           from: at.from,
           to: Math.min(at.to, at.from + 1),
-          message: `${NOT_OFFERED} (${missing.join(', ')})`,
+          message: `${blockText(NOT_OFFERED)} (${missing.join(', ')})`,
         },
       ]);
     }
@@ -671,7 +691,9 @@ export function readTabPython(
       {
         from: 0,
         to: Math.min(1, text.length),
-        message: `MatPilot could not make blocks from this: ${error instanceof Error ? error.message : String(error)}`,
+        message: blockText('MatPilot could not make blocks from this: {error}', {
+          error: error instanceof Error ? error.message : String(error),
+        }),
       },
     ]);
   } finally {

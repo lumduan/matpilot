@@ -74,6 +74,7 @@ import { LanguageMenu } from '@/components/LanguageMenu';
 import { Say } from '@/components/Say';
 import { useLocale, useWords } from '@/hooks/useLocale';
 import type { WordKey, Words } from '@/lib/i18n/words';
+import { useGuidePageWords } from '@/hooks/useGuidePageWords';
 import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
 import { videoAt } from '@/lib/videos';
@@ -370,6 +371,7 @@ export function LevelPlayer({
   // What a run's check says, in the language shown (ADR 0029 step 2b).
   const { locale } = useLocale();
   const labelTexts = useLabelTexts();
+  const pageWords = useGuidePageWords();
   const sayIt = (said: Said) =>
     say(said, {
       locale,
@@ -928,7 +930,7 @@ export function LevelPlayer({
                           ? { target: '_blank', rel: 'noopener' }
                           : {})}
                       >
-                        {step.link.label}
+                        {pageWords(step.link)}
                       </a>
                     ))}
                 </li>
@@ -1139,7 +1141,7 @@ export function LevelPlayer({
           )}
           {course.status === 'error' ? (
             <p className="notice notice-error" role="alert">
-              {course.message}
+              {words('learn.robotFailed', { error: course.message })}
             </p>
           ) : robot && run.shown ? (
             <MatRun3d

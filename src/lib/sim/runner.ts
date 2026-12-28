@@ -21,6 +21,7 @@ import {
   type WallName,
 } from './engine';
 import { place } from '../geometry/rect';
+import { phrase, type Phrase } from '../i18n/phrase-key';
 import { drawDrift, type DriftInput, type DriftModel } from './drift';
 import { RunOutput, shorten } from './output';
 import { PYBRICKS_FILES, STEPS_MODULE, simModule } from './pybricks';
@@ -213,6 +214,19 @@ const MAX_NAME = 200;
 /** The most parts of one `multitask`, and the most missing sensors, a run keeps. */
 const MAX_NAMES = 100;
 
+/** A sensor the program reads that the robot does not have on that port. */
+const MISSING_SENSOR: Record<SimSensor['type'], Phrase['key']> = {
+  color: 'matrun.sensor.color',
+  distance: 'matrun.sensor.distance',
+  force: 'matrun.sensor.force',
+};
+/** One that is there, but looks where it cannot read the mat. */
+const MISSING_FACING: Record<SimSensor['type'], Phrase['key']> = {
+  color: 'matrun.sensorDown.color',
+  distance: 'matrun.sensorOut.distance',
+  force: 'matrun.sensorOut.force',
+};
+
 export interface SimResult {
   readonly frames: readonly Frame[];
   readonly events: readonly SimEvent[];
@@ -224,7 +238,7 @@ export interface SimResult {
   /** Each `multitask` the program ran, its first MAX_TASK_GROUPS (ADR 0025): the timeline. */
   readonly tasks?: readonly TaskGroup[];
   /** Sensors the program read that the robot does not have where it reads them. */
-  readonly sensorsMissing: readonly string[];
+  readonly sensorsMissing: readonly Phrase[];
   /** When the robot first pressed against each of the mat's walls (ADR 0021). */
   readonly wallContacts: readonly { readonly wall: WallName; readonly at: number }[];
   /**
@@ -483,32 +497,24 @@ export async function startProgram(
   );
   const output = new RunOutput(() => sim.time);
   const sensors = new Map<string, string>();
-  const missing = new Set<string>();
-  const sensorsMissing = {
-    add: (what: string) => {
-      if (missing.size < MAX_NAMES) missing.add(shorten(what, MAX_NAME));
-    },
-  };
-  const KIND_NAME: Record<string, string> = {
-    color: 'colour',
-    distance: 'distance',
-    force: 'touch',
+  const missing = new Map<string, Phrase>();
+  /** Notes a sensor the program read that is not there, once for each sentence and port. */
+  const noteMissing = (key: Phrase['key'], port: unknown) => {
+    const name = shorten(String(port), MAX_NAME);
+    const id = `${key} ${name}`;
+    if (missing.size < MAX_NAMES || missing.has(id)) missing.set(id, phrase(key, { port: name }));
   };
   /** The robot's sensor of this kind on this port, and where it is on the mat now. */
   const sensorOn = (port: unknown, kind: SimSensor['type']) => {
     const sensor = input.sensors.find((each) => each.port === String(port) && each.type === kind);
     if (!sensor) {
-      sensorsMissing.add(`${KIND_NAME[kind]} sensor on port ${String(port)}`);
+      noteMissing(MISSING_SENSOR[kind], port);
       return null;
     }
     const facing = facingAngle(sensor.facing);
     // A colour sensor reads the mat looking down; distance and touch sensors look sideways.
     if (kind === 'color' ? sensor.facing !== 'down' : facing === null) {
-      sensorsMissing.add(
-        kind === 'color'
-          ? `colour sensor looking down on port ${String(port)}`
-          : `${KIND_NAME[kind]} sensor looking forward, back, left or right on port ${String(port)}`,
-      );
+      noteMissing(MISSING_FACING[kind], port);
       return null;
     }
     const pose = sim.currentPose;
@@ -898,7 +904,7 @@ export async function startProgram(
         ...(taskGroups.size > 0 ? { tasks: [...taskGroups.values()] } : {}),
         end,
         timeMs: sim.time,
-        sensorsMissing: [...missing],
+        sensorsMissing: [...missing.values()],
         wallContacts: [...sim.wallContacts],
         physics: physics
           ? {

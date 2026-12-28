@@ -5,7 +5,9 @@ import type { PythonProblem, TextRange } from '@/lib/blocks/from-python/tab';
 import type { ProgramNames } from '@/lib/blocks/from-python/vocabulary';
 import type { PythonEditorHandle } from '@/lib/blocks/python-editor';
 import { compilePython } from '@/lib/pybricks/compiler';
+import { useBlockLanguage } from './useBlockLanguage';
 import type { BlocksEditor } from './useBlocksEditor';
+import { useWords } from './useLocale';
 
 /** How long after the last key press the Python is checked again. */
 const CHECK_DELAY_MS = 300;
@@ -85,6 +87,14 @@ export function usePythonEditing(editor: PythonEditTarget): PythonEditing {
   const timer = useRef(0);
   // Each check gets a number; the answer to an older one is ignored.
   const checks = useRef(0);
+  /** The open editor's check, while there is one. */
+  const checkNow = useRef<((source: string) => void) | null>(null);
+  const words = useWords();
+  const latestWords = useRef(words);
+  useEffect(() => {
+    latestWords.current = words;
+  }, [words]);
+  const { blockLocale } = useBlockLanguage();
 
   const show = useCallback((source: string, found: readonly PythonProblem[]) => {
     setProblems(withLines(source, found));
@@ -107,6 +117,7 @@ export function usePythonEditing(editor: PythonEditTarget): PythonEditing {
         (error: unknown) => console.error('The Python could not be checked.', error),
       );
     };
+    checkNow.current = check;
     import('@/lib/blocks/python-editor').then(
       ({ createPythonEditor }) => {
         if (disposed) return;
@@ -132,23 +143,36 @@ export function usePythonEditing(editor: PythonEditTarget): PythonEditing {
       (error: unknown) => {
         console.error('The Python editor failed to load.', error);
         if (!disposed) {
-          show('', [
-            {
-              from: 0,
-              to: 0,
-              message: 'The Python editor could not be loaded. Reload the page to try again.',
-            },
-          ]);
+          show('', [{ from: 0, to: 0, message: latestWords.current('code.editorFailed') }]);
         }
       },
     );
     return () => {
       disposed = true;
+      checkNow.current = null;
       window.clearTimeout(timer.current);
       view.current?.destroy();
       view.current = null;
     };
   }, [session, hostElement, checkPython, show]);
+
+  // The blocks' language changed ("Translate into Thai"): what is wrong is said again in it, once
+  // the block editor has it (it loads the same words, asked for just before this).
+  useEffect(() => {
+    if (!checkNow.current) return;
+    let current = true;
+    void import('@/lib/blocks/editor')
+      .then(({ loadBlockLanguage }) => loadBlockLanguage(blockLocale))
+      .then(() =>
+        window.setTimeout(() => {
+          if (current) checkNow.current?.(text.current);
+        }, 0),
+      )
+      .catch((error: unknown) => console.error('The Python was not checked again.', error));
+    return () => {
+      current = false;
+    };
+  }, [blockLocale]);
 
   const finish = useCallback(() => {
     checks.current += 1;
@@ -198,7 +222,7 @@ export function usePythonEditing(editor: PythonEditTarget): PythonEditing {
         show(source, [
           {
             ...lineRange(source, compiled.error.line),
-            message: `The hub’s compiler says: ${compiled.error.message}`,
+            message: words('code.compilerSays', { message: compiled.error.message }),
           },
         ]);
         return;
@@ -210,11 +234,11 @@ export function usePythonEditing(editor: PythonEditTarget): PythonEditing {
     run()
       .catch((error: unknown) =>
         show(source, [
-          { from: 0, to: 0, message: `The Python could not be checked: ${describe(error)}` },
+          { from: 0, to: 0, message: words('code.notChecked', { error: describe(error) }) },
         ]),
       )
       .finally(() => setUpdating(false));
-  }, [session, updating, applyPython, finish, show]);
+  }, [session, updating, applyPython, finish, show, words]);
 
   const reveal = useCallback(
     (problem: ShownProblem) => view.current?.reveal(problem.from, problem.to),

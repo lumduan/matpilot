@@ -259,7 +259,7 @@ describe('what reaches the panel', () => {
     end: { reason: 'error', message: SECRET, file: 'main.py', line: 3 } as SimResult['end'],
     timeMs: 20,
     tasks: [{ names: [SECRET] }] as unknown as SimResult['tasks'],
-    sensorsMissing: [SECRET],
+    sensorsMissing: [{ key: SECRET } as unknown as SimResult['sensorsMissing'][number]],
     wallContacts: [{ wall: 'left', at: 10 }],
     physics: {
       pushable: [],

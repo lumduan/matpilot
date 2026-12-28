@@ -249,6 +249,9 @@ export const EN = {
   'code.problemsMany': '{n} problems: the blocks stay as they are until it is fixed.',
   'code.showIt': 'Show it in the Python',
   'code.line': 'Line {line}: {message}',
+  'code.compilerSays': 'The hub’s compiler says: {message}',
+  'code.notChecked': 'The Python could not be checked: {error}',
+  'code.editorFailed': 'The Python editor could not be loaded. Reload the page to try again.',
   'code.ok': 'This Python can become blocks. Press Update blocks.',
   'code.updated': 'Updated the blocks of “{tab}” from its Python.',
   'code.updatedDroppedOne':
@@ -1753,6 +1756,11 @@ export const EN = {
   'mats.error.size': 'Type the mat’s real width and height in millimetres.',
   'mats.error.missing': 'The mat’s file is missing from this browser.',
   'mats.error.example': 'The example mat did not load (HTTP {status}).',
+  'mats.error.noStorage': 'This browser cannot keep mats (IndexedDB is not available).',
+  'mats.error.notSaved': 'The mat could not be saved.',
+  'mats.error.noSpace': 'The mat could not be saved (the browser may be out of space).',
+  'mats.error.notRead': 'The mats could not be read.',
+  'mats.error.picture': 'The picture could not be made.',
   'lines.oneColour': 'Only one colour is here. Tap on the line itself, where it meets the mat.',
   'path.tools': 'Path tools',
   'path.aTap': 'A tap on the mat',
@@ -1891,6 +1899,94 @@ export const EN = {
   'path.atEnd': 'at the end',
   'path.afterMove': 'after move {n}',
   'path.full': 'A path holds at most {n} moves.',
+  'path.problem.noPicture': 'The mat’s picture is not drawn yet, so the page cannot see the line.',
+  'path.problem.noSensor':
+    'The robot has no colour sensor looking down on port {port}. Choose another port, or add the sensor on the Robots page.',
+  'path.problem.noSensorHere':
+    'The robot has no colour sensor looking down on port {port}. Choose another port.',
+  'path.problem.edgeFirst': '{port} reaches the mat’s edge before it sees {what}.',
+  'path.problem.otherLine':
+    '{port} stops on something that is not the chosen line (it looks {colour} there), such as a start area’s border. Drive past it first.',
+  'path.problem.noLine': '{port} finds no line within {mm} mm: the robot stops there.',
+  'path.problem.noColour': '{port} finds no {colour} within {mm} mm: the robot stops there.',
+  'path.problem.crossSame':
+    'This move needs two colour sensors: choose another port for the one that looks for the crossing line.',
+  'path.problem.edgeFollowing': '{port} reaches the mat’s edge while following the line.',
+  'path.problem.loses':
+    'The robot loses the line {mm} mm on: {port} reads only the mat. Start with {port} on the line’s {edge} edge.',
+  'path.problem.noCrossing': '{port} sees no crossing line within {mm} mm: the robot stops there.',
+  'path.problem.turnsRound':
+    'It turns round instead of following: put {port} on the line’s {edge} edge before this move, or follow the other edge.',
+  'path.problem.lineUpTwo':
+    'Line up needs two colour sensors looking down, one on each side of the robot: add them on the Robots page.',
+  'path.problem.lineUpSame':
+    'Line up needs two colour sensors, one on each side: choose another port for one of them.',
+  'path.problem.swap': '{left} is not on the robot’s left of {right}: swap them.',
+  'path.problem.lineUpEdge': 'A sensor reaches the mat’s edge before both see the line.',
+  'path.problem.lineUpFar':
+    'Both sensors do not reach the line within {mm} mm: the robot stops there.',
+  'path.problem.lineUpRocks':
+    'The robot does not settle on the line’s edge within 6 s: the sensors rock across it. Meet the line less slanted, or lower LINE_UP_GAIN.',
+  'path.problem.betweenTwo':
+    'Following between two sensors needs two colour sensors looking down: add them on the Robots page.',
+  'path.problem.betweenSame':
+    'This move needs two colour sensors, one on each side of the line: choose another port for one of them.',
+  'path.problem.betweenEdge': 'A sensor reaches the mat’s edge while following the line.',
+  'path.problem.betweenLoses':
+    'The robot loses the line {mm} mm on: both sensors read only the mat. Start with the line between them.',
+  'path.problem.betweenNoCrossing':
+    'The sensors see no crossing line together within {mm} mm: the robot stops there.',
+  'path.problem.betweenTurns':
+    'It turns round instead of following: start with the line between the two sensors.',
+  'path.problem.noWalls': 'This mat has no walls round it (Mat tab › Walls round the mat).',
+  'path.problem.pushShort': 'A {s} s push does not reach the wall, {mm} mm away: push for longer.',
+  'path.problem.offSquare':
+    'It meets the {wall} wall {deg}° off square. It may slide along it: turn to face the wall first.',
+  'path.problem.turnsInto':
+    'The robot turns into the {wall} wall here: drive away from it before turning.',
+  'path.problem.drivesInto': 'The robot drives into the {wall} wall here: the wall stops it.',
+  'path.colour.black': 'black',
+  'path.note.wide':
+    'The two sensors are {mm} mm apart, more than twice the line’s {line} mm: the robot may weave. About {from} to {to} mm apart suits this line.',
+  'path.note.narrow':
+    'The two sensors are only {mm} mm apart, less than the line’s {line} mm: the robot may swing on curves. About {from} to {to} mm apart suits this line.',
+  'path.resets': '✓ resets {what}',
+  'path.resets.toLine': 'its place along the way it drives: {port} on the line’s edge',
+  'path.resets.toColour': 'its place along the way it drives: {port} on {colour}',
+  'path.resets.follow': 'on the line’s {edge} edge, facing along it',
+  'path.resets.between': 'on the line’s middle, facing along it',
+  'path.resets.lineUp': 'square to the line, both sensors on its edge, {facing}',
+  'path.resets.wallFront': '{facing}, its front flat against the {wall} wall',
+  'path.resets.wallBack': '{facing}, its back flat against the {wall} wall',
+  'path.unreliable':
+    'This does not reset reliably: robots that start a little off end up to {mm} mm and {deg}° apart.',
+  'path.facing.up': 'facing up',
+  'path.facing.down': 'facing down',
+  'path.facing.left': 'facing left',
+  'path.facing.right': 'facing right',
+  'path.facing.deg': 'facing {deg}°',
+  'path.step.straight': 'move {way} {mm} mm',
+  'path.step.turn': 'turn {side} {deg}°',
+  'path.step.wait': 'wait {s} seconds',
+  'path.step.speed': 'set movement speed to {n} %',
+  'path.step.setLine': 'set the line: on the line {onLine} %, on the mat {onMat} %',
+  'path.step.toLine': 'move {way} until {port} sees {what}',
+  'path.step.lineUp':
+    'line up on the line going {way} with {left} on the left and {right} on the right',
+  'path.step.wall': 'square up on the wall going {way} for {s} seconds',
+  'path.step.between': 'follow the line between {left} and {right} for {mm} mm',
+  'path.step.betweenUntil':
+    'follow the line between {left} and {right} until both see a crossing line',
+  'path.step.follow': 'follow the line with {port} on its {edge} edge for {mm} mm',
+  'path.step.followUntil':
+    'follow the line with {port} on its {edge} edge until {stop} sees the line',
+  'path.row.point': 'drive {way} to point {n}',
+  'path.row.wall': 'square up on the wall going {way} for {s} s',
+  'path.row.between': 'follow the line between {left} and {right} {until}',
+  'path.row.follow': 'follow the line with {port} on its {edge} edge {until}',
+  'path.row.for': 'for',
+  'path.row.untilBoth': 'until both see a crossing line',
+  'path.row.untilSees': 'until {port} sees the line',
   'path.howSure': 'How sure',
   'path.noDrift':
     'Give the robot its drift on the Robots page ({button} finds the drift per metre) to see how far off the real robot may be after each move.',
@@ -1958,6 +2054,40 @@ export const EN = {
   'matrun.inFileLine': ' in {file}, line {line}',
   'matrun.end.busy':
     'The program kept the computer busy without waiting or moving (a loop with nothing in it?), so it was stopped.',
+  'matrun.blocked.place': 'Choose the robot and place it on the mat first.',
+  'matrun.blocked.program':
+    'Open the Blocks page once, or load a program file, to have a program to run.',
+  'matrun.blocked.problem': 'The blocks have a problem to fix on the Blocks page first.',
+  'matrun.blocked.problems': 'The blocks have {n} problems to fix on the Blocks page first.',
+  'matrun.file.failed':
+    'This program file could not be opened. Open it on the Blocks page to see why.',
+  'matrun.file.problem':
+    'This program has something to fix first: {problem} Open it on the Blocks page to fix it.',
+  'matrun.happened.touch': 'Touched “{what}”',
+  'matrun.happened.push': 'Pushed “{what}”',
+  'matrun.happened.stuck': '“{what}” would not move further: something holds it',
+  'matrun.happened.grip': 'Gripped “{what}”',
+  'matrun.happened.release': 'Let go of “{what}”',
+  'matrun.happened.driveStall': 'The drive base stalled: something stopped the robot',
+  'matrun.happened.motorStall': 'Motor {port} stalled',
+  'matrun.differ.ports':
+    'The program drives ports {left} and {right}, but the robot’s wheels are on {robotLeft} and {robotRight}.',
+  'matrun.differ.wheelsFurther':
+    'The program counts {program} mm wheels; the robot’s are {robot} mm, so it goes further than the program asks.',
+  'matrun.differ.wheelsLess':
+    'The program counts {program} mm wheels; the robot’s are {robot} mm, so it goes less far than the program asks.',
+  'matrun.differ.trackMore':
+    'The program counts {program} mm between the wheels; the robot has {robot} mm, so it turns more than the program asks.',
+  'matrun.differ.trackLess':
+    'The program counts {program} mm between the wheels; the robot has {robot} mm, so it turns less than the program asks.',
+  'matrun.drift.further': 'Each metre, it drives {mm} mm further than its wheels say.',
+  'matrun.drift.lessFar': 'Each metre, it drives {mm} mm less far than its wheels say.',
+  'matrun.drift.turnsMore': 'Each 90° turn, it turns {deg}° more than its wheels say.',
+  'matrun.drift.turnsLess': 'Each 90° turn, it turns {deg}° less than its wheels say.',
+  'matrun.drift.toLeft': 'After 1 metre straight, it ends about {mm} mm to the left.',
+  'matrun.drift.toRight': 'After 1 metre straight, it ends about {mm} mm to the right.',
+  'matrun.drift.gyroMore': 'Each full turn, its gyro reads {deg}° more than it really turned.',
+  'matrun.drift.gyroLess': 'Each full turn, its gyro reads {deg}° less than it really turned.',
   'matrun.stayed': 'Stayed on the mat',
   'matrun.leftMat': 'Left the mat at {time}',
   'matrun.metWall': 'Met the {wall} wall at {time}: the wall stopped it',
@@ -2003,6 +2133,13 @@ export const EN = {
   'matrun.missing':
     'The program reads a {list}, which the robot does not have. It read nothing there (no colour, nothing in range, no press). Add it on the Robots page, or change the port in the program.',
   'matrun.missingJoin': ', a ',
+  'matrun.sensor.color': 'colour sensor on port {port}',
+  'matrun.sensor.distance': 'distance sensor on port {port}',
+  'matrun.sensor.force': 'touch sensor on port {port}',
+  'matrun.sensorDown.color': 'colour sensor looking down on port {port}',
+  'matrun.sensorOut.distance':
+    'distance sensor looking forward, back, left or right on port {port}',
+  'matrun.sensorOut.force': 'touch sensor looking forward, back, left or right on port {port}',
   'matrun.printed': 'What the program printed and showed ({n})',
   'matrun.firstOnly': 'Only the first {n} are listed here.',
   'matrun.outputCut':
@@ -2085,6 +2222,60 @@ export const EN = {
   'model.part.wheel': 'Wheel',
   'model.part.wheel56': 'Wheel 56 mm',
   'model.part.wheel88': 'Wheel 88 mm',
+  'model.error.big': 'This model file is too big (over 1 MB) for MatPilot.',
+  'model.error.detailed':
+    'The parts this model carries place each other too many times over to be read. Is it the right file?',
+  'model.error.many':
+    'This model has more than {n} parts: more than a robot. Is it the right file?',
+  'model.error.loop': 'This model’s submodels place each other in a loop, so it cannot be read.',
+  'model.error.none':
+    'MatPilot found no LEGO® parts in this file. Is it an LDraw model (.ldr or .mpd)?',
+  'model.error.wheels':
+    'MatPilot found no wheels in this model. A robot that drives needs a wheel on each side, turning on one line.',
+  'model.error.axle':
+    'MatPilot found no two wheels on one axle. A robot that drives needs a wheel on each side, turning on one line.',
+  'model.error.sizes':
+    'MatPilot could not load the LEGO® parts’ sizes ({why}). Reload the page and try again.',
+  'model.note.below':
+    'Some parts reach {mm} mm below the bottom of the wheels. Is the model upside down, or does it stand on something else?',
+  'model.note.uneven':
+    'The body reaches {left} mm to the left of the middle and {right} mm to the right. MatPilot draws it as wide on both sides, {width} mm.',
+  'model.note.leftWheel':
+    'The left wheel is not on a motor’s shaft (it may be geared, or on its own axle). MatPilot takes the motor nearest to it: check which way it turns.',
+  'model.note.rightWheel':
+    'The right wheel is not on a motor’s shaft (it may be geared, or on its own axle). MatPilot takes the motor nearest to it: check which way it turns.',
+  'model.note.noMotors':
+    'MatPilot found no motor for each drive wheel: choose the drive motors’ type on the Robots page.',
+  'model.note.twoKinds':
+    'The two drive motors are not the same ({left} and {right}): MatPilot uses the left one’s speeds.',
+  'model.note.sameWay':
+    'Both drive motors face the same way, so MatPilot cannot tell which one must turn the other way round. Check that the robot drives forward.',
+  'model.note.tilted':
+    'The {sensor} at {x} mm, {y} mm looks {deg}° away from {facing}: MatPilot treats it as looking {facing}.',
+  'model.note.guessedOne':
+    'MatPilot knows one part ({parts}) only by its number, not its exact version: check where it is.',
+  'model.note.guessedMany':
+    'MatPilot knows {n} parts ({parts}) only by their numbers, not their exact versions: check where they are.',
+  'model.note.noHub': 'MatPilot found no hub in this model.',
+  'model.note.unknownOne':
+    'MatPilot does not know one part in this model, so the size counts only where it is, not how big.',
+  'model.note.unknownMany':
+    'MatPilot does not know {n} parts in this model, so the size counts only where they are, not how big.',
+  'model.check.noAxle':
+    'It is not on an axle along the line it turns about, and it is not pinned to a motor’s turning hub, so nothing turns it.',
+  'model.check.roundHole':
+    '{part} sits on its axle by a round hole, so the axle turns inside it. Use an axle hole (+).',
+  'model.check.loose':
+    '{part} is not held to the parts that turn. Join it with two pins, or with an axle through axle holes.',
+  'model.check.more': 'And {n} more of its parts would not turn either.',
+  'model.check.lockedStill':
+    'Its axle is locked in {part}, which is held still, so the axle cannot turn.',
+  'model.check.notInside':
+    '{part} is locked on its axle but is not in {submodel}: put it in the submodel, so it turns too.',
+  'model.check.noGear':
+    'Nothing turns its axle: it is not in a motor’s turning hub, and it has no gear on it.',
+  'model.check.gearsShort':
+    'Nothing turns its axle: it is not in a motor’s turning hub, and its gears do not reach one that is.',
   'model.reason.unknown': 'MatPilot could not tell which way is the front.',
   'model.reason.distance': 'The distance sensor looks this way.',
   'model.reason.colour': 'The colour sensor is on this side.',
@@ -3171,6 +3362,11 @@ export const EN = {
   'learn.loadedInto':
     'Loaded “{file}” into {name}’s progress: {count} passed in it. For each level, the better of the two is kept.',
   // Who is learning (D4).
+  'learn.progressFile.notJson': 'This file is not a Learn progress file (it is not JSON).',
+  'learn.progressFile.notProgress': 'This file is not a Learn progress file.',
+  'learn.progressFile.newer':
+    'This file was saved by a newer MatPilot. Reload the page to update, then try again.',
+  'learn.robotFailed': 'The robot could not be loaded. Reload the page to try again. ({error})',
   'learners.title': 'Who is learning?',
   'learners.about': 'Each learner has their own stars and programs on this computer.',
   'learners.unnamed': 'Learner {n}',

@@ -3,7 +3,7 @@
  * picture a few more, too much for localStorage. Two stores: `mats` holds each mat's description
  * (./mat.ts), `mat-files` its source file and its drawn picture. Nothing leaves the browser.
  */
-import { matData, readMat, type Mat } from './mat';
+import { MatError, matData, readMat, type Mat } from './mat';
 
 const DB_NAME = 'matpilot';
 const DB_VERSION = 1;
@@ -30,9 +30,7 @@ function database(): Promise<IDBDatabase> {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => {
       opening = null;
-      reject(
-        request.error ?? new Error('This browser cannot keep mats (IndexedDB is not available).'),
-      );
+      reject(request.error ?? new MatError({ key: 'mats.error.noStorage' }));
     };
   });
   return opening;
@@ -42,19 +40,16 @@ function finish(transaction: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     transaction.oncomplete = () => resolve();
     transaction.onerror = () =>
-      reject(transaction.error ?? new Error('The mat could not be saved.'));
+      reject(transaction.error ?? new MatError({ key: 'mats.error.notSaved' }));
     transaction.onabort = () =>
-      reject(
-        transaction.error ??
-          new Error('The mat could not be saved (the browser may be out of space).'),
-      );
+      reject(transaction.error ?? new MatError({ key: 'mats.error.noSpace' }));
   });
 }
 
 function result<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('The mats could not be read.'));
+    request.onerror = () => reject(request.error ?? new MatError({ key: 'mats.error.notRead' }));
   });
 }
 

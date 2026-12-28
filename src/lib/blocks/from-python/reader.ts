@@ -20,6 +20,7 @@ import { FUNCTION_BLOCKS } from '../functions';
 import { MOTORS, NAV, RADIO, ROBOT, formatNumber, portDeviceName } from '../generator-context';
 import { MESSAGE_BLOCKS } from '../messages';
 import { NAV_BLOCKS } from '../navigator';
+import { blockText } from '../language';
 import { DEVICES, STALL_STRENGTH_DEFAULT, type DeviceType, type PortName } from '../pybricks';
 import { LINE_NAMES, LINE_TARGETS } from '../../robots/line-program';
 import { WALL_NAMES } from '../../robots/wall-program';
@@ -311,7 +312,7 @@ export function closest(wanted: string, known: readonly string[]): string | null
 
 const withGuess = (message: string, wanted: string, known: readonly string[]) => {
   const guess = closest(wanted, known);
-  return guess ? `${message} Did you mean .${guess}()?` : message;
+  return guess ? `${message} ${blockText('Did you mean .{guess}()?', { guess })}` : message;
 };
 
 export class Reader {
@@ -419,7 +420,7 @@ export class Reader {
     }
   }
 
-  fail(node: SyntaxNode, message: string = NO_BLOCK): null {
+  fail(node: SyntaxNode, message: string = blockText(NO_BLOCK)): null {
     return this.failAt(node.from, node.to, message);
   }
 
@@ -480,7 +481,7 @@ export class Reader {
       case 'String': {
         const text = src.string(inner);
         return text === null
-          ? this.fail(inner, 'Blocks only hold plain text in quotes here.')
+          ? this.fail(inner, blockText('Blocks only hold plain text in quotes here.'))
           : { type: 'text', fields: { TEXT: text } };
       }
       case 'Boolean':
@@ -519,23 +520,31 @@ export class Reader {
     const known = this.ctx.variables.get(name) ?? this.newVariables.get(name);
     if (known) return known;
     if (this.ctx.devices.has(name)) {
-      return this.fail(node, `“${name}” is a device. Blocks use it, but cannot change it.`);
+      return this.fail(
+        node,
+        blockText('“{name}” is a device. Blocks use it, but cannot change it.', { name }),
+      );
     }
     if (this.ctx.isReserved(name) || SIMPLE_DEVICE.test(name) || SPEED_NAME.test(name)) {
       return this.fail(
         node,
         setting
-          ? `“${name}” is a name the program uses itself. Choose another name.`
-          : `Blocks cannot use “${name}” on its own here.`,
+          ? blockText('“{name}” is a name the program uses itself. Choose another name.', { name })
+          : blockText('Blocks cannot use “{name}” on its own here.', { name }),
       );
     }
     if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(name)) {
-      return this.fail(node, 'A variable name starts with a letter, then letters, numbers or _.');
+      return this.fail(
+        node,
+        blockText('A variable name starts with a letter, then letters, numbers or _.'),
+      );
     }
     if (!setting && !this.ctx.assigned.has(name)) {
       return this.fail(
         node,
-        `There is no variable called “${name}”. Set it first, for example ${name} = 0.`,
+        blockText('There is no variable called “{name}”. Set it first, for example {name} = 0.', {
+          name,
+        }),
       );
     }
     const id = newId();
@@ -570,7 +579,7 @@ export class Reader {
       const color = this.enumValue(node, 'Color', COLOR_VALUE_BLOCK, 'COLOR');
       return color
         ? { type: COLOR_VALUE_BLOCK, fields: { COLOR: color } }
-        : this.fail(node, COLOR_NAMES);
+        : this.fail(node, blockText(COLOR_NAMES));
     }
     // hub.imu.tilt()[0]
     const [object, index, extra] = parts(node);
@@ -663,14 +672,21 @@ export class Reader {
               type: NAV_BLOCKS.where,
               fields: { WHAT: dotted === NAV.x ? 'X' : dotted === NAV.y ? 'Y' : 'FACING' },
             }
-          : this.fail(node, `“where I am” writes ${dotted}(), with nothing in the brackets.`);
+          : this.fail(
+              node,
+              blockText('“where I am” writes {code}(), with nothing in the brackets.', {
+                code: dotted,
+              }),
+            );
       case `${RADIO.radio}.observe`:
         // "last message" (ADR 0026, D3): the other robot, on the channel this robot hears.
         return args.length === 1 && src.of(args[0]!) === RADIO.hear
           ? { type: MESSAGE_BLOCKS.last }
           : this.fail(
               node,
-              `The message blocks hear the other robot: radio.observe(${RADIO.hear}).`,
+              blockText('The message blocks hear the other robot: radio.observe({channel}).', {
+                channel: RADIO.hear,
+              }),
             );
       case 'timer.time':
         return args.length === 0 ? { type: 'mp_timer' } : this.fail(node);
@@ -731,11 +747,20 @@ export class Reader {
         const field = known.type === 'Motor' ? 'MOTOR' : 'SENSOR';
         return type
           ? { type, fields: { [field]: { id: known.id } } }
-          : this.fail(node, `A ${DEVICES[known.type].label} has no block for .${method}().`);
+          : this.fail(
+              node,
+              blockText('A {device} has no block for .{method}().', {
+                device: blockText(DEVICES[known.type].label),
+                method,
+              }),
+            );
       }
     }
     if (this.ctx.ownFunctions.has(path[0]!) || this.ctx.otherFunctions.has(path[0]!)) {
-      return this.fail(node, 'A function block does not give back a value, so it cannot go here.');
+      return this.fail(
+        node,
+        blockText('A function block does not give back a value, so it cannot go here.'),
+      );
     }
     return this.fail(node);
   }
@@ -827,7 +852,10 @@ export class Reader {
         parts(leftInner)[1]?.name === 'CompareOp' &&
         left === leftInner
       ) {
-        return this.fail(node, 'Compare two things at a time, for example (0 < x) and (x < 10).');
+        return this.fail(
+          node,
+          blockText('Compare two things at a time, for example (0 < x) and (x < 10).'),
+        );
       }
       const special = this.comparison(node, left, operator, right);
       if (special !== undefined) return special;
@@ -875,7 +903,7 @@ export class Reader {
       return a && b ? { type: 'math_modulo', inputs: { DIVIDEND: a, DIVISOR: b } } : null;
     }
     const code = ARITHMETIC[operator];
-    if (!code) return this.fail(op, NO_BLOCK);
+    if (!code) return this.fail(op);
     // The controller's "triggers": controller_value(5) - controller_value(4).
     if (operator === '-') {
       const option = this.controllerValue(node);
@@ -906,13 +934,13 @@ export class Reader {
         const color = this.enumValue(right, 'Color', 'mp_sensor_color_is', 'COLOR');
         return color
           ? { type: 'mp_sensor_color_is', fields: { PORT: simple.port, COLOR: color } }
-          : this.fail(right, COLOR_NAMES);
+          : this.fail(right, blockText(COLOR_NAMES));
       }
       if (known?.type === 'ColorSensor') {
         const color = this.enumValue(right, 'Color', 'mp_color_sees', 'COLOR');
         return color
           ? { type: 'mp_color_sees', fields: { SENSOR: { id: known.id }, COLOR: color } }
-          : this.fail(right, COLOR_NAMES);
+          : this.fail(right, blockText(COLOR_NAMES));
       }
       return undefined;
     }
@@ -1080,7 +1108,11 @@ export class Reader {
     if (missing.size > 0) {
       const node = nodes[i]!;
       const lineEnd = this.src.text.indexOf('\n', node.from);
-      this.failAt(node.from, lineEnd < 0 ? node.to : Math.min(node.to, lineEnd), NOT_OFFERED);
+      this.failAt(
+        node.from,
+        lineEnd < 0 ? node.to : Math.min(node.to, lineEnd),
+        blockText(NOT_OFFERED),
+      );
     }
     const outer = this.notOfferedInside.at(-1);
     if (outer) for (const type of [...inside, ...missing]) outer.add(type);
@@ -1113,7 +1145,12 @@ export class Reader {
       case 'BreakStatement':
       case 'ContinueStatement':
         if (this.loops === 0) {
-          return one(this.fail(node, `“${this.src.of(node)}” only works inside a loop.`));
+          return one(
+            this.fail(
+              node,
+              blockText('“{word}” only works inside a loop.', { word: this.src.of(node) }),
+            ),
+          );
         }
         return one({
           type: 'controls_flow_statements',
@@ -1126,16 +1163,18 @@ export class Reader {
             : this.fail(node),
         );
       case 'FunctionDefinition':
-        return one(this.fail(node, 'Functions go in the “Functions” part, above Main.'));
+        return one(this.fail(node, blockText('Functions go in the “Functions” part, above Main.')));
       case 'ReturnStatement':
         return one(
           this.fail(
             node,
-            'Function blocks do not give back a value, so there is no block for return.',
+            blockText('Function blocks do not give back a value, so there is no block for return.'),
           ),
         );
       case 'ScopeStatement':
-        return one(this.fail(node, 'Blocks write “global” themselves where it is needed.'));
+        return one(
+          this.fail(node, blockText('Blocks write “global” themselves where it is needed.')),
+        );
       default:
         return one(this.fail(node));
     }
@@ -1218,7 +1257,9 @@ export class Reader {
         if (block !== undefined) return { blocks: block ? [block] : [], used: 2 };
         this.fail(
           assign,
-          `${SWITCH_VALUE} is set by the “switch on” block, just before its if … elif.`,
+          blockText('{name} is set by the “switch on” block, just before its if … elif.', {
+            name: SWITCH_VALUE,
+          }),
         );
         return { blocks: [], used: 1 };
       }
@@ -1249,7 +1290,7 @@ export class Reader {
         }
         this.fail(
           assign,
-          'controller_power is set by the “… runs motors” block for several motors.',
+          blockText('controller_power is set by the “… runs motors” block for several motors.'),
         );
         return { blocks: [], used: 1 };
       }
@@ -1332,7 +1373,10 @@ export class Reader {
       }
       this.fail(
         nodes[i]!,
-        `A motor block with more motors (⊕) writes one run_angle(…, wait=False) or run_time(…, wait=False) for each motor, with the same amount${shared ? ` (${MOTORS.amount})` : ''}, then ${MOTORS.wait}(…) with the same motors.`,
+        blockText(
+          'A motor block with more motors (⊕) writes one run_angle(…, wait=False) or run_time(…, wait=False) for each motor, with the same amount{amount}, then {wait}(…) with the same motors.',
+          { amount: shared ? ` (${MOTORS.amount})` : '', wait: MOTORS.wait },
+        ),
       );
       return { blocks: [], used: 1 };
     }
@@ -1388,7 +1432,9 @@ export class Reader {
       if (seconds === undefined)
         return this.fail(
           amount,
-          'Blocks run motors for seconds: write the time in ms as a number, or seconds * 1000.',
+          blockText(
+            'Blocks run motors for seconds: write the time in ms as a number, or seconds * 1000.',
+          ),
         );
       return seconds ? make('SECONDS', seconds) : null;
     }
@@ -1427,14 +1473,20 @@ export class Reader {
   ): BlockState | null {
     const colors = LINE_TARGETS.filter((target) => target !== 'LINE');
     const usage = color
-      ? `“move … until … sees” a colour writes ${LINE_NAMES.untilColor}(colour_sensor_d, 1, Color.RED): a colour sensor by its port, 1 forward or -1 backward, then the colour.`
-      : `“move … until … sees the line” writes ${LINE_NAMES.untilLine}(colour_sensor_d, 1): a colour sensor by its port, then 1 forward or -1 backward.`;
+      ? blockText(
+          '“move … until … sees” a colour writes {code}(colour_sensor_d, 1, Color.RED): a colour sensor by its port, 1 forward or -1 backward, then the colour.',
+          { code: LINE_NAMES.untilColor },
+        )
+      : blockText(
+          '“move … until … sees the line” writes {code}(colour_sensor_d, 1): a colour sensor by its port, then 1 forward or -1 backward.',
+          { code: LINE_NAMES.untilLine },
+        );
     if (args.length !== (color ? 3 : 2)) return this.fail(expression, usage);
     const device = this.simpleDevice(this.src.of(args[0]!));
     if (device?.kind !== 'ColorSensor') return this.fail(args[0]!, usage);
     const way = this.src.number(args[1]!);
     if (way !== 1 && way !== -1) {
-      return this.fail(args[1]!, 'The direction is 1 (forward) or -1 (backward).');
+      return this.fail(args[1]!, blockText('The direction is 1 (forward) or -1 (backward).'));
     }
     let target = 'LINE';
     if (color) {
@@ -1442,7 +1494,14 @@ export class Reader {
       if (!value || value === 'LINE') {
         return this.fail(
           args[2]!,
-          `The block looks for Color.${colors.slice(0, -1).join(', ')} or ${colors.at(-1)}. For black, look for the line: ${LINE_NAMES.untilLine}(…).`,
+          blockText(
+            'The block looks for Color.{colours} or {last}. For black, look for the line: {code}(…).',
+            {
+              colours: colors.slice(0, -1).join(', '),
+              last: colors.at(-1)!,
+              code: LINE_NAMES.untilLine,
+            },
+          ),
         );
       }
       target = value;
@@ -1464,14 +1523,23 @@ export class Reader {
     args: readonly SyntaxNode[],
   ): BlockState | null {
     const usage = until
-      ? `“follow the line … until … sees the line” writes ${LINE_NAMES.followUntil}(colour_sensor_d, 1, colour_sensor_c): the colour sensor that follows, 1 its left edge or -1 its right, then the colour sensor that looks for the crossing line.`
-      : `“follow the line” writes ${LINE_NAMES.follow}(colour_sensor_d, 1, 300): a colour sensor by its port, 1 the line’s left edge or -1 its right, then how far in mm.`;
+      ? blockText(
+          '“follow the line … until … sees the line” writes {code}(colour_sensor_d, 1, colour_sensor_c): the colour sensor that follows, 1 its left edge or -1 its right, then the colour sensor that looks for the crossing line.',
+          { code: LINE_NAMES.followUntil },
+        )
+      : blockText(
+          '“follow the line” writes {code}(colour_sensor_d, 1, 300): a colour sensor by its port, 1 the line’s left edge or -1 its right, then how far in mm.',
+          { code: LINE_NAMES.follow },
+        );
     if (args.length !== 3) return this.fail(expression, usage);
     const device = this.simpleDevice(this.src.of(args[0]!));
     if (device?.kind !== 'ColorSensor') return this.fail(args[0]!, usage);
     const edge = this.src.number(args[1]!);
     if (edge !== 1 && edge !== -1) {
-      return this.fail(args[1]!, 'The edge is 1 (the line’s left edge) or -1 (its right edge).');
+      return this.fail(
+        args[1]!,
+        blockText('The edge is 1 (the line’s left edge) or -1 (its right edge).'),
+      );
     }
     const EDGE = edge === 1 ? 'LEFT' : 'RIGHT';
     if (until) {
@@ -1500,8 +1568,14 @@ export class Reader {
     args: readonly SyntaxNode[],
   ): BlockState | null {
     const usage = until
-      ? `“follow the line between … until both see a crossing line” writes ${LINE_NAMES.betweenUntil}(colour_sensor_d, colour_sensor_c): the colour sensor on the left of the line, then the one on its right.`
-      : `“follow the line between …” writes ${LINE_NAMES.between}(colour_sensor_d, colour_sensor_c, 300): the colour sensor on the left of the line, the one on its right, then how far in mm.`;
+      ? blockText(
+          '“follow the line between … until both see a crossing line” writes {code}(colour_sensor_d, colour_sensor_c): the colour sensor on the left of the line, then the one on its right.',
+          { code: LINE_NAMES.betweenUntil },
+        )
+      : blockText(
+          '“follow the line between …” writes {code}(colour_sensor_d, colour_sensor_c, 300): the colour sensor on the left of the line, the one on its right, then how far in mm.',
+          { code: LINE_NAMES.between },
+        );
     if (args.length !== (until ? 2 : 3)) return this.fail(expression, usage);
     const left = this.simpleDevice(this.src.of(args[0]!));
     if (left?.kind !== 'ColorSensor') return this.fail(args[0]!, usage);
@@ -1518,7 +1592,10 @@ export class Reader {
    * colour sensor on the left, the one on the right, then 1 forward or -1 backward.
    */
   private lineUp(expression: SyntaxNode, args: readonly SyntaxNode[]): BlockState | null {
-    const usage = `“line up on the line” writes ${LINE_NAMES.lineUp}(colour_sensor_d, colour_sensor_c, 1): the colour sensor on the left, the one on the right, then 1 forward or -1 backward.`;
+    const usage = blockText(
+      '“line up on the line” writes {code}(colour_sensor_d, colour_sensor_c, 1): the colour sensor on the left, the one on the right, then 1 forward or -1 backward.',
+      { code: LINE_NAMES.lineUp },
+    );
     if (args.length !== 3) return this.fail(expression, usage);
     const left = this.simpleDevice(this.src.of(args[0]!));
     if (left?.kind !== 'ColorSensor') return this.fail(args[0]!, usage);
@@ -1526,7 +1603,7 @@ export class Reader {
     if (right?.kind !== 'ColorSensor') return this.fail(args[1]!, usage);
     const way = this.src.number(args[2]!);
     if (way !== 1 && way !== -1) {
-      return this.fail(args[2]!, 'The direction is 1 (forward) or -1 (backward).');
+      return this.fail(args[2]!, blockText('The direction is 1 (forward) or -1 (backward).'));
     }
     return {
       type: 'mp_line_up',
@@ -1543,17 +1620,22 @@ export class Reader {
    * then how long it pushes in ms (the block's seconds × 1000).
    */
   private squareOnWall(expression: SyntaxNode, args: readonly SyntaxNode[]): BlockState | null {
-    const usage = `“square up on the wall” writes ${WALL_NAMES.square}(-1, 1000): -1 backward or 1 forward, then how long it pushes in ms.`;
+    const usage = blockText(
+      '“square up on the wall” writes {code}(-1, 1000): -1 backward or 1 forward, then how long it pushes in ms.',
+      { code: WALL_NAMES.square },
+    );
     if (args.length !== 2) return this.fail(expression, usage);
     const way = this.src.number(args[0]!);
     if (way !== 1 && way !== -1) {
-      return this.fail(args[0]!, 'The direction is -1 (backward) or 1 (forward).');
+      return this.fail(args[0]!, blockText('The direction is -1 (backward) or 1 (forward).'));
     }
     const seconds = this.unscaled(args[1]!, 1000, 'mp_square_wall', 'SECONDS');
     if (seconds === undefined) {
       return this.fail(
         args[1]!,
-        'The block pushes for seconds: write the time in ms as a number, or seconds * 1000.',
+        blockText(
+          'The block pushes for seconds: write the time in ms as a number, or seconds * 1000.',
+        ),
       );
     }
     return seconds
@@ -1570,15 +1652,17 @@ export class Reader {
     const fail = (at: SyntaxNode, message: string) => (report ? this.fail(at, message) : null);
     const inner = unwrap(node);
     const rows = inner.name === 'ArrayExpression' ? parts(inner) : [];
-    if (rows.length !== MATRIX_SIZE) return fail(node, 'A picture is 5 rows of 5 lights.');
+    if (rows.length !== MATRIX_SIZE)
+      return fail(node, blockText('A picture is 5 rows of 5 lights.'));
     const levels: number[] = [];
     for (const row of rows) {
       const cells = row.name === 'ArrayExpression' ? parts(row) : [];
-      if (cells.length !== MATRIX_SIZE) return fail(row, 'Each row of a picture has 5 lights.');
+      if (cells.length !== MATRIX_SIZE)
+        return fail(row, blockText('Each row of a picture has 5 lights.'));
       for (const cell of cells) {
         const value = this.src.number(cell);
         if (value === null || value < 0 || value > 100 || value % 10 !== 0) {
-          return fail(cell, 'Each light is a number from 0 to 100, in steps of 10.');
+          return fail(cell, blockText('Each light is a number from 0 to 100, in steps of 10.'));
         }
         levels.push(value / (100 / MATRIX_LEVELS));
       }
@@ -1625,7 +1709,9 @@ export class Reader {
     if (!call) {
       return this.fail(
         statement,
-        'This line does nothing on its own. Blocks are actions, like print(...) or robot.turn(90).',
+        blockText(
+          'This line does nothing on its own. Blocks are actions, like print(...) or robot.turn(90).',
+        ),
       );
     }
     const { positional: args, keywords, unsupported } = call.args;
@@ -1642,7 +1728,10 @@ export class Reader {
       case MOTORS.wait:
         return this.fail(
           expression,
-          `${MOTORS.wait}(…) ends a “motor … run for” block with more motors (⊕): it comes after one run_angle(…, wait=False) or run_time(…, wait=False) for each of its motors.`,
+          blockText(
+            '{wait}(…) ends a “motor … run for” block with more motors (⊕): it comes after one run_angle(…, wait=False) or run_time(…, wait=False) for each of its motors.',
+            { wait: MOTORS.wait },
+          ),
         );
       case 'print': {
         if (!noKeywords()) return this.fail(expression);
@@ -1661,7 +1750,7 @@ export class Reader {
           if (cleanPlotLabel(name) !== name) {
             return this.fail(
               args[0]!,
-              'A plot name uses letters, numbers and _ (no spaces, commas, : or =).',
+              blockText('A plot name uses letters, numbers and _ (no spaces, commas, : or =).'),
             );
           }
           const value = input(1, 'mp_plot', 'VALUE');
@@ -1671,7 +1760,7 @@ export class Reader {
         }
         return this.fail(
           expression,
-          'Blocks print one value, or plot a name and a value: print("speed:", x).',
+          blockText('Blocks print one value, or plot a name and a value: print("speed:", x).'),
         );
       }
       case 'wait': {
@@ -1741,7 +1830,10 @@ export class Reader {
         if (!count(2)) {
           return this.fail(
             expression,
-            `“set the line” writes ${LINE_NAMES.setLine}(on the line, on the mat), both in %: for example ${LINE_NAMES.setLine}(10, 90).`,
+            blockText(
+              '“set the line” writes {code}(on the line, on the mat), both in %: for example {code}(10, 90).',
+              { code: LINE_NAMES.setLine },
+            ),
           );
         }
         const onLine = input(0, 'mp_line_set', 'ON_LINE');
@@ -1771,7 +1863,7 @@ export class Reader {
         if (!color)
           return this.fail(
             expression,
-            'The hub light takes a colour, for example hub.light.on(Color.GREEN).',
+            blockText('The hub light takes a colour, for example hub.light.on(Color.GREEN).'),
           );
         return this.choose([
           { type: 'mp_light_button', fields: { COLOR: color } },
@@ -1815,9 +1907,10 @@ export class Reader {
         const column = src.number(args[1]!);
         const inRange = (value: number | null) =>
           value !== null && Number.isInteger(value) && value >= 0 && value < MATRIX_SIZE;
-        if (!inRange(row)) return this.fail(args[0]!, 'The row is a number from 0 (top) to 4.');
+        if (!inRange(row))
+          return this.fail(args[0]!, blockText('The row is a number from 0 (top) to 4.'));
         if (!inRange(column))
-          return this.fail(args[1]!, 'The column is a number from 0 (left) to 4.');
+          return this.fail(args[1]!, blockText('The column is a number from 0 (left) to 4.'));
         const brightness = input(2, 'mp_light_pixel', 'BRIGHTNESS');
         return brightness
           ? {
@@ -1864,7 +1957,10 @@ export class Reader {
         if (!count(3)) {
           return this.fail(
             expression,
-            `“keep track of where I am” writes ${NAV.start}(x, y, facing): mm on the mat and degrees, for example ${NAV.start}(200, 300, 0).`,
+            blockText(
+              '“keep track of where I am” writes {code}(x, y, facing): mm on the mat and degrees, for example {code}(200, 300, 0).',
+              { code: NAV.start },
+            ),
           );
         }
         const x = input(0, NAV_BLOCKS.start, 'X');
@@ -1880,7 +1976,10 @@ export class Reader {
         if (axis !== 'x' && axis !== 'y') {
           return this.fail(
             expression,
-            `“a line at” writes ${NAV.line}('x', 600) for a line up the mat, or ${NAV.line}('y', 300) for one across it.`,
+            blockText(
+              '“a line at” writes {up} for a line up the mat, or {across} for one across it.',
+              { up: `${NAV.line}('x', 600)`, across: `${NAV.line}('y', 300)` },
+            ),
           );
         }
         const at = input(1, NAV_BLOCKS.line, 'AT');
@@ -1890,7 +1989,10 @@ export class Reader {
       }
       case NAV.driveTo: {
         if (!count(2)) {
-          return this.fail(expression, `“drive to” writes ${NAV.driveTo}(x, y), in mm on the mat.`);
+          return this.fail(
+            expression,
+            blockText('“drive to” writes {code}(x, y), in mm on the mat.', { code: NAV.driveTo }),
+          );
         }
         const x = input(0, NAV_BLOCKS.driveTo, 'X');
         const y = input(1, NAV_BLOCKS.driveTo, 'Y');
@@ -1900,7 +2002,9 @@ export class Reader {
         if (!count(1)) {
           return this.fail(
             expression,
-            `“turn to face” writes ${NAV.face}(degrees): 0 to the right, 90 up.`,
+            blockText('“turn to face” writes {code}(degrees): 0 to the right, 90 up.', {
+              code: NAV.face,
+            }),
           );
         }
         const facing = input(0, NAV_BLOCKS.face, 'FACING');
@@ -1908,7 +2012,8 @@ export class Reader {
       }
       case `${RADIO.radio}.broadcast`: {
         // "send message" (ADR 0026, D3).
-        if (!count(1)) return this.fail(expression, 'radio.broadcast(…) sends one word or number.');
+        if (!count(1))
+          return this.fail(expression, blockText('radio.broadcast(…) sends one word or number.'));
         const message = input(0, MESSAGE_BLOCKS.send, 'MESSAGE');
         return message ? { type: MESSAGE_BLOCKS.send, inputs: { MESSAGE: message } } : null;
       }
@@ -1917,7 +2022,7 @@ export class Reader {
         const value = style === null ? undefined : DRIVE_STYLES[style];
         return value
           ? { type: 'mp_ctrl_drive', fields: { STYLE: value } }
-          : this.fail(expression, 'Drive with "one stick", "tank" or "racing".');
+          : this.fail(expression, blockText('Drive with "one stick", "tank" or "racing".'));
       }
       case 'controller_rumble': {
         const duration = count(2) ? src.number(args[0]!) : null;
@@ -1929,7 +2034,7 @@ export class Reader {
           ? { type: 'mp_ctrl_rumble', fields: { KIND: kind } }
           : this.fail(
               expression,
-              'The rumble block shakes short (150, 1), long (500, 1) or twice (150, 2).',
+              blockText('The rumble block shakes short (150, 1), long (500, 1) or twice (150, 2).'),
             );
       }
       case 'run_motor_with_controller': {
@@ -2037,7 +2142,9 @@ export class Reader {
           if (seconds === undefined)
             return this.fail(
               args[1]!,
-              'Blocks run a motor for seconds: write the time in ms as a number, or seconds * 1000.',
+              blockText(
+                'Blocks run a motor for seconds: write the time in ms as a number, or seconds * 1000.',
+              ),
             );
           return seconds
             ? {
@@ -2079,13 +2186,22 @@ export class Reader {
       }
       return this.fail(
         expression,
-        `The motor blocks write ${device}.${method}(...) with ${device}_speed. Set up a motor in the “set up” block to use other values.`,
+        blockText(
+          'The motor blocks write {device}.{method}(...) with {device}_speed. Set up a motor in the “set up” block to use other values.',
+          { device, method },
+        ),
       );
     }
     const known = this.ctx.devices.get(device);
     if (!known) return undefined;
     if (known.type !== 'Motor') {
-      return this.fail(expression, `“${device}” is a ${DEVICES[known.type].label}, not a motor.`);
+      return this.fail(
+        expression,
+        blockText('“{name}” is a {device}, not a motor.', {
+          name: device,
+          device: blockText(DEVICES[known.type].label),
+        }),
+      );
     }
     const motor = { MOTOR: { id: known.id } };
     const options = (): Record<string, string> | null => {
@@ -2093,12 +2209,13 @@ export class Reader {
       for (const [key, value] of keywords) {
         if (key === 'then') {
           const then = this.enumValue(value, 'Stop', 'mp_motor_run_angle', 'THEN');
-          if (!then) return this.fail(value, 'then= is Stop.HOLD, Stop.BRAKE or Stop.COAST.');
+          if (!then)
+            return this.fail(value, blockText('then= is Stop.HOLD, Stop.BRAKE or Stop.COAST.'));
           fields.THEN = then;
         } else if (key === 'wait') {
           const text = this.src.of(value);
           if (text !== 'True' && text !== 'False')
-            return this.fail(value, 'wait= is True or False.');
+            return this.fail(value, blockText('wait= is True or False.'));
           fields.WAIT = text === 'True' ? 'TRUE' : 'FALSE';
         } else {
           return this.fail(value);
@@ -2142,7 +2259,11 @@ export class Reader {
       default:
         return this.fail(
           expression,
-          withGuess(`A motor has no block for .${method}().`, method, MOTOR_METHODS),
+          withGuess(
+            blockText('A motor has no block for .{method}().', { method }),
+            method,
+            MOTOR_METHODS,
+          ),
         );
     }
   }
@@ -2159,7 +2280,10 @@ export class Reader {
     keywords: ReadonlyMap<string, SyntaxNode>,
   ): BlockState | null {
     const device = portDeviceName('Motor', port);
-    const shape = `The “until it stalls” block writes ${device}.run_until_stalled(${device}_speed, then=Stop.HOLD, duty_limit=${STALL_STRENGTH_DEFAULT}), with -${device}_speed to turn the other way.`;
+    const shape = blockText(
+      'The “until it stalls” block writes {device}.run_until_stalled({device}_speed, then=Stop.HOLD, duty_limit={strength}), with -{device}_speed to turn the other way.',
+      { device, strength: STALL_STRENGTH_DEFAULT },
+    );
     const speed = args.length === 1 ? this.sign(args[0]!) : null;
     if (!speed || this.speedPort(speed.node) !== port) return this.fail(expression, shape);
     const then = keywords.get('then');
@@ -2172,7 +2296,10 @@ export class Reader {
     if (!strength) return this.fail(expression, shape);
     const value = this.src.number(strength);
     if (value === null || !Number.isInteger(value) || value < 1 || value > 100) {
-      return this.fail(strength, 'The strength, duty_limit=, is a whole number from 1 to 100.');
+      return this.fail(
+        strength,
+        blockText('The strength, duty_limit=, is a whole number from 1 to 100.'),
+      );
     }
     return {
       type: 'mp_motor_run_until_stalled',
@@ -2196,13 +2323,21 @@ export class Reader {
       if (!ref && this.ctx.mainFunctions.has(path[0]!)) {
         return this.fail(
           expression,
-          `“${path[0]}” is in the main tab. Other tabs cannot use main’s functions.`,
+          blockText('“{name}” is in the main tab. Other tabs cannot use main’s functions.', {
+            name: path[0]!,
+          }),
         );
       }
     } else if (path.length === 2) {
       ref = this.ctx.otherFunctions.get(path[0]!)?.get(path[1]!);
       if (!ref && this.ctx.otherFunctions.has(path[0]!)) {
-        return this.fail(expression, `The tab “${path[0]}” has no function called “${path[1]}”.`);
+        return this.fail(
+          expression,
+          blockText('The tab “{tab}” has no function called “{name}”.', {
+            tab: path[0]!,
+            name: path[1]!,
+          }),
+        );
       }
     }
     if (!ref) {
@@ -2216,13 +2351,25 @@ export class Reader {
       ];
       const guess = closest(wanted, known);
       if (guess)
-        return this.fail(expression, `There is no block for ${wanted}(). Did you mean ${guess}()?`);
+        return this.fail(
+          expression,
+          blockText('There is no block for {name}(). Did you mean {guess}()?', {
+            name: wanted,
+            guess,
+          }),
+        );
       return path.length === 1
-        ? this.fail(expression, `There is no block or function called “${wanted}”.`)
-        : this.fail(expression, `There is no block for ${wanted}().`);
+        ? this.fail(
+            expression,
+            blockText('There is no block or function called “{name}”.', { name: wanted }),
+          )
+        : this.fail(expression, blockText('There is no block for {name}().', { name: wanted }));
     }
     if (keywords.size > 0)
-      return this.fail(expression, 'Give a function its values in order, without names.');
+      return this.fail(
+        expression,
+        blockText('Give a function its values in order, without names.'),
+      );
     if (args.length !== ref.inputs.length) {
       const names = ref.inputs.map((input) => input.name).join(', ');
       return this.fail(
@@ -2259,7 +2406,7 @@ export class Reader {
       children.filter((child) => child.name === 'AssignOp').length !== 1 ||
       children.length !== 3
     ) {
-      return this.fail(node, 'Set one variable at a time: x = 1.');
+      return this.fail(node, blockText('Set one variable at a time: x = 1.'));
     }
     const [target, , value] = children as [SyntaxNode, SyntaxNode, SyntaxNode];
     // motor_a_speed = motor_a.control.limits()[0] * 50 // 100
@@ -2279,11 +2426,13 @@ export class Reader {
     if (target.name === 'MemberExpression' && src.dotted(target)?.[0] === 'setup') {
       return this.fail(
         target,
-        `There is no shared variable “${src.dotted(target)![1]}”. Create it under Variables first.`,
+        blockText('There is no shared variable “{name}”. Create it under Variables first.', {
+          name: src.dotted(target)![1]!,
+        }),
       );
     }
     if (target.name !== 'VariableName')
-      return this.fail(target, 'Blocks set a variable by its name: x = 1.');
+      return this.fail(target, blockText('Blocks set a variable by its name: x = 1.'));
     const variable = this.variable(target, true);
     const set = this.input(value, 'variables_set', 'VALUE');
     return variable && set
@@ -2296,7 +2445,10 @@ export class Reader {
     const fail = () =>
       this.fail(
         value,
-        `The “set motor speed” block writes motor_${port.toLowerCase()}.control.limits()[0] * 50 // 100.`,
+        blockText(
+          'The “set motor speed” block writes motor_{port}.control.limits()[0] * 50 // 100.',
+          { port: port.toLowerCase() },
+        ),
       );
     const outer = unwrap(value);
     if (outer.name !== 'BinaryExpression') return fail();
@@ -2330,7 +2482,7 @@ export class Reader {
       const shadow = shadowFor(type, 'DELTA') ?? { type: 'math_number', fields: { NUM: 0 } };
       delta = { shadow: { ...shadow, fields: { NUM: -this.src.number(value)! } } };
     } else {
-      return this.fail(op, 'The “change by” block adds: x += 1 (or x -= a number).');
+      return this.fail(op, blockText('The “change by” block adds: x += 1 (or x -= a number).'));
     }
     if (!delta) return null;
     const shared = this.sharedTarget(target);
@@ -2482,7 +2634,7 @@ export class Reader {
   private forStatement(node: SyntaxNode): BlockState | null {
     const children = parts(node);
     if (children.some((child) => child.name === 'else'))
-      return this.fail(node, 'There is no block for for … else.');
+      return this.fail(node, blockText('There is no block for for … else.'));
     const [, target, , iterable, body] = children;
     const call = iterable ? asCall(this.src, iterable) : null;
     if (
@@ -2493,7 +2645,7 @@ export class Reader {
       call.args.positional.length !== 1 ||
       body?.name !== 'Body'
     ) {
-      return this.fail(node, 'Blocks repeat with for count in range(4):.');
+      return this.fail(node, blockText('Blocks repeat with for count in range(4):.'));
     }
     // range(int(x)) when the number of times is not a number in the code.
     let times = call.args.positional[0]!;
@@ -2524,7 +2676,7 @@ export class Reader {
     const children = parts(node);
     const [, condition, body, extra] = children;
     if (!condition || body?.name !== 'Body' || extra) {
-      return this.fail(node, 'There is no block for while … else.');
+      return this.fail(node, blockText('There is no block for while … else.'));
     }
     // In a program that runs with run_task, a loop's first line `await wait(0)` gives the other
     // places a turn: the generator writes it where it is needed (../async-python.ts).
@@ -2594,7 +2746,10 @@ export class Reader {
     const src = this.src;
     const defs: SyntaxNode[] = [];
     for (let j = i; nodes[j] && isAsyncDef(nodes[j]!); j += 1) defs.push(nodes[j]!);
-    const shape = `A place of “at the same time” is async def ${PLACE}(): …, followed by the others and then await multitask(${PLACE}(), …).`;
+    const shape = blockText(
+      'A place of “at the same time” is async def {place}(): …, followed by the others and then await multitask({place}(), …).',
+      { place: PLACE },
+    );
     const used = defs.length + 1;
     const fail = (node: SyntaxNode, message = shape) => {
       this.fail(node, message);
@@ -2621,16 +2776,27 @@ export class Reader {
     if (started.length !== names.length || started.some((name, index) => name !== names[index])) {
       return fail(
         next,
-        `multitask(…) starts each place once, in order: ${names.map((name) => `${name}()`).join(', ')}.`,
+        blockText('multitask(…) starts each place once, in order: {places}.', {
+          places: names.map((name) => `${name}()`).join(', '),
+        }),
       );
     }
     if (names.length < MIN_PARTS || names.length > MAX_PARTS) {
-      return fail(next, `“at the same time” has ${MIN_PARTS} to ${MAX_PARTS} places.`);
+      return fail(
+        next,
+        blockText('“at the same time” has {min} to {max} places.', {
+          min: MIN_PARTS,
+          max: MAX_PARTS,
+        }),
+      );
     }
     const race = keywords.get('race');
     const otherKeyword = [...keywords.keys()].find((key) => key !== 'race');
     if (otherKeyword || (race && !['True', 'False'].includes(src.of(race)))) {
-      return fail(next, 'multitask(…) takes race=True for “until the first one finishes”.');
+      return fail(
+        next,
+        blockText('multitask(…) takes race=True for “until the first one finishes”.'),
+      );
     }
     const inputs: Record<string, InputState> = {};
     const orphans: string[] = [];
@@ -2671,7 +2837,10 @@ export class Reader {
    */
   whenBlock(def: SyntaxNode): BlockState | null {
     const src = this.src;
-    const shape = `A “when” block is async def ${WHEN_PREFIX}1(): with while True: in it, then while not (question): await wait(${WHEN_POLL_MS}), its blocks, and while (question): await wait(${WHEN_POLL_MS}).`;
+    const shape = blockText(
+      'A “when” block is async def {prefix}1(): with while True: in it, then while not (question): await wait({ms}), its blocks, and while (question): await wait({ms}).',
+      { prefix: WHEN_PREFIX, ms: WHEN_POLL_MS },
+    );
     const body = def.getChild('Body');
     let inside = body ? statements(body).filter((each) => each.name !== 'PassStatement') : [];
     while (inside[0]?.name === 'ScopeStatement' && src.of(inside[0]).startsWith('global')) {
@@ -2719,7 +2888,10 @@ export class Reader {
     if (src.compact(unwrap(question)) !== src.compact(unwrap(release))) {
       return this.fail(
         release,
-        `The last loop of a “when” block waits while its question is still true: while ${src.of(unwrap(question))}:`,
+        blockText(
+          'The last loop of a “when” block waits while its question is still true: while {question}:',
+          { question: src.of(unwrap(question)) },
+        ),
       );
     }
     const condition = this.input(question, WHEN_BLOCK, 'CONDITION');

@@ -9,7 +9,9 @@
  *   through four block-type names (now src/lib/blocks/names.ts), and the English-first flash on
  *   a slow laptop (U7) lasted as long as Blockly took to load;
  * - the Blocks and Mats pages do not load the Learn course's 180 levels, with their solutions and
- *   hints (src/lib/learn/from-learn.ts).
+ *   hints (src/lib/learn/from-learn.ts);
+ * - the simulation's Web Worker, a new one for every run, does not load the words of the site
+ *   (570 KB in two languages): what it says, it says as a key (src/lib/i18n/phrase-key.ts).
  *
  * The walk reads the source as the bundler does, by its value imports: `import type` and
  * `export type` leave nothing in a bundle.
@@ -128,6 +130,12 @@ describe('what a page loads before anything is pressed (the 2026-12-14 review, P
       expect(reached(page(path), (module) => module === course || module === projects)).toEqual([]);
     },
   );
+
+  it('the simulation’s worker loads no words of the site', () => {
+    const worker = join(SRC, 'lib', 'sim', 'sim.worker.ts');
+    const words = ['en.ts', 'th.ts', 'words.ts'].map((name) => join(SRC, 'lib', 'i18n', name));
+    expect(reached(worker, (module) => words.includes(module))).toEqual([]);
+  });
 
   it('sees a chain when there is one (the Learn level page loads the course)', () => {
     const course = join(SRC, 'lib', 'learn', 'course.ts');

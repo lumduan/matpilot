@@ -5,6 +5,7 @@
  * far, not far enough, or nowhere.
  */
 import { overlaps } from '../geometry/rect';
+import { phrase, type Phrase } from '../i18n/phrase';
 import type { Mat, MatPlacement } from '../mats/mat';
 import { areaPolygon, matPolygon, normalHeading, robotInside, robotOnMat } from '../mats/pose';
 import type { RobotProfile } from '../robots/profile';
@@ -29,12 +30,12 @@ export interface RunReview {
   readonly targets: number;
   readonly final: Pose;
   /** Differences between the program's drive base and the robot. */
-  readonly differences: readonly string[];
+  readonly differences: readonly Phrase[];
   /** With physics (ADR 0020, step 13a): what happened to the robot and the objects, in order. */
   readonly happened: readonly {
     readonly at: number;
     readonly kind: SimContact['kind'];
-    readonly text: string;
+    readonly said: Phrase;
   }[];
   /** Objects the robot pushed that ended wholly inside a target. */
   readonly objectsIn: readonly { readonly object: string; readonly target: string }[];
@@ -47,24 +48,12 @@ const HAPPENED_MAX = 20;
 /** The same thing again this soon is not news, ms. */
 const AGAIN_MS = 1000;
 
-const contactText = (contact: SimContact): string => {
-  switch (contact.kind) {
-    case 'touch':
-      return `Touched “${contact.what}”`;
-    case 'push':
-      return `Pushed “${contact.what}”`;
-    case 'stuck':
-      return `“${contact.what}” would not move further: something holds it`;
-    case 'grip':
-      return `Gripped “${contact.what}”`;
-    case 'release':
-      return `Let go of “${contact.what}”`;
-    case 'stall':
-      return contact.what === 'drive base'
-        ? 'The drive base stalled: something stopped the robot'
-        : `Motor ${contact.what} stalled`;
-  }
-};
+const contactPhrase = ({ kind, what }: SimContact): Phrase =>
+  kind === 'stall'
+    ? what === 'drive base'
+      ? phrase('matrun.happened.driveStall')
+      : phrase('matrun.happened.motorStall', { port: what })
+    : phrase(`matrun.happened.${kind}`, { what });
 
 const asPlacement = (pose: Pose): MatPlacement => ({ robotId: null, ...pose });
 const round = (value: number) => Math.round(value * 10) / 10;
@@ -96,22 +85,35 @@ export function reviewRun(result: SimResult, robot: RobotProfile, mat: Mat): Run
     .filter((area) => robotInside(robot, asPlacement(final), areaPolygon(area)))
     .map((area) => area.name || 'Target');
 
-  const differences: string[] = [];
+  const differences: Phrase[] = [];
   const drive = result.programDrive;
   if (drive) {
     if (drive.left !== robot.drive.left || drive.right !== robot.drive.right) {
       differences.push(
-        `The program drives ports ${drive.left} and ${drive.right}, but the robot’s wheels are on ${robot.drive.left} and ${robot.drive.right}.`,
+        phrase('matrun.differ.ports', {
+          left: drive.left,
+          right: drive.right,
+          robotLeft: robot.drive.left,
+          robotRight: robot.drive.right,
+        }),
       );
     }
     if (Math.abs(drive.wheelDiameterMm - robot.wheels.diameterMm) > 0.05) {
+      const further = drive.wheelDiameterMm < robot.wheels.diameterMm;
       differences.push(
-        `The program counts ${round(drive.wheelDiameterMm)} mm wheels; the robot’s are ${round(robot.wheels.diameterMm)} mm, so it goes ${drive.wheelDiameterMm < robot.wheels.diameterMm ? 'further' : 'less far'} than the program asks.`,
+        phrase(further ? 'matrun.differ.wheelsFurther' : 'matrun.differ.wheelsLess', {
+          program: round(drive.wheelDiameterMm),
+          robot: round(robot.wheels.diameterMm),
+        }),
       );
     }
     if (Math.abs(drive.trackMm - robot.wheels.trackMm) > 0.05) {
+      const more = drive.trackMm > robot.wheels.trackMm;
       differences.push(
-        `The program counts ${round(drive.trackMm)} mm between the wheels; the robot has ${round(robot.wheels.trackMm)} mm, so it turns ${drive.trackMm > robot.wheels.trackMm ? 'more' : 'less'} than the program asks.`,
+        phrase(more ? 'matrun.differ.trackMore' : 'matrun.differ.trackLess', {
+          program: round(drive.trackMm),
+          robot: round(robot.wheels.trackMm),
+        }),
       );
     }
   }
@@ -123,7 +125,7 @@ export function reviewRun(result: SimResult, robot: RobotProfile, mat: Mat): Run
     lastSaid.set(key, contact.t);
     if (before !== undefined && contact.t - before < AGAIN_MS) continue;
     if (happened.length < HAPPENED_MAX) {
-      happened.push({ at: contact.t, kind: contact.kind, text: contactText(contact) });
+      happened.push({ at: contact.t, kind: contact.kind, said: contactPhrase(contact) });
     }
   }
   const endObjects = result.frames.at(-1)?.objects ?? [];

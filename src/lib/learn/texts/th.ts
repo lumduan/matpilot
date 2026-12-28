@@ -5,6 +5,7 @@
  * level to having them, with as many hints, versions and steps as the level, and every project.
  */
 import type { LabelTexts, LevelTexts, ProjectTexts } from './index';
+import driver from './th-driver.json';
 import labels from './th-labels.json';
 import build from './th/build.json';
 import moves from './th/moves.json';
@@ -44,8 +45,11 @@ const { 'two-minutes': twoMinutesProject, ...twoMinutesLevels } = twoMinutes;
 const { 'ai-wrote-this': aiWroteThisProject, ...aiWroteThisLevels } = aiWroteThis;
 const { 'two-plans': twoPlansProject, ...twoPlansLevels } = twoPlans;
 
-/** The things on the mats, by their English names (ADR 0029 step 2b). */
-export const TH_LABELS: LabelTexts = labels;
+/**
+ * The things on the mats, by their English names (ADR 0029 step 2b), and what the driver of a unit
+ * 8 level's recording does, by its English words.
+ */
+export const TH_LABELS: LabelTexts = { ...labels, ...driver };
 
 export const TH_LEVELS: LevelTexts = {
   ...build,

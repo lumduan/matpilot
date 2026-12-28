@@ -87,6 +87,7 @@ describe('reading an LDraw model', () => {
   it('refuses what is not a model', () => {
     expect(readLdraw('hello', 'notes.ldr')).toEqual({
       ok: false,
+      said: { key: 'model.error.none' },
       message: 'MatPilot found no LEGO® parts in this file. Is it an LDraw model (.ldr or .mpd)?',
     });
     expect(readLdraw('x'.repeat(MAX_MODEL_BYTES + 1), 'big.ldr').ok).toBe(false);
@@ -98,6 +99,7 @@ describe('reading an LDraw model', () => {
     ].join('\n');
     expect(readLdraw(loop, 'loop.mpd')).toEqual({
       ok: false,
+      said: { key: 'model.error.loop' },
       message: 'This model’s submodels place each other in a loop, so it cannot be read.',
     });
     const many = Array.from({ length: 5001 }, () => '1 16 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat').join(

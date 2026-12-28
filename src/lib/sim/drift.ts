@@ -21,6 +21,7 @@
  * turned, as on a real robot. With `DriveBase.use_gyro(True)` the drive base steers by the gyro, so
  * only a and g are left (the engine's header).
  */
+import { phrase, type Phrase } from '../i18n/phrase-key';
 import { normal, seededRandom } from './random';
 
 /** The experiment's typical drift (ADR 0027), for a robot whose drift was never measured. */
@@ -116,17 +117,23 @@ export function wheelsMove(
 }
 
 /** How far, and which way: "12 mm further", "0.4° less". */
-const signed = (value: number, digits: number, unit: string, more: string, less: string) =>
-  `${Math.abs(value).toFixed(digits)}${unit} ${value >= 0 ? more : less}`;
-
-/** The robot a run drove, in words for the page, in the units of the robot's drift. */
-export function describeDrift(model: DriftModel): string[] {
+/** The robot a run drove, as phrases for the page, in the units of the robot's drift. */
+export function describeDrift(model: DriftModel): Phrase[] {
   // Sideways after 1 m straight with a steady creep k (rad/mm) is about k × 1000² / 2.
   const sideways = (model.k * 1000 ** 2) / 2;
+  const size = (value: number, digits: number) => Math.abs(value).toFixed(digits);
   return [
-    `Each metre, it drives ${signed(model.a * 1000, 0, ' mm', 'further', 'less far')} than its wheels say.`,
-    `Each 90° turn, it turns ${signed(model.b * 90, 1, '°', 'more', 'less')} than its wheels say.`,
-    `After 1 metre straight, it ends about ${signed(sideways, 1, ' mm', 'to the left', 'to the right')}.`,
-    `Each full turn, its gyro reads ${signed(model.g * 360, 1, '°', 'more', 'less')} than it really turned.`,
+    phrase(model.a >= 0 ? 'matrun.drift.further' : 'matrun.drift.lessFar', {
+      mm: size(model.a * 1000, 0),
+    }),
+    phrase(model.b >= 0 ? 'matrun.drift.turnsMore' : 'matrun.drift.turnsLess', {
+      deg: size(model.b * 90, 1),
+    }),
+    phrase(sideways >= 0 ? 'matrun.drift.toLeft' : 'matrun.drift.toRight', {
+      mm: size(sideways, 1),
+    }),
+    phrase(model.g >= 0 ? 'matrun.drift.gyroMore' : 'matrun.drift.gyroLess', {
+      deg: size(model.g * 360, 1),
+    }),
   ];
 }

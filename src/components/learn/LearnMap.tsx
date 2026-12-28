@@ -7,6 +7,7 @@ import { StudioBrand } from '@/components/StudioNav';
 import { LanguageNote } from '@/components/LanguageNote';
 import { useLearnProgress } from '@/hooks/useLearn';
 import { useWords } from '@/hooks/useLocale';
+import { useSaid } from '@/hooks/useSaid';
 import type { WordKey } from '@/lib/i18n/words';
 import { LEVELS, OPTIONAL_LEVELS, UNITS } from '@/lib/learn/course';
 import { lessonFor } from '@/lib/learn/lessons/lessons';
@@ -41,6 +42,7 @@ import { useSavedLessons } from '@/hooks/useLessonSource';
 export function LearnMap() {
   const { progress, loaded, saveFile, loadFile, learner } = useLearnProgress();
   const words = useWords();
+  const sayIt = useSaid();
   const levelTexts = useLevelTexts();
   const projectTexts = useProjectTexts();
   const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -94,7 +96,7 @@ export function LearnMap() {
                   : words('learn.levels', { n: passedCount(result.progress) }),
             }),
           }
-        : { ok: false, text: result.message },
+        : { ok: false, text: sayIt(result.said) },
     );
   };
   // Start begins at level 1-1; Carry on goes on from the level last played (ADR 0031, D1). Only
