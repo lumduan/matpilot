@@ -76,6 +76,17 @@ describe.each([
     expect(contrast([255, 255, 255], hex(all.get('--stop-fill')!))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each(['blue', 'purple', 'orange', 'teal', 'pink'])(
+    'has the thinking helper’s %s: words at 4.5:1, border and picture at 3:1',
+    (tint) => {
+      const background = hex(all.get(`--tint-${tint}-bg`)!);
+      expect(contrast(hex(all.get('--text')!), background)).toBeGreaterThanOrEqual(4.5);
+      for (const beside of [background, hex(all.get('--surface')!)]) {
+        expect(contrast(hex(all.get(`--tint-${tint}`)!), beside)).toBeGreaterThanOrEqual(3);
+      }
+    },
+  );
+
   it('has the ruler’s pink words on a button at 4.5:1', () => {
     const button = hex(all.get('--surface')!);
     expect(contrast(hex(all.get('--ruler-text')!), button)).toBeGreaterThanOrEqual(4.5);
