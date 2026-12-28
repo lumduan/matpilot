@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/learn/page.tsx 9fef4bcbe850
+// from: src/app/(site)/docs/learn/page.tsx 5f93c0f9c612
 
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
@@ -89,6 +89,9 @@ export default function LearnDocsTh() {
         <p>
           ถ้าเบราว์เซอร์ไม่ยอมเก็บงานของคุณ จะมีข้อความที่ด้านล่างของหน้าบอกและบอกว่าต้องทำอะไร: บันทึกงานเป็นไฟล์
           หรือเปิด MatPilot ในหน้าต่างปกติแทนหน้าต่างส่วนตัว
+        </p>
+        <p>
+          บนมือถือ ปุ่มสำหรับไฟล์เหล่านี้อยู่ใต้บรรทัดเดียว <strong>เก็บงานของฉันเป็นไฟล์</strong> กดแล้วปุ่มจะกางออก
         </p>
       </section>
 

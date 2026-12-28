@@ -2106,6 +2106,7 @@ export const EN = {
     '{passed} of {total} levels passed. Your progress stays in this browser: save it to a file to keep it safe, or to carry on at another computer.',
   'learn.start': 'Start',
   'learn.carryOn': 'Carry on',
+  'learn.files': 'Keep my work as a file',
   'learn.save': 'Save progress to a file',
   'learn.load': 'Load progress from a file',
   'learn.tooLarge': 'This file is too large to be a Learn progress file.',

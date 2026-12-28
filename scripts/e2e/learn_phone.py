@@ -226,15 +226,50 @@ def learn_map(page):
             words = page.eval(f"{T('learn-continue')}.textContent.trim()")
             gap = page.eval(f"{T('learn-continue')}.getBoundingClientRect().top - document.querySelector('.learn-intro h2').getBoundingClientRect().bottom")
             box = page.rect(T("learn-continue"))
-            order = in_order(page, ["learn-continue", "learners", "learn-count", "learn-save-progress"])
+            order = in_order(page, ["learn-continue", "learners", "learn-files-open"])
             check(f"the Learn map at {width} px: {words} is right under the title, before the rest",
                   words.startswith(button) and 0 <= gap <= 20 and box[3] >= 44 and in_window(page, T("learn-continue")) and order == [], [words, gap, box, order])
             check(f"and nothing there is wider than the phone ({words})", page.eval("document.documentElement.scrollWidth <= innerWidth"))
             shot(page, f"map-{width}-{'carry-on' if stored else 'start'}")
+            files(page, width, words)
     phone(page, 1180, 820)
     page.wait(0.5)
-    order = in_order(page, ["learners", "learn-count", "learn-continue", "learn-save-progress"])
-    check("the Learn map in a wide window: the button is where it was", order == [], order)
+    order = in_order(page, ["learners", "learn-count", "learn-continue", *FILES[1:]])
+    check("the Learn map in a wide window: the button and the files are where they were, with no line to press",
+          order == [] and not page.eval(f"{T('learn-files-open')}.checkVisibility()"), order)
+
+
+FILES = ["learn-count", "learn-save-progress", "learn-load-progress", "backup-save", "backup-restore"]
+
+
+def files(page, width, words):
+    """On a phone the files are under one line: closed first, open at a press, closed at another. And
+    the note about the Thai words is there on the first visit, gone on the next."""
+    note = "!!document.querySelector('[data-testid=language-note]')"
+    seen = f"{json.dumps(FILES)}.filter(id => document.querySelector(`[data-testid=\"${{id}}\"]`)?.checkVisibility())"
+    bar = T("learn-files-open")
+    first = page.eval("document.querySelector('[data-testid=learn-bubble-moves-1]')?.getBoundingClientRect().top + scrollY")
+    closed = page.eval(seen)
+    tall = page.rect(bar)[3]
+    check(f"the files are under one line, a finger tall, closed ({width} px, {words})",
+          closed == [] and tall >= 44 and page.eval(f"{bar}.getAttribute('aria-expanded')") == "false", [closed, tall])
+    page.eval(f"{bar}.click()")
+    page.wait(0.2)
+    order = in_order(page, ["learn-files-open", *FILES])
+    check("a press opens it, every button right under it",
+          order == [] and page.eval(f"{bar}.getAttribute('aria-expanded')") == "true"
+          and page.eval("document.documentElement.scrollWidth <= innerWidth"), order)
+    shot(page, f"map-files-{width}")
+    page.eval(f"{bar}.click()")
+    page.wait(0.2)
+    check("another press closes it", page.eval(seen) == [], page.eval(seen))
+    was = page.eval(note)
+    page.go(BASE + "/learn")
+    page.until(f"!!{T('learn-continue')} && !document.documentElement.hasAttribute('data-words-wait')", 30)
+    page.wait(0.5)
+    again = page.eval("document.querySelector('[data-testid=learn-bubble-moves-1]')?.getBoundingClientRect().top + scrollY")
+    check("what is in Thai is said on the first visit only", was and not page.eval(note), [was, page.eval(note)])
+    print(f"     level 1-1 is {first:.0f} px down on the first visit, {again:.0f} on the next ({width} px)" if first and again else f"     no bubble {first} {again}")
 
 
 def level(page):

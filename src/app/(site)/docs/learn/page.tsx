@@ -109,6 +109,10 @@ export default function LearnDocs() {
           what to do: save your work as a file, or open MatPilot in a normal window instead of a
           private one.
         </p>
+        <p>
+          On a phone the buttons for these files are under one line,{' '}
+          <strong>Keep my work as a file</strong>: press it to open them.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="level-title">
