@@ -130,8 +130,8 @@ export function showHelpSheet(block: Blockly.Block, options: SheetOptions = {}):
     sheet.style.top = `${Math.round(spot.top)}px`;
   }
 
-  // Closing: the button, Escape, a tap anywhere else, a swipe down on the bar, or the window's
-  // width changing (a phone turned round).
+  // Closing: the button, Escape, a tap anywhere else, a swipe down on the bar, the window's width
+  // changing (a phone turned round), or the blocks going (another page: the phone's own Back).
   const onKey = (event: KeyboardEvent) => {
     if (event.key === 'Escape') closeHelpSheet();
   };
@@ -153,12 +153,15 @@ export function showHelpSheet(block: Blockly.Block, options: SheetOptions = {}):
   document.addEventListener('keydown', onKey);
   document.addEventListener('pointerdown', onDown, true);
   window.addEventListener('resize', onResize);
+  const blocks = shapeOf(block)?.closest('.injectionDiv');
+  const stopWatching = blocks ? whenGone(blocks, () => closeHelpSheet()) : null;
   shown = {
     sheet,
     close: () => {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('resize', onResize);
+      stopWatching?.();
       sheet.remove();
       shown = null;
     },
@@ -269,7 +272,7 @@ export function whenSeen(blocks: Element, then: () => void): void {
 
 /**
  * Runs `then` once the blocks are gone: another page was opened, or the blocks were made again. The
- * tip lay over the Learn map for the rest of its time after a child went back to it (2026-12-28).
+ * tip and an open card lay over the Learn map after a child went back to it (2026-12-28).
  * Gives a function that stops watching.
  */
 export function whenGone(blocks: Element, then: () => void): () => void {

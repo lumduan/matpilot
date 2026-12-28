@@ -321,6 +321,19 @@ def thai(page):
     page.until("!!document.querySelector('[data-testid=learn-continue]')", 15)
     page.wait(0.3)
     check("phone: the tip goes when another page is opened", not page.eval(tip))
+    # The phone's own Back with a card open: no tap closes it first.
+    page.eval("document.querySelector('[data-testid=learn-bubble-moves-5]').click()")
+    page.until("!!document.querySelector('.blocklyFlyout g.blocklyDraggable')", 60)
+    page.wait(1.5)
+    show_editor(page)
+    tools = page.eval(f"{SHAPES}('toolbox')")
+    tap(page, tools[0][0] + 14, tools[0][1] + tools[0][3] / 2)
+    card = "!!document.querySelector('[data-testid=block-help-sheet]')"
+    page.until(card, 10)
+    page.eval("history.back()")
+    page.until("!!document.querySelector('[data-testid=learn-continue]')", 15)
+    page.wait(0.3)
+    check("phone: an open card goes with the phone's Back", not page.eval(card))
 
 
 def tablet(page):
