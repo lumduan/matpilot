@@ -202,7 +202,9 @@ export default function LearnDocs() {
           </li>
           <li>
             <strong>Ask your own AI</strong> writes a question about the level for you to copy into
-            an AI app you choose. MatPilot sends nothing itself.
+            an AI app you choose. MatPilot sends nothing itself. After the thinking helper,{' '}
+            <strong>Take this to my own AI</strong> puts what you found together into the question,
+            in your own voice, for you to check and change.
           </li>
           <li>
             <strong>Undo and Redo</strong>, the round arrows at the bottom of your blocks, take back
