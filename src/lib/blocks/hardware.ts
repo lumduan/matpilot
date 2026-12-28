@@ -139,7 +139,8 @@ export function devicesOf(line: string, files: Files): DeviceAt[] {
   const code = line.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, "''");
   const found = new Map<PortName, DeviceAt>();
   for (const [name, devices] of named) {
-    if (!new RegExp(`(?<![\\w.])(?:setup\\.)?${name}\\b`).test(code)) continue;
+    // Not by looking behind (`(?<!…)`): Safari before 16.4 cannot read a script that does.
+    if (!new RegExp(`(?:^|[^\\w.])(?:setup\\.)?${name}\\b`).test(code)) continue;
     for (const device of devices) found.set(device.port, device);
   }
   return [...found.values()].sort((a, b) => a.port.localeCompare(b.port));
