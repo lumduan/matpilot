@@ -47,6 +47,7 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
   'matpilot.ai.mode.v1': 'a setting',
   'matpilot.blocks.fromLearn.v1': 'a copy on its way to the Blocks page',
   'matpilot.blocks.incoming.v1': 'a copy of a mat’s path on its way to the Blocks page',
+  'matpilot.learn.languageNote.v1': 'that a phone has said once what is in Thai',
   'matpilot.blocks.fromVideo.v1': 'a copy on its way to the Blocks page',
   'matpilot.blocks.videoOpened.v1': 'the mark of the last video program opened',
   'matpilot.blocks.python.v1': 'made from the blocks, for the Mats page',

@@ -32,6 +32,10 @@ import { ProjectRow, projectCertificate } from './ProjectRow';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 import { useSavedLessons } from '@/hooks/useLessonSource';
+import { useSeenBefore } from '@/hooks/useSeenBefore';
+
+/** That a phone's map has said which words are in Thai: it says so on a first visit only. */
+const LANGUAGE_NOTE_KEY = 'matpilot.learn.languageNote.v1';
 
 /**
  * The Learn course's map (ADR 0022): its units in order, each level a bubble with its stars, and
@@ -48,6 +52,9 @@ export function LearnMap() {
   const sayIt = useSaid();
   const levelTexts = useLevelTexts();
   const projectTexts = useProjectTexts();
+  // On a phone: whether the line for the work's files is open.
+  const [filesOpen, setFilesOpen] = useState(false);
+  const noteSeen = useSeenBefore(LANGUAGE_NOTE_KEY, oneColumn);
   const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null);
   // The unit's or project's id whose certificate is open.
   const [certificate, setCertificate] = useState<string | null>(null);
@@ -133,53 +140,69 @@ export function LearnMap() {
           <h2>{words('learn.title')}</h2>
           {oneColumn && <div className="learn-go">{startLink}</div>}
           <p>{words('learn.intro')}</p>
-          <LanguageNote />
+          {!(oneColumn && noteSeen) && <LanguageNote />}
           <LearnersPicker />
-          <p className="field-hint" data-testid="learn-count">
-            {words('learn.count', { passed, total: LEVELS.length })}
-          </p>
-          {!oneColumn && startLink}
-          <div className="learn-progress-file">
-            <button
-              type="button"
-              className="button button-small"
-              onClick={saveFile}
-              disabled={!loaded}
-              data-testid="learn-save-progress"
-            >
-              {words('learn.save')}
-            </button>
-            <button
-              type="button"
-              className="button button-small"
-              onClick={() => picker.current?.click()}
-              disabled={!loaded}
-              data-testid="learn-load-progress"
-            >
-              {words('learn.load')}
-            </button>
-            <input
-              ref={picker}
-              type="file"
-              accept=".json,application/json"
-              hidden
-              onChange={(event) => {
-                void openFile(event.target.files?.[0]);
-                event.target.value = '';
-              }}
-              data-testid="learn-progress-input"
-            />
-          </div>
-          {fileNote && (
-            <p
-              className={`notice ${fileNote.ok ? 'notice-ok' : 'notice-error'}`}
-              role="status"
-              data-testid="learn-progress-note"
-            >
-              {fileNote.text}
+          {/* On a phone the files are under one line, which a press opens: four buttons and their
+              words stood between a child and the first level (proposed 2026-12-27). A wide window
+              shows them as before; until the page wakes up a phone keeps the line's room. */}
+          <button
+            type="button"
+            className="learn-files-open"
+            aria-expanded={filesOpen}
+            aria-controls="learn-files"
+            onClick={() => setFilesOpen(!filesOpen)}
+            data-testid="learn-files-open"
+          >
+            <span aria-hidden="true" className="learn-files-mark" />
+            {words('learn.files')}
+          </button>
+          <div id="learn-files" className="learn-files" data-open={filesOpen}>
+            <p className="field-hint" data-testid="learn-count">
+              {words('learn.count', { passed, total: LEVELS.length })}
             </p>
-          )}
-          <BackupPanel />
+            {!oneColumn && startLink}
+            <div className="learn-progress-file">
+              <button
+                type="button"
+                className="button button-small"
+                onClick={saveFile}
+                disabled={!loaded}
+                data-testid="learn-save-progress"
+              >
+                {words('learn.save')}
+              </button>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={() => picker.current?.click()}
+                disabled={!loaded}
+                data-testid="learn-load-progress"
+              >
+                {words('learn.load')}
+              </button>
+              <input
+                ref={picker}
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={(event) => {
+                  void openFile(event.target.files?.[0]);
+                  event.target.value = '';
+                }}
+                data-testid="learn-progress-input"
+              />
+            </div>
+            {fileNote && (
+              <p
+                className={`notice ${fileNote.ok ? 'notice-ok' : 'notice-error'}`}
+                role="status"
+                data-testid="learn-progress-note"
+              >
+                {fileNote.text}
+              </p>
+            )}
+            <BackupPanel />
+          </div>
         </section>
         {UNITS.map((unit) => (
           <section

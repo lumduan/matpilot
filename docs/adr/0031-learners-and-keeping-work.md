@@ -171,6 +171,17 @@ computer with the file lost it.
 - The learner's name on a level's page, so a child sees whose stars they are earning.
 - Progress saved to the team's GitHub folder, as programs are (the review's F2).
 
+## On a phone the files are under one line (proposed 2026-12-27)
+
+On a phone the four buttons and their words stood between a child and the first level, nearly two
+screens down. In one column (`ONE_COLUMN`) they are under **Keep my work as a file**, closed until
+pressed; with them the count of levels passed, whose words are about the file. The note about the
+Thai words is on a phone's first visit only (`useSeenBefore`). A wide window is as it was.
+
+A maintainer's rule is that a control is always seen, never hidden until it works. This line keeps
+to its reason: the buttons are not hidden because they cannot work now, and the line that opens
+them says what they are for.
+
 ## Consequences
 
 - A child with no robot starts moving a robot on the first press, and Carry on follows them.

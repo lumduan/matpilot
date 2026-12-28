@@ -7495,6 +7495,53 @@ dialog.blocklyDialog {
   }
 }
 
+/* The files of a child's work (LearnMap): in a wide window as they are, on a phone under one line. */
+.learn-files {
+  display: contents;
+}
+
+.learn-files-open {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .learn-files-open {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.4rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .learn-files-mark {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid currentcolor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+  }
+
+  [aria-expanded='true'] > .learn-files-mark {
+    transform: rotate(45deg);
+  }
+
+  .learn-files {
+    display: block;
+  }
+
+  .learn-files[data-open='false'] {
+    display: none;
+  }
+}
+
 .learn-unit-row {
   padding: 0.8rem 1rem;
   background: var(--surface);
