@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/learn/page.tsx 9c0cee14e991
+// from: src/app/(site)/docs/learn/page.tsx 06f3f2e532c8
 
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
@@ -173,7 +173,8 @@ export default function LearnDocsTh() {
           </li>
           <li>
             <strong>คัดลอกไปถาม AI ที่คุณใช้</strong> เขียนคำถามเรื่องด่านนี้ให้คุณคัดลอกไปวางในแอป AI ที่คุณเลือก
-            MatPilot ไม่ได้ส่งอะไรออกไปเอง
+            MatPilot ไม่ได้ส่งอะไรออกไปเอง และหลังคุยกับผู้ช่วยคิด ปุ่ม <strong>เอาเรื่องนี้ไปถาม AI ของฉัน</strong>{' '}
+            จะเขียนสิ่งที่คุณเจอลงในคำถามให้ เป็นคำพูดของคุณเอง อ่านดูแล้วแก้ได้ตามใจ
           </li>
           <li>
             <strong>เลิกทำ และ ทำอีกครั้ง</strong> ลูกศรวงกลมที่ด้านล่างของบล็อก ใช้ย้อนสิ่งที่เปลี่ยนในบล็อก
