@@ -102,6 +102,9 @@ can come later, if wanted, without changing the tables.
 >   (a Learn level's own words, `useLevelTexts`, which also starts loading them with the page's
 >   scripts; a Docs page's Thai twin, `DocsMain`; `useHoldWords`, `useHoldWordsUntil`).
 > - A page that has not started after 3 s shows its words anyway, in English, as before.
+>   ➡️ Amended 2026-12-28: one that has started by then gets 3 s more for its Thai. On a slow phone
+>   the Learn map's Thai came a second after its scripts, 0.8 s too late for the limit, and English
+>   showed in between (`pageStarted`).
 > - English visitors see no change: the script sets nothing for them. Without JavaScript nothing
 >   is hidden, because only the script hides.
 > - The pages start sooner too: the Learn map, the Mats and Blocks pages and the Learn levels no
@@ -188,6 +191,12 @@ show the English site.
   when the language button chooses it. `shownLocale` (`store.ts`) stays English until they are in,
   and everything on the page follows it, through `useLocale`. Before, both tables were on every
   page: 72 KB of Thai, a fifth of the home page's scripts, for a reader of English.
+  - A visitor who will see Thai asks for that file at once: the head script (D4) knows the
+    language before anything else, and `scripts/words-preload.mjs` writes the file's name into it
+    after the build, with that of the levels' Thai on the Learn pages. Asked for only when the page's scripts ran, it came a second later on the
+    Blocks page of a slow phone.
+  - A page that loads words of its own as it opens, as the Learn levels', hands them to `showWith`
+    (`store.ts`): the language is shown once both are in, so the page is drawn once for them.
   - So a word is said when it is needed, never while a module loads: a table made then would keep
     the English. `src/app/page-imports.test.ts` keeps the Thai out of every page's own scripts.
   - Words that cannot be loaded (no internet and no copy on this device) leave the page in
@@ -352,7 +361,8 @@ and "ใน สอง ช่อง" had spaces round the number word.
 - Thai text is product content, as candy-closet's is: the code, comments and docs stay English.
 - The page may show English for a moment before Thai on a slow start (D4). ➡️ Superseded
   2026-12-15 (D4 as amended): a Thai visitor sees the page's frame without words until the Thai
-  is drawn; English shows only if the page has not started after 3 s.
+  is drawn; English shows only if the page has not started after 3 s, or its Thai has not come
+  3 s after that.
 - The location rule is an approximation (D3) until the maintainer chooses otherwise.
   ➡️ Kept as the rule on 2026-12-21 (D3, decided as built).
 - Since 2026-12-14 every Thai text that quotes a block needs that quote's English in

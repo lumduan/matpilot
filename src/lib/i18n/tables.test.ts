@@ -2,7 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { asBlocksShown } from './block-quotes';
 import { EN } from './en';
 import { LOCALE_STORAGE_KEY } from './locales';
-import { chooseLocaleHere, resetLocaleStore, shownLocale, subscribeLocale } from './store';
+import {
+  chooseLocaleHere,
+  resetLocaleStore,
+  showWith,
+  shownLocale,
+  subscribeLocale,
+} from './store';
 import { addWords, fetchWords, forgetWords, wordsHere } from './tables';
 import { TH } from './th';
 import { THAI } from './thai';
@@ -69,6 +75,22 @@ describe('a language’s words, loaded when it is first shown', () => {
     for (let i = 0; i < 100; i += 1) expect(shownLocale()).toBe('en');
     await vi.waitFor(() => expect(shownLocale()).toBe('th'));
     expect(heard).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells the page once, when the words it loads for itself are in too', async () => {
+    thaiVisitor();
+    const heard = vi.fn();
+    subscribeLocale(heard);
+    let arrive = () => {};
+    showWith(new Promise<void>((done) => (arrive = done)));
+    showWith(Promise.reject(new Error('no internet')));
+    shownLocale();
+    await vi.waitFor(() => expect(wordsHere('th')).toBe(true));
+    await new Promise((done) => setTimeout(done, 20));
+    expect(heard).not.toHaveBeenCalled();
+    arrive();
+    await vi.waitFor(() => expect(heard).toHaveBeenCalledTimes(1));
+    expect(shownLocale()).toBe('th');
   });
 
   it('shows Thai once chosen and loaded, and English at once', async () => {
