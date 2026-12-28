@@ -1,11 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
 import { NumberField } from '@/components/robots/NumberField';
+import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { StudioBrand } from '@/components/StudioNav';
 import { useGitHub } from '@/hooks/useGitHub';
@@ -19,6 +21,7 @@ import { usePathPlan } from '@/hooks/usePathPlan';
 import { useMats, type MatDraft } from '@/hooks/useMats';
 import { useSendToBlocks } from '@/hooks/useIncomingBlocks';
 import { useStoredState } from '@/hooks/useStoredState';
+import { useTryOnScreen } from '@/hooks/useTryOnScreen';
 import { MAT_FILES } from '@/lib/github/files';
 import { useRobots } from '@/hooks/useRobots';
 import {
@@ -103,6 +106,7 @@ export function MatsApp() {
       : reason instanceof Error
         ? reason.message
         : String(reason);
+  const router = useRouter();
   const mats = useMats();
   const library = useRobots();
   const [draft, setDraft] = useState<MatDraft | null>(null);
@@ -313,9 +317,9 @@ export function MatsApp() {
    * "Try an example" on the empty page: Harbour Town, fetched from this site, with the robot open
    * on the Robots page (or the first one) in its garage.
    */
-  const tryExample = async () => {
+  const tryExample = async (robotId: string | null = library.openId) => {
     setNotice(null);
-    const onIt = usable.find((each) => each.id === library.openId) ?? usable[0] ?? null;
+    const onIt = usable.find((each) => each.id === robotId) ?? usable[0] ?? null;
     try {
       const added = await mats.addExample(onIt);
       setNotice({
@@ -335,6 +339,42 @@ export function MatsApp() {
       });
     }
   };
+  /**
+   * Try on screen, pressed on the Blocks page: the example mat when there is none, the program's
+   * robot on it, then the run in 3D.
+   */
+  const example = useRef<'no' | 'coming' | 'tried'>('no');
+  const fromBlocks = useTryOnScreen((note) => {
+    if (mats.status === 'loading' || mats.busy || example.current === 'coming') return 'wait';
+    if (!mat) {
+      // It could not be fetched: the page has said why.
+      if (mats.status !== 'ready' || example.current === 'tried') return 'done';
+      example.current = 'coming';
+      queueMicrotask(() => {
+        void tryExample(note.robotId ?? library.openId).finally(() => {
+          example.current = 'tried';
+        });
+      });
+      return 'wait';
+    }
+    const wanted =
+      usable.find((each) => each.id === note.robotId) ??
+      robot ??
+      usable.find((each) => each.id === library.openId) ??
+      usable[0];
+    if (wanted && robot?.id !== wanted.id) {
+      queueMicrotask(() => chooseRobot(wanted.id));
+      return 'wait';
+    }
+    if (wanted && !run.blocked && !mats.picture) return 'wait';
+    queueMicrotask(() => {
+      setSideTab('run');
+      if (!wanted || run.blocked) return;
+      setView3d(true);
+      void run.run();
+    });
+    return 'done';
+  });
   const addArea = (rect: Omit<MatArea, 'id' | 'name' | 'kind'>) => {
     if (!mat) return;
     const kind: AreaKind = mat.areas.some((area) => area.kind === 'start') ? 'target' : 'start';
@@ -574,6 +614,19 @@ export function MatsApp() {
         </div>
 
         <aside className="mats-side" aria-label={words('mats.side')}>
+          {fromBlocks && (
+            <p className="notice notice-ok notice-actions" role="status" data-testid="from-blocks">
+              <span>{words('mats.fromBlocks')}</span>
+              <button
+                type="button"
+                className="button button-small button-primary"
+                onClick={() => router.push('/blocks')}
+                data-testid="back-to-blocks"
+              >
+                <Icon name="back" /> {words('mats.backToBlocks')}
+              </button>
+            </p>
+          )}
           {notice && (
             <p
               className={notice.kind === 'ok' ? 'notice notice-ok' : 'notice notice-error'}

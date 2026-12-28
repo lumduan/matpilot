@@ -88,6 +88,7 @@ CHECKS = {
     "sounds_and_history": 87,
     "thai_sentences": 39,
     "together": 53,
+    "try_on_screen": 120,
     "videos": 358,
     "why_it_stopped": 127,
 }

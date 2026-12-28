@@ -58,6 +58,8 @@ export const EN = {
   'blocks.status.ready': 'Ready. Press Run to send the program to the hub.',
   'blocks.status.uploaded': 'Sent, not started: press the hub’s centre button to run it.',
   // Upload only, beside Run (the maintainer's ask of 2026-12-18).
+  'blocks.tryScreen': 'Try on screen',
+  'blocks.tryScreenTitle': 'See this program run in 3D, with no hub',
   'blocks.upload': 'Upload',
   'blocks.uploadTitle':
     'Send the program to the hub without running it. It waits in the hub’s selected slot: press the hub’s centre button to run it.',
@@ -1690,6 +1692,8 @@ export const EN = {
     'Add the mat’s PDF (the printing file a competition gives out) and MatPilot reads its real size from the file. A photo or a picture works too: you type its size. Then place a robot from the Robots page on it, measure distances, and mark the start area and the targets.',
   'mats.exampleHint':
     'No mat file? {button} adds Harbour Town, MatPilot’s own mat: a little town with roads, a black line and four coloured houses, as big as a competition table.',
+  'mats.fromBlocks': 'This is the program from the Blocks page.',
+  'mats.backToBlocks': 'Back to the blocks',
   'mats.exampleAdded':
     'Added MatPilot’s example mat, Harbour Town, {width} × {height} mm: the size of a competition table. Its garage to start in, four houses to deliver to, a pond to keep out of and its black line are marked already. {robot}',
   'mats.exampleRobot': '{name} stands in the garage.',

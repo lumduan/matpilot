@@ -1081,6 +1081,30 @@ Item U8 of the review of 2026-12-14 found this on Learn's levels, which got Stop
 It is the simulation only: nothing on the hub changes. **Tests:** `src/hooks/useMatRun.test.ts`,
 `src/components/mats/MatRunPanel.test.ts`, and `scripts/e2e/mats_stop.py` in a browser.
 
+## Amendment (proposed 2026-12-29): Try on screen, from the Blocks page
+
+A child with no hub beside them can still see their blocks run: the Mats page has run the Blocks
+page's program since step 7c. Writing the how-to clip of the Blocks page showed what that asks of
+them: open Mats, put out the example mat, choose the Run tab, scroll down, press Run. It was the
+part of the clip that took longest to explain.
+
+- **Try on screen** (`ลองในจอ`) is beside Run on the Blocks page. It needs no hub, so it is on while
+  Run waits for one; a program with problems can be tried nowhere.
+- **One press does the five steps.** The page leaves a note (`src/lib/sim/try-on-screen.ts`: the
+  program's robot, in this tab's session storage) and opens Mats, which takes the note once
+  (`useTryOnScreen`), puts out the example mat if no mat is there, stands the program's robot on
+  it, and runs the program in 3D. An open mat stays, and so does its robot when the program has
+  none. The Mats page opened any other way runs nothing by itself.
+- **A program with no robot** is asked about as before Run on the hub (the amendment of
+  2026-12-18, decision 3). When the Robots page has no robot at all, MatPilot's example, the claw
+  robot, is added there first, and the question names it: the child says yes before the program
+  takes its ports.
+- **Back to the blocks** is at the top of the Mats page's panel after it, since trying is done
+  again and again.
+- Nothing is written to the hub, and the program is the hand-over the page always read.
+
+`src/lib/sim/try-on-screen.test.ts`, and `scripts/e2e/try_on_screen.py` in a browser.
+
 ## Consequences (as accepted)
 
 - Two new libraries, each loaded only on the page that needs it: pdf.js on Mats, MicroPython on a
