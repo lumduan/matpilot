@@ -92,6 +92,15 @@ export function useLevelEditor(
     editor.current?.setGenerate(generate ?? {});
   }, [generate]);
 
+  // The editor's code on its way as the page opens, not only once the level's robot has come: the
+  // two then arrive together. A guide level has no place for blocks, and asks for nothing.
+  useEffect(() => {
+    if (!host.current) return;
+    import('@/lib/blocks/editor').catch(() => {
+      // Asked for again below, which says so when it does not come.
+    });
+  }, [host]);
+
   useEffect(() => {
     const element = host.current;
     if (!element || !robot) return;

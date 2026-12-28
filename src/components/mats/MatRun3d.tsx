@@ -30,6 +30,7 @@ export function MatRun3d({
   visited,
   overlay,
   stepping = false,
+  waiting = false,
 }: {
   result: SimResult;
   mat: Mat;
@@ -52,6 +53,8 @@ export function MatRun3d({
   overlay?: ReactNode;
   /** Going through the run step by step: the program is still at work at every step. */
   stepping?: boolean;
+  /** Not drawn yet: something that matters more comes first (a Learn level's blocks). */
+  waiting?: boolean;
 }) {
   const words = useWords();
   // The parts' sizes are loaded only here, and only for a robot made from a LEGO model that did not
@@ -66,7 +69,7 @@ export function MatRun3d({
         ? null
         : undefined;
   const { canvasRef, state } = useRunView3d(
-    true,
+    !waiting,
     result,
     mat,
     robot,
