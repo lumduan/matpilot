@@ -907,6 +907,17 @@ the nearest job first is not always the quickest.
 **Not tested on a real robot** (`docs/compatibility.md`, checks 88 and 89). The video's link stays
 "The video is coming" until the episode is public (ADR 0034).
 
+### A project's link has a card of its own (2026-12-29)
+
+A video's description and a post carry a project's address (D2). Until 2026-12-29 every page of the
+site gave the home page's address as its `og:url`, and
+[Facebook treats all links with one `og:url` as one thing](https://developers.facebook.com/docs/sharing/webmasters/getting-started/versioned-link/),
+with one title and one picture: a post with a project's link would have shown the home page's card.
+Now each page names itself (`src/app/share.ts`). A project's card has its title and a sentence in
+English and in Thai, as a page is one file for every language, and a picture of its own from one of
+its levels in 3D (`public/share/`, `scripts/docs-pictures/readme_pictures.py --only share`); its
+levels' cards have the same picture. `scripts/verify-export.mjs` check 12 holds every page to it.
+
 ## A trial without a video: "AI wrote this. Is it right?" (proposed 2026-12-24)
 
 - Status: **Proposed**, built as a trial. The maintainer tried it on 2026-12-24 and had it put on the

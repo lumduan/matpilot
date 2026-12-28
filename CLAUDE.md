@@ -459,7 +459,10 @@ entry in [NOTICE](NOTICE).
     README's counts, the map's Start and Carry on, the units' certificates); a project has its own
     Start, "x of 5" and certificate. A project is listed only with its levels; a project's address
     and its levels' ids never change once a video's description carries them, and no level is
-    called `make`, `play` or `projects` (`projects.test.ts`).
+    called `make`, `play` or `projects` (`projects.test.ts`). A new project
+    also needs its link picture (`public/share/`, `readme_pictures.py --only share`), which Facebook
+    or LINE shows for a link to it or to one of its levels (`src/app/share.ts`: every page names its
+    own address, `verify-export.mjs` check 12).
   - `src/lib/sim/`: running a program on a mat ([ADR 0016](docs/adr/0016-robots-and-mats.md), 7c
     and 7d): the engine on a virtual clock (`engine.ts`, citing the firmware), the sensors on the
     mat (`sensors.ts`: the colour sensor's firmware steps, each cited, from the picture at
