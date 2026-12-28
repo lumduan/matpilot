@@ -305,8 +305,10 @@ export default function LearnDocs() {
             it starts: where the robot is, the claw, what each sensor last read, and your variables,
             with what changed in bold. When two places run at the same time, each place&apos;s block
             glows, and the timeline under the robot marks each block that started on its
-            place&apos;s bar. Tap a block to go to the next time it runs; a block that ran more than
-            once shows how many times. <strong>Done</strong> goes back to your blocks.
+            place&apos;s bar. In a level with two robots, Next goes through both robots&apos; blocks
+            in the order they ran, and says what the other robot is doing. Tap a block to go to the
+            next time it runs; a block that ran more than once shows how many times.{' '}
+            <strong>Done</strong> goes back to your blocks.
           </li>
           <li>
             <strong>
