@@ -662,7 +662,8 @@ export function secretsOf(child: WorkspaceState, passing: readonly WorkspaceStat
     programBlocks(state).flatMap((block) => numbersIn(block).map(({ value }) => value));
   const numbersBefore = new Set(numbersOf(child));
   for (const state of passing) {
-    for (const block of namedBlocks(state)) {
+    // A block that was put in has no id yet, and is named by it.
+    for (const block of namedBlocks(withIds(state))) {
       if (!wordsBefore.has(block.words)) words.add(block.words);
     }
     for (const value of numbersOf(state)) if (!numbersBefore.has(value)) numbers.add(value);
@@ -686,7 +687,8 @@ export function leaksIn(
   if (parts.length > 0) leaks.push(`it has a part of another kind: ${parts.join(', ')}`);
   const at = blocks.findIndex((block) => block.id === line.block);
   if (line.block !== undefined && at < 0) leaks.push('it names a block that is not there');
-  // Without the block's own words and its number, a sentence has no digit left.
+  // Without the block's own words, which the child has on the screen, and its number, a sentence
+  // has no digit left and no word of a changed block.
   let rest = text;
   if (at >= 0) rest = rest.replaceAll(blocks[at]!.words, '').replace(String(at + 1), '');
   if (/\d/.test(rest)) leaks.push('it has a number that is not the block’s');
@@ -697,7 +699,7 @@ export function leaksIn(
     }
   }
   for (const words of secret.words) {
-    if (text.includes(words)) leaks.push(`it holds the changed block: ${words}`);
+    if (rest.includes(words)) leaks.push(`it holds the changed block: ${words}`);
   }
   return leaks;
 }

@@ -196,9 +196,9 @@ export default function LearnDocs() {
           </li>
           <li>
             <strong>Help me think</strong>, on many of the levels, opens the thinking helper after a
-            run that did not pass. It asks you questions and points at a block or at a moment of your
-            own run, and never tells you the answer. It is a small program on this device and sends
-            nothing anywhere.
+            run that did not pass. It asks you questions and points at a block or at a moment of
+            your own run, and never tells you the answer. It is a small program on this device and
+            sends nothing anywhere.
           </li>
           <li>
             <strong>Ask your own AI</strong> writes a question about the level for you to copy into
