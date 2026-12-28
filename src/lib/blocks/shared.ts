@@ -26,6 +26,7 @@ import { Order, pythonGenerator } from 'blockly/python';
 import { defineJsonBlocks } from './define';
 import type { BlockJson } from './definitions';
 import { ICONS } from './fields/images';
+import { pythonOfFunction } from './function-names';
 import type { FunctionInfo } from './functions';
 import { sharedVariableName } from './generator-context';
 import { blockText } from './language';
@@ -456,7 +457,7 @@ export function sharedProblems(
   }
   const names = new Set(pythonNames.values());
   for (const info of functions.values()) {
-    if (!info.enabled || !names.has(info.name)) continue;
+    if (!info.enabled || !names.has(pythonOfFunction(info.id)?.name ?? '')) continue;
     problems.push({
       tabId: info.tab.id,
       blockId: info.id,

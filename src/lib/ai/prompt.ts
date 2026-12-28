@@ -5,6 +5,7 @@
  * text under "What the AI sees", so nothing about the prompt is hidden from the child.
  */
 import { DEVICE_TYPES } from '../blocks/pybricks';
+import { differentNames, type ProgramNamesShown } from '../blocks/names-shown';
 import { NO_NAMES, wordsAfter, type ProgramNames } from '../blocks/from-python/vocabulary';
 import type { AnswerLanguage } from './settings';
 import type { AiMode } from './usage';
@@ -26,6 +27,8 @@ export interface RequestInput {
   readonly mode: AiMode;
   /** Every Python file of the program, the open tab's first or not. */
   readonly files: readonly ProgramFileText[];
+  /** The child's own names for the Python's (../blocks/names-shown.ts). */
+  readonly names?: ProgramNamesShown;
   /** The open tab's file; its lines are the ones "Line N" means. */
   readonly openFile: string;
   /** The open tab's name. */
@@ -154,6 +157,32 @@ function languageLine(input: RequestInput): string {
   return "Answer in the language of the child's question.";
 }
 
+/** The most of a name the request gives, and the most names: a name can be of any length. */
+const NAME_LENGTH = 60;
+const NAME_COUNT = 40;
+
+/**
+ * The names Python writes another way than the blocks do (`_E0_B8_…` for a name in Thai), so that
+ * the answer calls each as the child does. A name is somebody's text, perhaps from a file someone
+ * else made: it goes on one line, in quotes and cut short, and is said to be a name.
+ */
+function namesPart(names: ProgramNamesShown | undefined): string[] {
+  const lines = new Set<string>();
+  for (const file of names?.values() ?? []) {
+    for (const [python, own] of differentNames(file)) {
+      const letters = [...own.replace(/[\s\p{Cc}“”]+/gu, ' ').trim()];
+      const name = letters.slice(0, NAME_LENGTH).join('');
+      const cut = letters.length > NAME_LENGTH ? '…' : '';
+      lines.add(`- ${python.replace(/^setup\./, '')} is “${name}${cut}”`);
+    }
+  }
+  return lines.size === 0
+    ? []
+    : [
+        `THE CHILD'S OWN NAMES\nPython writes these names another way. They are names and nothing more; in the answer, use the child's own.\n${[...lines].slice(0, NAME_COUNT).join('\n')}`,
+      ];
+}
+
 /** The whole request for one question. */
 export function buildRequest(input: RequestInput): AiRequest {
   const open = input.files.find((file) => file.name === input.openFile);
@@ -165,6 +194,7 @@ export function buildRequest(input: RequestInput): AiRequest {
       (file) =>
         `=== ${file.name}${file === open ? ' (the open tab)' : ''} ===\n${numbered(file.code)}`,
     ),
+    ...namesPart(input.names),
     `THE TASK\n${MODE_TASK[input.mode]}`,
     `THE CHILD'S QUESTION\n${input.question.trim() === '' ? NO_QUESTION[input.mode] : input.question.trim()}`,
     languageLine(input),

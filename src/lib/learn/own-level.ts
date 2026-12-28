@@ -163,9 +163,6 @@ export const OWN_UNIT = 'own';
 /** Stars for an unproved level: any pass earns three (no best is known). */
 export const UNPROVED_BEST = 1000;
 
-/** A variable's name: a small letter, then small letters, digits or _. */
-export const VARIABLE_NAME = /^[a-z][a-z0-9_]{0,15}$/;
-
 export const SCENE_COLOURS: readonly SceneColour[] = [
   'green',
   'red',

@@ -45,6 +45,8 @@ export interface DebugSnapshot {
   readonly moved: boolean;
   /** Every value reported so far, by name, in the order they first came. */
   readonly values: ReadonlyMap<string, DebugValue>;
+  /** The step each value was last reported at: its block's file says whose name it is. */
+  readonly reportedAt: ReadonlyMap<string, number>;
   /** The names whose value changed at the last step line (not those seen there first). */
   readonly changed: ReadonlySet<string>;
   /** How many times each step was reached. */
@@ -60,6 +62,7 @@ export const DEBUG_OFF: DebugSnapshot = Object.freeze({
   step: null,
   moved: false,
   values: new Map(),
+  reportedAt: new Map(),
   changed: new Set(),
   counts: new Map(),
   heard: false,
@@ -124,7 +127,11 @@ export class DebugSession {
     // the program runs on, as it does when nobody answers it.
     if (line.n < 0 || line.n >= now.steps) return;
     const values = new Map(now.values);
-    for (const [name, value] of line.values) values.set(name, value);
+    const reportedAt = new Map(now.reportedAt);
+    for (const [name, value] of line.values) {
+      values.set(name, value);
+      reportedAt.set(name, line.n);
+    }
     const counts = new Map(now.counts);
     counts.set(line.n, (counts.get(line.n) ?? 0) + 1);
     const paused = line.state !== 'running';
@@ -134,6 +141,7 @@ export class DebugSession {
       step: line.n,
       moved: line.state === 'paused-moving',
       values,
+      reportedAt,
       // A value seen for the first time is new, not changed.
       changed: new Set(line.values.map(([name]) => name).filter((name) => now.values.has(name))),
       counts,

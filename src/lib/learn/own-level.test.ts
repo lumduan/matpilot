@@ -529,14 +529,16 @@ describe('blocks of your own, recordings and guides (ADR 0023 D14-D16)', () => {
     expect(isProved({ ...proved, functions: ['go_back'] })).toBe(false);
   });
 
-  it('need names Python can use, and a recording for the controller blocks', () => {
+  it('need names of their own, and a recording for the controller blocks', () => {
     const level: OwnLevel = { ...reach(), blocks: ['move', 'functions'], functions: [] };
     expect(levelProblems(level)).toEqual([
       'Name a block of your own in the Blocks tab, for the “blocks of your own”.',
     ]);
-    expect(levelProblems({ ...level, functions: ['line_up'] })).toEqual([
-      'Block of your own 1: “line_up” is a name Python or the robot’s program already uses.',
-    ]);
+    // Python's own words, and names in any language, are names like any other (ADR 0046).
+    expect(levelProblems({ ...level, functions: ['line_up', 'เลี้ยวกลับ'] })).toEqual([]);
+    expect(levelProblems({ ...level, functions: ['go', 'Go'] })).toContain(
+      'Block of your own 2: “Go” is the name of another of the level’s blocks or variables.',
+    );
     const driven: OwnLevel = { ...reach(), blocks: ['forever', 'controller-drive'] };
     expect(levelProblems(driven)).toEqual([
       'A level with the controller blocks needs a recording: in ▶ Try it, press “Record my own drive” with a controller plugged in, then “Use this recording for the level”.',

@@ -78,6 +78,10 @@ After trying checks 11 to 13, the maintainer asked for two more:
    block finds its function by the define block's id, so renaming a function, or moving it to
    another tab, keeps every call working. Functions return no value yet.
 
+   ➡️ Names in any language are proposed in [ADR 0046](0046-names-in-any-language.md) (2026-12-28): a
+   function's and an input's name is then the child's own text, and Python's name is worked out from
+   it. Tab names stay as they are here.
+
 3. **Which functions a tab may use:** its own, and those of the other tabs except main; main may
    use them all. Main is the program, not a module, so a tab cannot import it; a call from another
    tab to a function in main is a problem. The define block's right-click menu has **Move to the

@@ -57,7 +57,9 @@ import {
   registerFunctionGenerators,
   type FunctionInfo,
 } from './functions';
+import { functionNames, pythonOfFunction, setFunctionNames } from './function-names';
 import { PythonNames } from './python-names';
+import { shownName, type NamesShown, type ProgramNamesShown } from './names-shown';
 import { DEVICES, PORTS, isDeviceType, type DeviceType, type PortName } from './pybricks';
 import type { HardwareUse } from './hardware';
 import type { RobotProfile } from '../robots/profile';
@@ -165,6 +167,11 @@ export interface GeneratedProgram {
    */
   readonly devices: ProgramDevices;
   /**
+   * The child's own name for each Python name, file by file (./names-shown.ts): what a page shows
+   * for a value the run reports. The Python is not changed by it.
+   */
+  readonly names: ProgramNamesShown;
+  /**
    * The marked copy, only with `options.steps` (ADR 0028, step 18a). Absent too if the marked
    * copy less its markers were not the plain Python (never expected: the tests hold every block
    * to it), so nothing else is ever run in its place.
@@ -203,6 +210,8 @@ export interface StepBlock {
    */
   readonly file: string;
   readonly line: number;
+  /** What the child calls the values its marker notes (./names-shown.ts). */
+  readonly names: NamesShown;
 }
 
 /** Where a drive base setting comes from: MatPilot's default, the program's robot, or a block. */
@@ -219,6 +228,8 @@ export interface ProgramDrive {
 /** A sensor the program makes, by its Python name (`eye`, `colour_sensor_c`). */
 export interface ProgramSensor {
   readonly name: string;
+  /** The child's own name for it, given in “set up”; none for a sensor known by its port alone. */
+  readonly own?: string;
   readonly kind: 'ColorSensor' | 'UltrasonicSensor' | 'ForceSensor';
   readonly port: PortName;
 }
@@ -946,6 +957,8 @@ interface TabCode {
   readonly variables: readonly string[];
   /** The tab's variables, its lists among them. */
   readonly variableNames: readonly string[];
+  /** The child's own names for them, and for the blocks of your own (./names-shown.ts). */
+  readonly names: NamesShown;
   /** The lists among them (./lists.ts). */
   readonly listNames: readonly string[];
   /** `import ...` lines Blockly's own blocks asked for. */
@@ -978,6 +991,9 @@ function generateTab(
   const listNames = namesOf(used.filter(isList));
   const numberNames = namesOf(used.filter((variable) => variable.getType() === ''));
   const variableNames = [...numberNames, ...listNames];
+  const variablesShown = used
+    .filter((variable) => isList(variable) || variable.getType() === '')
+    .map((variable) => [g.getVariableName(variable.getId()), variable.getName()] as const);
   const imports = new Set<string>();
   beginFunctionGeneration({
     functions,
@@ -994,12 +1010,25 @@ function generateTab(
       (g as unknown as { definitions_: Record<string, string> }).definitions_,
     ).filter((line) => line.startsWith('import '));
     imports.delete(tab.name);
+    // The blocks of your own it has, and those of the tabs it uses, as it calls them.
+    const functionsShown = [...functions.values()]
+      .filter((info) => info.enabled && (info.tab.id === tab.id || imports.has(info.tab.name)))
+      .flatMap((info) => {
+        const python = pythonOfFunction(info.id)!;
+        const called = `${info.tab.id === tab.id ? '' : `${info.tab.name}.`}${python.name}`;
+        const inputs = info.inputs
+          .map((input) => [python.inputs.get(input.id)!, input.name] as const)
+          .filter(([name, own]) => name !== own)
+          .map(([name, own]) => [`${name} in ${called}`, own] as const);
+        return [[called, info.name] as const, ...inputs];
+      });
     return {
       tab,
       functions: code,
-      functionNames: definitions.map((block) => block.getFieldValue('NAME') as string),
+      functionNames: definitions.map((block) => pythonOfFunction(block.id)!.name),
       variables: variableNames.map((name) => `${name} = ${listNames.includes(name) ? '[]' : '0'}`),
       variableNames,
+      names: new Map([...functionsShown, ...variablesShown]),
       listNames,
       blocklyImports,
       tabImports: imports,
@@ -1013,6 +1042,8 @@ function generateTab(
 function nameClashes(code: TabCode, modules: readonly string[]): DraftProblem[] {
   const problems: DraftProblem[] = [];
   for (const name of code.variableNames) {
+    // The variable by the name its blocks show; the function or tab is the Python name itself.
+    const said = { name: shownName(name, code.names), other: name };
     const isListName = code.listNames.includes(name);
     if (code.functionNames.includes(name)) {
       problems.push({
@@ -1020,12 +1051,12 @@ function nameClashes(code: TabCode, modules: readonly string[]): DraftProblem[] 
         blockId: null,
         message: isListName
           ? blockText(
-              'The list “{name}” has the same name as the function “{name}”. Rename one of them.',
-              { name },
+              'The list “{name}” has the same name as the function “{other}”. Rename one of them.',
+              said,
             )
           : blockText(
-              'The variable “{name}” has the same name as the function “{name}”. Rename one of them.',
-              { name },
+              'The variable “{name}” has the same name as the function “{other}”. Rename one of them.',
+              said,
             ),
       });
     }
@@ -1035,12 +1066,12 @@ function nameClashes(code: TabCode, modules: readonly string[]): DraftProblem[] 
         blockId: null,
         message: isListName
           ? blockText(
-              'The list “{name}” has the same name as the tab “{name}”. Rename one of them.',
-              { name },
+              'The list “{name}” has the same name as the tab “{other}”. Rename one of them.',
+              said,
             )
           : blockText(
-              'The variable “{name}” has the same name as the tab “{name}”. Rename one of them.',
-              { name },
+              'The variable “{name}” has the same name as the tab “{other}”. Rename one of them.',
+              said,
             ),
       });
     }
@@ -1200,6 +1231,7 @@ export function failedProgram(
     controls: [],
     drive: { left, right, portsFrom, wheelsFrom },
     devices: { file: 'main.py', hub: false, motors: [], sensors: [] },
+    names: new Map(),
   };
 }
 
@@ -1247,6 +1279,7 @@ function steppedCopy(
     name: file.name,
     code: file.code,
     variables: made.variables.get(file.name) ?? [],
+    names: plain.names.get(file.name) ?? new Map<string, string>(),
   }));
   const finished = finishStepMarks(files, marks);
   const same =
@@ -1315,6 +1348,7 @@ function generateOnce(
   const others = tabs.slice(1);
   try {
     const functions = collectFunctions(tabs);
+    setFunctionNames(functionNames(tabs));
     // Tabs with functions become modules; with none, the program stays one file.
     const moduleTabs = others.filter((tab) => enabledDefinitions(tab).length > 0);
     const multi = moduleTabs.length > 0;
@@ -1474,7 +1508,7 @@ function generateOnce(
       const block = blockOf(device.blockId);
       const makers = [block?.getSurroundParent(), block];
       if (device.type !== 'Motor') {
-        sensors.push({ name: python, kind: device.type, port: device.port });
+        sensors.push({ name: python, own: device.name, kind: device.type, port: device.port });
       }
       need('pybricks.parameters', 'Port');
       need('pybricks.pupdevices', pythonClass);
@@ -1596,7 +1630,7 @@ function generateOnce(
 
     // A function may not share a name with a set-up device either.
     for (const info of functions.values()) {
-      if (info.enabled && [...deviceNames.values()].includes(info.name)) {
+      if (info.enabled && [...deviceNames.values()].includes(pythonOfFunction(info.id)!.name)) {
         problems.push({
           tabId: info.tab.id,
           blockId: info.id,
@@ -1708,6 +1742,15 @@ function generateOnce(
     // The program's own variables each file's code sees, as it writes them (for the markers).
     const variables = new Map<string, string[]>();
     const sharedNames = [...needs.sharedNames.values()];
+    // What the child calls each of them (./names-shown.ts).
+    const names = new Map<string, NamesShown>();
+    const sharedShown = (prefix = '') =>
+      shared.map(
+        (variable) => [`${prefix}${needs.sharedNames.get(variable.id)!}`, variable.name] as const,
+      );
+    const devicesShown = unique.map(
+      (device) => [deviceNames.get(device.variableId)!, device.name] as const,
+    );
     const moduleNames = moduleTabs.map((tab) => tab.name);
     // The places of "at the same time" have a blank line between them; inside a block that line
     // gets the block's indent, which a program that runs with run_task drops.
@@ -1725,6 +1768,7 @@ function generateOnce(
       ]);
       files.push({ name: 'main.py', module: '__main__', tabId: main.id, code: tidy(code) });
       variables.set('main.py', [...mainTab.variableNames, ...sharedNames]);
+      names.set('main.py', new Map([...devicesShown, ...sharedShown(), ...mainTab.names]));
       problems.push(...nameClashes(mainTab, []));
     } else {
       // setup.py: what every tab uses.
@@ -1776,8 +1820,10 @@ function generateOnce(
         code: tidy(tabFile(mainTab, true)),
       });
       // Shared variables live in setup.py, and every file uses them as `setup.score`.
-      const shared = sharedNames.map((each) => `${SETUP_MODULE}.${each}`);
-      variables.set('main.py', [...mainTab.variableNames, ...shared]);
+      const inSetup = sharedNames.map((each) => `${SETUP_MODULE}.${each}`);
+      const inSetupShown = sharedShown(`${SETUP_MODULE}.`);
+      variables.set('main.py', [...mainTab.variableNames, ...inSetup]);
+      names.set('main.py', new Map([...inSetupShown, ...mainTab.names]));
       problems.push(...nameClashes(mainTab, moduleNames));
       for (const code of otherTabs) {
         files.push({
@@ -1786,11 +1832,13 @@ function generateOnce(
           tabId: code.tab.id,
           code: tidy(tabFile(code, false)),
         });
-        variables.set(`${code.tab.name}.py`, [...code.variableNames, ...shared]);
+        variables.set(`${code.tab.name}.py`, [...code.variableNames, ...inSetup]);
+        names.set(`${code.tab.name}.py`, new Map([...inSetupShown, ...code.names]));
         problems.push(...nameClashes(code, moduleNames));
       }
       // A program with no ports, devices, helpers or shared variables needs no setup.py.
       if (setupBody.trim() !== '') files.push({ ...setupFile, code: tidy(setupFile.code) });
+      names.set(setupFile.name, new Map([...devicesShown, ...sharedShown()]));
     }
 
     const controls = usesController
@@ -1830,6 +1878,7 @@ function generateOnce(
         motors: [...motors],
         sensors,
       },
+      names,
     };
     return {
       program: generated,
@@ -1838,6 +1887,7 @@ function generateOnce(
       movesWanted: needs.movesWanted,
     };
   } finally {
+    setFunctionNames(null);
     endNeeds();
   }
 }

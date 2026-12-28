@@ -15,6 +15,7 @@
  *
  * Pure and framework-agnostic: the page draws it (src/components/learn/StepBar.tsx); the steps themselves are noted by the simulation (./runner.ts, ADR 0028 18b).
  */
+import { shownName, type NamesShown } from '../blocks/names-shown';
 import type { Frame, Pose } from './engine';
 import type { SimEvent, TaskGroup } from './runner';
 
@@ -33,6 +34,8 @@ export interface StepBlockRef {
   readonly blockId: string;
   readonly file: string;
   readonly line: number;
+  /** What the child calls the values the marker notes (../blocks/names-shown.ts). */
+  readonly names?: NamesShown;
 }
 
 /** A sensor's reading when it changed (`SensorReading` in ./runner.ts). */
@@ -57,7 +60,7 @@ export interface Step {
   readonly timeMs: number;
   /** The part it ran in: `main`, `part_1`, `when_1`, or null without run_task. */
   readonly part: string | null;
-  /** The variables that changed since the step before, as the block starts. */
+  /** The variables that changed since the step before, as the block starts, by the child's names. */
   readonly variables: Readonly<Record<string, StepValue>>;
 }
 
@@ -76,7 +79,12 @@ export function stepsOf(marks: readonly StepMark[], blocks: readonly StepBlockRe
       line: block.line,
       timeMs: mark.timeMs,
       part: mark.part,
-      variables: mark.variables ?? {},
+      variables: Object.fromEntries(
+        Object.entries(mark.variables ?? {}).map(([name, value]) => [
+          shownName(name, block.names),
+          value,
+        ]),
+      ),
     });
   }
   return steps;

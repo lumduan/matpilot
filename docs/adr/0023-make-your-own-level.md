@@ -300,6 +300,8 @@ The maintainer's answer to the second report's question: made levels may have "�
   - What is in a "define" block is part of the starting program: the maker fills it, or leaves it
     for the players to fill, in ▶ Try it, and keeps it with **Use these blocks as the starting
     program**, as any starting program.
+  - ➡️ [ADR 0046](0046-names-in-any-language.md) (proposed 2026-12-28) lets these names, and the
+    level's variables, be in any language; a level file that has one is version 10.
   - A program's blocks inside "define" count for its stars, as in the course.
   - ➡️ Since 2026-12-04 (second night), the course's unit 11, Blocks with inputs, has blocks of
     your own with inputs, which a made level cannot have: its levels offer no "Make your own
@@ -417,7 +419,7 @@ takes the next free version when it is built.
     src/lib/learn/own-edit.ts    the maker's mat: choosing, dragging, adding and removing pieces
     src/lib/learn/own-remix.ts   a course level copied into a made level (D10)
     src/lib/learn/own-proof.ts   a loaded level's proof run again in the simulation (D11)
-    src/lib/learn/own-names.ts   names for blocks of your own: the words Python keeps (D15)
+    src/lib/learn/own-names.ts   names for blocks of your own and variables (D15, ADR 0046)
     src/lib/learn/own-guide.ts   a guide's steps, and the pages they may link to (D16)
     src/lib/learn/own-store.ts   the levels kept in this browser (pure helpers)
     src/hooks/useOwnLevels.ts    the store on the page, and files in and out

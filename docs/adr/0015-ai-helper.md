@@ -207,6 +207,10 @@ What was built, and what was decided while building it. The write mode is not bu
   sees them. No child-safety system prompt from Anthropic was available to this project, so the
   fixed instructions carry MatPilot's own rules (robots and programming only, no personal
   information, words for children, hints rather than fixes, never pretend to be a person).
+  Since 2026-12-29 the program is followed by the child's own names for those Python writes another
+  way (`_E0_B8_…` for a name in Thai, `my_speed` for “my speed”), so that the answer calls each as
+  the child does: only the names that differ, on one line each, cut at 60 letters, and said to be
+  names (`src/lib/blocks/names-shown.ts`, `namesPart` in `src/lib/ai/prompt.ts`).
 - **Answers:** marked "Answer from an AI" with the provider and the model, and the tokens used
   (with the cached part). "Line N:" at the start of a point becomes a button that marks that line
   in the Python. Answers are text; nothing in them runs or changes blocks.

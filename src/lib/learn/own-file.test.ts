@@ -29,6 +29,8 @@ import {
   newPrediction,
   renameVersion,
   versionView,
+  definedNames,
+  definesOf,
   fingerprint,
   goalOfKind,
   levelProblems,
@@ -479,7 +481,7 @@ describe('a level file with a recording, blocks of your own or a guide (ADR 0023
     );
   });
 
-  it('refuses a step that links to another site, and a name Python cannot have', () => {
+  it('refuses a step that links to another site, and what is no name', () => {
     const guide: OwnLevel = { ...full(), kind: 'guide', steps: [{ text: 'Go.', link: null }] };
     expect(
       refused(
@@ -491,13 +493,13 @@ describe('a level file with a recording, blocks of your own or a guide (ADR 0023
     expect(
       refused(
         fileOf(full(), (level) => {
-          level.functions = ['go round'];
+          level.functions = ['go\nround'];
         }),
       ),
     ).toBe('This level cannot be opened: A block of your own’s name is not one MatPilot can use.');
   });
 
-  it('keeps a block of your own’s name only if Python can have it', () => {
+  it('keeps a block of your own’s name only if it is a name, and the level’s', () => {
     const own: OwnLevel = { ...full(), blocks: ['move', 'functions'], functions: ['zig'] };
     const injected = (level: Record<string, unknown>) => {
       level.program = {
@@ -514,7 +516,7 @@ describe('a level file with a recording, blocks of your own or a guide (ADR 0023
             },
             {
               type: 'mp_func_define',
-              fields: { NAME: 'x; import os' },
+              fields: { NAME: 'x\nimport os' },
               extraState: { inputs: [{ id: 'a', name: 'b' }] },
             },
           ],
@@ -522,7 +524,7 @@ describe('a level file with a recording, blocks of your own or a guide (ADR 0023
       };
       level.solution = null;
     };
-    // The define's name is not one Python can have, so not one of the level's: refused.
+    // The define's name is not one line, so not one of the level's: refused.
     expect(refused(fileOf(own, injected))).toMatch(
       /a block of your own that the level does not name/,
     );
@@ -679,10 +681,35 @@ describe('a level file with a competition table’s goals and points (ADR 0023 D
     };
     const level: OwnLevel = { ...changed, provedFor: fingerprint(changed) };
     expect(levelFileVersion(level)).toBe(9);
-    expect(LEVEL_FILE_VERSION).toBe(9);
     // A program with a list block the level does not offer, too.
     expect(levelFileVersion({ ...level, blocks: full().blocks })).toBe(9);
     expect(parseLevelFile(levelFileText(level, NOW))).toEqual({ ok: true, level });
+  });
+
+  it('is version 10 with a name in any language, and keeps it (ADR 0046)', () => {
+    const named: OwnLevel = {
+      ...full(),
+      blocks: [...full().blocks, 'functions', 'variables'],
+      functions: ['เลี้ยวกลับ', 'go round'],
+      variables: ['ระยะ'],
+    };
+    expect(levelFileVersion(named)).toBe(10);
+    expect(LEVEL_FILE_VERSION).toBe(10);
+    expect(levelFileVersion({ ...named, functions: ['go_round'], variables: ['far'] })).toBe(3);
+    const program = programWorkspace([], definesOf(named), named.variables);
+    const level: OwnLevel = { ...named, program };
+    const read = parseLevelFile(levelFileText(level, NOW));
+    if (!read.ok) throw new Error(read.message);
+    expect(read.level.functions).toEqual(named.functions);
+    expect(read.level.variables).toEqual(named.variables);
+    expect(definedNames(read.level.program)).toEqual(named.functions);
+    // Blockly's variables take “Go” and “go” for one: the first stays.
+    const twice = parseLevelFile(levelFileText({ ...named, variables: ['Go', 'go'] }, NOW));
+    expect(twice.ok && twice.level.variables).toEqual(['Go']);
+    for (const name of ['', ' go', 'a\nb', 'ก'.repeat(21), 'go\u202eback']) {
+      const text = levelFileText({ ...named, functions: [name] }, NOW);
+      expect(refused(text), JSON.stringify(name)).toContain('is not one MatPilot can use');
+    }
   });
 
   it('changes the programs of a file from before over to the ports of now, and keeps its proof', () => {
