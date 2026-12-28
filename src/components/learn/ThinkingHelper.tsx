@@ -1,17 +1,44 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { useCoach } from '@/hooks/useCoach';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
+import type { LookAnswer } from '@/lib/learn/coach/look';
 import { fill, type AnswerKey, type Line } from '@/lib/learn/coach/talk';
+import { canTell, toldOf } from '@/lib/learn/coach/tell';
 import { MAX_REASON_LENGTH } from '@/lib/learn/progress';
 
 /** Under this width the robot is above what the helper says, not beside it (globals.css). */
 const NARROW = '(max-width: 899px)';
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
+
+/**
+ * Each thing to press has a colour and a picture of its own (the maintainer's ask of 2026-12-28).
+ * No answer about the mat is green or red: that would say which one is right.
+ */
+type Tint = 'blue' | 'purple' | 'orange' | 'teal' | 'grey' | 'pink' | 'green';
+interface Look {
+  readonly tint: Tint;
+  readonly icon: IconName;
+}
+const SEEN: Readonly<Record<LookAnswer, Look>> = {
+  ahead: { tint: 'blue', icon: 'placeAhead' },
+  left: { tint: 'purple', icon: 'placeLeft' },
+  right: { tint: 'orange', icon: 'placeRight' },
+  behind: { tint: 'teal', icon: 'placeBehind' },
+  here: { tint: 'grey', icon: 'placeHere' },
+  short: { tint: 'blue', icon: 'reachShort' },
+  level: { tint: 'purple', icon: 'reachLevel' },
+  past: { tint: 'orange', icon: 'reachPast' },
+};
+const WAYS: Readonly<Record<'more' | 'got' | 'differ', Look>> = {
+  more: { tint: 'blue', icon: 'think' },
+  got: { tint: 'green', icon: 'pencil' },
+  differ: { tint: 'orange', icon: 'person' },
+};
 
 /**
  * The thinking helper (ADR 0039, step 26a), under a level's hints: a button that is always there,
@@ -35,6 +62,8 @@ export default function ThinkingHelper({
   beside,
   reason,
   onReason,
+  onTold,
+  onAskAi,
 }: Parameters<typeof useCoach>[0] & {
   /** Step by step is open: its own block glows. */
   readonly stepping: boolean;
@@ -45,6 +74,10 @@ export default function ThinkingHelper({
   /** Why the program works, in the child's own words, as it is kept. */
   readonly reason: string;
   readonly onReason: (reason: string) => void;
+  /** What the child found so far, in their own voice (src/lib/learn/coach/tell.ts). */
+  readonly onTold: (told: string) => void;
+  /** Opens Ask your own AI, with that in it. */
+  readonly onAskAi: () => void;
 }) {
   const words = useWords();
   const coach = useCoach({ level, course, run, editor, passed, onMoment });
@@ -83,11 +116,20 @@ export default function ThinkingHelper({
     const room = Math.min(window.innerHeight, box?.closest('.learn-brief')?.clientHeight ?? 0);
     const under = window.matchMedia?.(NARROW).matches;
     const block = under || (box && box.offsetHeight > room) ? 'end' : 'nearest';
-    box?.scrollIntoView({ block, behavior });
+    // On a phone the way to their own AI, the same in every step, waits just below: more robot.
+    (under ? controls.current : box)?.scrollIntoView({ block, behavior });
   }, [said]);
+
+  // Kept for this run by the page, so that Ask your own AI has it after the helper is closed too.
+  const told = talk ? toldOf(talk, words, blocks) : '';
+  useEffect(() => {
+    if (told !== '') onTold(told);
+  }, [told, onTold]);
+  const [tooSoon, setTooSoon] = useState(false);
 
   const close = () => {
     setWhole(false);
+    setTooSoon(false);
     coach.close();
     if (!stepping) run.seek(run.end);
     button.current?.focus();
@@ -210,7 +252,9 @@ export default function ThinkingHelper({
                   <button
                     key={block}
                     type="button"
-                    className="button coach-choice"
+                    className="button coach-choice coach-block"
+                    // As the block itself: its own colour, which white reads on (blocks/colours.ts).
+                    style={{ '--block': editor.blockColour(block) ?? undefined } as CSSProperties}
                     onClick={() => tell({ do: 'answer', block })}
                     data-testid="coach-block"
                   >
@@ -220,6 +264,7 @@ export default function ThinkingHelper({
                 <button
                   type="button"
                   className="button coach-choice"
+                  data-tint="grey"
                   onClick={() => tell({ do: 'answer', block: null })}
                   data-testid="coach-unsure"
                 >
@@ -234,10 +279,11 @@ export default function ThinkingHelper({
                     key={side}
                     type="button"
                     className="button coach-choice"
+                    data-tint={SEEN[side].tint}
                     onClick={() => coach.look(side)}
                     data-testid={`coach-look-${side}`}
                   >
-                    {answer(side)}
+                    <Icon name={SEEN[side].icon} /> {answer(side)}
                   </button>
                 ))}
               </div>
@@ -249,16 +295,18 @@ export default function ThinkingHelper({
                     key={way}
                     type="button"
                     className="button button-small coach-choice"
+                    data-tint={WAYS[way].tint}
                     onClick={() => tell({ do: way })}
                     data-testid={`coach-${way}`}
                   >
-                    {answer(way)}
+                    <Icon name={WAYS[way].icon} /> {answer(way)}
                   </button>
                 ))}
                 {talk.place && !over && (
                   <button
                     type="button"
                     className="button button-small coach-choice"
+                    data-tint="teal"
                     onClick={() => {
                       coach.showAgain();
                       beside?.closest('.learn-stage')?.scrollIntoView({ block: 'nearest' });
@@ -280,6 +328,33 @@ export default function ThinkingHelper({
                 )}
               </div>
             )}
+          </div>
+        )}
+        {/* A child who sees what is wrong and cannot say it takes what they found to an AI of
+            their own, in words they can change (the maintainer's ask of 2026-12-28). */}
+        {talk && (
+          <div className="coach-to-ai">
+            <button
+              type="button"
+              className="button button-small coach-choice"
+              data-tint="pink"
+              aria-disabled={!canTell(talk)}
+              aria-describedby={canTell(talk) ? undefined : `${id}-soon`}
+              title={canTell(talk) ? undefined : words('coach.toAi.off')}
+              onClick={() => {
+                setTooSoon(!canTell(talk));
+                if (canTell(talk)) onAskAi();
+              }}
+              data-testid="coach-to-ai"
+            >
+              <Icon name="ask" /> {words('coach.toAi')}
+            </button>
+            <span id={`${id}-soon`} hidden>
+              {words('coach.toAi.off')}
+            </span>
+            <p className="coach-off" role="status" data-testid="coach-to-ai-off">
+              {tooSoon && !canTell(talk) && words('coach.toAi.off')}
+            </p>
           </div>
         )}
       </div>

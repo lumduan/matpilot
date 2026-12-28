@@ -27,6 +27,7 @@ import {
   levelAskText,
   placeAskText,
   thoughtText,
+  withTold,
   withThought,
   type AskKind,
   type AskProgram,
@@ -388,5 +389,28 @@ describe('a text changed by hand', () => {
     expect(withThought('Hello\n', '', 'It turned', words)).toBe(
       `Hello\n\n${thoughtText('It turned', words)}`,
     );
+  });
+});
+
+describe('what the thinking helper wrote for the learner', () => {
+  it('goes under their own words, which stay', () => {
+    expect(withTold('', null, 'From block 2.')).toBe('From block 2.');
+    expect(withTold('It turned too far. ', null, 'From block 2.')).toBe(
+      'It turned too far.\nFrom block 2.',
+    );
+  });
+
+  it('is changed for what it writes next, and goes with the run it was about', () => {
+    const first = withTold('Mine.', null, 'From block 2.');
+    expect(withTold(first, 'From block 2.', 'From block 3.')).toBe('Mine.\nFrom block 3.');
+    expect(withTold(first, 'From block 2.', null)).toBe('Mine.');
+    expect(withTold('From block 2, I am sure.', 'From block 2.', null)).toBe(
+      'From block 2, I am sure.',
+    );
+  });
+
+  it('never makes the thinking longer than its box', () => {
+    const own = 'x'.repeat(MAX_THOUGHT_LENGTH);
+    expect(withTold(own, null, 'From block 2.')).toBe(own);
   });
 });
