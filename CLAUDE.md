@@ -158,7 +158,9 @@ entry in [NOTICE](NOTICE).
     removed or renamed, convert it there so programs that used it still open), their picture fields
     (`fields/`), toolbox, themes, tabs (`tabs.ts`: tab names, and the registry that lets a block
     see the other tabs), copy and paste between tabs (`clipboard.ts`), and the Python generator,
-    which makes one file per tab with functions plus `setup.py`. Every Pybricks name a block generates
+    which makes one file per tab with functions plus `setup.py`. A variable or a list may have a name
+    in any language: its Python name is Blockly's, cut where the hub's compiler would refuse it
+    (`python-names.ts`). Every Pybricks name a block generates
     is cited in `src/lib/blocks/pybricks.ts`; add the citation there before adding a block.
     A block's help card (`help/`, the maintainer's ask of 2026-12-14) replaces Blockly's tooltip
     for blocks: Every block's words in the site's language (`help/texts.ts`, the Thai through
