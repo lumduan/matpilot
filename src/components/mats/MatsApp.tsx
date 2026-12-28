@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
@@ -51,7 +52,14 @@ import {
 } from '@/lib/mats/path';
 import { matPixels } from '@/lib/mats/picture';
 import { insertItem, moveItem, removeItem, updateItem } from '@/lib/mats/path-edit';
-import { areaPolygon, matPolygon, normalHeading, poseInArea, robotInside } from '@/lib/mats/pose';
+import {
+  areaPolygon,
+  matPolygon,
+  normalHeading,
+  poseInArea,
+  poseInMiddle,
+  robotInside,
+} from '@/lib/mats/pose';
 import { robotProblems } from '@/lib/robots/profile';
 import { RULES_PROFILES } from '@/lib/robots/rules';
 import { HubFaces } from '@/components/HubFace';
@@ -156,8 +164,9 @@ export function MatsApp() {
   // The Path tab's moves on this mat, from where the robot stands.
   const path = useMatPath(mat?.id ?? null);
   const [clickBackward, setClickBackward] = useState(false);
-  const [pathSent, setPathSent] = useState<'ok' | 'failed' | null>(null);
+  const [sendFailed, setSendFailed] = useState(false);
   const sendToBlocks = useSendToBlocks();
+  const router = useRouter();
   // Lines on the mat (ADR 0021): picking one, measuring it, and what "To a line" sees.
   const [picking, setPicking] = useState(false);
   const [pickMessage, setPickMessage] = useState<string | null>(null);
@@ -206,7 +215,7 @@ export function MatsApp() {
   });
   const editPath = (next: Parameters<typeof path.change>[0]) => {
     path.change(next);
-    setPathSent(null);
+    setSendFailed(false);
   };
   const selectedIndex = path.draft.items.findIndex((each) => each.id === path.draft.selected);
   const current = selectedIndex === -1 ? null : path.draft.items[selectedIndex]!;
@@ -301,21 +310,17 @@ export function MatsApp() {
     }
     const pose = start
       ? poseInArea(chosen, start, mat.placement?.headingDeg ?? 0)
-      : {
-          robotId: chosen.id,
-          xMm: round(mat.widthMm / 2),
-          yMm: round(mat.heightMm / 2),
-          headingDeg: 0,
-        };
+      : poseInMiddle(chosen, mat);
     change({ placement: { ...pose, robotId: chosen.id } });
   };
+  /** The robot a new mat gets: the one open on the Robots page, or the first one. */
+  const onIt = usable.find((each) => each.id === library.openId) ?? usable[0] ?? null;
   /**
    * "Try an example" on the empty page: Harbour Town, fetched from this site, with the robot open
    * on the Robots page (or the first one) in its garage.
    */
   const tryExample = async () => {
     setNotice(null);
-    const onIt = usable.find((each) => each.id === library.openId) ?? usable[0] ?? null;
     try {
       const added = await mats.addExample(onIt);
       setNotice({
@@ -347,6 +352,8 @@ export function MatsApp() {
     };
     change({ areas: [...mat.areas, area] });
     setSelectedArea(area.id);
+    // One rectangle a press, as in a drawing program: the next drag moves the robot or the mat.
+    setTool('move');
   };
   const setArea = (id: string, next: Partial<MatArea>) =>
     mat &&
@@ -465,7 +472,7 @@ export function MatsApp() {
               onAdd={(kind) => editPath((draft) => insertItem(draft, newItem(kind)))}
               onUndo={() => {
                 path.undo();
-                setPathSent(null);
+                setSendFailed(false);
               }}
               onClear={() => editPath(() => ({ items: [], selected: null }))}
               onChange={(item) =>
@@ -474,7 +481,7 @@ export function MatsApp() {
               onSlide={(item, done) => {
                 if (!current) return;
                 path.drag((draft) => updateItem(draft, current.id, item), done);
-                setPathSent(null);
+                setSendFailed(false);
               }}
             />
           )}
@@ -539,7 +546,7 @@ export function MatsApp() {
                   (draft) => updateItem(draft, id, { ...point, xMm: at.x, yMm: at.y }),
                   done,
                 );
-                setPathSent(null);
+                setSendFailed(false);
               }}
               onPlanEdit={(value, done) => {
                 if (!current) return;
@@ -548,7 +555,7 @@ export function MatsApp() {
                     ? { kind: 'turn' as const, degrees: value }
                     : { kind: 'straight' as const, mm: value };
                 path.drag((draft) => updateItem(draft, current.id, item), done);
-                setPathSent(null);
+                setSendFailed(false);
               }}
               spread={run.showSpread ? run.spread : null}
               tool={sideTab === 'path' ? 'path' : picking && sideTab === 'mat' ? 'pick' : tool}
@@ -934,7 +941,7 @@ export function MatsApp() {
                   ready={Boolean(robot && placement)}
                   clickBackward={clickBackward}
                   canUndo={path.canUndo}
-                  sent={pathSent}
+                  sendFailed={sendFailed}
                   running={run.state.kind === 'running'}
                   settling={run.settling}
                   onStop={run.stop}
@@ -946,7 +953,7 @@ export function MatsApp() {
                   onRemove={(id) => editPath((draft) => removeItem(draft, id))}
                   onUndo={() => {
                     path.undo();
-                    setPathSent(null);
+                    setSendFailed(false);
                   }}
                   onClear={() => editPath(() => ({ items: [], selected: null }))}
                   onRun={() =>
@@ -958,14 +965,13 @@ export function MatsApp() {
                       files: [{ name: 'main.py', code: pathProgram(robot, plan.steps) }],
                     })
                   }
-                  onSend={() =>
-                    plan &&
-                    setPathSent(
-                      sendToBlocks(words('mats.pathOn', { name: mat.name }), plan.steps)
-                        ? 'ok'
-                        : 'failed',
-                    )
-                  }
+                  onSend={() => {
+                    if (!plan) return;
+                    // One press: the Blocks page opens and offers them there.
+                    if (sendToBlocks(words('mats.pathOn', { name: mat.name }), plan.steps))
+                      router.push('/blocks');
+                    else setSendFailed(true);
+                  }}
                   onShowMat={() => setSideTab('mat')}
                   sensorPorts={sensorPorts}
                   toLineWhy={toLineWhy}
@@ -1046,6 +1052,7 @@ export function MatsApp() {
         <AddMatDialog
           draft={draft}
           mats={mats}
+          robot={onIt}
           onClose={() => {
             if (draft.kind === 'pdf') draft.pdf.close();
             setDraft(null);

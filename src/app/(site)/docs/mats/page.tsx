@@ -29,8 +29,13 @@ export default function MatsDocs() {
             Choose the mat’s PDF, the printing file a competition gives out: MatPilot reads its real
             size from it. A photo or a picture works too; then you type its size.
           </li>
+          <li>
+            Press the picture of where it lies: <strong>On a table with walls</strong>, as at a
+            competition, or <strong>On the floor</strong>.
+          </li>
           <li>Choose the competition’s rules, if there are any, to check your robot’s size.</li>
         </ol>
+        <p>The robot open on the Robots page stands in the middle of the new mat.</p>
         <p>
           No mat file? While the page has no mats, press <strong>Try an example</strong>: MatPilot
           adds its own mat, <strong>Example – Harbour Town</strong>, as big as a competition table.
@@ -63,7 +68,7 @@ export default function MatsDocs() {
             <strong>Ruler</strong>: measure from one point to another, in millimetres.
           </li>
           <li>
-            <strong>Area</strong>: mark the start area and the targets.
+            <strong>Area</strong>: mark the start area and the targets, one rectangle at a time.
           </li>
           <li>
             <strong>Lines on this mat</strong>: the line the colour sensor looks for, picked on the
@@ -118,7 +123,7 @@ export default function MatsDocs() {
           </li>
           <li>
             <strong>Run it on the mat</strong> to watch it. <strong>Send to Blocks</strong> makes it
-            blocks: on the Blocks page, open the tab it goes in and press{' '}
+            blocks and opens the Blocks page: open the tab it goes in and press{' '}
             <strong>Add at the end of …</strong>.
           </li>
         </ol>

@@ -1095,6 +1095,32 @@ and **Send to Blocks** went below the panel's edge after five or six of them.
 **Tests:** `scripts/e2e/mats_stop.py` (`in_reach`): each button is in the window without scrolling,
 with eight moves, in English and Thai, and the fold opens to its five points.
 
+## Amendment (2026-12-28): fewer steps to a first path
+
+Writing the how-to clip for the Mats page meant doing every step by hand, slowly, and saying each one
+aloud. Five places needed a sentence that began "careful":
+
+- **Where the mat lies is asked when it is added**, as two pictures: on a table with walls, or on the
+  floor. "Walls round the mat" stays on the Mat tab, but it was the last thing there, and a mat on the
+  floor ran as if it had walls. A PDF starts on the table (a competition's printing file), a picture on
+  the floor. A mat kept from before, or in a file, is unchanged.
+- **The robot open on the Robots page stands on a new mat**, in the middle, as it does on the example
+  mat. Before, the mat was empty until somebody found the robot's menu.
+- **Area draws one rectangle and gives the hand back to Move.** The tool stayed on, so the drag that was
+  meant for the robot drew a second area over it.
+- **All of the mat is shown again when the view changes size**, as when the Path tab's bar comes in and
+  cut off the mat's bottom edge, until somebody zooms or moves it. Fit gives the view back.
+- **Send to Blocks opens the Blocks page**, which offers the path. Before, a line said it was sent and
+  where to go next. If the browser would not keep the path, the page stays and says so.
+
+The robot's round handle also has an arrow both ways round the robot, since a plain white dot did not
+say that it turns. In Thai, the list of moves speaks the blocks' language, English until somebody asks
+(ADR 0029), but the button to ask was only on the Blocks and Learn pages: it is beside the list now. And
+what a path is made of ("moves and turns") is said in the page's language in the Blocks page's offer.
+
+**Tests:** `scripts/e2e/mats_first.py`, from adding a mat to the offer on the Blocks page, on a computer
+and a phone, in English and Thai.
+
 ## Consequences (as accepted)
 
 - Two new libraries, each loaded only on the page that needs it: pdf.js on Mats, MicroPython on a

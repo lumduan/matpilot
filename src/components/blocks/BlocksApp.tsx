@@ -1056,8 +1056,7 @@ export function BlocksApp() {
                     incoming.incoming.steps.length === 1
                       ? words('blocks.count.one')
                       : words('blocks.count.many', { n: incoming.incoming.steps.length }),
-                  // The moves in the blocks' own words, which stay English (ADR 0029 D5 step 3).
-                  steps: describeSteps(incoming.incoming.steps),
+                  steps: describeSteps(incoming.incoming.steps, words),
                 })}
               </span>
               <button
