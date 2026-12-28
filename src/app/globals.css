@@ -4297,10 +4297,21 @@ dialog.blocklyDialog {
 .robot-name,
 .robot-notes,
 .robot-mirrored,
+.robot-motor-type,
 .robot-speed-mode,
 .robot-auto-speed,
 .robot-row {
   grid-column: 1 / -1;
+}
+
+/* The arrow has room of its own, so a name need not leave it more. */
+.robot-fields select {
+  padding-right: 0.25rem;
+}
+
+/* Its names are longer than a port's: “SPIKE medium motor” was cut off. */
+.robot-motor-type {
+  max-width: 16rem;
 }
 
 .robot-number-input {

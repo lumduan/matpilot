@@ -62,6 +62,15 @@ def tap(page, element):
     page.click(element)
 
 
+# The choices of the robot's lists that are wider than the list's box: the arrow takes 20 px of it.
+CUT = """[...document.querySelectorAll('.robot-fields select')].filter(s => s.offsetParent).flatMap(s => {
+  const css = getComputedStyle(s), ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+  const room = s.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - 20;
+  return [...s.options].map(o => [o.text, Math.round(ctx.measureText(o.text).width - room)]).filter(([, over]) => over > 0);
+})"""
+
+
 def kept(page):
     return page.eval("JSON.parse(localStorage.getItem('matpilot.robots.v1')).robots[0]")
 
@@ -91,6 +100,8 @@ def run(page, locale, width, height):
                 page.shot().save(os.path.join(SHOTS, f"{locale}-{width}-{box}.png"))
     sideways = page.eval("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     check(f"{name}: nothing runs off the side", sideways <= 0, sideways)
+    cut = page.eval(CUT)
+    check(f"{name}: every choice in a box fits in it", cut == [], cut)
 
     # One tap, then type: the old number goes. On the way, "1" and "12" are too small.
     tap(page, T("robot-width"))
