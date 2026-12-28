@@ -136,6 +136,9 @@ def run(page):
     page.click(dp.by_text(".learn-step-buttons button", "Python"))
     page.wait(0.5)
     check("with the Python view open, the step's line is marked", page.eval("!!document.querySelector('[data-testid=learn-python-view] .code-mark')"))
+    page.wait(0.8)  # it slides there
+    side = page.eval("document.querySelector('[data-testid=learn-python-view] .code-view').scrollLeft")
+    check("and seen from its beginning, not under the line numbers", side == 0, side)
 
     # Tap the move block: the next time it runs is the second round.
     before = step_text(page)

@@ -617,13 +617,15 @@ code {
   margin-top: 0.5rem;
 }
 
-/* Read-only code (the Blocks page's Python). */
+/* Read-only code (the Blocks page's Python). The line numbers stay over its left edge: a line that is
+   scrolled into view (the step's, the AI helper's) is not put under them. */
 .code-view {
   display: flex;
   align-items: flex-start;
   flex: 1;
   min-height: 12rem;
   overflow: auto;
+  scroll-padding-left: 5rem;
   border: 1px solid var(--border);
   border-radius: 0.4rem;
   background: var(--bg);
