@@ -941,7 +941,7 @@ def learn_pictures(page, pictures, base):
     pictures.save("learn-steps", page, clip=[0, 0, WIDTH, HEIGHT], marks={
         "bar": centre(page, by_testid("learn-step-count"), 0.1, 0.5),
         "glow": centre(page, glow, 0.15, 0.5),
-        "line": centre(page, "document.querySelector('[data-testid=learn-python-view] .code-mark')", 0.6, 0.5),
+        "line": centre(page, "document.querySelector('[data-testid=learn-python-view] .code-mark')", 0.3, 0.5),
         "values": centre(page, by_testid("learn-step-values"), 0.3, 0.3),
     })
     page.click(by_testid("learn-step-done"))
