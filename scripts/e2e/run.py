@@ -78,7 +78,7 @@ CHECKS = {
     "learn_watch": 187,
     "light_any_pixel": 96,
     "mats_stop": 46,
-    "names_say_why": 116,
+    "names_say_why": 144,
     "offline": 74,
     "robots_camera": 172,
     "robots_hub_ports": 193,

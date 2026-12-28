@@ -7,12 +7,13 @@ name typed on a block is not what was typed (src/lib/blocks/name-note.ts, 2026-1
   has a name of its own in plain letters (docs/adr/0046-names-in-any-language.md); so are "long",
   which Python keeps, and "Dance!"; a name with nothing to read in it brings a note beside the
   block, in the site's language; Enter leaves the box open; going on to something else keeps the old
-  name and says so; a name that is taken says which one the block gets, one that is too long what is
-  left of it; Escape is quiet;
+  name; a name that is taken says which one the block gets, one that is too long what is left of it;
+  Escape is quiet;
 - the note covers neither the block nor Run, stays inside the blocks' part of the page wherever the
   block is, and a screen reader's status has its words;
 - an input of the block takes a name in Thai too; one the block already has is refused with one that
-  is free, which a press takes, and the Python has the names the block shows;
+  is free, which a press takes; going on instead keeps the old name and says so; the Python has the
+  names the block shows, or its own for them;
 - in a Learn level (laptop) the note covers neither the goal nor Run;
 - on a phone (390x844, touch, Chrome on Android), on the Blocks page and in a Learn level: the
   window that asks for the name shows one from the start, OK on an empty name leaves it open, OK on a
@@ -269,12 +270,8 @@ def laptop(page, language, blocks, theme):
     key(page, "Enter", 13)
     check(f"{look}: Enter leaves the box open", page.eval(f"{BOX}?.value") == " ")
     page.click(beside)
-    left = note(page)
-    shot(page, f"laptop-{language}-{blocks}-{theme}-still")
-    check(f"{look}: going on keeps the old name, and says so",
-          THAI_NAME in names(page) and left and left["words"] == [says["still"].format(name=THAI_NAME), says["any"]], [names(page), left])
-    page.click(beside)
-    check(f"{look}: the next press puts the note away", note(page) is None)
+    check(f"{look}: going on keeps the old name, quietly",
+          THAI_NAME in names(page) and page.eval(BOX) is None and note(page) is None, [names(page), note(page)])
 
     page.click(field(THAI_NAME))
     write(page, "go")
@@ -313,6 +310,16 @@ def laptop(page, language, blocks, theme):
     check(f"{look}: Escape gives the old name back, quietly", "go_forward" in names(page) and note(page) is None, [names(page), note(page)])
 
     # The block's inputs: any name, but not one the block already has.
+    page.click(field("x"))
+    write(page, "y")
+    wait_note(page)
+    page.click(beside)
+    left = note(page)
+    shot(page, f"laptop-{language}-{blocks}-{theme}-still")
+    check(f"{look}: going on keeps the input's old name, and says so",
+          "x" in names(page) and left and left["words"] == [says["still"].format(name="x"), says["has"]], [names(page), left])
+    page.click(beside)
+    check(f"{look}: the next press puts the note away", note(page) is None)
     page.click(field("x"))
     write(page, " ")
     shown = wait_note(page)
