@@ -28,7 +28,7 @@ import type { BlockJson } from './definitions';
 import { ICONS } from './fields/images';
 import type { FunctionInfo } from './functions';
 import { sharedVariableName } from './generator-context';
-import { blockText } from './language';
+import { blockText, sentenceText } from './language';
 import { LIST_VARIABLE_TYPE } from './names';
 import { DEVICE_TYPES } from './pybricks';
 import { programTabsOf, tabActionsOf, type ProgramTab } from './tabs';
@@ -443,11 +443,11 @@ export function sharedProblems(
         tabId: tab.id,
         blockId: null,
         message: lists.includes(variable)
-          ? blockText(
+          ? sentenceText(
               '“{name}” is a shared variable and a list of the tab “{tab}”. Rename one of them.',
               { name: twin.name, tab: tab.name },
             )
-          : blockText(
+          : sentenceText(
               '“{name}” is a shared variable and a variable of the tab “{tab}”. Rename one of them.',
               { name: twin.name, tab: tab.name },
             ),
@@ -460,7 +460,7 @@ export function sharedProblems(
     problems.push({
       tabId: info.tab.id,
       blockId: info.id,
-      message: blockText('“{name}” is a shared variable and a function. Rename one of them.', {
+      message: sentenceText('“{name}” is a shared variable and a function. Rename one of them.', {
         name: info.name,
       }),
     });

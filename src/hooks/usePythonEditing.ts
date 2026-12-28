@@ -94,7 +94,7 @@ export function usePythonEditing(editor: PythonEditTarget): PythonEditing {
   useEffect(() => {
     latestWords.current = words;
   }, [words]);
-  const { blockLocale } = useBlockLanguage();
+  const { blockLocale, locale } = useBlockLanguage();
 
   const show = useCallback((source: string, found: readonly PythonProblem[]) => {
     setProblems(withLines(source, found));
@@ -156,13 +156,15 @@ export function usePythonEditing(editor: PythonEditTarget): PythonEditing {
     };
   }, [session, hostElement, checkPython, show]);
 
-  // The blocks' language changed ("Translate into Thai"): what is wrong is said again in it, once
-  // the block editor has it (it loads the same words, asked for just before this).
+  // The page's language changed, or the blocks' ("Translate into Thai"): what is wrong is said
+  // again, once the block editor has the words (it asks for the same ones just before this).
   useEffect(() => {
     if (!checkNow.current) return;
     let current = true;
     void import('@/lib/blocks/editor')
-      .then(({ loadBlockLanguage }) => loadBlockLanguage(blockLocale))
+      .then(({ loadBlockLanguage }) =>
+        Promise.all([loadBlockLanguage(blockLocale), loadBlockLanguage(locale)]),
+      )
       .then(() =>
         window.setTimeout(() => {
           if (current) checkNow.current?.(text.current);
@@ -172,7 +174,7 @@ export function usePythonEditing(editor: PythonEditTarget): PythonEditing {
     return () => {
       current = false;
     };
-  }, [blockLocale]);
+  }, [blockLocale, locale]);
 
   const finish = useCallback(() => {
     checks.current += 1;

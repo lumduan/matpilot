@@ -206,6 +206,8 @@ export interface EditorHandle {
    * program, in its words. Field values, the program and its Python do not change.
    */
   setLanguage(language: BlockLanguage): void;
+  /** Says what is wrong with the program again: the page's language changed (./language.ts). */
+  sayAgain(): void;
   /** Changes how the Python is made (`EditorOptions.generate`), and makes it again. */
   setGenerate(generate: Omit<GenerateOptions, 'robot'>): void;
   /** What the hub says is plugged into each port, for the port pickers and new blocks. */
@@ -861,6 +863,9 @@ export function createEditor(options: EditorOptions): EditorHandle {
       }
       // The steps' marks were on the old blocks (ADR 0028); the page shows them again.
       stepped = [];
+      update();
+    },
+    sayAgain() {
       update();
     },
     setGenerate(next) {

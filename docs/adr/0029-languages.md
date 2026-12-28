@@ -306,7 +306,7 @@ until the button beside them translates them.
     a quote have their English-blocks wording in `src/lib/i18n/th-english-blocks.ts`;
   - the Docs' Thai pages and Every block (their quotes, bold block names and the blocks' chips);
   - the block search: with English blocks on a Thai page it still finds a block by its Thai words
-    and Thai search words (`setSearchOnlyTexts` in `src/lib/blocks/language.ts`).
+    and Thai search words (`setPageTexts` in `src/lib/blocks/language.ts`; `setSearchOnlyTexts` until 2026-12-29).
 - **Tests:** `src/lib/blocks/texts/quotes.test.ts` fails when a Thai text quotes a block the
   table lacks, when an entry's English names no English block, or when no text quotes an entry;
   `src/lib/i18n/block-words.test.ts` covers the choice and the quotes; the search test finds a
@@ -340,6 +340,8 @@ and "ใน สอง ช่อง" had spaces round the number word.
   (`src/app/globals.css`, `:lang(th)`). The editor puts the blocks' language on the element that
   holds them (`lang`, `src/lib/blocks/editor.ts`), so English blocks on a Thai page, and their
   bubble, keep Blockly's bold; screen readers also read the blocks in their own language.
+  ➡️ Since 2026-12-29 (proposed) the bubble's note is in the page's language, and so is its weight:
+  "What is wrong, in the page's language" below.
 - **The number word:** "two places" is a sentence of its own in `src/lib/blocks/tasks.ts`, not
   "two" in the `{count}` slot, so Thai writes ในสองช่อง, and ใน 3 ช่อง for a digit
   ([docs/translation/thai.md](../translation/thai.md)).
@@ -352,6 +354,32 @@ and "ใน สอง ช่อง" had spaces round the number word.
   textarea, normal weight, the font's own line height).
 - **Check:** `scripts/e2e/block_bubble_lines.py` (level 14-6's bubble, Thai and English blocks,
   phone and laptop: the lines clear of each other and inside the bubble, the weight, ในสองช่อง).
+
+### What is wrong, in the page's language (proposed 2026-12-29)
+
+When the blocks began to start in English, what the generator says about the program went with
+them: `blockText` speaks the blocks' language, and it said the problems too. So a child on the
+Thai site read "“turn right 90°” is not attached to “when the program starts”, so it does not
+run." under a Thai heading, and "Port A is empty, but …" in the yellow box that stops Run: the
+two boxes that say what to do next. It was seen while the how-to clip of the Blocks page was made.
+The reason above, that a hint must never quote a block the child cannot see, asks only for the
+**quotes** to follow the blocks.
+
+- **A sentence about the program is in the page's language, and each block it quotes reads as the
+  blocks do:** “repeat forever” ไม่ได้ต่ออยู่กับ “when the program starts” จึงไม่ทำงาน. So the
+  site's own words and the levels' have been since 2026-12-14.
+- **`sentenceText`** (`src/lib/blocks/language.ts`) says them: the program's problems and
+  warnings, blocks that do not run, what the hub lacks, and the Python editor's problems and help.
+  `blockText` stays for what is on a block, in the toolbox or in a block's menu. While the blocks
+  are English, the page's words are given by `usePageTexts` (`src/hooks/`), for both editors; the
+  editor says what is wrong again when they come (`sayAgain`).
+- **The quotes** come from `th-quotes.json` as everywhere (16 more). `sentences.test.ts` reads
+  every such sentence in the code and fails when one would quote a block in Thai beside English
+  blocks.
+- **A warning's bubble** says the same sentence, so its weight follows the page's language now
+  (`:root:lang(th)`), not the blocks' ("Thai in the blocks' small text" above).
+- **Left as it is:** Blockly's own questions (a new variable's name) and the messages in the same
+  small windows, which are in the blocks' language with the menus they open from.
 
 ## Consequences
 

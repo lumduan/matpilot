@@ -39,6 +39,7 @@ import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { downloadTextFile } from './downloadFile';
 import { useBlockHelp } from './useBlockHelp';
 import { useBlockLanguage } from './useBlockLanguage';
+import { usePageTexts } from './usePageTexts';
 import { storedRobotLibrary } from './useRobots';
 
 /** The program in tabs (ADR 0013): `{ tabs: [{ name, workspace }], active }`. */
@@ -222,7 +223,7 @@ export function useBlocksEditor(
   // amended on 2026-12-14: src/lib/i18n/block-words.ts).
   // The help card on each block speaks the site's language (src/lib/blocks/help/).
   useBlockHelp();
-  const { blockLocale: locale, locale: shownLocale } = useBlockLanguage();
+  const { blockLocale: locale } = useBlockLanguage();
   const latestLocale = useRef(locale);
   useEffect(() => {
     latestLocale.current = locale;
@@ -323,18 +324,7 @@ export function useBlocksEditor(
     };
   }, [locale, status]);
 
-  // While the blocks are English in another language, the search still knows the blocks' words
-  // in it (src/lib/blocks/language.ts, `setSearchOnlyTexts`).
-  useEffect(() => {
-    let current = true;
-    void import('@/lib/blocks/language').then(async ({ loadBlockTexts, setSearchOnlyTexts }) => {
-      const texts = shownLocale === locale ? null : await loadBlockTexts(shownLocale);
-      if (current) setSearchOnlyTexts(texts);
-    });
-    return () => {
-      current = false;
-    };
-  }, [shownLocale, locale]);
+  usePageTexts(editor, status === 'ready');
 
   const undo = useCallback(() => editor.current?.undo(), []);
   const redo = useCallback(() => editor.current?.redo(), []);

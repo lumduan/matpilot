@@ -15,6 +15,7 @@ import { playCue, primeSound } from '@/lib/sound/player';
 import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { useBlockHelp } from './useBlockHelp';
 import { useBlockLanguage } from './useBlockLanguage';
+import { usePageTexts } from './usePageTexts';
 
 const STILL_LOADING: readonly PythonProblem[] = [
   { from: 0, to: 0, message: 'The blocks are still loading.' },
@@ -221,6 +222,8 @@ export function useLevelEditor(
       current = false;
     };
   }, [locale, status]);
+
+  usePageTexts(editor, status === 'ready');
 
   /** Puts a program in the editor: robot B's (ADR 0026), or the level's own (`startOver`). */
   const show = useCallback(

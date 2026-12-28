@@ -26,7 +26,7 @@ import { Order, pythonGenerator } from 'blockly/python';
 import { blockWords } from './block-words';
 import { cleanPlotLabel } from './definitions';
 import { warnOfLetters } from './display-letters';
-import { blockText } from './language';
+import { sentenceText } from './language';
 import {
   INDENT,
   NAV,
@@ -556,7 +556,7 @@ function setupProblems(devices: readonly SetUpDevice[]): DraftProblem[] {
     if (twin) {
       problems.push({
         blockId: device.blockId,
-        message: blockText('“{name}” is set up twice. Remove one of the two set-up blocks.', {
+        message: sentenceText('“{name}” is set up twice. Remove one of the two set-up blocks.', {
           name: device.name,
         }),
       });
@@ -567,7 +567,7 @@ function setupProblems(devices: readonly SetUpDevice[]): DraftProblem[] {
     if (other) {
       problems.push({
         blockId: device.blockId,
-        message: blockText('Port {port} is already used by “{name}”. Choose another port.', {
+        message: sentenceText('Port {port} is already used by “{name}”. Choose another port.', {
           port: device.port,
           name: other.name,
         }),
@@ -596,9 +596,9 @@ function usageProblems(
         const label = DEVICES[variable.getType() as DeviceType].label;
         problems.push({
           blockId: block.id,
-          message: blockText(
+          message: sentenceText(
             '“{name}” is not set up. Add a {device} for it in the “set up” block.',
-            { name: variable.getName(), device: blockText(label) },
+            { name: variable.getName(), device: sentenceText(label) },
           ),
         });
       }
@@ -750,13 +750,18 @@ function portProblems(
         add(
           movement.blockId ?? robotBlockId,
           movement.portsFrom === 'robot'
-            ? blockText(
+            ? sentenceText(
                 'Port {port} is set up as “{name}”, so it cannot also drive the {side} wheel of the robot “{robot}”. Change the robot’s drive motors on the Robots page, or choose another port in “set up”.',
-                { port, name: device.name, side: blockText(side), robot: movement.robotName ?? '' },
+                {
+                  port,
+                  name: device.name,
+                  side: sentenceText(side),
+                  robot: movement.robotName ?? '',
+                },
               )
-            : blockText(
+            : sentenceText(
                 'Port {port} is set up as “{name}”, so it cannot also drive the {side} wheel. Choose other movement motors.',
-                { port, name: device.name, side: blockText(side) },
+                { port, name: device.name, side: sentenceText(side) },
               ),
         );
       }
@@ -771,7 +776,7 @@ function portProblems(
     if (device) {
       add(
         use.blockId,
-        blockText(
+        sentenceText(
           'Port {port} is set up as “{name}” in the “set up” block. Use the “{name}” blocks, or choose another port.',
           { port: use.port, name: device.name },
         ),
@@ -780,25 +785,25 @@ function portProblems(
       add(
         use.blockId,
         movement.portsFrom === 'robot'
-          ? blockText(
+          ? sentenceText(
               'Port {port} drives the {side} wheel of the robot “{robot}” ({left} + {right}). Choose another port for this {device}, or change the robot’s drive motors on the Robots page.',
               {
                 port: use.port,
-                side: blockText(side),
+                side: sentenceText(side),
                 robot: movement.robotName ?? '',
                 left: movement.left,
                 right: movement.right,
-                device: blockText(label),
+                device: sentenceText(label),
               },
             )
-          : blockText(
+          : sentenceText(
               'Port {port} drives the robot’s {side} wheel (movement motors {left} + {right}). Choose another port for this {device}, or change “set movement motors”.',
               {
                 port: use.port,
-                side: blockText(side),
+                side: sentenceText(side),
                 left: movement.left,
                 right: movement.right,
-                device: blockText(label),
+                device: sentenceText(label),
               },
             ),
       );
@@ -807,9 +812,9 @@ function portProblems(
     } else if (earlier.kind !== use.kind) {
       add(
         use.blockId,
-        blockText(
+        sentenceText(
           'Port {port} is used for a {device} in another block. One port holds one device.',
-          { port: use.port, device: blockText(PORT_DEVICES[earlier.kind].label) },
+          { port: use.port, device: sentenceText(PORT_DEVICES[earlier.kind].label) },
         ),
       );
     }
@@ -1019,11 +1024,11 @@ function nameClashes(code: TabCode, modules: readonly string[]): DraftProblem[] 
         tabId: code.tab.id,
         blockId: null,
         message: isListName
-          ? blockText(
+          ? sentenceText(
               'The list “{name}” has the same name as the function “{name}”. Rename one of them.',
               { name },
             )
-          : blockText(
+          : sentenceText(
               'The variable “{name}” has the same name as the function “{name}”. Rename one of them.',
               { name },
             ),
@@ -1034,11 +1039,11 @@ function nameClashes(code: TabCode, modules: readonly string[]): DraftProblem[] 
         tabId: code.tab.id,
         blockId: null,
         message: isListName
-          ? blockText(
+          ? sentenceText(
               'The list “{name}” has the same name as the tab “{name}”. Rename one of them.',
               { name },
             )
-          : blockText(
+          : sentenceText(
               'The variable “{name}” has the same name as the tab “{name}”. Rename one of them.',
               { name },
             ),
@@ -1070,11 +1075,11 @@ export function looseBlocks(tabs: readonly ProgramTab[]): Problem[] {
         blockId: block.id,
         message:
           tab.id === mainId
-            ? blockText(
+            ? sentenceText(
                 '“{block}” is not attached to “when the program starts”, so it does not run. Drag it under, until it snaps in.',
                 { block: blockLabel(block) },
               )
-            : blockText('“{block}” is not inside a “define” block, so it does not run.', {
+            : sentenceText('“{block}” is not inside a “define” block, so it does not run.', {
                 block: blockLabel(block),
               }),
       })),
@@ -1103,7 +1108,7 @@ function hardwareUses(
     device: device.type,
     blockId: device.blockId,
     tabId: find(device.blockId).tabId,
-    what: blockText('“{name}” in “set up”', { name: device.name }),
+    what: sentenceText('“{name}” in “set up”', { name: device.name }),
   }));
   for (const use of [...ports].sort((a, b) => a.port.localeCompare(b.port))) {
     const { tabId, block } = find(use.blockId);
@@ -1114,7 +1119,7 @@ function hardwareUses(
       tabId,
       what: block
         ? `“${blockLabel(block)}”`
-        : blockText('a {device} block', { device: blockText(PORT_DEVICES[use.kind].label) }),
+        : sentenceText('a {device} block', { device: sentenceText(PORT_DEVICES[use.kind].label) }),
     });
   }
   if (movement) {
@@ -1131,11 +1136,11 @@ function hardwareUses(
         wheel: side,
         what:
           movement.portsFrom === 'robot' && movement.robotName
-            ? blockText('the robot “{robot}” (its {side} wheel)', {
+            ? sentenceText('the robot “{robot}” (its {side} wheel)', {
                 robot: movement.robotName,
-                side: blockText(side),
+                side: sentenceText(side),
               })
-            : blockText('the robot’s {side} wheel', { side: blockText(side) }),
+            : sentenceText('the robot’s {side} wheel', { side: sentenceText(side) }),
       });
     }
   }
@@ -1146,9 +1151,9 @@ function placeProblems(drafts: readonly DraftProblem[], tabs: readonly ProgramTa
   const mainId = tabs[0]?.id ?? 'main';
   return drafts.map((draft) => ({
     blockId: draft.blockId,
-    // A message written in English is said in the blocks' language (ADR 0029, step 3); one made
-    // with blockText already is.
-    message: blockText(draft.message),
+    // A message written in English is said in the page's language, its blocks as they read (ADR
+    // 0029, step 3, as amended 2026-12-29); one made with sentenceText already is.
+    message: sentenceText(draft.message),
     tabId:
       draft.tabId ??
       (draft.blockId
@@ -1440,7 +1445,7 @@ function generateOnce(
         needs.blockWarnings.push({
           blockId: first,
           message: options.robot
-            ? blockText(
+            ? sentenceText(
                 'The robot “{robot}” has no colour sensor that looks down, so it keeps track without the lines.',
                 { robot: options.robot.name },
               )
@@ -1580,7 +1585,7 @@ function generateOnce(
       if (other.id !== chosen) {
         problems.push({
           blockId: other.blockId,
-          message: blockText(
+          message: sentenceText(
             'The program uses the {controller} controller in another “use the controller” block. Use one controller.',
             { controller: controllerProfile(chosen).short },
           ),
@@ -1600,7 +1605,7 @@ function generateOnce(
         problems.push({
           tabId: info.tab.id,
           blockId: info.id,
-          message: blockText(
+          message: sentenceText(
             '“{name}” is also the name of a device in the “set up” block. Rename the function.',
             { name: info.name },
           ),

@@ -340,7 +340,10 @@ describe('the Thai texts quote the blocks in Thai (ADR 0029, step 3)', () => {
  */
 describe('each Thai quote of a block has its English (./th-quotes.json)', () => {
   const table: Readonly<Record<string, string>> = TH_QUOTES;
-  const quoted = new Set(thaiTexts().flatMap((each) => quotesOf(each.text)));
+  // What is said about a program quotes blocks too (../sentences.test.ts checks those quotes).
+  const quoted = new Set(
+    [...thaiTexts().map((each) => each.text), ...Object.values(TH.words)].flatMap(quotesOf),
+  );
 
   it.each(thaiTexts().map((each) => [each.file, each.text] as const))(
     '%s: every quoted Thai block is in the table',
