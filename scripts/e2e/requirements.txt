@@ -1,0 +1,7 @@
+# What the browser checks need besides Python and Chrome, for CI (.github/workflows/ci.yml): each
+# file pinned by its hash, for Python 3.12 on x86-64 Linux, which the ubuntu-24.04 runner has.
+# pip install --require-hashes --only-binary :all: -r scripts/e2e/requirements.txt
+pillow==13.0.0 \
+    --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca
+websocket-client==1.9.2 \
+    --hash=sha256:e1a673830a9c7bfa47b1cd3d5e4178f4c9651d80a4eab02c9c23a1c3ec6250ce

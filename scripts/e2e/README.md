@@ -1,8 +1,17 @@
 # End-to-end checks
 
-Maintainer's checks of the built site in headless Chromium, as a child would use it. They are
-not part of `pnpm test` or CI: they need a browser and a served build. Each prints `PASS` or
-`FAIL` per check, then a count, and exits 1 when anything failed.
+Checks of the built site in headless Chromium, as a child would use it. They are not part of
+`pnpm test`: they need a browser and a served build. Each prints `PASS` or `FAIL` per check, then a
+count, and exits 1 when anything failed.
+
+**All of them at once:** `python3 scripts/e2e/run.py out` serves the built site itself and runs one
+after the other (`--only keyboard language` for some, `--list` for what there is). A check that
+fails runs once more, and a table at the end says how each went. **CI runs them on every pull
+request** and on every push to `dev` and `main`, shared out over four machines
+(`.github/workflows/ci.yml`, job `browser`); nothing waits for them, neither the preview link nor
+the deploy. When one fails, the run's page keeps what it said and its pictures for seven days
+(`browser-checks-N`). **A new check goes on the list in `run.py`** (`CHECKS`, or `LEFT_OUT` with
+the reason): the run stops at once when one is in neither.
 
 | Script                   | What it checks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -72,7 +81,7 @@ after 3 s shows its English then, by design: on a busy machine that is printed, 
 `--first-view` runs only these, three times each, to measure a change.
 
 They need Python 3.10+, `websocket-client` and Pillow (as `scripts/docs-pictures/` does, whose
-`Page` they use), and Chromium or Chrome:
+`Page` they use; `requirements.txt` pins them for CI), and Chromium or Chrome. One by one:
 
 ```sh
 docker compose run --rm dev pnpm build
