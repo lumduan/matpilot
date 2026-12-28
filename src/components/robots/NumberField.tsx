@@ -46,12 +46,14 @@ export function NumberField({
   const id = useId();
   const [text, setText] = useState(value === null ? '' : String(value));
   const [shown, setShown] = useState(value);
-  // The value changed from elsewhere (another robot opened): show it.
+  const [settled, setSettled] = useState(true);
+  // The value changed from elsewhere (another robot opened, or a picture's height worked out from
+  // the width being typed): show it, and give it the same time before it is said to be wrong.
   if (value !== shown) {
     setShown(value);
     setText(value === null ? '' : String(value));
+    setSettled(false);
   }
-  const [settled, setSettled] = useState(true);
   useEffect(() => {
     if (settled) return;
     const timer = window.setTimeout(() => setSettled(true), SETTLES_MS);
