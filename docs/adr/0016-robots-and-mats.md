@@ -667,6 +667,66 @@ Asked for by the maintainer after using the path and the Robots page:
   axle track as (A + B) ÷ 2, and how to read a vernier. The Docs' Robots page shows the same
   help (`src/components/robots/MeasureHelp.tsx`).
 
+## Amendment: see what you measure (2026-12-28)
+
+Writing the how-to clip "measure your own robot" (the maintainer's ask) showed where the page needed
+extra words. The words for some lengths ("wheel axle from the back", "axle track") are an engineer's,
+and nothing on the page showed them without opening the "i". So:
+
+- **Body, Wheels and Sensors show the robot itself**, small, from above and from the side, with a
+  numbered arrow for every box and the same number beside the box. The box gone into has its arrow lit
+  up. It is drawn from the robot's own numbers (`src/lib/robots/measures.ts`, drawn by
+  `src/components/robots/MeasurePicture.tsx`), so it is on a phone too, where the big drawing is far
+  below. A screen reader skips it: every box says in words what it asks for.
+- **The axle track is measured from the left side of one wheel to the left side of the other**, which
+  is as far as from middle to middle and can be done with a ruler. The number means what it did.
+- **The width counts the wheels**, as the "i" already showed.
+- The big drawing marks a sensor with its **port's letter**, not C, D or T for its kind: two colour
+  sensors on D and C both read "C".
+- A tap selects the number that is there, so typing replaces it. A number is not called wrong while its
+  first digits are typed. Choosing the other wheel's port swaps the two. A new motor has a name.
+- The empty page offers **Make from a LEGO model…** beside Make a robot, and that window keeps **Use
+  these numbers** in view all the way down. What MatPilot is not sure of ("MatPilot found no hub in
+  this model") is at the window's top, by the file's name, not under the ports. What keeps the button grey,
+  such as two things on one port, is said right above it. Off after driving 1 m names the button that
+  measures it.
+- **MatPilot's own claw robot comes with its ports** when the robot it is made for has none yet: the
+  ones its building guide and every level name (left wheel B, right wheel A, claw E, left colour
+  sensor D, right one C; `courseChoices` in `src/lib/learn/course-robot.ts`). It started at A, B, E,
+  C, D, crossed over, so the child had four ports to change or the robot drove backward. A robot
+  with ports of its own keeps them, and any other model starts as before.
+
+`scripts/e2e/robots_measure.py` checks it in English and Thai, on a computer and on a phone.
+
+## Amendment: "It drives the wrong way?" (2026-12-28)
+
+A robot whose wheels are plugged in the other way round, or whose other motor is the one mounted
+turned round, backs up when it is told to go forward. It is the first thing that goes wrong with many
+real robots, and nothing on the site helped: the settings that explain it (left and right wheel, mounted turned round) are
+the words a child does not know, and "Measure on the floor" only drove a metre backward.
+
+- **Two questions with pictures** in a window opened from Drive motors: the robot goes 200 mm forward
+  and turns right 90° (or the child has seen it already), then "First it went… forward, backward, round and
+  round" and "Then it turned… left, right".
+- **The answers are enough.** There are four ways the two settings can be wrong or right, and each
+  looks different: `drivePutRight` in `src/lib/robots/wrong-way.ts`, checked by its test against the
+  wiring itself.
+
+  | It went  | It turned | What is the other way round    |
+  | -------- | --------- | ------------------------------ |
+  | forward  | right     | nothing                        |
+  | backward | right     | the two cables                 |
+  | backward | left      | the motor mounted turned round |
+  | forward  | left      | both                           |
+
+- **"Round and round"** has no setting: one wheel turned the other way or not at all. It names the
+  two ports to look at, then says that both motors are mounted the same way round.
+- MatPilot says what is the other way round before it changes anything, and **Put it right** changes
+  only the robot's two ports and the motor turned round. It runs on the hub only when Run is pressed,
+  through the same runner as "Measure on the floor".
+
+`scripts/e2e/robots_wrong_way.py` checks it in English and Thai, on a computer and on a phone.
+
 ## Amendment: the Path tab, with more moves and pictures (2026-11-10)
 
 Asked for by the maintainer after their child learned a lot from the path: "move it out of the

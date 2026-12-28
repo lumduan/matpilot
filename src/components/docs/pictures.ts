@@ -384,15 +384,15 @@ export const PICTURES = {
   'robots-model': {
     file: 'robots-model.webp',
     width: 864,
-    height: 2446,
+    height: 2640,
     marks: {
-      file: [28.6, 5.9],
-      view3d: [83.5, 11.2],
-      weight: [49.1, 31.4],
-      front: [2.2, 39.9],
-      balance: [3.9, 53.7],
-      ports: [85.7, 63.7],
-      apply: [25.7, 98.5],
+      file: [28.6, 5.4],
+      view3d: [83.5, 10.4],
+      weight: [49.1, 29.1],
+      front: [2.2, 36.9],
+      balance: [3.9, 49.7],
+      ports: [85.7, 59.0],
+      apply: [23.9, 98.8],
     },
   },
   'robots-moving': {
@@ -413,11 +413,22 @@ export const PICTURES = {
     height: 1150,
     marks: {
       choice: [2.0, 9.5],
-      name: [55.1, 20.5],
+      name: [55.1, 22.3],
       drawing: [80.0, 23.5],
       model: [85.9, 77.2],
       calibrate: [82.0, 94.9],
       save: [91.2, 4.7],
+    },
+  },
+  'robots-wrong-way': {
+    file: 'robots-wrong-way.webp',
+    width: 672,
+    height: 949,
+    marks: {
+      run: [33.6, 28.9],
+      went: [72.2, 51.1],
+      turned: [49.3, 76.0],
+      apply: [20.8, 96.6],
     },
   },
 } as const;
