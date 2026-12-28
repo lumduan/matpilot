@@ -213,6 +213,13 @@ const PICTURES = {
       <circle cx="8" cy="8" r="2.25" />
     </>
   ),
+  /** A light bulb: the thinking helper (ADR 0039). */
+  think: (
+    <>
+      <path d="M6 10.75c-1.4-.8-2.25-2.1-2.25-3.75a4.25 4.25 0 0 1 8.5 0c0 1.65-.85 2.95-2.25 3.75z" />
+      <path d="M6.25 12.75h3.5M7 14.5h2" />
+    </>
+  ),
   /** A speech bubble with a question mark: a question to take to an AI app of one's own. */
   ask: (
     <>

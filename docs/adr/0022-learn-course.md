@@ -20,7 +20,9 @@
   - Watch how to pass (2026-12-17, PRs #270 and #272; `src/lib/learn/watch.ts`), in no ADR;
     ➡️ recorded here since 2026-12-21:
     [Watch how to pass, as built](#watch-how-to-pass-as-built-2026-12-17);
-  - [ADR 0030](0030-lesson-videos.md), a lesson clip on each unit's row of the map (2026-12-18).
+  - [ADR 0030](0030-lesson-videos.md), a lesson clip on each unit's row of the map (2026-12-18);
+  - [ADR 0039](0039-ai-on-the-device.md), the Thinking helper under the hints of seven levels of unit
+    1, and the learner's own reason why a program works (2026-12-24, step 26a).
 
 ## Context
 

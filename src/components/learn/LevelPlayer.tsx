@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -42,7 +44,15 @@ import {
   type Level,
   type Trial,
 } from '@/lib/learn/level';
-import { levelProgress, withPass, withPlayed, withProgram, withWatch } from '@/lib/learn/progress';
+import {
+  levelProgress,
+  withPass,
+  withPlayed,
+  withProgram,
+  withReason,
+  withWatch,
+} from '@/lib/learn/progress';
+import { coachHelps } from '@/lib/learn/coach/scope';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import { teamGenerate, type TeamRobot } from '@/lib/learn/team';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
@@ -107,6 +117,9 @@ import { useOneColumn } from '@/hooks/useOneColumn';
 import { hintsNow, judgedRight } from '@/lib/learn/ai-answer';
 import { bringIntoWindow } from '@/lib/learn/in-view';
 import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
+
+/** The thinking helper (ADR 0039), loaded only on the levels that have it. */
+const ThinkingHelper = lazy(() => import('./ThinkingHelper'));
 
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
@@ -818,6 +831,19 @@ export function LevelPlayer({
   const watchUnderRun = watchPlace.underRun && watch === 'panel';
   /** The run whose Success or Try again over the robot was closed. */
   const [bannerClosed, setBannerClosed] = useState<object | null>(null);
+  // The thinking helper (ADR 0039): it shows a moment of the run, out of Step by step and with the
+  // sign over the robot put away, and asks what the child expects in a place of its own by Run.
+  const helped = coachHelps(level);
+  const [besideRun, setBesideRun] = useState<HTMLElement | null>(null);
+  const showMoment = (timeMs: number) => {
+    setStepping(null);
+    setBannerClosed(run.state);
+    run.seek(timeMs);
+  };
+  const setReason = useCallback(
+    (reason: string) => update((was) => withReason(was, level.id, reason)),
+    [update, level.id],
+  );
   // The robots' motors heard as the run plays (robot B's too, in a level with two robots).
   const soundRuns = useMemo(
     () => (run.shown && done ? [run.shown, ...(partner ? run.partners : [])] : null),
@@ -1105,6 +1131,31 @@ export function LevelPlayer({
         </button>
       )}
     </>
+  );
+  /** Asks the child, and never gives the answer (ADR 0039). */
+  const coachPart = helped && (
+    <Suspense
+      fallback={
+        <button type="button" className="button button-small coach-ask" disabled>
+          <Icon name="think" /> {words('coach.ask')}
+        </button>
+      }
+    >
+      <ThinkingHelper
+        key={level.id}
+        level={level}
+        course={course}
+        run={run}
+        editor={editor}
+        passed={passed}
+        stepping={stepping !== null}
+        onMoment={showMoment}
+        folded={oneColumn}
+        beside={besideRun}
+        reason={mine.reason ?? ''}
+        onReason={setReason}
+      />
+    </Suspense>
   );
   /** A question to copy to an AI app of the learner's own (2026-12-24). */
   const askPart = (
@@ -1574,6 +1625,7 @@ export function LevelPlayer({
           {!oneColumn && (
             <div className="learn-hints">
               {hintsPart}
+              {coachPart}
               {askPart}
             </div>
           )}
@@ -1821,6 +1873,7 @@ export function LevelPlayer({
             {!oneColumn && programButtons}
           </div>
           {waiting && <AnswerFirst />}
+          {helped && <div ref={setBesideRun} className="coach-beside" />}
           {oneColumn && alertsPart}
           {run.state.kind === 'stopped' && (
             <p
@@ -1976,6 +2029,8 @@ export function LevelPlayer({
             disabled={editor.status !== 'ready' || run.state.kind === 'running' || run.playing}
           />
         )}
+        {/* Under the blocks; its conversation, once open, stands under the robot (globals.css). */}
+        {oneColumn && coachPart && <div className="learn-coach">{coachPart}</div>}
         {oneColumn && (
           <div className="learn-under" data-testid="learn-under">
             <div className="learn-controls" hidden={guide !== null || stepping !== null}>
