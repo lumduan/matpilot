@@ -147,8 +147,8 @@ export function useCoach({
     if (open && changed) tell({ do: 'changed' });
   }, [open, changed, tell]);
 
-  const named = (rows: readonly { readonly id: string; readonly depth: number }[]) =>
-    rows.map(({ id, depth }): NamedBlock => ({ id, depth, words: editor.blockLine(id) ?? '' }));
+  const named = (rows: readonly Omit<NamedBlock, 'words'>[]) =>
+    rows.map((row): NamedBlock => ({ ...row, words: editor.blockLine(row.id) ?? '' }));
   const ask = () => {
     const trial = done?.runs.findIndex((each) => !each.verdict.passed) ?? -1;
     const child = done?.runs[trial];

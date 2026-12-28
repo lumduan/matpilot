@@ -72,6 +72,8 @@ export interface Measured extends Readonly<Record<Score, number>> {
   readonly two: { readonly cases: number; readonly wrong: number; readonly none: number };
   /** Half of the searches took less than this in Node, ms, with the child's own run. */
   readonly ms: number;
+  /** On a "find the mistake" level, what it did with the course's own mistake. */
+  readonly repair?: Score;
 }
 
 /** The languages a page can be in, and its blocks. */

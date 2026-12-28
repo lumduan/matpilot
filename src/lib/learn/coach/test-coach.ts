@@ -135,7 +135,10 @@ export interface Watched {
 /** No limit of time: a busy machine must not change what is found. */
 export const COUNT_ONLY: SearchLimits = { changes: 40, timeMs: Infinity, tryMs: Infinity };
 
-/** The child's run, with physics as on the page, then the search; `null` when the run passed. */
+/**
+ * The child's run, with physics as on the page, then the search; `null` when the run passed, or
+ * when the page would not run the program and says why ("Where am I" started twice).
+ */
 export async function watchSearch(
   level: Level,
   state: WorkspaceState,
@@ -144,8 +147,7 @@ export async function watchSearch(
 ): Promise<Watched | null> {
   const run = programRunner({ level, ...robotOf(level), run: runInNode });
   const child = await run(state, { physics: true, steps: false, limitMs: Infinity });
-  if (!child) throw new Error(`${level.id}: the program could not be made`);
-  if (child.passed) return null;
+  if (!child || child.passed) return null;
   const passing: WorkspaceState[] = [];
   const tried: { state: WorkspaceState; physics: boolean }[] = [];
   const tools: SearchTools = {
@@ -552,6 +554,9 @@ export function firstTries(level: Level, more = false): Planted[] {
   }));
 }
 
+/** The kind of the mistake that is the course's own. */
+export const REPAIR = 'the course’s';
+
 /**
  * The program a "find the mistake" level starts from: the course's own mistake. It is where the
  * program differs from the level's solution: the blocks that are not in it, and the ones beside a
@@ -587,7 +592,7 @@ export function brokenProgram(level: Level): Planted {
       j += 1;
     }
   }
-  return { kind: 'the course’s', what: 'the level’s own', state, right: [...right] };
+  return { kind: REPAIR, what: 'the level’s own', state, right: [...right] };
 }
 
 /** The program's blocks as a sentence names them, in the language the blocks are in now. */

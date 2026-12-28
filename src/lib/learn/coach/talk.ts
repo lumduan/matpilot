@@ -135,7 +135,7 @@ export type TalkEvent =
   | { readonly do: 'more' | 'differ' | 'got' | 'changed' };
 
 /** Step 1: it asks first. `order` is the program's blocks, from the top (./blocks.ts). */
-export const openTalk = (order: readonly string[], smaller: Smaller | null): Talk => ({
+export const openTalk = (order: readonly string[], smaller: Smaller | null = null): Talk => ({
   stage: 'ask',
   lines: [{ by: 'helper', key: 'first' }],
   order,
@@ -302,7 +302,7 @@ export interface NamedBlock {
   /** The words of its own line now, without the blocks inside it, in the language of the blocks. */
   readonly words: string;
   /** How far in it stands: 1 inside a loop. For a list of the blocks to read like the program. */
-  readonly depth: number;
+  readonly depth?: number;
 }
 
 /** A line in the language shown. Its only slots are the block's number and the block's words. */
