@@ -47,7 +47,11 @@
 //      read, so that nothing in it would run there (docs/compatibility.md, "How old a browser may
 //      be"): a class's static block, or a regular expression that looks behind itself, which the
 //      build cannot rewrite. pdf.js's worker must be the one made for them
-//      (scripts/vendor-assets.mjs).
+//      (scripts/vendor-assets.mjs), or
+//  12. a page does not name itself: its canonical address and its og:url must be its own address
+//      on matpilot.org, and its link card needs a title, words and a picture that is in out/
+//      (src/app/share.ts). Facebook takes every link with one og:url for one page: with the home
+//      page's address on every page, a post with a project's link showed the home page's card.
 //
 // The CSP is also sent as an HTTP header by the preview image (docker/security-headers.conf;
 // src/lib/csp.test.ts keeps it equal to src/lib/csp.ts). This script cannot see the Web Workers'
@@ -69,6 +73,7 @@ import {
   VERSION_DIGITS,
   WORKER_PATH,
 } from '../src/lib/offline/files.ts';
+import { SITE_URL } from '../src/lib/project.ts';
 import {
   HEADERS_FILE,
   headersProblems,
@@ -123,6 +128,7 @@ const isExternal = (raw) => {
 /** Elements whose src/href/srcset/poster/data attributes make the browser fetch something. */
 const FETCHING_TAG =
   /<(script|link|img|iframe|source|video|audio|embed|object|track|image|use|base)\b[^>]*>/gi;
+const CANONICAL = /^<link\b[^>]*\brel="canonical"/i;
 const META_REFRESH = /<meta\b[^>]*\bhttp-equiv\s*=\s*["']?refresh\b/i;
 const FETCHING_ATTR =
   /\b(src|href|srcset|poster|data|xlink:href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
@@ -204,6 +210,8 @@ function walk(dir) {
 function externalUrlsInHtml(html) {
   const found = [];
   for (const [tag] of html.matchAll(FETCHING_TAG)) {
+    // A page's own address, for search engines: nothing loads it (check 12 reads it).
+    if (CANONICAL.test(tag)) continue;
     for (const match of tag.matchAll(FETCHING_ATTR)) {
       const value = match[2] ?? match[3] ?? match[4] ?? '';
       // srcset holds a comma-separated list of "url descriptor" pairs.
@@ -312,6 +320,7 @@ if (!existsSync(INDEX)) {
       if (META_REFRESH.test(html)) problems.push(`${name} has a <meta http-equiv="refresh">`);
       // Check 9 (ADR 0034 D3).
       for (const problem of youTubeLinkProblems(html)) problems.push(`${name} ${problem}`);
+      for (const problem of cardProblems(file, html)) problems.push(`${name} ${problem}`);
     } else if (file.endsWith('.css')) {
       for (const url of externalUrlsInCss(readFileSync(file, 'utf8'))) {
         problems.push(`${name} loads a third-party resource: ${url}`);
@@ -324,6 +333,31 @@ problems.push(...offlineProblems());
 problems.push(...pagesHeadersProblems());
 problems.push(...lessonProblems());
 problems.push(...olderBrowserProblems());
+
+/** Check 12: a page's own address and its link card. The page for a wrong address has none. */
+function cardProblems(file, html) {
+  const path = `/${relative(OUT_DIR, file).split(sep).join('/')}`.replace(
+    /(?:\/?index)?\.html$/,
+    '',
+  );
+  if (path === '/404' || path === '/_not-found') return [];
+  const own = `${SITE_URL}${path === '/' ? '' : path}`;
+  const meta = (name) =>
+    new RegExp(`<meta property="og:${name}" content="([^"]*)"`).exec(html)?.[1] ?? '';
+  const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1] ?? '';
+  const found = [];
+  if (canonical !== own) found.push(`names "${canonical}" as its canonical address, not ${own}`);
+  if (meta('url') !== own) found.push(`names "${meta('url')}" as its og:url, not ${own}`);
+  for (const name of ['title', 'description']) {
+    if (!meta(name)) found.push(`has no og:${name}: a shared link to it says nothing`);
+  }
+  const picture = meta('image');
+  const pictureFile = join(OUT_DIR, picture.slice(SITE_URL.length).split('?')[0]);
+  if (!picture.startsWith(`${SITE_URL}/`) || !existsSync(pictureFile)) {
+    found.push(`has no picture for a shared link: "${picture}" is not in ${OUT_DIR}/`);
+  }
+  return found;
+}
 
 /** Check 10: Pages' size for one file, and the lesson clips (ADR 0030). */
 function lessonProblems() {

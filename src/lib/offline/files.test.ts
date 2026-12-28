@@ -82,6 +82,12 @@ describe('the list', () => {
     expect(isLessonFile('/learn/moves-1')).toBe(false);
   });
 
+  it("leaves a shared link's pictures out: only the site it is shared on asks for them", () => {
+    expect(keepsOffline('/og-image.png')).toBe(false);
+    expect(keepsOffline('/share/lane-keeping.jpg')).toBe(false);
+    expect(keepsOffline('/learn-thumbs/lane-1.webp')).toBe(true);
+  });
+
   it('hashes the same text whatever order the files come in', () => {
     const a: OfflineFile = ['/b.html', 'bb', 2];
     const b: OfflineFile = ['/a.html', 'aa', 1];

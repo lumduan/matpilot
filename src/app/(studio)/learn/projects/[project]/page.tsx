@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { inBoth, projectPicture, shareCard } from '@/app/share';
 import { ProjectPage } from '@/components/learn/ProjectPage';
 import { PROJECTS, projectById } from '@/lib/learn/cards';
+import { loadProjectTexts } from '@/lib/learn/texts';
 import { PROJECT_NAME } from '@/lib/project';
 
 /**
@@ -20,9 +22,18 @@ export async function generateMetadata({
   params: Promise<{ project: string }>;
 }): Promise<Metadata> {
   const project = projectById((await params).project);
+  if (!project) return { title: PROJECT_NAME };
+  const thai = (await loadProjectTexts('th'))?.[project.id];
   return {
-    title: project ? `${project.title} – Projects – Learn – ${PROJECT_NAME}` : PROJECT_NAME,
-    description: project?.about,
+    title: `${project.title} – Projects – Learn – ${PROJECT_NAME}`,
+    description: project.about,
+    ...shareCard(
+      {
+        title: inBoth(project.title, thai?.title),
+        description: inBoth(project.about, thai?.about, ' '),
+      },
+      projectPicture(project),
+    ),
   };
 }
 
