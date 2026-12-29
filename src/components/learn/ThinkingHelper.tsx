@@ -10,6 +10,7 @@ import type { LookAnswer } from '@/lib/learn/coach/look';
 import { fill, type AnswerKey, type Line } from '@/lib/learn/coach/talk';
 import { canTell, toldOf } from '@/lib/learn/coach/tell';
 import { MAX_REASON_LENGTH } from '@/lib/learn/progress';
+import { HelpTile } from './HelpTile';
 
 /** Under this width the robot is above what the helper says, not beside it (globals.css). */
 const NARROW = '(max-width: 899px)';
@@ -59,6 +60,7 @@ export default function ThinkingHelper({
   stepping,
   onMoment,
   folded,
+  tile = false,
   beside,
   reason,
   onReason,
@@ -69,6 +71,8 @@ export default function ThinkingHelper({
   readonly stepping: boolean;
   /** A phone's page: only the newest answer and what follows it, so the robot stays in view above. */
   readonly folded: boolean;
+  /** One of the level's help tiles (./HelpTile.tsx), the conversation under them. */
+  readonly tile?: boolean;
   /** The place beside Run. */
   readonly beside: HTMLElement | null;
   /** Why the program works, in the child's own words, as it is kept. */
@@ -157,18 +161,31 @@ export default function ThinkingHelper({
   return (
     <div className="coach" data-testid="coach" data-time={Math.round(run.time)}>
       <div className="coach-row">
-        <button
-          ref={button}
-          type="button"
-          className="button button-small coach-ask"
-          aria-disabled={off !== null}
-          aria-describedby={off ? `${id}-off` : undefined}
-          title={off ? words(off) : undefined}
-          onClick={ask}
-          data-testid="coach-ask"
-        >
-          <Icon name="think" /> {words('coach.ask')}
-        </button>
+        {tile ? (
+          <HelpTile
+            ref={button}
+            icon="think"
+            word={words('help.think')}
+            name={off ? `${words('coach.ask')}: ${words(off)}` : words('coach.ask')}
+            tone="think"
+            off={off !== null}
+            onPress={ask}
+            testId="coach-ask"
+          />
+        ) : (
+          <button
+            ref={button}
+            type="button"
+            className="button button-small coach-ask"
+            aria-disabled={off !== null}
+            aria-describedby={off ? `${id}-off` : undefined}
+            title={off ? words(off) : undefined}
+            onClick={ask}
+            data-testid="coach-ask"
+          >
+            <Icon name="think" /> {words('coach.ask')}
+          </button>
+        )}
         <button
           type="button"
           className="link-button coach-what-button"

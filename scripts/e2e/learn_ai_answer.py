@@ -206,7 +206,7 @@ def before_an_answer(page, level, locale, width):
     closed = {each: off(page, each) for each in ("learn-start-over", "learn-real-robot")}
     history = page.eval("[...document.querySelectorAll('.learn-history button')].map((b) => b.disabled)")
     check(f"{name}: what would change or use the program is off", all(closed.values()) and history and all(history), (closed, history))
-    hint = text(page, T("learn-hint-button"))
+    hint = page.eval(f"{T('learn-hint-button')}.getAttribute('aria-label')") or text(page, T("learn-hint-button"))
     check(f"{name}: one hint is offered, about reading", re.findall(r"\d+", hint) == ["1", "1"], hint)
     check(f"{name}: Measure, which the hint names, can be pressed", off(page, "learn-ruler") is False)
     if width > 600:

@@ -974,6 +974,28 @@ sign that covered the robot. So:
 `scripts/e2e/learn_near_miss.py` checks it. The map's pictures of the levels were not taken again:
 at their size the grid is not seen.
 
+## Four ways out, as pictures (Proposed, 2026-12-30)
+
+A level's page opens with more to read than any other: about 1,300 letters and 49 controls in the
+first window. The ways out for a child who is stuck had grown one at a time, each a button with a
+long name on a row of its own: Watch how to pass, the hints, the thinking helper, Ask your own AI.
+
+Beside a level on a wide window they are one row of four little coloured pictures under "Stuck?",
+each with a short word: **Watch**, **Hint**, **Think**, **Ask AI** (`HelpTile.tsx`). The whole
+name is the tooltip and what a screen reader says. What a press shows stands under all four, whichever
+it is. The hints' picture counts them ("Hint 1/3"). Nothing is hidden or taken away: a helper that
+has to wait for a run is greyed, and says why when it is pressed.
+
+The column goes to what a press opened, the goal still in sight where there is room
+(`result-place.ts`). A run that does not pass opens the first by itself, as before: the goal, what
+the run was, the four pictures and the replay are in the window together at 1280 × 800.
+
+"Set up the real mat", which is for after the level, goes to the end of the column. In one column
+(a phone) nothing changes: there the story, the goal, the robot, Run and the blocks come first.
+
+The Docs, the lesson clips and the how-to clip of the Learn page name the buttons by their long
+names: the pictures and the clip are made again if this is accepted.
+
 ## Consequences
 
 - New: `src/lib/learn/` (framework-agnostic), `src/hooks/useLearn.ts` and `useLevelEditor.ts`,

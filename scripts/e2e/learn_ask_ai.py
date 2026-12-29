@@ -186,7 +186,7 @@ def before_a_run(page):
     size(page, 1280, 900)
     open_level(page, "moves-2", blocks=program(move(100)))
     check("1-2: the button is with the hints", page.eval(f"!!{OPEN}.closest('.learn-hints')"))
-    check("1-2: it says Ask your own AI", page.eval(f"{OPEN}.innerText.trim()") == "Ask your own AI")
+    check("1-2: it says Ask your own AI", page.eval(f"{OPEN}.getAttribute('aria-label') ?? {OPEN}.innerText.trim()") == "Ask your own AI")
     check("1-2: it is 44 px high", page.rect(OPEN)[3] >= 44)
     into_view(page, OPEN)
     shot(page, "level-button")
@@ -374,7 +374,7 @@ def thai(page):
         name = f"Thai, {width} px{', dark' if dark else ''}"
         size(page, width, 844 if width == 390 else 740, dark, mobile=True)
         open_level(page, "moves-2", "th", program(move(100)))
-        check(f"{name}: the button is in Thai", page.eval(f"{OPEN}.innerText.trim()") == "คัดลอกไปถาม AI ที่คุณใช้")
+        check(f"{name}: the button is in Thai", page.eval(f"{OPEN}.getAttribute('aria-label') ?? {OPEN}.innerText.trim()") == "คัดลอกไปถาม AI ที่คุณใช้")
         run_and_wait(page)
         into_view(page, OPEN)
         shot(page, f"level-button-th-{width}{'-dark' if dark else ''}")

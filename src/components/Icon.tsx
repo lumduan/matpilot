@@ -221,6 +221,13 @@ const PICTURES = {
       <circle cx="8" cy="8" r="2.25" />
     </>
   ),
+  /** A signpost: a hint, the way to go. */
+  hint: (
+    <>
+      <path d="M8 1.5v13M5.5 14.5h5" />
+      <path d="M3.5 3h7.25l2.25 2-2.25 2H3.5z" {...FILLED} />
+    </>
+  ),
   /** A light bulb: the thinking helper (ADR 0039). */
   think: (
     <>
