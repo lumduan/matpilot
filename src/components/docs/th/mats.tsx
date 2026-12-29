@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/mats/page.tsx 7848f629ddf4
+// from: src/app/(site)/docs/mats/page.tsx fc080ee9855b
 
 import Link from 'next/link';
 import { BlockQuotes } from '../BlockQuotes';
@@ -68,7 +68,8 @@ export default function MatsDocsTh() {
             <strong>ไม้บรรทัด</strong>: วัดจากจุดหนึ่งไปอีกจุด เป็นมิลลิเมตร
           </li>
           <li>
-            <strong>พื้นที่</strong>: ทำเครื่องหมายพื้นที่เริ่มต้นและเป้าหมาย ทีละหนึ่งกรอบ
+            <strong>พื้นที่</strong>: ทำเครื่องหมายพื้นที่เริ่มต้นและเป้าหมาย ทีละหนึ่งกรอบ กรอบแรกคือพื้นที่เริ่มต้น
+            แล้วหุ่นจะไปยืนในนั้นเอง
           </li>
           <li>
             <strong>เส้นบนสนามนี้</strong>: เส้นที่เซนเซอร์สีมองหา เลือกจากบนสนามในจอ และวัดบนสนามจริง

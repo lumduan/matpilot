@@ -9,7 +9,13 @@ import {
   sameRobot,
   serializeRobotFile,
 } from '../robots/profile';
-import { applyModel, defaultChoices, modelChanges, movingFollowsPorts } from './apply-model';
+import {
+  applyModel,
+  defaultChoices,
+  modelChanges,
+  movingFollowsPorts,
+  portsToStart,
+} from './apply-model';
 import { readLdraw } from './model';
 import { robotFromModel } from './robot-from-model';
 import {
@@ -93,6 +99,28 @@ describe('a robot made from a model', () => {
     expect(robotProblems(next)).toEqual([]);
     // A new motor gets a free port and a name to change.
     expect(defaultChoices(withArm, newRobot()).motors).toEqual([{ port: 'E', name: 'Motor 1' }]);
+  });
+
+  it('says which of the ports it starts from are guesses', () => {
+    const base = found(DRIVING_BASE);
+    // A robot nobody has given a port yet: every one of them.
+    expect(portsToStart(base, newRobot()).guessed).toEqual({
+      wheels: true,
+      motors: [],
+      sensors: [true, true],
+    });
+    // The robot's own ports are not, and a sensor it does not have is.
+    const own = {
+      ...newRobot(),
+      sensors: [
+        { type: 'color' as const, port: 'C' as const, xMm: 70, yMm: 10, facing: 'down' as const },
+      ],
+    };
+    expect(portsToStart(base, own).guessed).toEqual({
+      wheels: false,
+      motors: [],
+      sensors: [false, true],
+    });
   });
 
   it('lists what changes', () => {

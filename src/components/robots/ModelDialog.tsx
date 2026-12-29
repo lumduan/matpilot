@@ -12,9 +12,9 @@ import type { WordKey, Words } from '@/lib/i18n/words';
 import { PORTS, type PortName } from '@/lib/blocks/pybricks';
 import {
   applyModel,
-  defaultChoices,
   modelChanges,
   movingFollowsPorts,
+  portsToStart,
   type ModelChoices,
 } from '@/lib/ldraw/apply-model';
 import { balanceNote, modelBalance, withLoad } from '@/lib/ldraw/balance';
@@ -172,6 +172,16 @@ function HubMark({ row }: { row: ResultRow | undefined }) {
   );
 }
 
+/** A row of the Ports list whose port is MatPilot's guess: "a guess", until somebody chooses it. */
+function GuessMark({ tag }: { tag: string }) {
+  const words = useWords();
+  return (
+    <span className="model-port-guess" data-testid={`model-port-guess-${tag}`}>
+      {words('model.portGuess')}
+    </span>
+  );
+}
+
 /** The class of a Ports row with a mark from the hub. */
 function markClass(row: ResultRow | undefined): string | undefined {
   if (!row) return undefined;
@@ -253,6 +263,8 @@ export function ModelDialog({
     readonly partial: boolean;
   } | null>(null);
   const [driveMotor, setDriveMotor] = useState<MotorType | null>(null);
+  /** The rows whose port the child chose here, by tag: no guess any more. */
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
   const load = loadOf(loadDraft);
 
   const result = useMemo(() => {
@@ -272,13 +284,14 @@ export function ModelDialog({
   const found: ModelRobot | null = result?.ok ? result.robot : null;
   const overWheels = found ? widthWithWheels(found.body.widthMm, found.wheels) : 0;
   // MatPilot's own claw robot starts with the ports of its building guide and of every level.
-  const start = useMemo(
-    () =>
-      result?.ok
-        ? (courseChoices(result.model, result.robot, robot) ?? defaultChoices(result.robot, robot))
-        : null,
-    [result, robot],
-  );
+  // Any other model's ports are the robot's own, or guesses, which the list says.
+  const { start, guessed } = useMemo(() => {
+    if (!result?.ok) return { start: null, guessed: null };
+    const course = courseChoices(result.model, result.robot, robot);
+    if (course) return { start: course, guessed: null };
+    const { choices: first, guessed } = portsToStart(result.robot, robot);
+    return { start: first, guessed };
+  }, [result, robot]);
   const picked = choices ?? start;
   const names = useMemo(() => (result?.ok ? result.names : []), [result]);
   // MatPilot's own claw robot (claw-bot.ldr) starts with its claw's fingers filled in, turned by
@@ -380,6 +393,7 @@ export function ModelDialog({
     setHubStart(null);
     setHubRows(null);
     setDriveMotor(null);
+    setChosen(new Set());
   };
 
   /**
@@ -395,6 +409,7 @@ export function ModelDialog({
     }
     setChoices(nextChoices);
     if (tag) {
+      setChosen((tags) => new Set([...tags, tag]));
       setHubRows((marks) =>
         marks ? { ...marks, rows: marks.rows.filter((row) => row.device.tag !== tag) } : marks,
       );
@@ -413,6 +428,21 @@ export function ModelDialog({
         .map((motor, index) => ({ motor, index }))
         .filter((each) => each.motor.drives === null)
     : [];
+
+  /** Whether a row's port is still only a guess: nobody chose it, and the hub did not say. */
+  const isGuess = (tag: string, guess: boolean | undefined) =>
+    guess === true && !chosen.has(tag) && !hubRow(tag);
+  const anyGuess =
+    found !== null &&
+    guessed !== null &&
+    (isGuess('L', guessed.wheels) ||
+      isGuess('R', guessed.wheels) ||
+      otherMotors.some(({ index }, n) =>
+        isGuess(partTag(found, 'motors', index), guessed.motors[n]),
+      ) ||
+      found.sensors.some((_, index) =>
+        isGuess(partTag(found, 'sensors', index), guessed.sensors[index]),
+      ));
 
   return (
     <Dialog title={words('model.title')} onClose={onClose} testId="model-dialog">
@@ -604,6 +634,11 @@ export function ModelDialog({
               ) : (
                 <>
                   <p className="field-hint">{words('hubPorts.fillHint')}</p>
+                  {anyGuess && (
+                    <p className="notice notice-warn" data-testid="model-ports-guessed">
+                      {words('model.portsGuessed')}
+                    </p>
+                  )}
                   <ul className="model-ports">
                     {(['left', 'right'] as const).map((side) => {
                       const index = found.motors.findIndex((motor) => motor.drives === side);
@@ -630,6 +665,7 @@ export function ModelDialog({
                             testId={`model-port-${side}`}
                           />
                           <HubMark row={hubRow(tag)} />
+                          {isGuess(tag, guessed?.wheels) && <GuessMark tag={tag} />}
                           {driveMotor && (
                             <small
                               className="model-port-note"
@@ -658,6 +694,7 @@ export function ModelDialog({
                         <input
                           className="field-input model-motor-name"
                           value={picked.motors[n]?.name ?? ''}
+                          onFocus={(event) => event.target.select()}
                           maxLength={ROBOT_NAME_MAX_LENGTH}
                           aria-label={words('model.nameOf', {
                             tag: partTag(found, 'motors', index),
@@ -687,6 +724,9 @@ export function ModelDialog({
                           testId={`model-motor-port-${n}`}
                         />
                         <HubMark row={hubRow(partTag(found, 'motors', index))} />
+                        {isGuess(partTag(found, 'motors', index), guessed?.motors[n]) && (
+                          <GuessMark tag={partTag(found, 'motors', index)} />
+                        )}
                       </li>
                     ))}
                     {found.sensors.map((sensor, index) => (
@@ -718,6 +758,9 @@ export function ModelDialog({
                           testId={`model-sensor-port-${index}`}
                         />
                         <HubMark row={hubRow(partTag(found, 'sensors', index))} />
+                        {isGuess(partTag(found, 'sensors', index), guessed?.sensors[index]) && (
+                          <GuessMark tag={partTag(found, 'sensors', index)} />
+                        )}
                       </li>
                     ))}
                   </ul>

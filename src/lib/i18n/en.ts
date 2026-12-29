@@ -1530,6 +1530,9 @@ export const EN = {
   'balance.help.turn':
     'Turn more slowly, or drive more slowly while turning: a “set movement speed” block lowers both.',
   'model.ports': 'Ports',
+  'model.portGuess': 'a guess',
+  'model.portsGuessed':
+    'A model does not say which port each cable is in. The ports marked “a guess” are only MatPilot’s guess: follow each cable on your robot, and choose its port here.',
   'model.leftWheel': 'Left wheel: {motor}{turned}',
   'model.rightWheel': 'Right wheel: {motor}{turned}',
   'model.noMotor': 'no motor found',
