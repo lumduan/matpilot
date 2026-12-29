@@ -17,6 +17,9 @@ show the whole mat: taps just inside the view's left and right sides, half-way u
 mat, and one in the middle on it; that the view is no taller than the window; that the camera is
 fitted again when the window changes shape; and that it is not when the view was zoomed first.
 
+That a view whose graphics the device took away, as a phone does while another app is in front, is
+drawn again by itself when they are given back (2026-12-29).
+
 And that the blocks are there before the view begins to read the robot's model (2026-12-28), which
 keeps a slow phone busy for seconds, on a first visit and with everything already in the browser.
 
@@ -275,6 +278,23 @@ ORDER = """(() => {
 })();"""
 
 
+def comes_back(page):
+    """The graphics are taken away and given back, with nothing pressed in between."""
+    open_level(page, 1280, 800)
+    before = shot(page, "before-lost")
+    page.eval(f"""(() => {{
+      const canvas = {T('mat-3d')}.querySelector('canvas');
+      window.__graphics = (canvas.getContext('webgl2') || canvas.getContext('webgl')).getExtension('WEBGL_lose_context');
+      window.__graphics.loseContext();
+    }})()""")
+    page.wait(0.5)
+    check("with its graphics taken away the view is empty", difference(before, shot(page, "lost")) > 20)
+    page.eval("window.__graphics.restoreContext()")
+    page.wait(2)
+    unlike = difference(before, shot(page, "given-back"))
+    check("given back, the view is drawn again by itself", unlike < 2, f"{unlike:.1f}")
+
+
 def blocks_first(page):
     page.send("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True})
     script = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": ORDER})["identifier"]
@@ -304,6 +324,7 @@ def main():
         for width, height in ((1280, 800), (390, 844)):
             one_size(page, width, height)
         guide_level(page)
+        comes_back(page)
         blocks_first(page)
         errors = page.errors()
         check("no errors on the page", not errors, "; ".join(errors))
