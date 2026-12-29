@@ -300,7 +300,7 @@ The maintainer's answer to the second report's question: made levels may have "�
   - What is in a "define" block is part of the starting program: the maker fills it, or leaves it
     for the players to fill, in ▶ Try it, and keeps it with **Use these blocks as the starting
     program**, as any starting program.
-  - ➡️ [ADR 0046](0046-names-in-any-language.md) (proposed 2026-12-28) lets these names, and the
+  - ➡️ [ADR 0046](0046-names-in-any-language.md) (accepted 2026-12-29) lets these names, and the
     level's variables, be in any language; a level file that has one is version 10.
   - A program's blocks inside "define" count for its stars, as in the course.
   - ➡️ Since 2026-12-04 (second night), the course's unit 11, Blocks with inputs, has blocks of

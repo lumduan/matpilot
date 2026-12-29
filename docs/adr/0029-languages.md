@@ -214,7 +214,7 @@ problems were on this list; they are Thai since 2026-12-28 at the latest. How: t
   `message` (`say` in English), which its tests read. A thing on the mat is named from the
   language's table of the mats' things (`texts/th-labels.json`, by English name; a made level's
   own names stay as written); the mats' pictures stay as drawn, as the colour sensor reads them.
-  ➡️ Proposed 2026-12-29: [the names on the mat too](#the-names-on-the-mat-proposed-2026-12-29).
+  ➡️ Since 2026-12-29: [the names on the mat too](#the-names-on-the-mat-2026-12-29).
 - `src/lib/i18n/phrase.ts` (step 4): a `Phrase` is a key of the word tables with its slots, and a
   slot may be another phrase or a list of them. Framework-agnostic code builds its words from the
   tables and returns both the English string it always returned (`message`, `title`, `detail`,
@@ -341,7 +341,7 @@ and "ใน สอง ช่อง" had spaces round the number word.
   (`src/app/globals.css`, `:lang(th)`). The editor puts the blocks' language on the element that
   holds them (`lang`, `src/lib/blocks/editor.ts`), so English blocks on a Thai page, and their
   bubble, keep Blockly's bold; screen readers also read the blocks in their own language.
-  ➡️ Since 2026-12-29 (proposed) the bubble's note is in the page's language, and so is its weight:
+  ➡️ Since 2026-12-29 the bubble's note is in the page's language, and so is its weight:
   "What is wrong, in the page's language" below.
 - **The number word:** "two places" is a sentence of its own in `src/lib/blocks/tasks.ts`, not
   "two" in the `{count}` slot, so Thai writes ในสองช่อง, and ใน 3 ช่อง for a digit
@@ -356,7 +356,7 @@ and "ใน สอง ช่อง" had spaces round the number word.
 - **Check:** `scripts/e2e/block_bubble_lines.py` (level 14-6's bubble, Thai and English blocks,
   phone and laptop: the lines clear of each other and inside the bubble, the weight, ในสองช่อง).
 
-### The names on the mat (proposed 2026-12-29)
+### The names on the mat (2026-12-29)
 
 A Thai child's goal says “ขับเข้าไปในบ้านสีเขียว”, the page answers “หุ่นหยุดห่างจากบ้านสีเขียว 50 มม.”, and
 the mat said “Green house”. Found while the clip about the Learn page was made. The mat now says the
@@ -373,7 +373,7 @@ fades, in Watch how to pass, and on the picture to print for the real mat.
   the level maker, which shows what the child types; the map's small pictures of the levels
   (`public/learn-thumbs/`) and the lesson clips, which are of the English site.
 
-### What is wrong, in the page's language (proposed 2026-12-29)
+### What is wrong, in the page's language (2026-12-29)
 
 When the blocks began to start in English, what the generator says about the program went with
 them: `blockText` speaks the blocks' language, and it said the problems too. So a child on the

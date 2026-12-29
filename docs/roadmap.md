@@ -1,6 +1,6 @@
 # Roadmap
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-29
 
 The site is https://matpilot.org, on Cloudflare Pages ([ADR 0032](adr/0032-cloudflare-pages.md)).
 CI deploys `main` there and `dev` to https://dev.matpilot.org. Work is merged into `dev` first,
@@ -1170,7 +1170,8 @@ the 16 levels that need both, and gives the Blocks page a robot without the othe
 C is marked there. Of the 234 levels' own answers, 216 need the left sensor or none, and two use only
 the right one, whose page says to choose port D (`src/lib/learn/real-robot.ts`).
 
-Decided, for later: names of blocks of your own in Thai. Decided against: the Blocks page's file buttons behind one button on a
+Decided, for later: names of blocks of your own in Thai (➡️ built, and accepted the next day: [ADR
+0046](adr/0046-names-in-any-language.md)). Decided against: the Blocks page's file buttons behind one button on a
 phone (they stay in sight).
 
 After the release: **Docs › Teaching** (`/docs/teaching`), for teachers, parents and club leaders: a
@@ -1178,6 +1179,24 @@ meeting in four steps, the course as a plan, and what to do when somebody is stu
 
 Not tried yet: a real phone or tablet, a real Safari, a screen reader, an old device. The stop test
 with a real robot (checks 82 and 83 in [compatibility.md](compatibility.md)) came before the release.
+
+### The ideas of 2026-12-29
+
+Most of them came from making how-to clips for the site's own pages: where a clip had to say “careful”,
+the page was made easier instead. The maintainer said yes to all of them on one page, and they went into
+dev together as #417.
+
+- **Blocks:** Try on screen, beside Run, puts out a mat and the robot and runs the blocks in 3D with one
+  press; what is wrong with a program is said in the page's language; a path from the Mats page can take
+  the place of the example program; a child's own names in Thai, everywhere a name is shown
+  ([ADR 0046](adr/0046-names-in-any-language.md)).
+- **Robots:** the length being typed is lit on the robot's picture; “It drives the wrong way?”, answered
+  with pictures (not tried with a real robot yet).
+- **Mats:** fewer steps to a first path, Run in reach, and a last change is kept when the page is left at
+  once. A mat has a width and a **length**: “height” is for what stands up from the floor.
+- **Learn:** how near the robot came, said and shown; names on the mat in Thai; sentences to press for
+  a child who has no words for what went wrong.
+- **Docs and links:** Teaching with MatPilot; a shared link shows its own page's picture.
 
 ## Keeping this roadmap current
 

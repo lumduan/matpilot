@@ -958,7 +958,7 @@ Every Learn page carried the whole course and the projects, with their mats, sol
 A Learn page's scripts are 80 KB lighter. The offline copy is a little larger, as each level is now
 in its own page's files. A new level needs its card written again (`cards.test.ts -u`).
 
-## Seeing how near it came (proposed 2026-12-29)
+## Seeing how near it came (2026-12-29)
 
 Found while the clip about this page was written. In level 1-1 a robot 50 mm short of the Green
 house has its claw on the green, and the page said only "stopped 50 mm from the Green house", on a

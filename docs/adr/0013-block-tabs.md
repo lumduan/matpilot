@@ -78,7 +78,7 @@ After trying checks 11 to 13, the maintainer asked for two more:
    block finds its function by the define block's id, so renaming a function, or moving it to
    another tab, keeps every call working. Functions return no value yet.
 
-   ➡️ Names in any language are proposed in [ADR 0046](0046-names-in-any-language.md) (2026-12-28): a
+   ➡️ Names in any language: [ADR 0046](0046-names-in-any-language.md), accepted 2026-12-29: a
    function's and an input's name is then the child's own text, and Python's name is worked out from
    it. Tab names stay as they are here.
 
