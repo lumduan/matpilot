@@ -147,7 +147,7 @@ class Walk:
         start = time.monotonic()
         while not until(self.page, DIALOG, 0.2):
             now = time.monotonic()
-            busy = self.loading or now - self.loaded < 0.5
+            busy = self.loading or now - self.loaded < 1
             if self.page.url != here or now - start > (20 if busy else seconds):
                 return False
         return True
@@ -262,6 +262,11 @@ def main():
                 engine["found"] |= seen["found"]
                 engine["errors"] += seen["errors"]
                 engine["shut"] = seen["shut"]
+            # A dialog that opened late in Chromium may bear the next button's name: Chromium presses again
+            # what opened nothing in WebKit, and only what it opens then is a fault.
+            if safari["shut"]:
+                opens = pool.submit(look, "chrome", size, safari["shut"]).result()["found"]
+                safari["shut"] = [name for name in safari["shut"] if name in opens]
             both = [name for name in chrome["found"] if name in safari["found"]]
             alone = [name for name in only_in(safari, chrome) + only_in(chrome, safari) if name not in safari["shut"]]
             print(f"{size[0]} {size[1]}x{size[2]}: {len(both)} pages and dialogs seen in both engines", flush=True)
