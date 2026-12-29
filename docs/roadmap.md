@@ -749,6 +749,8 @@ Asked for by the maintainer on 2026-12-14 (their project review's U2, U3 and F3)
   robot, stays on the map marked optional, for children with the real robot.
 - "Who is learning?" on the Learn map: each learner on the computer keeps their own stars and the
   programs they left in the levels; the progress kept before became the first learner's.
+- Since 2026-12-29 the map's top is two pictures to press, the next level and Make a level, and each
+  learner has a drawn face they choose; the words for grown-ups are at the page's end (ADR 0031).
 - Back up everything and Restore: one file for the learners' progress (one learner's or all), made
   levels, robots, mats and their paths, checked part by part before it is restored.
 - One notice when the browser would not keep the work (the Blocks page's program, Learn progress,

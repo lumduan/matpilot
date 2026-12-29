@@ -2181,13 +2181,15 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'learn.title': 'เรียนเขียนโปรแกรมหุ่นยนต์ ทีละด่าน',
   'learn.intro':
     'แต่ละด่านคือโจทย์เล็ก ๆ ของหุ่นยนต์ก้ามคีบบนสนาม เช่น ส่งพัสดุ ไปให้ถึงบ้าน หรือแก้บั๊ก ใช้บล็อก กด Run แล้วดูหุ่นยนต์แบบ 3D โปรแกรมเดียวกันนี้รันบนหุ่นยนต์จริงได้ บทเรียนค่อย ๆ พาไปจนถึงภารกิจแบบ WRO RoboMission',
-  'learn.count':
-    'ผ่านแล้ว {passed} จาก {total} ด่าน ความคืบหน้าเก็บอยู่ในเบราว์เซอร์นี้ บันทึกเป็นไฟล์เก็บไว้ได้ หรือนำไปเล่นต่อที่คอมพิวเตอร์เครื่องอื่น',
+  'learn.count': 'ผ่านแล้ว {passed} จาก {total} ด่าน',
   'learn.start': 'เริ่ม',
   'learn.carryOn': 'เล่นต่อ',
-  'learn.files': 'เก็บงานของฉันเป็นไฟล์',
-  'learn.save': 'บันทึกความคืบหน้าเป็นไฟล์',
-  'learn.load': 'เปิดความคืบหน้าจากไฟล์',
+  'learn.allPassed': 'ผ่านครบทุกด่านแล้ว!',
+  'learn.tryProjects': 'ลองโปรเจกต์ต่อเลย',
+  'learn.grownUps': 'สำหรับผู้ใหญ่',
+  'learn.kept': 'ดาวและโปรแกรมของผู้เรียนแต่ละคนเก็บอยู่ในเบราว์เซอร์ของเครื่องนี้',
+  'learn.save': 'บันทึกดาวเป็นไฟล์',
+  'learn.load': 'เปิดดาวจากไฟล์',
   'learn.tooLarge': 'ไฟล์นี้ใหญ่เกินกว่าจะเป็นไฟล์ความคืบหน้าของหน้าเรียน',
   'learn.unreadable': 'อ่านไฟล์นี้ไม่ได้',
   'learn.oneLevel': '1 ด่าน',
@@ -2199,6 +2201,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
 
   // --- Projects in Learn (ADR 0033): the map's part, a project's page --------------------------
   'learn.projects.title': 'โปรเจกต์',
+  'learn.projects.line': 'ของจริงในแบบย่อส่วน',
   'learn.projects.intro':
     'แต่ละโปรเจกต์มาคู่กับวิดีโอหนึ่งตอนของ MatPilot: เทคโนโลยีจริงหนึ่งอย่าง ด่านสั้น ๆ ให้เขียนโปรแกรมแบบย่อส่วนใน 3D แล้วลองกับหุ่นจริง โปรเจกต์ไม่นับรวมในบทเรียน',
   'learn.projects.about': 'เกี่ยวกับโปรเจกต์นี้',
@@ -2374,9 +2377,9 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'tape.record': 'บันทึกการขับของฉันเอง',
   'tape.useDriver': 'ใช้บันทึกการขับของคนขับ',
   'own.title': 'ด่านของคุณ',
-  'own.about':
-    'สร้างด่านให้เพื่อนลองแก้ หรือเปิดด่านที่คนอื่นสร้าง จากไฟล์ หรือจาก GitHub ของทีม บันทึกด่านของคุณได้ทั้งสองแบบเพื่อแบ่งปัน ถ้าจะเริ่มจากด่านข้างบน ให้เปิดด่านนั้นแล้วกด {icon} ทำด่านนี้ในแบบของเราเอง',
+  'own.about': 'สร้างด่านให้เพื่อนเล่น หรือเปิดด่านที่เพื่อนสร้าง',
   'own.make': 'สร้างด่าน',
+  'own.makeLine': 'ทำเกมให้เพื่อนเล่น',
   'own.load': 'เปิดด่าน…',
   'own.loadTitle': 'เปิดด่าน',
   'own.opening': 'กำลังเปิดและตรวจ…',
@@ -2720,6 +2723,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   // --- Ask your own AI (2026-12-24): a ready-made text to copy to an AI app of one's own ---------
   // In the text (`askAi.p.*`) the learner speaks: เรา is the learner, คุณ the AI.
   'askAi.open': 'คัดลอกไปถาม AI ที่คุณใช้',
+  'askAi.short': 'ถาม AI',
   'askAi.openFor': 'คัดลอกไปถาม AI ที่คุณใช้: {title}',
   'askAi.intro': 'MatPilot เขียนคำถามเตรียมไว้ให้แล้ว อ่านดูก่อน แก้ได้ตามใจ แล้วคัดลอกไปวางในแอป AI ที่คุณใช้',
   'askAi.kindTitle': 'อยากถามเรื่องอะไร',
@@ -2924,6 +2928,35 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'unit.where.title': 'รู้ว่าตัวเองอยู่ที่ไหน',
   'unit.where.about':
     'พิเศษ: หุ่นติดตามตำแหน่งของตัวเองเหมือนต้นหนบนเรือ: บอกที่ด้วย x และ y นับระยะเอง และใช้เส้นดำช่วยแก้ตำแหน่ง',
+  // The map's one short line under each unit's title, and each project's (2026-12-29).
+  'unit.build.line': 'ต่อหุ่น แล้วเสียบสาย',
+  'unit.moves.line': 'วิ่ง เลี้ยว แล้วดันพัสดุไปส่งบ้าน',
+  'unit.loops.line': 'ทำซ้ำได้ ไม่ต้องต่อบล็อกใหม่',
+  'unit.sensors.line': 'มองสนาม แล้วเลือกว่าจะทำอะไร',
+  'unit.lines.line': 'วิ่งตามถนน และหยุดตรงเส้น',
+  'unit.functions.line': 'ตั้งชื่องานครั้งเดียว ใช้ได้ทุกที่',
+  'unit.variables.line': 'จำตัวเลข แล้วนับ',
+  'unit.claw.line': 'คีบ ถือไป แล้ววาง',
+  'unit.controller.line': 'ขับหุ่นด้วยจอย Xbox',
+  'unit.sure.line': 'ถูกทุกครั้ง และทันเวลา',
+  'unit.mission.line': 'อ่านการ์ด ส่งของให้ครบ แล้วกลับบ้าน',
+  'unit.inputs.line': 'บล็อกเดียว ทำงานได้ทุกขนาด',
+  'unit.parking.line': 'ถอยจนใกล้กำแพง',
+  'unit.tables.line': 'โต๊ะแข่งขนาดจริง มีคะแนน และเวลาสองนาที',
+  'unit.together.line': 'หุ่นตัวเดียว ทำสองงานพร้อมกัน',
+  'unit.team.line': 'หุ่นสองตัวส่งข้อความหากัน',
+  'unit.events.line': 'คอยเฝ้าดูขณะที่หุ่นทำงาน',
+  'unit.where.line': 'นับทางเหมือนต้นหนบนเรือ',
+  'project.lane-keeping.line': 'อยู่บนเส้น เหมือนรถที่อยู่ในเลน',
+  'project.adaptive-cruise.line': 'เว้นระยะจากรถคันหน้า',
+  'project.where-am-i.line': 'รู้ว่าอยู่ที่ไหน โดยไม่ใช้ GPS',
+  'project.warehouse-robots.line': 'ยกชั้นวางไปให้คนแพ็กของ',
+  'project.robots-that-talk.line': 'ใครไปก่อน? ส่งข้อความถามกัน',
+  'project.robot-vacuum.line': 'ชน เลี้ยว แล้วเก็บฝุ่นทีละแถว',
+  'project.two-minutes.line': 'หลายงาน นาฬิกาเรือนเดียว',
+  'project.ai-wrote-this.line': 'อ่านก่อน AI ทำถูกไหม?',
+  'project.two-plans.line': 'แผนของคุณแข่งกับแผนของ AI',
+  'project.too-hot-too-cold.line': 'หมุนนิดเดียว รอ แล้วดูใหม่',
 
   // --- The theme (light, dark, auto) ---------------------------------------------------------
   // The top bar's light or dark menu (src/components/ThemeMenu.tsx, src/lib/theme/).
@@ -3238,12 +3271,11 @@ export const TH: Readonly<Record<WordKey, string>> = {
 
   // --- Where a child starts, and keeping their work (ADR 0031) ------------------------------
   // The Learn map's unit 0, for children with the real robot (D1).
-  'learn.optional': 'ไม่บังคับ',
-  'learn.optionalNote':
-    'มีหุ่นยนต์แล้วใช่ไหม? ต่อหุ่นตามบทนี้ก่อนเลย ยังไม่มีหุ่น? ข้ามบทนี้ไปได้ ปุ่ม เริ่ม จะพาไปบทที่ 1 ซึ่งเล่นแบบ 3D ได้ทั้งหมด',
+  'learn.optional': 'ไม่มีหุ่น ข้ามได้เลย',
   // The claw robot's building guide, a PDF: in unit 0's row, and in a level's "Set it up for real".
   'learn.guide.title': 'คู่มือการต่อหุ่น',
   'learn.sensors.ask': 'หุ่นจริงของฉันมี',
+  'learn.sensors.short': 'เซนเซอร์สีของฉัน',
   'learn.sensors.two': 'เซนเซอร์สี 2 ตัว',
   'learn.sensors.one': 'เซนเซอร์สีตัวเดียว',
   'learn.sensors.build': 'ในคู่มือการต่อหุ่น หน้า 24 ใส่แค่เซนเซอร์ตัวที่อยู่ทางซ้ายของภาพ แล้วเสียบสายที่พอร์ต D',
@@ -3260,25 +3292,36 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'learn.progressFile.newer': 'ไฟล์นี้บันทึกจาก MatPilot รุ่นที่ใหม่กว่า โหลดหน้านี้ใหม่เพื่ออัปเดต แล้วลองอีกครั้ง',
   'learn.robotFailed': 'โหลดหุ่นไม่สำเร็จ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง ({error})',
   'learners.title': 'ใครกำลังเรียนอยู่?',
-  'learners.about': 'ผู้เรียนแต่ละคนมีดาวและโปรแกรมของตัวเองในคอมพิวเตอร์เครื่องนี้',
   'learners.unnamed': 'ผู้เรียนคนที่ {n}',
   'learners.now': 'กำลังเรียน: {name}',
   'learners.this': 'ผู้เรียนคนนี้',
   'learners.add': 'เพิ่มผู้เรียน',
-  'learners.newName': 'ชื่อของผู้เรียนคนใหม่',
-  'learners.addOk': 'เพิ่ม',
-  'learners.rename': 'เปลี่ยนชื่อ {name}',
-  'learners.renameTo': 'ชื่อใหม่ของ {name}',
-  'learners.renameOk': 'เปลี่ยนชื่อ',
+  'learners.new': 'ผู้เรียนคนใหม่',
+  'learners.change': 'เปลี่ยนหน้าหรือชื่อ',
+  'learners.menu': '{name}: หน้า ชื่อ และดาว',
+  'learners.more': 'แสดงผู้เรียนอีก {n} คน',
+  'learners.name': 'ชื่อ',
+  'learners.ok': 'ตกลง',
+  'face.one': 'หน้า',
+  'face.ready': 'เลือกหน้า',
+  'face.own': 'แต่งเอง',
+  'face.choice': '{part} {n}',
+  'face.hair': 'ทรงผม',
+  'face.extra': 'ของเสริม',
+  'face.skin': 'สีผิว',
+  'face.hairColour': 'สีผม',
+  'face.ground': 'สีพื้น',
   'learners.cancel': 'ยกเลิก',
-  'learners.remove': 'ลบ {name}',
+  'learners.remove': 'ลบ',
   'learners.removeConfirm':
-    'ลบ {name} ใช่ไหม? ดาวและโปรแกรมที่คนนี้ทำไว้ในด่านต่าง ๆ บนคอมพิวเตอร์เครื่องนี้จะหายไป ถ้าอยากเก็บไว้ ให้กด สำรองข้อมูลทั้งหมด ก่อน',
+    'ลบ {name} ใช่ไหม? ดาวและโปรแกรมที่คนนี้ทำไว้ในด่านต่าง ๆ บนคอมพิวเตอร์เครื่องนี้จะหายไป ถ้าอยากเก็บไว้ ให้กด สำรอง ก่อน',
   'learners.onlyOne': 'ต้องมีผู้เรียนอย่างน้อยหนึ่งคน เพิ่มผู้เรียนอีกคนก่อน แล้วค่อยลบคนนี้',
   'learners.full': 'คอมพิวเตอร์เครื่องนี้มีผู้เรียน {n} คนแล้ว เพิ่มอีกไม่ได้',
   // Back up everything, and Restore (D5).
-  'backup.save': 'สำรองข้อมูลทั้งหมด',
-  'backup.restore': 'กู้คืนจากไฟล์สำรอง',
+  'backup.save': 'สำรอง',
+  'backup.restore': 'กู้คืน',
+  'backup.saveTitle': 'เก็บงานทุกอย่างในเครื่องนี้เป็นไฟล์เดียว',
+  'backup.restoreTitle': 'เอางานกลับมาจากไฟล์สำรอง',
   'backup.about':
     'ไฟล์สำรองคือไฟล์เดียวที่เก็บงานของคุณในเบราว์เซอร์นี้: ดาวและโปรแกรมในด่าน ด่านที่สร้างเอง หุ่นยนต์ สนามและเส้นทางบนสนาม กับโปรแกรมในหน้าบล็อกและหน้า Program & Monitor ในไฟล์ไม่มีการตั้งค่า โทเค็นของ GitHub หรือคีย์ของ AI',
   'backup.whose': 'จะสำรองดาวและโปรแกรมของใคร?',
@@ -3306,7 +3349,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'backup.restoredFailed': 'มี {n} ส่วนที่อ่านหรือเก็บไม่ได้',
   'backup.tooLarge': 'ไฟล์นี้ใหญ่เกินกว่าจะเป็นไฟล์สำรองของ MatPilot',
   'backup.notJson': 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของ MatPilot (ไม่ใช่ JSON)',
-  'backup.notBackup': 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของ MatPilot ถ้าเป็นไฟล์ความคืบหน้า ให้กด เปิดความคืบหน้าจากไฟล์',
+  'backup.notBackup':
+    'ไฟล์นี้ไม่ใช่ไฟล์สำรองของ MatPilot ถ้าเป็นไฟล์ความคืบหน้า ให้กดที่ชื่อผู้เรียน แล้วกด เปิดดาวจากไฟล์',
   'backup.newer': 'ไฟล์สำรองนี้บันทึกจาก MatPilot รุ่นใหม่กว่า โหลดหน้านี้ใหม่เพื่ออัปเดต แล้วลองอีกครั้ง',
   // The programs of the Blocks page and the Program & Monitor page in the backup (D5, 2026-12-27).
   'backup.program': 'โปรแกรมในหน้าบล็อก: “{name}”',

@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { Icon } from '@/components/Icon';
-import { Say } from '@/components/Say';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useLocale } from '@/hooks/useLocale';
 import { useMakeLevel } from '@/hooks/useMakeLevel';
@@ -48,9 +47,7 @@ export function OwnLevels({ progress }: { progress: Progress }) {
       <h3 id="unit-own">
         <span className="learn-unit-number">★</span> {words('own.title')}
       </h3>
-      <p className="learn-unit-about">
-        <Say k="own.about" slots={{ icon: <Icon name="pencil" /> }} />
-      </p>
+      <p className="learn-unit-about">{words('own.about')}</p>
       <div className="button-row learn-own-actions">
         <button
           type="button"

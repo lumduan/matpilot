@@ -6,11 +6,16 @@ Chromium:
 - Start opens level 1-1 with nothing played, and unit 0 is marked optional, with the claw robot's
   building guide one press away, in English and Thai;
   after a run on level 1-2, Carry on goes back to it; with unit 1 passed, Carry on goes to 2-1;
-- "Who is learning?": the progress kept before is the first learner's, with the certificate's
-  name; Add a learner, switching, Rename, Remove (asked first, greyed with one learner left);
-  each learner's stars are their own, and the certificate names the learner;
+- who is learning: the progress kept before is the first learner's, with the certificate's name;
+  + adds a learner, a drawn face and a name (the name may stay empty); switching; the menu of the
+  one learning: another face or name, their stars as a file, Remove (asked first, greyed with one
+  learner left); each learner's stars are their own, and the certificate names the learner;
+- a face: twelve ready ones, or one's own from five rows of parts, kept after a reload and in a
+  backup; with more than eight learners the rest are behind "+N";
+- the top of the map is two pictures to press, the next level and Make a level, with few words;
+  the words for grown-ups are at its end;
 - the progress file is named for the learner and names them;
-- Back up everything (Only one / Every learner), then Restore into a cleared browser: the summary,
+- Back up (Only one / Every learner), then Restore into a cleared browser: the summary,
   then the learners, their stars, a robot and the example mat with its path come back;
 - the Blocks page's program (three tabs and its robot) and the Python of the Program & Monitor page
   go in the backup, no token or key does, and both come back in a cleared browser; where a page
@@ -98,6 +103,37 @@ def count_text(page):
     return page.eval(f"{T('learn-count')}.textContent")
 
 
+def start_word(page):
+    return page.eval(f"{T('learn-continue-word')}.textContent.trim()")
+
+
+def menu(page, item):
+    """Presses `item` in the menu of the one learning, which opens at a press on their face."""
+    if not page.eval(f"!!{T('learner-menu')}"):
+        click(page, "document.querySelector('.learner-chip[aria-pressed=true]')")
+        page.until(f"!!{T('learner-menu')}", timeout=5)
+    click(page, T(item))
+
+
+def add(page, name):
+    click(page, T("learners-add"))
+    page.until(f"!!{T('learners-name')}", timeout=5)
+    if name:
+        type_name(page, name)
+    click(page, T("learners-ok"))
+    page.until("!document.querySelector('dialog[open]')", timeout=5)
+    page.wait(0.3)
+
+
+def rename(page, name):
+    menu(page, "learners-change")
+    page.until(f"!!{T('learners-name')}", timeout=5)
+    type_name(page, name)
+    click(page, T("learners-ok"))
+    page.until("!document.querySelector('dialog[open]')", timeout=5)
+    page.wait(0.3)
+
+
 def downloaded(prefix, timeout=20):
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -117,11 +153,27 @@ def start_and_carry_on(page):
     page.go(f"{BASE}/learn")
     page.eval("localStorage.clear()")
     open_map(page)
-    check("Start, with nothing played", page.eval(f"{T('learn-continue')}.textContent.trim()") == "Start")
+    check("Start, with nothing played", start_word(page) == "Start", start_word(page))
     check("Start opens level 1-1, not unit 0", continue_to(page) == "/learn/moves-1", continue_to(page))
     check("level 1-1 is the one marked next", page.eval(f"{T('learn-bubble-moves-1')}.dataset.state") == "current")
-    check("unit 0 is marked optional, with its note",
-          page.eval(f"!!{T('learn-optional-build')} && {T('learn-optional-note-build')}.textContent.includes('Got the robot?')"))
+    top = json.loads(page.eval("""JSON.stringify((() => {
+      const seen = (el) => el.checkVisibility() && el.getBoundingClientRect().width > 1;
+      const intro = document.querySelector('.learn-intro');
+      const cards = [...intro.querySelectorAll('.learn-card')].map((el) => el.getBoundingClientRect());
+      const walk = document.createTreeWalker(intro, NodeFilter.SHOW_TEXT);
+      let words = '';
+      while (walk.nextNode()) if (seen(walk.currentNode.parentElement)) words += ' ' + walk.currentNode.data;
+      return { cards: cards.map((r) => [r.top, r.height]), next: intro.querySelector('.learn-card-next img').getAttribute('src'),
+        words: words.trim().split(/\\s+/).length }; })())"""))
+    check("the map opens with two pictures side by side: level 1-1's own, and Make a level",
+          len(top["cards"]) == 2 and top["cards"][0] == top["cards"][1] and "moves-1" in top["next"], top)
+    check("and with few words: fewer than 35 above the units", top["words"] < 35, top)
+    check("the words for grown-ups come after every unit, project and level of one's own", page.eval(f"""(() => {{
+      const g = {T('learn-grown-ups')}.getBoundingClientRect().top;
+      return [...document.querySelectorAll('.learn-unit-row')].every((el) => el.getBoundingClientRect().bottom <= g); }})()"""))
+    check("each unit says one short line", page.eval("""[...document.querySelectorAll('.learn-unit-row:not(.learn-own) .learn-unit-about')]
+      .every((el) => el.textContent.trim().length > 0 && el.textContent.trim().length <= 60)"""))
+    check("unit 0 is marked: no robot, skip it", page.eval(f"{T('learn-optional-build')}?.textContent") == "No robot? Skip it")
     guide = json.loads(page.eval(f"JSON.stringify((() => {{ const a = {T('learn-building-guide')}; return [a.getAttribute('href'), a.target, a.innerText.replace(/\\s+/g, ' '), a.querySelector('img').naturalWidth]; }})())"))
     check("unit 0 has the building guide, with its picture, in a tab of its own",
           guide == ["/vendor/learn/claw-bot-build-guide.pdf", "_blank", "Building guide PDF, 49 pages", 288], guide)
@@ -137,7 +189,7 @@ def start_and_carry_on(page):
     open_map(page)
     check("Carry on goes back to the level last played while it is not passed",
           continue_to(page) == "/learn/moves-2", continue_to(page))
-    check("the button says Carry on", page.eval(f"{T('learn-continue')}.textContent.trim()") == "Carry on")
+    check("the button says Carry on", start_word(page) == "Carry on", start_word(page))
 
     # Unit 1 passed, the review's case: Carry on goes to 2-1, not to unit 0.
     store(page, PROGRESS, passed(*UNIT_1, last="moves-11"))
@@ -150,6 +202,28 @@ def start_and_carry_on(page):
           continue_to(page) == "/learn/moves-3", continue_to(page))
 
 
+def face(page, k):
+    """Learner `k`'s face as drawn, without the ids React gives its colours."""
+    return page.eval(f"{T(f'learner-{k}')}.querySelector('.learner-face').innerHTML.replace(/url\\(#[^)]*\\)|id=\"[^\"]*\"/g, '')")
+
+
+def many_learners(page):
+    """A class on one computer: eight faces, the one learning among them, and the rest a press away."""
+    page.eval("localStorage.clear()")
+    store(page, LEARNERS, {"list": [{"id": f"k{n}", "name": f"Child {n}"} for n in range(1, 13)], "current": "k11"})
+    open_map(page)
+    names = "[...document.querySelectorAll('.learner-name')].map((el) => el.textContent)"
+    seen = page.eval(names)
+    check("twelve learners: eight are shown, the one learning among them, and + 4",
+          len(seen) == 8 and "Child 11" in seen and page.eval(f"{T('learners-more')}.textContent") == "+4", seen)
+    click(page, T("learners-more"))
+    page.wait(0.2)
+    check("+4 shows them all", len(page.eval(names)) == 12 and page.eval(f"!{T('learners-more')}"))
+    add(page, "")
+    check("a learner without a name is Learner 13", page.eval(names)[-1] == "Learner 13", page.eval(names)[-1:])
+    page.eval("localStorage.clear()")
+
+
 def learners(page):
     page.eval("localStorage.clear()")
     # Before learners: one browser's progress and the certificate's name.
@@ -158,15 +232,25 @@ def learners(page):
     open_map(page)
     check("the progress kept before is the first learner's, named as the certificate was",
           page.eval(f"{T('learner-0')}.textContent").endswith("Ann") and "11 of" in count_text(page), count_text(page))
+    click(page, T("learner-0"))
+    page.until(f"!!{T('learner-menu')}", timeout=5)
     check("Remove is greyed with one learner, and says why",
           page.eval(f"{T('learners-remove')}.disabled && {T('learners-remove')}.title.length > 0"))
+    page.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
+    page.wait(0.2)
+    check("Escape closes the learner's menu", page.eval(f"!{T('learner-menu')}"))
+    click(page, T("learner-0"))
+    page.until(f"!!{T('learner-menu')}", timeout=5)
+    page.click("document.querySelector('#unit-moves')")
+    page.wait(0.2)
+    check("so does a press outside it", page.eval(f"!{T('learner-menu')}"))
     click(page, T("learn-certificate-moves"))
     page.until(f"!!{T('learn-certificate')}")
     check("the certificate names the learner", page.eval(f"{T('learn-certificate-name')}.value") == "Ann")
     click(page, dp.by_text("button", "Close"))
 
     # The progress file names the learner.
-    click(page, T("learn-save-progress"))
+    menu(page, "learn-save-progress")
     path = downloaded("matpilot-learn-progress")
     check("the progress file is named for the learner", path and os.path.basename(path) == "matpilot-learn-progress-Ann.json", path)
     if path:
@@ -174,8 +258,16 @@ def learners(page):
             check("the progress file names the learner", json.load(handle).get("learner") == "Ann")
 
     # Add a learner: theirs is a fresh start.
+    ann = face(page, 0)
     click(page, T("learners-add"))
+    page.until(f"!!{T('face-ready')}", timeout=5)
+    check("a new learner is offered twelve faces, one chosen that nobody here has, and a name",
+          page.eval(f"{T('face-ready')}.querySelectorAll('button').length") == 12
+          and page.eval(f"{T('face-ready')}.querySelectorAll('[aria-pressed=true]').length") == 1
+          and page.eval(f"{T('face-big')}.innerHTML.replace(/url\\(#[^)]*\\)|id=\"[^\"]*\"/g, '')") != ann)
+    click(page, T("face-ready-4"))
     type_name(page, "Ben")
+    shot(page, "faces-ready")
     click(page, T("learners-ok"))
     page.wait(0.5)
     check("a new learner is added and pressed",
@@ -193,14 +285,28 @@ def learners(page):
     check("switching back shows Ann's", count_text(page).startswith("11 of"), count_text(page))
     click(page, T("learner-1"))
     page.wait(0.3)
-    click(page, T("learners-rename"))
+    was = face(page, 1)
+    menu(page, "learners-change")
+    page.until(f"!!{T('learners-name')}", timeout=5)
     type_name(page, "Benny")
+    click(page, T("face-mode"))
+    page.until(f"!!{T('face-rows')}", timeout=5)
+    rows = page.eval(f"[...{T('face-rows')}.children].map((row) => row.querySelectorAll('button').length)")
+    check("a face of one's own is made from five rows: hair, extras, skin, hair colour, background", rows == [10, 5, 5, 6, 6], rows)
+    for part, k in (("hair", 7), ("extra", 1), ("ground", 3)):
+        click(page, T(f"face-{part}-{k}"))
+    shot(page, "faces-own")
     click(page, T("learners-ok"))
     page.wait(0.3)
-    check("Rename changes the name", page.eval(f"{T('learner-1')}.textContent").endswith("Benny"))
+    curly = face(page, 1)
+    check("the menu changes the name and the face", page.eval(f"{T('learner-1')}.textContent").endswith("Benny") and curly != was)
+    kept = stored(page, LEARNERS)["list"][1].get("face")
+    check("the face is kept as its parts, never a picture",
+          kept == {"hair": "curly", "extra": "glasses", "skin": 2, "hairColour": 1, "ground": 3}, kept)
     open_map(page)
     check("the learners and the one pressed are kept after a reload",
           page.eval(f"{T('learner-1')}.getAttribute('aria-pressed')") == "true" and count_text(page).startswith("1 of"))
+    check("the face too", face(page, 1) == curly)
     shot(page, "learners-1280")
 
 
@@ -258,6 +364,7 @@ def backup_and_restore(page):
     page.until(f"!!{T('backup-note')}", timeout=180)
     note = page.eval(f"{T('backup-note')}.textContent")
     check("Restore says what it did", "Restored" in note, note)
+    check("Benny's face is back with them", (stored(page, LEARNERS)["list"][1].get("face") or {}).get("hair") == "curly")
     check("both learners are back, Ann in the empty learner's place",
           page.eval(f"{T('learner-0')}.textContent.endsWith('Ann') && {T('learner-1')}.textContent.endsWith('Benny')"))
     check("Ann's stars are back", count_text(page).startswith("11 of"), count_text(page))
@@ -288,10 +395,10 @@ def backup_and_restore(page):
     click(page, T("learner-1"))
     page.wait(0.3)
     page.eval("window.__questions = []; window.confirm = (text) => { window.__questions.push(text); return window.__questions.length > 1; }")
-    click(page, T("learners-remove"))
+    menu(page, "learners-remove")
     check("Remove asks first, naming the learner", "Benny" in (page.eval("window.__questions[0]") or ""), page.eval("window.__questions"))
     check("No keeps the learner", page.eval(f"!!{T('learner-1')}"))
-    click(page, T("learners-remove"))
+    menu(page, "learners-remove")
     page.wait(0.5)
     check("after Remove, one learner, and their stars are gone from this browser",
           page.eval(f"!{T('learner-1')}") and page.eval(
@@ -445,11 +552,9 @@ def programs_in_the_backup(page):
             page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": scheme}]})
             page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
             open_map(page)
-            if width < 600:  # On a phone the files' buttons and the backup's words are under one line.
-                click(page, T("learn-files-open"))
             page.set_file("backup-input", file)
             page.until(f"!!{T('backup-summary')}", timeout=60)
-            page.eval(f"{T('learn-backup')}.scrollIntoView({{ block: 'start' }})")
+            page.eval(f"{T('backup-save')}.scrollIntoView({{ block: 'start' }})")
             shot(page, f"backup-holds-{locale}-{scheme}-{width}")
             click(page, T("backup-restore-now"))
             page.until(f"!!{T('backup-program')} && !!{T('backup-python')}", timeout=60)
@@ -495,14 +600,8 @@ def not_kept(page):
     page.eval("localStorage.clear()")
     open_map(page)
     check("nothing asks the browser to keep the storage as the page opens", page.eval("window.__asked") == 0)
-    click(page, T("learners-add"))
-    type_name(page, "Cam")
-    click(page, T("learners-ok"))
-    page.wait(0.5)
-    click(page, T("learners-rename"))
-    type_name(page, "Camille")
-    click(page, T("learners-ok"))
-    page.wait(0.5)
+    add(page, "Cam")
+    rename(page, "Camille")
     # navigator.storage exists only in a secure context: https, or this computer's own address
     # (127.0.0.1). Against another computer's http address there is nothing to ask.
     check("the first save after a press asks the browser once", page.eval("window.__asked") == 1,
@@ -512,9 +611,7 @@ def not_kept(page):
     # A browser that keeps nothing (storage full, or turned off).
     page.eval("Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }")
     check("no notice while everything is kept", page.eval(f"!{T('keep-notice')}"))
-    click(page, T("learners-add"))
-    type_name(page, "Dee")
-    click(page, T("learners-ok"))
+    add(page, "Dee")
     page.until(f"!!{T('keep-notice')}", timeout=10)
     text = page.eval(f"{T('keep-notice')}.textContent")
     check("the notice names the Learn progress and says what to do",
@@ -524,10 +621,7 @@ def not_kept(page):
     click(page, T("keep-notice-ok"))
     page.wait(0.3)
     check("OK puts the notice away", page.eval(f"!{T('keep-notice')}"))
-    click(page, T("learners-rename"))
-    type_name(page, "Deedee")
-    click(page, T("learners-ok"))
-    page.wait(0.4)
+    rename(page, "Deedee")
     check("the same kind of work is not said again on the page", page.eval(f"!{T('keep-notice')}"))
     # The Robots page: the notice says to save a file.
     page.go(f"{BASE}/robot")
@@ -584,16 +678,24 @@ def looks(page):
                 open_map(page)
                 wide = page.eval("document.documentElement.scrollWidth - window.innerWidth")
                 check(f"{locale} {scheme} {width}x{height}: nothing scrolls sideways", wide <= 0, wide)
-                page.eval(f"{T('learners')}.scrollIntoView({{ block: 'start' }})")
-                page.wait(0.3)
                 shot(page, f"map-{locale}-{scheme}-{width}x{height}")
+                click(page, T("learner-0"))
+                page.until(f"!!{T('learner-menu')}", timeout=5)
+                box = json.loads(page.eval(f"JSON.stringify((() => {{ const r = {T('learner-menu')}.getBoundingClientRect(); return [r.left, r.right, innerWidth]; }})())"))
+                check(f"{locale} {scheme} {width}: the learner's menu is wholly in the window", box[0] >= 0 and box[1] <= box[2], box)
+                shot(page, f"menu-{locale}-{scheme}-{width}")
+                menu(page, "learners-change")
+                page.until(f"!!{T('learner-dialog')}", timeout=5)
+                shot(page, f"dialog-{locale}-{scheme}-{width}")
+                page.click(dp.by_text("button", {"en": "Cancel", "th": "ยกเลิก"}[locale]))
+                page.wait(0.2)
         if locale == "th":
-            check("Thai: the picker and unit 0's note are in Thai",
-                  "ใครกำลังเรียนอยู่" in page.eval(f"{T('learners')}.textContent")
-                  and "มีหุ่นยนต์แล้วใช่ไหม" in page.eval(f"{T('learn-optional-note-build')}.textContent"))
+            check("Thai: the picker's name and unit 0's word are in Thai",
+                  "ใครกำลังเรียนอยู่" in page.eval(f"{T('learners')}.getAttribute('aria-label')")
+                  and page.eval(f"{T('learn-optional-build')}.textContent") == "ไม่มีหุ่น ข้ามได้เลย")
             check("Thai: the building guide is named in Thai",
                   "คู่มือการต่อหุ่น" in page.eval(f"{T('learn-building-guide')}.textContent"))
-            check("Thai: the button says เล่นต่อ", page.eval(f"{T('learn-continue')}.textContent.trim()") == "เล่นต่อ")
+            check("Thai: the button says เล่นต่อ", start_word(page) == "เล่นต่อ", start_word(page))
     page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
     page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"}]})
 
@@ -613,6 +715,7 @@ def main():
         learners(page)
         backup_and_restore(page)
         programs_in_the_backup(page)
+        many_learners(page)
         not_kept(page)
         looks(page)
         errors = [e for e in page.errors() if "QuotaExceededError" not in e]

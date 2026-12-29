@@ -26,6 +26,7 @@ import {
 import type { ProgramMeta } from '../blocks/program-meta';
 import { programContents } from '../blocks/starter';
 import type { WordKey } from '../i18n/words';
+import { readFace, type Face } from '../learn/faces';
 import { FIRST_LEARNER, MAX_LEARNERS, keptName, sameName, type Learners } from '../learn/learners';
 import { levelFileText, parseLevelFile } from '../learn/own-file';
 import type { OwnLevel } from '../learn/own-level';
@@ -67,6 +68,8 @@ const LEARNER_ID = /^[a-z0-9]{1,24}$/;
 export interface BackupLearner {
   readonly id: string;
   readonly name: string;
+  /** The face they chose, when they did. */
+  readonly face?: Face;
   readonly progress: Progress;
 }
 
@@ -110,6 +113,7 @@ export function backupFileText(backup: Omit<Backup, 'skipped'>): string {
     learners: backup.learners.map((learner) => ({
       id: learner.id,
       name: learner.name,
+      ...(learner.face ? { face: learner.face } : {}),
       progress: {
         ...(learner.progress.last !== undefined ? { last: learner.progress.last } : {}),
         levels: learner.progress.levels,
@@ -161,9 +165,11 @@ export function parseBackupFile(text: string): ParsedBackup {
       skipped += 1;
       continue;
     }
+    const face = readFace(each.face);
     learners.push({
       id: typeof each.id === 'string' && LEARNER_ID.test(each.id) ? each.id : '',
       name: typeof each.name === 'string' ? keptName(each.name) : '',
+      ...(face ? { face } : {}),
       progress: readProgress(each.progress),
     });
   }
@@ -311,6 +317,8 @@ export function restoreLearners(
       merged += 1;
       continue;
     }
+    // With the face they chose; one who has a twin here keeps the face they have here.
+    const theirs = { name: learner.name, ...(learner.face ? { face: learner.face } : {}) };
     const only = list.length === 1 ? list[0]! : null;
     if (
       only &&
@@ -319,7 +327,7 @@ export function restoreLearners(
       merged === 0 &&
       Object.keys(mine(only.id).levels).length === 0
     ) {
-      list = [{ id: only.id, name: learner.name }];
+      list = [{ id: only.id, ...theirs }];
       progress.set(only.id, learner.progress);
       added += 1;
       continue;
@@ -333,7 +341,7 @@ export function restoreLearners(
       learner.id && learner.id !== FIRST_LEARNER && !taken.includes(learner.id)
         ? learner.id
         : newId(taken);
-    list = [...list, { id, name: learner.name }];
+    list = [...list, { id, ...theirs }];
     progress.set(id, learner.progress);
     added += 1;
   }
