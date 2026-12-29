@@ -2940,6 +2940,16 @@ export const EN = {
   'footer.about':
     '{name} is open-source software released under the MIT License. It runs in your browser, with no accounts, no cookies of its own and no analytics, and sends your work nowhere except to GitHub when you save or load there, and to the AI company an adult chose when you ask the AI helper. The licences of the software it uses are in {notice}.',
   'footer.privacy': 'Privacy: what stays on this device, and what leaves it',
+  'footer.problem': 'Something not working? Tell us',
+  'problem.did': 'What I did:',
+  'problem.wanted': 'What I expected:',
+  'problem.happened': 'What happened instead:',
+  'problem.github': 'Write it on GitHub',
+  'problem.copy': 'Copy it',
+  'problem.label': 'What to tell MatPilot’s maintainers',
+  'problem.copied': 'Copied. If GitHub’s page is empty, paste it there.',
+  'problem.copyFailed':
+    'This browser did not let the page copy: select the text above and copy it.',
 
   // --- Ask your own AI (2026-12-24): a ready-made text to copy to an AI app of one's own ---------
   // The site connects to nothing: `askAi.p.*` is the text (src/lib/learn/ask-ai/prompt.ts), the

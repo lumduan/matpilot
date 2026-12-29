@@ -575,6 +575,14 @@ code {
   resize: vertical;
 }
 
+.problem-report-buttons {
+  margin-top: 0.75rem;
+}
+
+.problem-report-said:empty {
+  display: none;
+}
+
 /* Program and Monitor */
 
 .button-stop {

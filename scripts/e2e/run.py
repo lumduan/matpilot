@@ -51,6 +51,7 @@ CHECKS = {
     "blocks_upload": 26,
     "display_letters": 49,
     "docs_language": 45,
+    "docs_problem": 20,
     "home_cards": 30,
     "hub_leave_page": 24,
     "hub_stop_twice": 48,

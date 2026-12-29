@@ -629,6 +629,10 @@ entry in [NOTICE](NOTICE).
     progress, made levels, robots, mats and paths, each part in its own file's format and read back
     by that file's reader. A new kind of work kept in the browser belongs in it; the stores are
     read and written by `src/hooks/backupWork.ts`, loaded only when used.
+  - `src/lib/problem-report.ts`: what "Something does not work" (Docs › For grown-ups, a link in the
+    footer) writes down for a person to send: the browser and the device's kind, never a name or a
+    program. MatPilot sends nothing: GitHub's own page opens with it filled in
+    (`useProblemReport`, `src/components/docs/ProblemReport.tsx`).
   - `src/lib/hosting/`: what the site's host needs besides the files
     ([ADR 0032](docs/adr/0032-cloudflare-pages.md)): the `_headers` file Cloudflare Pages reads,
     made by `scripts/pages-headers.mjs` from `docker/security-headers.conf` and nginx's cache rules

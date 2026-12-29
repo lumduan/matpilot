@@ -1,8 +1,10 @@
-// from: src/app/(site)/docs/grown-ups/page.tsx 9643df9ba6b3
+// from: src/app/(site)/docs/grown-ups/page.tsx 63463e7bbad9
 
 import Link from 'next/link';
+import { MATPILOT_SOURCE } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';
 import { DocsNext } from '../DocsNav';
+import { ProblemReport } from '../ProblemReport';
 import { Shot } from '../Shot';
 
 /**
@@ -203,6 +205,27 @@ export default function GrownUpsDocsTh() {
           <Link href="/hardware-test">ทดสอบฮาร์ดแวร์</Link> จะพาตรวจทุกข้อกับฮับ และทำรายงานไว้ส่งให้ผู้ดูแล
           MatPilot
         </p>
+      </section>
+
+      <section className="doc-section" aria-labelledby="problem-title">
+        <h2 id="problem-title">มีอะไรใช้ไม่ได้</h2>
+        <p>
+          บอกเราได้ ภาษาไหนก็ได้ ตอบคำถามสามข้อในกล่องนี้ ส่วนเบราว์เซอร์และเครื่องที่ใช้ หน้านี้เติมไว้ให้แล้วด้านล่าง
+          แล้วนำไปวางบน GitHub หรือคัดลอกไปส่งทางอื่น MatPilot ไม่ส่งอะไรออกไปเอง
+        </p>
+        <ProblemReport />
+        <ul className="doc-notes">
+          <li>
+            GitHub ต้องมีบัญชี และ<strong>ใครก็อ่านสิ่งที่เขียนไว้ที่นั่นได้</strong> อย่าใส่ชื่อเด็ก โรงเรียน หรือรูปเด็ก
+          </li>
+          <li>รูปของหน้าที่มีปัญหา หรือไฟล์โปรแกรมที่บันทึกไว้ มักทำให้เห็นปัญหาได้ทันที</li>
+          <li>
+            ถ้าเป็นเรื่องความปลอดภัย มี{' '}
+            <a href={`${MATPILOT_SOURCE}/security/policy`} target="_blank" rel="noopener">
+              ช่องทางส่วนตัว
+            </a>
+          </li>
+        </ul>
       </section>
       <DocsNext from="/docs/grown-ups" />
     </>
