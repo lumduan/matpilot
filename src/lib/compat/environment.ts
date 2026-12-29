@@ -9,6 +9,7 @@ import {
   type CompatibilityEnvironment,
   type CompatibilityReport,
 } from './checks';
+import { inAppHere } from './in-app';
 import { detectPlatform, type UserAgentDataLike } from './platform';
 
 /** The parts of `navigator.bluetooth` the compatibility check touches. */
@@ -54,6 +55,7 @@ export async function collectEnvironment(
       userAgentData: nav?.userAgentData,
       maxTouchPoints: nav?.maxTouchPoints,
     }),
+    inApp: inAppHere(globals) !== null,
   };
 }
 

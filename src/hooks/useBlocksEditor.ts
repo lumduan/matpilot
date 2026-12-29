@@ -167,8 +167,8 @@ export interface BlocksEditor {
   ) => { readonly blocks: number; readonly attached: boolean } | null;
   /** The program as the text of a file (ADR 0011). */
   readonly fileText: (name: string, savedBy: string) => string;
-  /** Downloads the program as `<name>.matpilot.json`; returns the file name. */
-  readonly saveToComputer: (name: string, savedBy: string) => string;
+  /** Downloads the program as `<name>.matpilot.json`; gives the file name, null where none can be saved. */
+  readonly saveToComputer: (name: string, savedBy: string) => string | null;
   /** Opens a program file's text (`undoProgramChange` brings the old program back). */
   readonly openFile: (text: string, fileName: string, github: GitHubLink | null) => OpenResult;
   /** Records a new name or GitHub file after saving. */
@@ -415,8 +415,7 @@ export function useBlocksEditor(
   const saveToComputer = useCallback(
     (name: string, savedBy: string) => {
       const fileName = programFileName(name);
-      downloadTextFile(fileName, fileText(name, savedBy));
-      return fileName;
+      return downloadTextFile(fileName, fileText(name, savedBy)) ? fileName : null;
     },
     [fileText],
   );

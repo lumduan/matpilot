@@ -61,8 +61,8 @@ export function FileSaveDialog({
   fallbackName: string;
   /** The name was changed here: the robot or mat takes it. */
   onRename: (name: string) => void;
-  /** Downloads the file; gives its name. */
-  saveToComputer: (name: string) => Promise<string>;
+  /** Downloads the file; gives its name, or null where no file can be saved (ADR 0049 D4). */
+  saveToComputer: (name: string) => Promise<string | null>;
   fileText: (name: string) => Promise<string>;
   /** Asked to agree to before saving into a public repository (mats: the organiser's work). */
   publicWarning?: string;
@@ -102,7 +102,9 @@ export function FileSaveDialog({
     setState({ kind: 'busy' });
     try {
       onRename(saveName);
-      setState({ kind: 'downloaded', fileName: await saveToComputer(saveName) });
+      const fileName = await saveToComputer(saveName);
+      // Null: the page is inside another app, and the window over this one says so.
+      setState(fileName === null ? { kind: 'idle' } : { kind: 'downloaded', fileName });
     } catch (error) {
       setState({ kind: 'error', failure: error });
     }

@@ -1,20 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { downloadTextFile } from '@/hooks/downloadFile';
 import { useWords } from '@/hooks/useLocale';
 import { formatClock, type LogLine } from '@/lib/monitor/log';
-
-function downloadText(fileName: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.style.display = 'none';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
 
 /** The text monitor: program output, notes, Copy / Save / Clear, and a stdin line. */
 export function MonitorPanel({
@@ -84,7 +73,13 @@ export function MonitorPanel({
           <button
             type="button"
             className="button"
-            onClick={() => downloadText('matpilot-monitor.txt', exportText(showTimes))}
+            onClick={() =>
+              downloadTextFile(
+                'matpilot-monitor.txt',
+                exportText(showTimes),
+                'text/plain;charset=utf-8',
+              )
+            }
           >
             {words('hub.saveTxt')}
           </button>

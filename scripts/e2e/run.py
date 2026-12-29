@@ -55,6 +55,7 @@ CHECKS = {
     "home_cards": 30,
     "hub_leave_page": 24,
     "hub_stop_twice": 48,
+    "in_app_browser": 200,
     "kept_on_leaving": 30,
     "keyboard": 7,
     "language": 71,

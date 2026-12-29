@@ -146,7 +146,7 @@ export interface RobotLibrary {
   readonly save: (robot: RobotProfile) => void;
   readonly remove: (id: string) => void;
   /** Saves the robot as a `.matpilot-robot.json` file; gives the file's name. */
-  readonly exportFile: (robot: RobotProfile) => string;
+  readonly exportFile: (robot: RobotProfile) => string | null;
   /** Adds the robot in a file and opens it; a robot already here is opened, not added twice. */
   readonly importFile: (
     text: string,
@@ -199,8 +199,7 @@ export function useRobots(): RobotLibrary {
   }, []);
   const exportFile = useCallback((robot: RobotProfile) => {
     const fileName = robotFileName(robot.name);
-    downloadTextFile(fileName, serializeRobotFile(robot));
-    return fileName;
+    return downloadTextFile(fileName, serializeRobotFile(robot)) ? fileName : null;
   }, []);
   const importFile = useCallback((text: string) => {
     const parsed = parseRobotFile(text);

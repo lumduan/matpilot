@@ -48,6 +48,7 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
   'matpilot.blocks.fromLearn.v1': 'a copy on its way to the Blocks page',
   'matpilot.blocks.incoming.v1': 'a copy of a mat’s path on its way to the Blocks page',
   'matpilot.mats.try.v1': 'a note to the Mats page, for the minute after Try on screen',
+  'matpilot.in-app.told.v1': 'that this device was told once that the page is inside another app',
   'matpilot.blocks.fromVideo.v1': 'a copy on its way to the Blocks page',
   'matpilot.blocks.videoOpened.v1': 'the mark of the last video program opened',
   'matpilot.blocks.python.v1': 'made from the blocks, for the Mats page',
