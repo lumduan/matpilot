@@ -41,7 +41,8 @@ function Notice({
     >
       {link ? <LeaveAppPicture /> : <AppMenuPicture />}
       <p className="in-app-says">
-        {words(`inApp.${kept}`)} {words(link ? `inApp.${kept}.link` : `inApp.${kept}.menu`)}
+        <span>{words(`inApp.${kept}`)}</span>{' '}
+        <span>{words(link ? `inApp.${kept}.link` : `inApp.${kept}.menu`)}</span>
       </p>
       <div className="in-app-way">
         {link ? (

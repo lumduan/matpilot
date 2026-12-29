@@ -12666,6 +12666,11 @@ body:has(> .in-app-notice) {
 
   .in-app-says {
     font-size: 0.9375rem;
+
+    /* Each sentence from the start of a line. */
+    span {
+      display: block;
+    }
   }
 }
 
