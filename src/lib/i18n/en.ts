@@ -1087,13 +1087,6 @@ export const EN = {
   'home.step4.button': 'Run',
   'home.blocksPage': 'The Blocks page',
   'home.blocksMore': 'More about blocks, with pictures',
-  'home.more': 'Robots and mats',
-  'home.robots':
-    'Tell MatPilot about your robot: its wheels, its motors and sensors. Measure it, or make it from a LEGO® model built in BrickLink Studio.',
-  'home.mats':
-    'Put a competition mat on the screen, place your robot on it, and try a program on the mat before the real run.',
-  'home.docsCard':
-    'Every page explained, with pictures: for children, and for the grown-ups helping.',
   'home.check': 'Check this computer and your hub',
   'home.checkText':
     'For grown-ups setting up. Write MicroPython yourself on {program}; testing with a real hub, the {test} walks through each check and makes a report.',
