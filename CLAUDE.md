@@ -177,6 +177,8 @@ entry in [NOTICE](NOTICE).
     Add to the program (Blockly's `Gesture.doBlockClick` wrapped for a touch's tap only:
     `help/gesture.test.ts` names the Blockly internals it reads), the block menu has "What does
     this block do?" first, and a tip shows once; a mouse is unchanged.
+    On a phone a category's blocks stand in columns with their hint above them (`phone-flyout.ts`,
+    ADR 0008, amendment of 2026-12-30; `scripts/e2e/blocks_phone_columns.py`).
     A warning's bubble spaces its lines so Thai's marks never meet (`bubble-text.ts`, wrapping
     Blockly's `TextBubble.createTextFragments`; `bubble-text.test.ts` names what it wraps), and
     is in a normal weight on the Thai site (`globals.css`; ADR 0029, "Thai in the blocks' small

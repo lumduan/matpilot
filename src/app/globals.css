@@ -11724,6 +11724,19 @@ div.injectionDiv {
 
   .blocks-workspace .blocklyToolboxCategoryContainer {
     flex: none;
+    display: flex;
+  }
+
+  /* Advanced opens in the same row: under one another, its six took the program's height. Blockly
+     shows and hides the group with `display` in its style. */
+  .blocks-workspace .blocklyToolboxCategoryGroup .blocklyToolboxCategoryGroup {
+    flex: none;
+    overflow: visible;
+    white-space: nowrap;
+  }
+
+  .blocks-workspace .blocklyToolboxCategoryGroup .blocklyToolboxCategoryGroup > * {
+    display: inline-flex;
   }
 }
 
