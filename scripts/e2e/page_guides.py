@@ -166,7 +166,9 @@ def player(page, locale):
 def served(each, locale):
     """Whether this site has the clip: a build without the clips answers 404."""
     try:
-        with urllib.request.urlopen(urllib.request.Request(f"{BASE}/lessons/guide-{each}.{locale}.mp4", method="HEAD"), timeout=20) as answer:
+        # A browser's name: Cloudflare refuses Python's own (403), and the clips would look missing.
+        asked = urllib.request.Request(f"{BASE}/lessons/guide-{each}.{locale}.mp4", method="HEAD", headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(asked, timeout=20) as answer:
             return answer.status == 200 and "video" in answer.headers.get("Content-Type", "")
     except OSError:
         return False
