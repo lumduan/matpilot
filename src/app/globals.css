@@ -2735,19 +2735,32 @@ code {
   }
 }
 
-/* The level maker's bar has the most buttons: How to gets its room from the status and, on a tablet,
-   from the words "All levels", which are an arrow there (scripts/e2e/page_guides.py). */
+/* The level maker's bar has the most buttons. How to and Share get their room from the status; on
+   a smaller computer Share is its picture alone; on a tablet "All levels" is an arrow too, and the
+   buttons are a little narrower (scripts/e2e/page_guides.py, learn_share_level.py). The words are
+   kept for a screen reader and in the titles. */
 .maker-back-mark {
   display: none;
 }
 
-@media (width <= 81rem) {
+@media (width <= 87rem) {
   .maker-bar .status-pill {
     display: none;
   }
 }
 
-@media (48rem < width <= 66rem) {
+@media (48rem < width <= 81rem) {
+  .maker-bar .share-level-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (48rem < width <= 78rem) {
   .maker-back-mark {
     display: inline;
   }
@@ -2759,6 +2772,16 @@ code {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+@media (48rem < width <= 66rem) {
+  .maker-bar .studio-actions {
+    gap: 0.3rem;
+  }
+
+  .maker-bar .studio-actions .button {
+    padding-inline: 0.5rem;
   }
 }
 
@@ -9760,7 +9783,7 @@ dialog.blocklyDialog {
 }
 
 /*
- * Share (src/components/blocks/ShareDialog.tsx, ADR 0042): the QR code as big as the window
+ * Share (src/components/LinkDialog.tsx, ADR 0042): the QR code as big as the window
  * allows, since a class points its tablets at it; beside it, or under it in a narrow window, one
  * button and two sentences. The code is dark on white in both themes, as readers expect.
  */
@@ -9878,6 +9901,119 @@ dialog.blocklyDialog {
     width: min(calc(100vh - 8.5rem), 40rem, calc(100vw - 22rem));
     width: min(calc(100dvh - 8.5rem), 40rem, calc(100vw - 22rem));
     margin-inline: 0;
+  }
+}
+
+/* Copy link, and Send where the browser has the device's own share sheet. */
+.share-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.share-refused > p,
+.share-refused > ul {
+  margin: 0;
+}
+
+/* A made level's links on the map: Change it, and Share, grey until its maker has solved it. */
+.own-level-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+}
+
+.own-level-links .link-button[aria-disabled='true'] {
+  color: var(--muted);
+}
+
+/*
+ * A level that came with a link (ADR 0042, src/components/learn/SharedLevelOffer.tsx): its mat, its
+ * name and its goal, and one big button to play it. A phone has them one under the other.
+ */
+.shared-level {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.shared-level-picture {
+  --shared-level-height: 42vh;
+
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.shared-level-picture svg {
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.shared-level-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.shared-level-words h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  line-height: 1.25;
+}
+
+.shared-level-words p {
+  margin: 0;
+}
+
+.shared-level-about {
+  color: var(--muted);
+}
+
+.shared-level-goal {
+  font-size: 1.1rem;
+}
+
+.shared-level-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  width: 100%;
+  margin-top: 0.4rem;
+}
+
+.shared-level-answers .button {
+  min-height: 52px;
+  padding-inline: 1.2rem;
+  font-size: 1.1rem;
+}
+
+.shared-level-play {
+  flex: 1 1 12rem;
+}
+
+@media (min-width: 48rem) {
+  .shared-level:has(.shared-level-picture) {
+    grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
+    gap: 2rem;
+    margin-block: auto;
+  }
+
+  .shared-level-picture {
+    --shared-level-height: 66vh;
+  }
+
+  .shared-level-play {
+    flex: 0 1 auto;
   }
 }
 

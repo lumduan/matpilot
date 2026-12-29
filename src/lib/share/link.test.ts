@@ -22,7 +22,8 @@ import {
 import { MAIN_TAB_ID, linkTab, type ProgramTab } from '../blocks/tabs';
 import { upgradeWorkspace } from '../blocks/upgrade';
 import { newRobot, type RobotProfile } from '../robots/profile';
-import { SHARE_LIMITS, leanTabs, packProgram, shareLink, sharedPart, unpackProgram } from './link';
+import { leanTabs, packProgram, shareLink, sharedPart, unpackProgram } from './link';
+import { SHARE_LIMITS } from './part';
 import { WORDS_1 } from './words';
 
 const PAGE = 'https://matpilot.org/blocks';

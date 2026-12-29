@@ -2624,7 +2624,7 @@ export const EN = {
   'own.unfinished': '“{title}” is not finished yet:',
   'own.finish': 'Finish it in the maker',
   'own.missing':
-    'This level is not in this browser. A level someone made is opened from its file: on the map, press Load a level, from this computer or from your team’s GitHub.',
+    'This level is not in this browser. Ask the one who made it to press Share, and to send you the link.',
   'own.madeBy': 'Made by {name}',
   'own.backToMaker': 'Back to the maker',
   'own.unproved': 'Its maker has not solved this level yet.',
@@ -4189,6 +4189,27 @@ export const EN = {
     'The blocks in this link could not be opened. They may be damaged, or made by a newer MatPilot: reload the page, then open the link again.',
   'share.oldBrowserOpen':
     'This browser is too old to open a program from a link. Update it, or ask for the program as a file.',
+  'share.send': 'Send to a friend',
+  'share.sendFailed': 'This device could not send it: copy the link.',
+  // A level someone made, as a link (src/lib/share/level-link.ts, ShareLevelButton.tsx,
+  // SharedLevelOffer.tsx).
+  'share.level.buttonTitle': 'Share this level: a link and a QR code',
+  'share.level.solveFirst':
+    'Pass your own level first. Then your friends know that it can be done.',
+  'share.level.finishFirst': 'Finish this level first.',
+  'share.level.holds': 'The link itself holds the level. Nothing is uploaded.',
+  'share.level.madeBy': 'The name {name} goes with it.',
+  'share.level.anybody': 'Anybody with the link can play it.',
+  'share.level.tooBigQr': 'This level is too big for a QR code: use the link.',
+  'share.level.tooBigLink': 'This level is too big for a link: save it as a file.',
+  'share.level.oldBrowserMake': 'This browser is too old to make a link: save the level as a file.',
+  'share.level.forYou': 'A level for you',
+  'share.level.keeps': 'It stays in Your levels, so you can play it again.',
+  'share.level.notNow': 'Not now',
+  'share.level.tooBigOpen': 'This link holds more than a MatPilot level can, so it was not opened.',
+  'share.level.oldBrowserOpen':
+    'This browser is too old to open a level from a link. Update it, or ask for the level as a file.',
+  'share.level.unfinished': 'The level in this link is not finished, so it cannot be played.',
   // --- end of Share ---
 } as const;
 

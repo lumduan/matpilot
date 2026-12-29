@@ -612,6 +612,13 @@ export default function LearnDocs() {
           </li>
         </ol>
         <p>
+          <strong>Share</strong> sends a level you have passed yourself to a friend: as a QR code to
+          scan, or as a link. The friend sees its mat and its goal, presses <strong>Play it</strong>
+          , and has it in their own browser. The level is in the link itself, your solution too,
+          packed so that nobody reads it by looking; nothing is uploaded. Anybody with the link can
+          play it, and changes you make later need a new link.
+        </p>
+        <p>
           Levels you make stay in this browser, up to 50, as you make them. A file you load is
           checked first: a level that is not whole, or that offers a block MatPilot does not know,
           is not opened. When it says its maker solved it, MatPilot runs its maker’s program on

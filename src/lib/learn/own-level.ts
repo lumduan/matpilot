@@ -825,6 +825,19 @@ export const levelProblems = (
 ): string[] => levelProblemsSaid(level, outline, trying).map((said) => say(said));
 
 /**
+ * What its maker still has to do before a level can be shared by a link (ADR 0042, amended
+ * 2026-12-29): `finish` what stops it being played, or `solve` it, so that whoever opens the link
+ * knows that it can be done; `null` for nothing. A guide has nothing to solve.
+ */
+export function beforeSharing(
+  level: OwnLevel,
+  outline: Outline | null = null,
+): 'finish' | 'solve' | null {
+  if (levelProblemsSaid(level, outline).length > 0) return 'finish';
+  return needsProof(level) && !isProved(level) ? 'solve' : null;
+}
+
+/**
  * `levelProblems`, to say in the language shown (ADR 0029 step 2d). A version's own name, and the
  * names of the mat's things, stay as the maker wrote them; a version without one is named in the
  * language `locale`.

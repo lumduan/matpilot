@@ -687,8 +687,10 @@ export default function BlocksDocs() {
         <p>
           <strong>Share</strong>, beside <strong>Save</strong>, shows the program as a QR code and
           as a link. Show the code big, for a class to point its tablets at, or press{' '}
-          <strong>Copy link</strong> and paste the link into a message. Whoever opens it sees the
-          same blocks, on their own computer, and can change them there: yours stay as they are.
+          <strong>Copy link</strong> and paste the link into a message. On a phone or tablet,{' '}
+          <strong>Send to a friend</strong> opens the device’s own list of apps. Whoever opens it
+          sees the same blocks, on their own computer, and can change them there: yours stay as they
+          are.
         </p>
         <ul className="doc-notes">
           <li>
