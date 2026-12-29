@@ -31,7 +31,10 @@ export default function BlocksDocs() {
           alt="The Blocks page, with numbers on its parts."
           marks={[
             { at: 'search', label: 'Search: type a word, such as “wait” or “turn”.' },
-            { at: 'categories', label: 'The block categories. Tap one to see its blocks.' },
+            {
+              at: 'categories',
+              label: 'The block categories, each with its picture. Tap one to see its blocks.',
+            },
             {
               at: 'start',
               label: '“when the program starts”: put your blocks under it, in order.',

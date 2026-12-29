@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/blocks/page.tsx a8f1b27cb83e
+// from: src/app/(site)/docs/blocks/page.tsx 19c39d5fa558
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
@@ -32,7 +32,7 @@ export default function BlocksDocsTh() {
           alt="หน้าบล็อก พร้อมตัวเลขบนส่วนต่าง ๆ"
           marks={[
             { at: 'search', label: 'Search: พิมพ์คำ เช่น “รอ” หรือ “เลี้ยว”' },
-            { at: 'categories', label: 'หมวดบล็อก แตะหมวดหนึ่งเพื่อดูบล็อกในหมวดนั้น' },
+            { at: 'categories', label: 'หมวดบล็อก แต่ละหมวดมีรูปของตัวเอง แตะหมวดหนึ่งเพื่อดูบล็อกในหมวดนั้น' },
             {
               at: 'start',
               label: '“เมื่อโปรแกรมเริ่ม”: วางบล็อกของคุณไว้ใต้บล็อกนี้ ตามลำดับ',

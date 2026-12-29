@@ -129,7 +129,13 @@ entry in [NOTICE](NOTICE).
     `verify-export.mjs` check 11 fails on syntax they cannot read; a regular expression that looks
     behind itself (`(?<!…)`) is one, and the build cannot rewrite it. What they read but do not
     have is stood in for by `src/lib/mats/older-browsers.ts` (pdf.js) and
-    `src/lib/blocks/older-browsers.ts` (Blockly in Firefox 115: `editor.ts` imports it first)
+    `src/lib/blocks/older-browsers.ts` (Blockly in Firefox 115: `editor.ts` imports it first).
+    Also which app's own browser the page is open in (`in-app.ts`,
+    [ADR 0049](docs/adr/0049-opened-inside-another-app.md)): LINE, Facebook and the rest keep a
+    child's work in the app and save no file, so `InAppNotice.tsx` says it once above Learn, a level
+    and the Blocks page, with documented ways out only. Every file is saved through
+    `src/hooks/downloadFile.ts`, whose answer `false` means "not saved here" (`RefusedFile.tsx` says
+    why): never say it was saved then. `scripts/e2e/in_app_browser.py`
   - `src/lib/monitor/`: stdout line splitting, the monitor log, and the plotter's parser and scale
   - `src/lib/program/`: example programs for the Program and Monitor page (each cited)
   - `src/lib/blocks/`: the block editor ([ADR 0008](docs/adr/0008-block-editor.md),
@@ -580,6 +586,23 @@ entry in [NOTICE](NOTICE).
     `src/lib/blocks/texts/th-quotes.json`** (`quotes.test.ts` names any that lacks it), and a
     Thai sentence naming a category outside a quote needs its English-blocks wording in
     `th-english-blocks.ts`.
+    **Thai addresses** ([ADR 0048](docs/adr/0048-thai-addresses.md)): the pages in `addresses.ts`
+    have a second address under `/th`, the same page built in Thai (`src/app/th/`,
+    `src/components/BuiltIn.tsx`; its title and description are in its `page.tsx`: **change them with
+    the English ones**). A tab opened at one stays in Thai (`LOCALE_TAB_KEY`), unless the reader chose
+    English. On those pages a link to a page of the site is `PageLink`, never `next/link`, and a
+    page's metadata takes `languagePair(path)` (`src/app/share.ts`). Code that asks which page it is
+    on reads `withoutLocale(usePathname())`. A new page a grown-up may look for: a line on the list
+    and a file in `src/app/th/`. `verify-export.mjs` check 13 and `scripts/e2e/thai_addresses.py` hold
+    it to this. An address in a video's description never changes.
+  - `src/lib/share/`: sharing by a link and a QR code
+    ([ADR 0042](docs/adr/0042-share-a-program-by-link.md)): what is packed and its limits (`pack.ts`,
+    `part.ts`), a program (`link.ts`, its words in `words.ts`), a level someone made (`level-link.ts`,
+    `level-words.ts`: **never change either table, links sent out are read with it**), the QR code
+    (`qr.ts`), the device's share sheet (`send.ts`); the hooks are in `useShare.ts`, and both dialogs
+    are `src/components/LinkDialog.tsx`. A new part of a made level goes into `leanLevel` in
+    `level-link.ts`, or a shared level loses it: `level-link.test.ts` compares every course level
+    after a link.
   - `src/lib/sound/`: the small sounds (the maintainer's ask of 2026-12-09), made as they play
     with the Web Audio API from oscillators and noise (`synth.ts`: no sound files, nothing
     fetched, nobody else's recording): which sound a change to the blocks makes

@@ -5,7 +5,7 @@
 export const PICTURES = {
   'blocks-conditions': {
     file: 'blocks-conditions.webp',
-    width: 598,
+    width: 609,
     height: 613,
     marks: {},
   },
@@ -19,17 +19,17 @@ export const PICTURES = {
       next: [75.1, 34.5],
       continue: [84.3, 34.5],
       values: [7.2, 36.7],
-      block: [27.1, 79.5],
+      block: [28.0, 79.5],
     },
   },
   'blocks-lists': {
     file: 'blocks-lists.webp',
-    width: 1137,
+    width: 1126,
     height: 330,
     marks: {
-      add: [19.2, 36.5],
-      each: [25.3, 74.6],
-      python: [91.5, 72.0],
+      add: [19.3, 36.5],
+      each: [25.5, 74.6],
+      python: [91.4, 72.0],
     },
   },
   'blocks-page': {
@@ -38,8 +38,8 @@ export const PICTURES = {
     height: 800,
     marks: {
       search: [10.5, 26.5],
-      categories: [10.1, 31.4],
-      start: [25.1, 29.4],
+      categories: [10.6, 31.4],
+      start: [25.9, 29.4],
       run: [35.1, 13.5],
       try: [44.7, 13.0],
       upload: [54.5, 13.0],
@@ -63,21 +63,21 @@ export const PICTURES = {
   },
   'blocks-switch': {
     file: 'blocks-switch.webp',
-    width: 1137,
+    width: 1126,
     height: 505,
     marks: {
-      plus: [9.2, 76.9],
-      python: [89.8, 72.2],
+      plus: [9.3, 76.9],
+      python: [89.7, 72.2],
     },
   },
   'blocks-tasks': {
     file: 'blocks-tasks.webp',
-    width: 1137,
+    width: 1126,
     height: 368,
     marks: {
-      plus: [2.2, 58.0],
-      mode: [14.8, 21.5],
-      python: [80.4, 92.3],
+      plus: [2.3, 58.0],
+      mode: [14.9, 21.5],
+      python: [80.2, 92.3],
     },
   },
   'blocks-turn': {
@@ -88,12 +88,12 @@ export const PICTURES = {
   },
   'blocks-when': {
     file: 'blocks-when.webp',
-    width: 1153,
+    width: 1142,
     height: 500,
     marks: {
-      when: [31.3, 54.4],
-      python: [78.6, 56.0],
-      run: [92.9, 94.3],
+      when: [31.6, 54.4],
+      python: [78.4, 56.0],
+      run: [92.8, 94.3],
     },
   },
   'grown-ups-ai': {
@@ -111,11 +111,11 @@ export const PICTURES = {
   'learn-controller': {
     file: 'learn-controller.webp',
     width: 1280,
-    height: 874,
+    height: 782,
     marks: {
-      drawing: [9.1, 66.0],
-      now: [26.9, 80.7],
-      view: [82.3, 12.8],
+      drawing: [9.1, 62.0],
+      now: [26.9, 78.3],
+      view: [82.3, 14.3],
     },
   },
   'learn-level': {
@@ -124,7 +124,7 @@ export const PICTURES = {
     height: 800,
     marks: {
       goal: [30.6, 31.4],
-      watch: [14.6, 57.4],
+      watch: [8.4, 64.7],
       view: [82.3, 17.4],
       blocks: [68.8, 70.9],
       result: [30.6, 42.2],
@@ -157,10 +157,10 @@ export const PICTURES = {
   'learn-projects': {
     file: 'learn-projects.webp',
     width: 952,
-    height: 5095,
+    height: 5239,
     marks: {
-      project: [31.3, 2.1],
-      start: [6.9, 10.9],
+      project: [32.7, 2.2],
+      start: [6.9, 10.8],
       about: [28.4, 10.2],
     },
   },
@@ -172,7 +172,7 @@ export const PICTURES = {
       bar: [39.5, 37.9],
       glow: [66.0, 79.6],
       line: [89.8, 83.1],
-      values: [10.3, 77.0],
+      values: [10.3, 70.8],
     },
   },
   'learn-tables': {
@@ -180,7 +180,7 @@ export const PICTURES = {
     width: 1280,
     height: 1000,
     marks: {
-      score: [29.4, 49.9],
+      score: [29.4, 48.8],
       table: [65.5, 17.2],
     },
   },
@@ -310,7 +310,7 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      object: [22.1, 66.0],
+      object: [22.2, 66.3],
       kind: [85.9, 27.7],
       shape: [74.7, 44.2],
       weight: [74.7, 52.8],
@@ -347,8 +347,8 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      pushed: [45.5, 74.0],
-      start: [22.1, 74.0],
+      pushed: [45.7, 74.3],
+      start: [22.2, 74.3],
       happened: [73.6, 80.2],
     },
   },
