@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DocsNext } from '@/components/docs/DocsNav';
+import { ProblemReport } from '@/components/docs/ProblemReport';
 import { Shot } from '@/components/docs/Shot';
+import { MATPILOT_SOURCE } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
@@ -226,6 +228,30 @@ export default function GrownUpsDocs() {
           <Link href="/hardware-test">hardware test</Link> goes through every check with a hub and
           makes a report to send to MatPilot’s maintainers.
         </p>
+      </section>
+
+      <section className="doc-section" aria-labelledby="problem-title">
+        <h2 id="problem-title">Something does not work</h2>
+        <p>
+          Tell us, in any language. Answer the three questions in the box: the page has filled in
+          the browser and the computer below them. Then put it on GitHub, or copy it to send another
+          way. MatPilot sends nothing by itself.
+        </p>
+        <ProblemReport />
+        <ul className="doc-notes">
+          <li>
+            GitHub needs an account, and <strong>anyone can read what is written there</strong>:
+            leave out a child’s name, school and photo.
+          </li>
+          <li>A picture of the page, or the program’s saved file, often shows it at once.</li>
+          <li>
+            For a security problem there is{' '}
+            <a href={`${MATPILOT_SOURCE}/security/policy`} target="_blank" rel="noopener">
+              a private way
+            </a>
+            .
+          </li>
+        </ul>
       </section>
       <DocsNext from="/docs/grown-ups" />
     </>

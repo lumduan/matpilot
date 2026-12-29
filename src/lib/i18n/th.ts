@@ -2717,6 +2717,15 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'footer.about':
     '{name} เป็นซอฟต์แวร์โอเพนซอร์ส เผยแพร่ภายใต้สัญญาอนุญาต MIT License ทำงานในเบราว์เซอร์ของคุณ ไม่มีบัญชีผู้ใช้ ไม่มีคุกกี้ของตัวเอง และไม่มีระบบเก็บสถิติ งานของคุณไม่ถูกส่งไปที่ไหนเลย ยกเว้นไปที่ GitHub เมื่อคุณบันทึกหรือเปิดงานจากที่นั่น และไปที่บริษัท AI ที่ผู้ใหญ่เลือกไว้ เมื่อคุณถามผู้ช่วย AI สัญญาอนุญาตของซอฟต์แวร์ที่ MatPilot ใช้อยู่ใน {notice}',
   'footer.privacy': 'ความเป็นส่วนตัว: อะไรอยู่ในเครื่องนี้ และอะไรออกไป',
+  'footer.problem': 'มีอะไรใช้ไม่ได้ใช่ไหม บอกเราได้',
+  'problem.did': 'สิ่งที่ทำ:',
+  'problem.wanted': 'สิ่งที่คิดว่าจะเกิด:',
+  'problem.happened': 'สิ่งที่เกิดขึ้นจริง:',
+  'problem.github': 'เขียนบน GitHub',
+  'problem.copy': 'คัดลอก',
+  'problem.label': 'สิ่งที่จะบอกผู้ดูแล MatPilot',
+  'problem.copied': 'คัดลอกแล้ว ถ้าหน้า GitHub ว่างอยู่ ให้วางลงไปได้เลย',
+  'problem.copyFailed': 'เบราว์เซอร์นี้ไม่ให้หน้าเว็บคัดลอก ให้เลือกข้อความด้านบนแล้วคัดลอกเอง',
 
   // --- Ask your own AI (2026-12-24): a ready-made text to copy to an AI app of one's own ---------
   // In the text (`askAi.p.*`) the learner speaks: เรา is the learner, คุณ the AI.

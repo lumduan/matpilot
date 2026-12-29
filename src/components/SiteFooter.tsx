@@ -21,6 +21,11 @@ export function SiteFooter() {
           <Say k="footer.privacy" />
         </Link>
       </p>
+      <p>
+        <Link href="/docs/grown-ups#problem-title" data-testid="footer-problem">
+          <Say k="footer.problem" />
+        </Link>
+      </p>
     </footer>
   );
 }
