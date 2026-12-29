@@ -281,6 +281,9 @@ def run(page):
     page.wait(1.0)
     check("passing proves the level", page.eval(f"{T('learn-try-proof')}.textContent.includes('Solved in one block')"),
           page.eval(f"{T('learn-try-proof')}.textContent"))
+    said = page.eval(f"{T('learn-result')}.textContent")
+    check("... and the result says so too, not that nobody has solved it",
+          "You solved your own level" in said and "has not solved" not in said, said)
     level = store(page)[0]
     check("the solution is kept", level.get("solution") is not None and level.get("provedFor"))
     page.shot().save(os.path.join(SHOTS, "3-tried.png"))

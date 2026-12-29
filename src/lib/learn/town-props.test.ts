@@ -47,4 +47,35 @@ describe('Parcel Town in 3D', () => {
       expect(house.yMm > 250 && house.yMm < 650, `${house.xMm}, ${house.yMm}`).toBe(false);
     }
   });
+
+  it('goes by the name alone, in English or Thai', () => {
+    const scene = LEVELS.find((level) => level.id === 'moves-1')!.scene;
+    const kinds = (label: string, kind: 'goal' | 'keep-out' | 'plain' = 'goal') => {
+      const zone = { ...scene.zones[0]!, id: 'z', label, kind, widthMm: 200, heightMm: 200 };
+      return [...new Set(townProps({ ...scene, zones: [zone] }).map((prop) => prop.kind))];
+    };
+    for (const [label, prop] of [
+      ['friend’s house', 'house'],
+      ['บ้านเพื่อน', 'house'],
+      ['Flower bed', 'flower'],
+      ['แปลงดอกไม้', 'flower'],
+      ['สวนดอกไม้', 'flower'],
+      ['the park', 'tree'],
+      ['สวนหน้าบ้านไม่มีรั้ว', 'house'],
+      ['สวนสาธารณะ', 'tree'],
+      ['City block', 'building'],
+      ['ตึกสูง', 'building'],
+    ] as const) {
+      expect(kinds(label), label).toEqual([prop]);
+      expect(kinds(label, 'keep-out'), label).toEqual([prop]);
+    }
+    // No tree nor building where the robot is sent: it would drive through them.
+    const sent = { ...scene.zones[0]!, id: 'z', label: 'สวน', widthMm: 200, heightMm: 200 };
+    const park = { ...scene, zones: [sent] };
+    expect(townProps(park, null, [{ kind: 'robot-in', zone: 'z' }])).toEqual([]);
+    expect(townProps(park, null, [{ kind: 'avoid', zone: 'z' }])).toHaveLength(3);
+    for (const label of ['Green area', 'Car park', 'Parking space', 'Blocks', 'จุดเริ่ม']) {
+      expect(kinds(label), label).toEqual([]);
+    }
+  });
 });

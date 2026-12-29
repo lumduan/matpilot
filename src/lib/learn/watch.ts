@@ -160,7 +160,7 @@ export function passLook(
   const zones = visitZones(trial);
   return {
     colours,
-    props: townProps(trial.scene, trial.start ?? level.start),
+    props: townProps(trial.scene, trial.start ?? level.start, trial.goals),
     snaps: [],
     ...(zones.length > 0 ? { flags: { scene: trial.scene, zones, names } } : {}),
     ...(trial.scene.tiles ? { floor: trial.scene } : {}),

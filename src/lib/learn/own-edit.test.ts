@@ -20,6 +20,19 @@ describe('editing a made level’s mat', () => {
     expect(samePiece({ kind: 'road', index: 0 }, null)).toBe(false);
   });
 
+  it('calls new pieces by the names it is given, else in English', () => {
+    const empty = newOwnLevel('own-abcd1234', NOW);
+    const names = { zone: 'พื้นที่สีเขียว', parcel: 'พัสดุสีน้ำเงิน', obstacle: 'ตึก' };
+    const { scene } = (['zone', 'parcel', 'obstacle'] as const).reduce(
+      (level, kind) => addPiece(level, kind, names).level,
+      empty,
+    );
+    expect(scene.zones[0]!.label).toBe('พื้นที่สีเขียว');
+    expect(scene.parcels[0]!.label).toBe('พัสดุสีน้ำเงิน');
+    expect(scene.obstacles[0]!.label).toBe('ตึก');
+    expect(addPiece(empty, 'zone').level.scene.zones[0]!.label).toBe('Green area');
+  });
+
   it('moves pieces in steps, and keeps them on the mat', () => {
     const { level, piece } = addPiece(newOwnLevel('own-abcd1234', NOW), 'zone');
     const zone = level.scene.zones[0]!;

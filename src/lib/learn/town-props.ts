@@ -4,6 +4,7 @@
  * trees in a park, and a building fills a city block the robot drives round.
  */
 import type { Prop, RulerSnap } from '../ldraw/view3d';
+import type { Goal } from './level';
 import { SCENE_RGB, type Scene, type Zone } from './scene';
 
 export const hexColour = (rgb: readonly [number, number, number]) =>
@@ -47,24 +48,48 @@ function besideZone(
   );
 }
 
+/**
+ * What stands on a zone, by the zone's name alone, in English or Thai: a child who names a zone
+ * "flower bed" (แปลงดอกไม้) sees flowers there, whatever else is chosen for it.
+ */
+function standsOn(name: string): 'house' | 'flowers' | 'trees' | 'building' | null {
+  const has = (...words: readonly string[]) => words.some((word) => name.includes(word));
+  if (has('house', 'บ้าน')) return 'house';
+  // Before the park: สวนดอกไม้, a flower garden, has both words.
+  if (has('flower', 'ดอกไม้')) return 'flowers';
+  // A park, not a car park nor a parking space.
+  if ((/\bparks?\b/.test(name) && !/\bcar parks?\b/.test(name)) || has('สวน')) return 'trees';
+  if (/\bblock\b/.test(name) || has('building', 'ตึก', 'อาคาร')) return 'building';
+  return null;
+}
+
 const FLOWERS = [SCENE_RGB.red, SCENE_RGB.yellow, SCENE_RGB.purple, SCENE_RGB.orange];
 
-/** The props of a level's mat; `start`, where the robot starts, puts each house out of its way. */
+/** The zones these goals send the robot or a parcel to, where no tree or building may stand. */
+const wanted = (goals: readonly Goal[]) =>
+  new Set(goals.flatMap((goal) => ('zone' in goal && goal.kind !== 'avoid' ? [goal.zone] : [])));
+
+/**
+ * The props of a level's mat; `start`, where the robot starts, puts each house out of its way, and
+ * `goals` keep trees and buildings off the zones the robot is sent to.
+ */
 export function townProps(
   scene: Scene,
   start: { readonly xMm: number; readonly yMm: number } | null = null,
+  goals: readonly Goal[] = [],
 ): Prop[] {
   const props: Prop[] = [];
+  const reached = wanted(goals);
   for (const zone of scene.zones.filter((each) => !each.hidden)) {
-    const label = zone.label.toLowerCase();
+    const stands = standsOn(zone.label.toLowerCase());
     const colour = hexColour(SCENE_RGB[zone.colour]);
-    if (label.includes('house')) {
+    if (stands === 'house') {
       const at =
         zone.kind === 'plain'
           ? { xMm: zone.xMm + zone.widthMm / 2, yMm: zone.yMm + zone.heightMm / 2 }
           : besideZone(scene, zone, start);
       if (at) props.push({ kind: 'house', ...at, colour });
-    } else if (zone.kind === 'keep-out' && label.includes('flower')) {
+    } else if (stands === 'flowers') {
       let n = 0;
       for (let y = zone.yMm + 35; y < zone.yMm + zone.heightMm - 20; y += 60) {
         for (let x = zone.xMm + 35; x < zone.xMm + zone.widthMm - 20; x += 60) {
@@ -72,7 +97,7 @@ export function townProps(
           n += 1;
         }
       }
-    } else if (zone.kind === 'keep-out' && label.includes('park')) {
+    } else if (stands === 'trees' && !reached.has(zone.id)) {
       for (const [fx, fy] of [
         [0.28, 0.3],
         [0.72, 0.35],
@@ -84,7 +109,7 @@ export function townProps(
           yMm: zone.yMm + zone.heightMm * fy,
         });
       }
-    } else if (zone.kind === 'keep-out' && label.includes('block')) {
+    } else if (stands === 'building' && !reached.has(zone.id)) {
       props.push({
         kind: 'building',
         xMm: zone.xMm + zone.widthMm / 2,

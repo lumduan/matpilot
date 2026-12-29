@@ -255,9 +255,11 @@ export function WordsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
         label={words('make.goal')}
         value={level.goal}
         max={OWN_LIMITS.goal}
+        long
         placeholder={goalSentence(level, locale)}
         hint={words('make.goalHint')}
-        onChange={(goal) => set({ goal })}
+        // One sentence: Enter in it is a space.
+        onChange={(goal) => set({ goal: goal.replace(/\s*\n\s*/g, ' ') })}
         testId="maker-goal"
       />
       {hints.map((hint, index) => (

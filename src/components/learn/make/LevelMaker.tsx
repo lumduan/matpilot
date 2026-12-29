@@ -189,7 +189,11 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
   };
 
   const add = (kind: 'zone' | 'road' | 'parcel' | 'obstacle') => {
-    const added = addPiece(view, kind);
+    const added = addPiece(view, kind, {
+      zone: words('make.newZone'),
+      parcel: words('make.newParcel'),
+      obstacle: words('make.newBlock'),
+    });
     changeView(added.level);
     setSelected(added.piece);
     setTab('mat');
