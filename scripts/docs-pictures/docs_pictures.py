@@ -956,6 +956,8 @@ def learn_pictures(page, pictures, base):
     page.click(by_testid("learn-run"))
     page.until(f"!!{by_testid('learn-result')}", timeout=120)
     settle_watch(page)
+    # Put away, so "At this step" and its values are in the window, under the goal and the hints.
+    page.click(by_testid("learn-watch-close"))
     page.wait(1.0)
     page.click(by_testid("learn-step-by-step"))
     page.until(f"!!{by_testid('learn-stepbar')}", timeout=120)

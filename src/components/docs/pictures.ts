@@ -172,7 +172,7 @@ export const PICTURES = {
       bar: [39.5, 37.9],
       glow: [66.0, 79.6],
       line: [89.8, 83.1],
-      values: [10.3, 99.1],
+      values: [10.3, 77.0],
     },
   },
   'learn-tables': {
@@ -366,9 +366,9 @@ export const PICTURES = {
     width: 820,
     height: 654,
     marks: {
-      row: [93.1, 32.6],
-      only: [81.9, 52.4],
-      use: [22.3, 92.9],
+      row: [93.1, 32.7],
+      only: [81.9, 52.5],
+      use: [22.3, 93.0],
     },
   },
   'robots-hub-step': {
@@ -376,10 +376,10 @@ export const PICTURES = {
     width: 820,
     height: 437,
     marks: {
-      stages: [50.4, 8.2],
-      robot: [8.6, 46.6],
-      todo: [24.8, 48.2],
-      live: [95.3, 74.3],
+      stages: [50.4, 8.4],
+      robot: [8.6, 46.8],
+      todo: [24.8, 48.4],
+      live: [95.3, 74.5],
     },
   },
   'robots-model': {
@@ -399,13 +399,13 @@ export const PICTURES = {
   'robots-moving': {
     file: 'robots-moving.webp',
     width: 864,
-    height: 2144,
+    height: 2258,
     marks: {
-      view: [61.5, 11.8],
-      filled: [93.3, 86.9],
-      list: [93.3, 90.5],
-      check: [93.3, 95.4],
-      try: [93.1, 98.5],
+      view: [61.5, 11.2],
+      filled: [93.3, 87.6],
+      list: [93.3, 91.0],
+      check: [93.3, 95.7],
+      try: [93.1, 98.6],
     },
   },
   'robots-page': {
@@ -417,7 +417,7 @@ export const PICTURES = {
       name: [55.1, 22.3],
       drawing: [80.0, 23.5],
       model: [85.9, 77.2],
-      calibrate: [82.0, 94.9],
+      calibrate: [82.0, 98.4],
       save: [91.2, 4.7],
     },
   },
