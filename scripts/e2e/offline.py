@@ -193,10 +193,14 @@ def lessons_online(page, site, listing):
     browser, so the host answers a video's range requests and the clip plays."""
     listed = [path for path, _, _ in listing["files"]]
     thumbs = [path for path in listed if path.startswith("/lesson-thumbs/")]
-    install = "/lesson-thumbs/install-pybricks.webp"  # the home page's clip, which is no unit's
-    check("the offline copy lists no lesson clip, and every unit's picture for the map",
+    named = lambda start: [path for path in thumbs if path.startswith(f"/lesson-thumbs/{start}")]
+    units, guides, install = named("u"), named("guide-"), named("install-pybricks.webp")
+    check("the offline copy lists no lesson clip, and the pictures of the 18 units' clips, the five "
+          "pages' and the home page's",
           not any(path.startswith("/lessons/") for path in listed)
-          and install in thumbs and len(thumbs) == 18 + 1)
+          and (len(units), len(guides), len(install)) == (18, 5, 1)
+          and len(thumbs) == len(units) + len(guides) + len(install),
+          f"{len(units)} units, {len(guides)} pages, {len(install)} install, {len(thumbs)} in all")
     if not has_clips(site):
         print("SKIP the lesson clips' requests: out/lessons/ is empty (node scripts/lesson-clips.mjs fills public/lessons/)")
         return
