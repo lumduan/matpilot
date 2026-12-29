@@ -4,6 +4,8 @@
   its own, and the maintainer said yes to it on the page where every idea of those days was shown.
   Live since
   that day (PR #370, in with #382; released with #400).
+  - ➡️ **Amendment 2026-12-29, status Proposed:** a Learn level you made in a link, and the device's
+    own share sheet (D9 to D16, the section at the end). It waits for the maintainer's yes.
 - Date: 2026-12-26
 - Builds on:
   - [ADR 0011](0011-save-load-github.md): the program file, whose format and checks a link uses;
@@ -135,9 +137,11 @@ window allows, one button (Copy link) and two sentences: what the link holds, an
 - **A Learn level you made** ([ADR 0023](0023-make-your-own-level.md)) in a link. The way is the same,
   but a level's file also holds its mat, its goals and its solution, and it must be proved again in
   the simulation before it is kept, so opening one needs its own page and question. Its size is not
-  measured. Worth doing if teachers use Share for programs.
+  measured. Worth doing if teachers use Share for programs. ➡️ Built and measured on 2026-12-29: the
+  amendment at the end, D9 to D15.
 - **A project** or several programs in one link: no, a link holds one program.
-- The device's own share sheet (`navigator.share`), and printing the code.
+- The device's own share sheet (`navigator.share`; ➡️ built on 2026-12-29, D16), and printing the
+  code.
 
 ## Consequences
 
@@ -150,3 +154,111 @@ window allows, one button (Copy link) and two sentences: what the link holds, an
 - The `#` part is no request: the CSP, the service worker and `verify-export.mjs` stay as they were.
 - A new kind of block needs nothing here: `link.test.ts` sends every block of the toolbox through a
   link and compares its blocks and its Python.
+
+## Amendment 2026-12-29: a Learn level you made, and the device's share sheet
+
+- Status: **Proposed.** Built on a branch of its own (`feat/share-a-made-level`), for the maintainer
+  to try. Nothing of it is on the site.
+- Builds on [ADR 0023](0023-make-your-own-level.md): D4 (a level is proved by solving it), D6 (the
+  file and its checks), D8 (where a loaded level goes) and D11 (a loaded proof is run again).
+
+A child who makes a level wants a friend to play it. Until now it travelled as a file or through
+GitHub, and a child can do neither on a phone. A level can go the way a program goes: the link is the
+level.
+
+**D9. What the address looks like.** `/learn/play#level=1.<packed>.z`: the page that plays a made
+level, D1's version and end mark, and a name of its own, so that a program's link and a level's are
+never taken for each other. _Recommended and built._ The other way, `/learn#level=…`, opens the whole
+map first, and the friend came to play one level.
+
+**D10. How it is packed.** As D2, with a table of its own (`src/lib/share/level-words.ts`): a level's
+file repeats other names than a program's (`"widthMm":`, `"kind":"goal"`). Version 1 of a level's link
+is that table, for good. Left out: the ids of blocks that nothing else names, where the stacks lie,
+what the level's kind does not use, everything that is empty, the level's id and its times.
+
+Measured over the 151 course levels that Remix can make one's own, each with the course's solution
+(12 are guides and have none), and over 60 levels put together by a script the way a child might (one
+to three pieces, a goal or two, words in Thai or English), in characters, the whole address
+counted:
+
+| Levels                                | As a file, middle one | Link: shortest | Middle one | Longest | QR code, up to version 25    |
+| ------------------------------------- | --------------------- | -------------- | ---------- | ------- | ---------------------------- |
+| like a child's (60, made by a script) | 6,847                 | 252            | 476        | 637     | all (57 to 85 squares wide)  |
+| the course's, made one's own (151)    | 8,100                 | 514            | 1,008      | 2,029   | 119 (the other 32: the link) |
+| driven by a recording of 5 seconds    | 11,734                |                | 1,346      |         | no                           |
+| … of 10 seconds                       | 20,506                |                | 1,897      |         | no                           |
+| … of 20 seconds                       | 38,255                |                | 2,964      |         | no                           |
+| … of 30 seconds or more (at most 120) |                       |                | no link    |         | no: save it as a file        |
+
+- Without the table the middle ones are 883 and 1,317 characters.
+- Every course level fits in a link. The longest have three mats and much text (`mission-11`,
+  `tables-11`, `mission-4`).
+- The recordings are the worst there can be: both sticks moved ten times a second, all the time. A
+  drive with the sticks held still for a while is shorter.
+- The limits are D6's: 3,900 characters packed, a code up to version 25. Bigger, the dialog says so,
+  with Save one press away.
+
+**D11. Is the solution in the link?**
+
+- a) yes, packed with the rest, and the friend's browser runs it (ADR 0023 D11);
+- b) no solution: the friend's page says "The maker has not solved this level yet", and there is no
+  number of blocks for three stars;
+- c) no solution, but a mark that says it was solved, with the number of blocks: nothing can check it,
+  so any broken or impossible level can carry the mark;
+- d) the solution, locked with a key: the key would be in this repository, which is public.
+
+_Recommended and built: a._ It keeps the promise a level makes, "somebody has done this", and costs
+about 60 characters in a child's level and 115 in a course level (the middle ones). The address shows
+no block, no name and no number: it is compressed, then written in 64 characters. A child who looks
+sees noise. **It is not a secret:** a person who knows how can unpack it, as they can open a level's
+file today. The friend's page never shows it, and the friend starts from the level's own starting
+blocks. The Docs say that it is there.
+
+**D12. The link never says "solved".** What opens has only the solution, and is called solved when
+that solution has passed every version of the mat **in the friend's browser**. A link made by hand,
+with a solution that does not pass, opens as "not solved yet", and the page says so before the level
+is played.
+
+**D13. What arrives is somebody else's data.** It opens by the same path as a level's file
+(`parseLevelFile`, then the proof): the same limits, the block list instead of a toolbox, only
+MatPilot's own pages as a guide's links, words shown as words. Before that, D4's limits: 3,900
+characters packed, 500,000 unpacked, stopped on the way. A level that is not finished is refused too.
+A link that is cut, changed, too big, newer or not a level is refused in one sentence, and nothing is
+kept.
+
+**D14. The page asks first, once.** The friend sees the mat, the name, who made it and the goal, and
+two buttons: **Play it** and Not now. Until Play is pressed nothing is kept and nothing is run.
+Pressed, the solution is run, the level goes into Your levels (ADR 0023 D8: the same level is not kept
+twice), and it opens. Nothing is ever replaced: a level from a link gets an id of its own, so it
+cannot take the place of one that is here. The level is taken out of the address once it is played,
+put away or refused; until then a reload asks again. A changed level is a new link, and opens as
+another level beside the old one.
+
+**D15. Where the button is.** **Share** beside Save… in the maker, and beside Change it on the level's
+card on the Learn page. It is always there, and grey until its maker has solved the level: sending a
+friend something nobody has solved is no fun. Grey, it can still be pressed: it says what is left to
+do, with a button that goes there. The dialog is the program's own
+(`src/components/LinkDialog.tsx`), now shared by both.
+
+- _Asked of the maintainer:_ may a level that is not solved be shared as well, marked "not solved
+  yet"? Recommended: no. Save… still makes a file of it.
+
+**D16. Send: the device's own share sheet**, for programs and levels. On a phone a child knows that
+list of apps, not "copy, change app, paste". **Send to a friend** is there when the browser has the
+Web Share API and does not say that it cannot send the link; Copy link and the code stay. On a touch screen Send
+comes first, with a mouse Copy link does.
+
+- It is handed the link and the name of the level or program, and nothing else. It opens only when the
+  button is pressed. This is no request by the page: the device passes the link to the app that the
+  person chooses.
+- By [MDN's browser-compat-data](https://github.com/mdn/browser-compat-data/blob/main/api/Navigator.json)
+  it is in Chrome on Android from 61, Safari from 12.1, and on computers in Chrome from 128 (ChromeOS
+  and Windows from 89) and Edge from 93; not in Firefox on computers, nor in an Android app's own web
+  view. There the button is left out, since it could never work.
+- Put away without choosing, it says nothing (the API's `AbortError`); refused, it says to copy the
+  link ([W3C, Web Share API](https://www.w3.org/TR/web-share/)).
+
+**Not tried:** a real phone, and real chat apps. Three things to look at there: that LINE, Messenger
+and Facebook keep the part after the `#` when a person taps the link; that a camera reads a
+version 17 code from a screen; and that an app's own browser, which keeps its levels apart from the
+phone's browser, does not confuse a child.

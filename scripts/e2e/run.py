@@ -68,6 +68,7 @@ CHECKS = {
     "learn_level_tools": 33,
     "learn_near_miss": 60,
     "learn_own_level": 69,
+    "learn_share_level": 120,
     "learn_own_more": 76,
     "learn_own_versions": 107,
     "learn_parking": 63,

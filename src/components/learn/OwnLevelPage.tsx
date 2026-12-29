@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { StudioBrand } from '@/components/StudioNav';
 import { useLocale } from '@/hooks/useLocale';
 import { useOwnLevels, type OwnLevelsStore } from '@/hooks/useOwnLevels';
+import { useSharedLevel } from '@/hooks/useShare';
 import type { ControllerTape } from '@/lib/controller/tape';
 import type { WordKey } from '@/lib/i18n/words';
 import {
@@ -19,6 +20,7 @@ import {
   makerHref,
   needsProof,
   ownToLevel,
+  playHref,
   provedBest,
   readsController,
   sameTape,
@@ -30,20 +32,72 @@ import { readOwnLevel } from '@/lib/learn/own-file';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
 import { plainNamer, say } from '@/lib/learn/said';
 import { LevelPlayer } from './LevelPlayer';
+import { SharedLevelOffer } from './SharedLevelOffer';
 import { LanguageMenu } from '@/components/LanguageMenu';
 
 /**
  * A made level, played (ADR 0023): the level named in the address, from this browser, on the
  * course's level page. With `try=1` its maker is trying it: a pass proves it, and its program can
- * become the level's starting program.
+ * become the level's starting program. A level that came with the address itself (ADR 0042) is
+ * offered first, whatever else the address names.
  */
 export function OwnLevelPage() {
+  const router = useRouter();
   const params = useSearchParams();
   const id = params.get('level') ?? '';
   const trying = params.get('try') === '1';
   const store = useOwnLevels();
   const { locale, words } = useLocale();
+  const shared = useSharedLevel();
+  /** The level kept from the address, on the way to its page. */
+  const [going, setGoing] = useState<string | null>(null);
+  if (going !== null && going === id) setGoing(null);
   const own = store.loaded ? store.get(id) : null;
+  if (shared.offered) {
+    return (
+      <PlainPage testId="learn-level-shared">
+        <SharedLevelOffer
+          key={shared.offered.level.id}
+          level={shared.offered.level}
+          keep={store.importLevel}
+          onPlay={(kept) => {
+            setGoing(kept);
+            shared.done();
+            router.replace(playHref(kept));
+          }}
+          onDismiss={() => {
+            shared.done();
+            if (!own) router.replace('/learn');
+          }}
+        />
+      </PlainPage>
+    );
+  }
+  if (shared.refused) {
+    return (
+      <PlainPage testId="learn-level-shared">
+        <div className="learn-map-body">
+          <p className="notice notice-warn" role="alert" data-testid="share-problem">
+            {say(shared.refused, plainNamer(locale))}
+          </p>
+          <div className="button-row">
+            <Link href="/learn" className="button button-primary" data-testid="share-to-levels">
+              {words('level.allLevels')}
+            </Link>
+            {own && (
+              <button type="button" className="button" onClick={shared.dismiss}>
+                {words('blocks.dismiss')}
+              </button>
+            )}
+          </div>
+        </div>
+      </PlainPage>
+    );
+  }
+  // Nothing yet, while the address is read or left for the kept level's own.
+  if (shared.reading || going !== null) {
+    return <PlainPage testId="learn-level-shared" />;
+  }
   // A level a goal of which still has no zone (or that is otherwise half-made) cannot be played.
   // Its maker can try a Fix the bug or Predict level without its starting program, to make it.
   const unfinished = own ? levelProblemsSaid(own, null, trying, locale) : [];
@@ -51,11 +105,7 @@ export function OwnLevelPage() {
     return <OwnLevelPlay key={`${own.id}-${trying}`} own={own} trying={trying} store={store} />;
   }
   return (
-    <main className="learn-level" data-testid="learn-level-missing">
-      <header className="studio-bar">
-        <StudioBrand current="learn" />
-        <LanguageMenu />
-      </header>
+    <PlainPage testId="learn-level-missing">
       {own && (
         <div className="learn-map-body" data-testid="learn-level-unfinished">
           <div className="notice notice-warn" role="alert">
@@ -86,6 +136,25 @@ export function OwnLevelPage() {
           </Link>
         </div>
       )}
+    </PlainPage>
+  );
+}
+
+/** The page round everything but a level being played. */
+function PlainPage({
+  testId,
+  children,
+}: {
+  readonly testId: string;
+  readonly children?: ReactNode;
+}) {
+  return (
+    <main className="learn-level" data-testid={testId}>
+      <header className="studio-bar">
+        <StudioBrand current="learn" />
+        <LanguageMenu />
+      </header>
+      {children}
     </main>
   );
 }
