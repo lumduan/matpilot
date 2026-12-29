@@ -92,7 +92,7 @@ describe('program files', () => {
     // Without a robot it stays version 2, which older pages open.
     expect(JSON.parse(serializeProgramFile(file))).not.toHaveProperty('robot');
     // A version this page does not know yet is refused.
-    expect(parseProgramFile(JSON.stringify({ ...data, version: 4 }), 'x')).toMatchObject({
+    expect(parseProgramFile(JSON.stringify({ ...data, version: 5 }), 'x')).toMatchObject({
       ok: false,
       message: /newer MatPilot/,
     });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   newRobot,
+  onTracks,
   parseRobotFile,
   readRobot,
   robotData,
@@ -107,6 +108,18 @@ describe('a robot made from a model', () => {
       { label: 'Sensors', now: '0', next: '2' },
       { label: 'Weight', now: 'not set', next: `about ${Math.round(base.weight.grams)} g` },
     ]);
+  });
+
+  it('puts a robot on tracks back on the model’s wheels, and says so (ADR 0047)', () => {
+    const robot = onTracks(newRobot());
+    const base = found(DRIVING_BASE);
+    const next = applyModel(robot, base, defaultChoices(base, robot), MODEL);
+    expect(next).not.toHaveProperty('tracks');
+    expect(modelChanges(robot, next)[0]).toEqual({
+      label: 'Runs on',
+      now: 'tracks',
+      next: 'wheels',
+    });
   });
 
   it('takes its parts’ weight when the robot is not weighed yet (ADR 0020, D6)', () => {

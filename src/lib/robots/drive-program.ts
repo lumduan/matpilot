@@ -21,10 +21,28 @@
  *   heading_control: pb_type_drivebase.c#L468-L471; Control.limits() returns (speed,
  *   acceleration, torque), the speed being the top speed: FW pybricks/common/pb_type_control.c
  *   #L83-L105.
+ * - For a robot on tracks (gyroSteering): DriveBase.use_gyro(True) makes the drive base's heading the
+ *   hub's 3D gyro heading: pb_type_drivebase.c#L448-L465, FW lib/pbio/src/drivebase.c#L180-L189. It
+ *   stops the drive base, so it comes right after the drive base is made: #L374-L399.
  */
 import type { RobotProfile } from './profile';
 
 const number = (value: number) => String(Math.round(value * 100) / 100);
+
+/**
+ * The Setup line that makes a robot on tracks steer by the hub's gyro (ADR 0047), or none: its belts
+ * slip sideways as they turn, so its motors count a turn it did not make. `robot` is the drive
+ * base's name in the program. Not for the programs that find out how the robot drives
+ * (./calibrate.ts, ./wrong-way.ts): with its two cables swapped, a robot that steers by the gyro
+ * turns away from where it should face, on and on.
+ */
+export const gyroSteering = (
+  profile: Pick<RobotProfile, 'tracks'> | null | undefined,
+  robot: string,
+): readonly string[] =>
+  profile?.tracks?.gyro
+    ? [`${robot}.use_gyro(True)  # belts slip as they turn, so the gyro steers`]
+    : [];
 
 /** The function "set movement speed" calls (the simple blocks and a path drawn on the mat). */
 export const MOVEMENT_SPEED_FUNCTION = 'set_movement_speed';

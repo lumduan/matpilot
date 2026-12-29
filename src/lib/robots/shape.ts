@@ -1,7 +1,7 @@
 /**
  * A robot's shape seen from above, in the ROBOT frame (ADR 0016 section 2: the origin between
- * the drive wheels, +x forward, +y left): the body, the wheels, the whole footprint, and the room
- * it needs to turn on the spot.
+ * the drive wheels, or in the middle of what its belts have on the floor, +x forward, +y left): the
+ * body, the wheels or belts, the whole footprint, and the room it needs to turn on the spot.
  */
 import type { Point } from '../geometry/rect';
 import type { RobotProfile } from './profile';
@@ -27,15 +27,56 @@ export function bodyBox(robot: RobotProfile): Box {
   };
 }
 
-/** Each drive wheel's rectangle as seen from above: as long as its diameter, as wide as it is. */
+/** What the robot stands on, two wheels or two belts (ADR 0047), as a ruler finds it. */
+export interface RunningGear {
+  /** How high the wheel is, with its belt on. */
+  readonly diameterMm: number;
+  readonly widthMm: number;
+  /** From middle to middle. */
+  readonly trackMm: number;
+  /** How long a belt lies on the floor; 0 for a wheel. */
+  readonly onFloorMm: number;
+}
+
+/**
+ * For whatever draws or measures the robot. A program is told `robot.wheels`, which for belts may
+ * have been measured on the floor and then says how it moves, not how it looks.
+ */
+export const runningGear = (robot: Pick<RobotProfile, 'wheels' | 'tracks'>): RunningGear =>
+  robot.tracks
+    ? {
+        diameterMm: robot.tracks.heightMm,
+        widthMm: robot.wheels.widthMm,
+        trackMm: robot.tracks.apartMm,
+        onFloorMm: robot.tracks.onFloorMm,
+      }
+    : { ...robot.wheels, onFloorMm: 0 };
+
+/**
+ * Each drive wheel's rectangle as seen from above: as long as its diameter, as wide as it is. A
+ * belt's: what lies on the floor, and half a wheel at each end.
+ */
 export function wheelBoxes(robot: RobotProfile): { readonly left: Box; readonly right: Box } {
-  const r = robot.wheels.diameterMm / 2;
-  const half = robot.wheels.widthMm / 2;
-  const y = robot.wheels.trackMm / 2;
+  const gear = runningGear(robot);
+  const reach = (gear.onFloorMm + gear.diameterMm) / 2;
+  const half = gear.widthMm / 2;
+  const y = gear.trackMm / 2;
   return {
-    left: { minX: -r, maxX: r, minY: y - half, maxY: y + half },
-    right: { minX: -r, maxX: r, minY: -y - half, maxY: -y + half },
+    left: { minX: -reach, maxX: reach, minY: y - half, maxY: y + half },
+    right: { minX: -reach, maxX: reach, minY: -y - half, maxY: -y + half },
   };
+}
+
+/** About how far apart the lines across a belt are drawn, mm. */
+const TREAD_MM = 12;
+
+/** Where the lines across a belt go, seen from above: its x, evenly from end to end. */
+export function treadsOf(belt: Box): readonly number[] {
+  const count = Math.max(2, Math.min(60, Math.round(boxLength(belt) / TREAD_MM)));
+  return Array.from(
+    { length: count - 1 },
+    (_, i) => belt.minX + ((i + 1) * boxLength(belt)) / count,
+  );
 }
 
 /** The smallest rectangle around the body and the wheels: what a ruler measures. */
@@ -60,7 +101,7 @@ export const widthWithWheels = (
 
 /** The robot's whole height: the body, or the wheels when they are taller. */
 export const overallHeight = (robot: RobotProfile) =>
-  Math.max(robot.body.heightMm, robot.wheels.diameterMm);
+  Math.max(robot.body.heightMm, runningGear(robot).diameterMm);
 
 const corners = (box: Box): Point[] => [
   { x: box.minX, y: box.minY },

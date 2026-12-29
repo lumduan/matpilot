@@ -92,6 +92,7 @@ import {
   lineSetup,
   lineUpConfig,
 } from '../robots/line-program';
+import { gyroSteering } from '../robots/drive-program';
 import { wallConfig } from '../robots/wall-program';
 import { emptyBut, finishStepMarks, hatMark, withStepMarks, type MarkedFile } from './step-marks';
 import { STEP_CALL, withoutStepMarkers } from './steps';
@@ -1584,6 +1585,7 @@ function generateOnce(
           ? `${ROBOT.right} = Motor(${ROBOT.rightPort}, positive_direction=Direction.COUNTERCLOCKWISE)`
           : `${ROBOT.right} = Motor(${ROBOT.rightPort})`,
         `${ROBOT.robot} = DriveBase(${ROBOT.left}, ${ROBOT.right}, ${ROBOT.wheelDiameter}, ${ROBOT.axleTrack})`,
+        ...gyroSteering(options.robot, ROBOT.robot),
       );
       motors.push(ROBOT.left, ROBOT.right);
     }

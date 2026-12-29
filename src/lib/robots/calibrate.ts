@@ -12,6 +12,11 @@
  *    real track = told track × (real diameter / told diameter) × asked / turned. Ten turns make a
  *    small error ten times easier to see.
  *
+ * On belts (ADR 0047) both programs are the same, and matter more: the wheel that turns a belt is
+ * measured with the belt on it, which is a little too much, and belts slip sideways as they turn, so
+ * the robot turns less than its motors count and the axle track found is wider than a ruler's. They
+ * never steer by the gyro, which would hide just what is measured here.
+ *
  * Pybricks behaviour this relies on, at pybricks-micropython v4.1.3
  * (FW = https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/):
  * - DriveBase(left_motor, right_motor, wheel_diameter, axle_track), sizes in mm:
@@ -29,6 +34,12 @@ import { LIMITS, type RobotProfile } from './profile';
 export const CALIBRATION_DISTANCE_MM = 1000;
 /** How many times the second program turns on the spot. */
 export const CALIBRATION_TURNS = 10;
+/** Fewer turns than this share of what was asked are a mistake in counting, not the robot. */
+const FEWEST_TURNS = { wheels: 1 / 2, belts: 1 / 4 };
+
+/** How many turns the robot may have made, for the list to choose from: on belts far fewer. */
+export const turnChoices = (belts: boolean): readonly number[] =>
+  belts ? [3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [8, 9, 10, 11, 12];
 
 export type CalibrationKind = 'straight' | 'turn';
 
@@ -112,8 +123,12 @@ const roundTo = (value: number, places: number) => {
   return Math.round(value * factor) / factor;
 };
 
-/** The corrected wheel diameter and axle track from what was measured. */
-export function calibrate(basis: CalibrationBasis, input: CalibrationInput): CalibrationResult {
+/** The corrected wheel diameter and axle track from what was measured; `belts`: a robot on tracks. */
+export function calibrate(
+  basis: CalibrationBasis,
+  input: CalibrationInput,
+  belts = false,
+): CalibrationResult {
   const { drivenMm, turnedDeg, sidewaysMm } = input;
   if (drivenMm === null && turnedDeg === null) {
     return failed({ key: 'calibrate.runFirst' });
@@ -122,7 +137,8 @@ export function calibrate(basis: CalibrationBasis, input: CalibrationInput): Cal
     return failed({ key: 'calibrate.drivenOff', values: { mm: CALIBRATION_DISTANCE_MM } });
   }
   const asked = CALIBRATION_TURNS * 360;
-  if (turnedDeg !== null && !(turnedDeg >= asked / 2 && turnedDeg <= asked * 1.5)) {
+  const fewest = asked * FEWEST_TURNS[belts ? 'belts' : 'wheels'];
+  if (turnedDeg !== null && !(turnedDeg >= fewest && turnedDeg <= asked * 1.5)) {
     return failed({ key: 'calibrate.turnedOff', values: { n: CALIBRATION_TURNS } });
   }
   const wheelDiameterMm =
@@ -148,7 +164,7 @@ export function calibrate(basis: CalibrationBasis, input: CalibrationInput): Cal
   };
 }
 
-/** The robot with the corrected numbers. */
+/** The robot with the corrected numbers; a ruler's own, for its belts, stay as they are. */
 export function applyCalibration(
   robot: RobotProfile,
   result: Extract<CalibrationResult, { ok: true }>,

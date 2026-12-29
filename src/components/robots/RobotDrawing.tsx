@@ -7,13 +7,15 @@ import {
   boxLength,
   boxWidth,
   footprint,
+  runningGear,
+  treadsOf,
   turningRadius,
   wheelBoxes,
   type Box,
 } from '@/lib/robots/shape';
 
 /**
- * The robot from above, to scale (ADR 0016): the body, the wheels, the point it turns around, its
+ * The robot from above, to scale (ADR 0016): the body, the wheels or belts, the point it turns around, its
  * sensors with their ports' letters, and the circle it sweeps turning on the spot. Front is up. Drawn in millimetres: the
  * ROBOT frame's +x (forward) is up the screen and +y (left) is left.
  */
@@ -31,6 +33,7 @@ export function RobotDrawing({ robot }: { robot: RobotProfile }) {
   });
   const body = rect(bodyBox(robot));
   const wheels = wheelBoxes(robot);
+  const { trackMm } = runningGear(robot);
   const outline = footprint(robot);
   const font = Math.max(9, half / 16);
   return (
@@ -50,14 +53,21 @@ export function RobotDrawing({ robot }: { robot: RobotProfile }) {
       <rect className="robot-body" {...body} rx={4} />
       <rect className="robot-wheel" {...rect(wheels.left)} rx={3} />
       <rect className="robot-wheel" {...rect(wheels.right)} rx={3} />
+      {robot.tracks &&
+        [wheels.left, wheels.right].flatMap((belt, side) =>
+          treadsOf(belt).map((x, index) => (
+            <line
+              key={`${side}-${index}`}
+              className="robot-tread"
+              x1={-belt.maxY}
+              y1={-x}
+              x2={-belt.minY}
+              y2={-x}
+            />
+          )),
+        )}
       {/* The axle and the point the robot turns around. */}
-      <line
-        className="robot-axle"
-        x1={-robot.wheels.trackMm / 2}
-        y1={0}
-        x2={robot.wheels.trackMm / 2}
-        y2={0}
-      />
+      <line className="robot-axle" x1={-trackMm / 2} y1={0} x2={trackMm / 2} y2={0} />
       <circle className="robot-pivot" cx={0} cy={0} r={Math.max(3, half / 60)} />
       {/* Front. */}
       <path

@@ -287,7 +287,7 @@ export function MatRunPanel({
           <Say k="matrun.real" slots={{ name: <strong>{words('matrun.realName')}</strong> }} />
         </span>
       </label>
-      {run.realRobot && <DriftHint drift={run.robotDrift} />}
+      {run.realRobot && <DriftHint drift={run.robotDrift} onTracks={run.onTracks} />}
       <div className="button-row">
         <RunButtons
           running={state.kind === 'running'}
@@ -337,7 +337,9 @@ export function MatRunPanel({
         <ul className="field-hint" data-testid="run-hint">
           {[
             words('matrun.hint.time', { s: run.seconds }),
-            run.realRobot ? words('matrun.hint.drifts') : words('matrun.hint.exact'),
+            run.onTracks
+              ? words(run.realRobot ? 'tracks.run.drifts' : 'tracks.run.exact')
+              : words(run.realRobot ? 'matrun.hint.drifts' : 'matrun.hint.exact'),
             words('matrun.hint.walls'),
             run.physics ? words('matrun.hint.physics') : words('matrun.hint.noPhysics'),
             words('matrun.hint.sensors'),
@@ -467,9 +469,17 @@ export function PlaybackBar({
 }
 
 /** One drift figure, and whether it is the robot's own or the typical one. */
-const driftFigure = (words: Words, value: number | null, typical: number, unit: WordKey) =>
+const driftFigure = (
+  words: Words,
+  value: number | null,
+  typical: number,
+  unit: WordKey,
+  onTracks = false,
+) =>
   value === null
-    ? words('matrun.typical', { figure: words(unit, { n: typical }) })
+    ? words(onTracks ? 'tracks.run.typical' : 'matrun.typical', {
+        figure: words(unit, { n: typical }),
+      })
     : words(unit, { n: value });
 
 /**
@@ -478,8 +488,10 @@ const driftFigure = (words: Words, value: number | null, typical: number, unit: 
  */
 function DriftHint({
   drift,
+  onTracks,
 }: {
   drift: { readonly perMetreMm: number | null; readonly per90Deg: number | null } | null;
+  onTracks: boolean;
 }) {
   const words = useWords();
   return (
@@ -490,8 +502,15 @@ function DriftHint({
           drift?.perMetreMm ?? null,
           TYPICAL_DRIFT.perMetreMm,
           'matrun.perMetre',
+          onTracks,
         ),
-        turn: driftFigure(words, drift?.per90Deg ?? null, TYPICAL_DRIFT.per90Deg, 'matrun.per90'),
+        turn: driftFigure(
+          words,
+          drift?.per90Deg ?? null,
+          TYPICAL_DRIFT.per90Deg,
+          'matrun.per90',
+          onTracks,
+        ),
       })}
     </p>
   );

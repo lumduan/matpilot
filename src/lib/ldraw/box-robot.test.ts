@@ -1,24 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { newRobot, type RobotProfile } from '../robots/profile';
-import { footprint } from '../robots/shape';
+import { newRobot, onTracks, type RobotProfile } from '../robots/profile';
+import { footprint, runningGear } from '../robots/shape';
 import { bodyBoxes, type BodyBox } from './box-robot';
 
 const boxesOf = (robot: RobotProfile) =>
-  bodyBoxes({ outline: footprint(robot), heightMm: robot.body.heightMm, wheels: robot.wheels });
+  bodyBoxes({
+    outline: footprint(robot),
+    heightMm: robot.body.heightMm,
+    wheels: runningGear(robot),
+  });
 
 const overlap = (a: BodyBox, b: BodyBox) =>
   a.min.every((value, i) => Math.min(a.max[i]!, b.max[i]!) - Math.max(value, b.min[i]!) > 1e-6);
 
-/** Each wheel, open to its side: from its inner face out past the body. */
-const wheelRooms = ({ wheels: { diameterMm, widthMm, trackMm } }: RobotProfile): BodyBox[] =>
-  [1, -1].map((side) => {
+/** Each wheel, open to its side: from its inner face out past the body. A belt, open above too. */
+const wheelRooms = (robot: RobotProfile): BodyBox[] => {
+  const { diameterMm, widthMm, trackMm, onFloorMm } = runningGear(robot);
+  const reach = (onFloorMm + diameterMm) / 2;
+  return [1, -1].map((side) => {
     const inner = (side * (trackMm - widthMm)) / 2;
     const outer = side * 1000;
     return {
-      min: [-diameterMm / 2, Math.min(inner, outer), 0],
-      max: [diameterMm / 2, Math.max(inner, outer), diameterMm],
+      min: [-reach, Math.min(inner, outer), 0],
+      max: [reach, Math.max(inner, outer), onFloorMm > 0 ? 1000 : diameterMm],
     };
   });
+};
 
 describe('the body of a robot with no LEGO model', () => {
   const plain = newRobot();
@@ -33,6 +40,7 @@ describe('the body of a robot with no LEGO model', () => {
       ...plain,
       body: { widthMm: 160, lengthMm: 200, heightMm: 40, axleFromBackMm: 70 },
     },
+    'on tracks (ADR 0047)': onTracks(plain),
     'wheels close together': { ...plain, wheels: { diameterMm: 56, widthMm: 14, trackMm: 16 } },
   };
 

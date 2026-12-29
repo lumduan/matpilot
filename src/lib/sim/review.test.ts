@@ -91,4 +91,12 @@ describe('reviewing a run', () => {
       'The program counts 120 mm between the wheels; the robot has 112 mm, so it turns more than the program asks.',
     ]);
   });
+
+  it('says nothing about turns when the program steers by the gyro', () => {
+    const drive = { wheelDiameterMm: 56, trackMm: 120, left: 'A', right: 'B' } as const;
+    const said = (gyro: boolean) =>
+      reviewRun(run([[200, 300, 0]], { ...drive, gyro }), robot, MAT).differences;
+    expect(said(false)).toHaveLength(1);
+    expect(said(true)).toEqual([]);
+  });
 });

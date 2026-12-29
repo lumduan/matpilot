@@ -67,6 +67,7 @@ import {
 import {
   MOVEMENT_SPEED_FUNCTION,
   driveBaseProgram,
+  gyroSteering,
   movementSpeedHelper,
 } from '../robots/drive-program';
 import { normalHeading } from './pose';
@@ -1358,6 +1359,7 @@ export function pathProgram(robot: RobotProfile, steps: readonly PathStep[]): st
       ...(lineUps.length > 0 ? lineUpConfig() : []),
     ],
     setup: [
+      ...gyroSteering(robot, 'robot'),
       ...(sensing ? ['hub = PrimeHub()'] : []),
       ...ports.map(
         (port) => `${sensorName(port)} = ColorSensor(${sensorName(port).toUpperCase()}_PORT)`,

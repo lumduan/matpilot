@@ -70,8 +70,8 @@ export default function RobotsDocs() {
         <p>
           On the Robots page, every box to measure has a number, and the small pictures beside the
           boxes show what that number measures: press in a box and its arrow lights up. The{' '}
-          <strong>i</strong> beside <strong>Body</strong> and <strong>Wheels</strong> shows how to
-          measure, with pictures. The same help is here.
+          <strong>i</strong> beside <strong>Body</strong> and <strong>Wheels or tracks</strong>{' '}
+          shows how to measure, with pictures. The same help is here.
         </p>
         <h3 id="measure-body-title">How to measure the body</h3>
         <MeasureHelp topic="body" />
@@ -81,6 +81,33 @@ export default function RobotsDocs() {
           A ruler is close, not exact. <strong>Measure on the floor</strong> runs two short moves
           with your hub and corrects the wheel size and the track, so the robot drives as far and
           turns as much as the program says.
+        </p>
+        <h3 id="tracks-title">It drives on tracks</h3>
+        <p>
+          Built it like a tank or a digger, with a belt on each side? Under{' '}
+          <strong>Wheels or tracks</strong>, press <strong>Tracks</strong>. The boxes then ask for
+          the belts, and MatPilot draws your robot on them everywhere.
+        </p>
+        <MeasureHelp topic="tracks" />
+        <p>
+          Put your hand flat on the table and turn it: your fingers rub sideways. A belt does too,
+          so the robot turns less than its motors count, and a ruler cannot see how much. Two things
+          put it right:
+        </p>
+        <ul className="doc-notes">
+          <li>
+            <strong>Measure on the floor</strong> finds the numbers your programs need. The number
+            between the belts comes out bigger than your ruler’s, and that is right. Measure again
+            when the floor changes: a carpet rubs more than a smooth table.
+          </li>
+          <li>
+            <strong>Turn by the hub’s gyro</strong> is ticked for you. The hub feels how far the
+            robot really turned and stops there. Untick it if the hub stands on its end.
+          </li>
+        </ul>
+        <p>
+          On a mat, MatPilot’s robot does not rub: it moves exactly as told. A robot made from a
+          LEGO® model is on wheels for now, so for tracks you type the sizes yourself.
         </p>
         <h3 id="wrong-way-title">It drives the wrong way?</h3>
         <p>

@@ -12,6 +12,7 @@ import { lightShare, LIT_COLOUR, type Lights } from '../hub/lights';
 import type { ObjectPose, Solid } from '../physics/world';
 import type { HubMoment } from '../sim/hub-lights';
 import type { WheelAngles } from '../sim/wheels';
+import { LIGHT_EVERY, beltTravel, cleatCount, placeOnBelt, beltLength, type Belt } from './belts';
 import { bodyBoxes } from './box-robot';
 import { buttonRing, HUB_BUTTON, isPrimeHub, lightsShape, type FaceShape } from './hub-face';
 import { keepInBox, modelDistances, modelStart, type ModelBox } from './model-camera';
@@ -217,6 +218,54 @@ export function wheelsIn(THREE: Three, model: Object3D): WheelGroup[] {
 export function turnWheels(wheels: readonly WheelGroup[], angles: WheelAngles | null): void {
   for (const { object, side, axis } of wheels) {
     object.quaternion.setFromAxisAngle(axis, ((angles?.[side] ?? 0) * Math.PI) / 180);
+  }
+}
+
+/** A belt of a robot on tracks (ADR 0047): its cleats, and what moves them. */
+interface BeltGroup {
+  readonly cleats: InstanceType<Three['InstancedMesh']>;
+  readonly side: 0 | 1;
+  readonly belt: Belt;
+  readonly driveDiameterMm: number;
+}
+
+/** How thick a belt is drawn, mm. */
+const BELT_THICK_MM = 4;
+
+/** The band of a belt: a ring round its two wheels, `inside` the radius within it, from z 0 on. */
+function beltBand(THREE: Three, { heightMm, onFloorMm }: Belt, inside: number, widthMm: number) {
+  const half = onFloorMm / 2;
+  const middle = heightMm / 2;
+  const loop = (path: InstanceType<Three['Path']>, r: number) => {
+    path.moveTo(-half, middle - r);
+    path.lineTo(half, middle - r);
+    path.absarc(half, middle, r, -Math.PI / 2, Math.PI / 2, false);
+    path.lineTo(-half, middle + r);
+    path.absarc(-half, middle, r, Math.PI / 2, (3 * Math.PI) / 2, false);
+    return path;
+  };
+  const shape = new THREE.Shape();
+  loop(shape, middle);
+  shape.holes.push(loop(new THREE.Path(), inside));
+  return new THREE.ExtrudeGeometry(shape, {
+    depth: widthMm,
+    bevelEnabled: false,
+    curveSegments: 16,
+  });
+}
+
+/** Moves the cleats along their belts, for how far each side's wheel has turned. */
+function turnBelts(THREE: Three, belts: readonly BeltGroup[], angles: WheelAngles | null): void {
+  if (belts.length === 0) return;
+  const matrix = new THREE.Matrix4();
+  for (const { cleats, side, belt, driveDiameterMm } of belts) {
+    const moved = beltTravel(angles?.[side] ?? 0, driveDiameterMm);
+    const apart = beltLength(belt) / cleats.count;
+    for (let i = 0; i < cleats.count; i += 1) {
+      const at = placeOnBelt(belt, moved + i * apart);
+      cleats.setMatrixAt(i, matrix.makeRotationZ(-at.turn).setPosition(at.x, at.z, 0));
+    }
+    cleats.instanceMatrix.needsUpdate = true;
   }
 }
 
@@ -763,6 +812,10 @@ export interface RunViewSetup {
       readonly diameterMm: number;
       readonly widthMm: number;
       readonly trackMm: number;
+      /** How long a belt lies on the floor (ADR 0047); absent or 0: wheels. */
+      readonly onFloorMm?: number;
+      /** The diameter the robot really drives by, when it is not how high the wheel is: belts. */
+      readonly driveDiameterMm?: number;
     };
   };
   /** The mat's solid objects as they stand at the start (../physics/world.ts). */
@@ -1234,6 +1287,7 @@ export async function createRunView(
     scene.add(group);
     let model: InstanceType<typeof THREE.Group> | null = null;
     let wheels: WheelGroup[] = [];
+    const belts: BeltGroup[] = [];
     if (setup.robot.model) {
       try {
         const copy = (await readRunModel(THREE, setup)).clone(true);
@@ -1281,9 +1335,48 @@ export async function createRunView(
         group.add(new THREE.Mesh(mergeGeometries(boxes), colour));
         boxes.forEach((box) => box.dispose());
       }
-      const r = setup.robot.wheels.diameterMm / 2;
-      const { widthMm, trackMm } = setup.robot.wheels;
-      for (const side of [0, 1] as const) {
+      const { diameterMm, widthMm, trackMm, onFloorMm = 0 } = setup.robot.wheels;
+      // On tracks (ADR 0047): a belt with cleats round two wheels on each side.
+      const onBelts = onFloorMm > 0;
+      const r = Math.max(2, diameterMm / 2 - (onBelts ? BELT_THICK_MM : 0));
+      if (onBelts) {
+        const belt: Belt = { heightMm: diameterMm, onFloorMm };
+        for (const side of [0, 1] as const) {
+          const z = ((side === 0 ? -1 : 1) * trackMm) / 2;
+          const band = new THREE.Mesh(
+            beltBand(THREE, belt, r, widthMm),
+            new THREE.MeshStandardMaterial({ color: 0x2b333b, roughness: 0.9 }),
+          );
+          band.position.z = z - widthMm / 2;
+          group.add(band);
+          const cleats = new THREE.InstancedMesh(
+            // Its outer face a hair past the band's, so it is seen on the belt and not in the floor.
+            new THREE.BoxGeometry(4, 2, widthMm + 1).translate(0, -0.6, 0),
+            new THREE.MeshStandardMaterial({ roughness: 0.8 }),
+            cleatCount(belt),
+          );
+          const dark = new THREE.Color(0x5b6773);
+          const light = new THREE.Color(0xe8eef4);
+          for (let i = 0; i < cleats.count; i += 1) {
+            cleats.setColorAt(i, i % LIGHT_EVERY === 0 ? light : dark);
+          }
+          cleats.position.z = z;
+          // Its cleats move and it does not: what is in view is worked out from where they were.
+          cleats.frustumCulled = false;
+          group.add(cleats);
+          belts.push({
+            cleats,
+            side,
+            belt,
+            driveDiameterMm: setup.robot.wheels.driveDiameterMm ?? diameterMm,
+          });
+        }
+        turnBelts(THREE, belts, null);
+      }
+      const wheelsAlong = onBelts ? [-onFloorMm / 2, onFloorMm / 2] : [0];
+      for (const [side, x] of ([0, 1] as const).flatMap((each) =>
+        wheelsAlong.map((along) => [each, along] as const),
+      )) {
         const wheel = new THREE.Group();
         const tyre = new THREE.Mesh(
           new THREE.CylinderGeometry(r, r, widthMm, 32),
@@ -1303,12 +1396,12 @@ export async function createRunView(
           wheel.add(bar);
         }
         // The robot's left is −z here.
-        wheel.position.set(0, r, ((side === 0 ? -1 : 1) * trackMm) / 2);
+        wheel.position.set(x, diameterMm / 2, ((side === 0 ? -1 : 1) * trackMm) / 2);
         group.add(wheel);
         wheels.push({ object: wheel, side, axis: new THREE.Vector3(0, 0, -1) });
       }
     }
-    return { group, model, wheels };
+    return { group, model, wheels, belts };
   };
   const main = await makeRobot();
   const robot = main.group;
@@ -1698,11 +1791,13 @@ export async function createRunView(
         );
       }
       turnWheels(main.wheels, wheels ?? null);
+      turnBelts(THREE, main.belts, wheels ?? null);
       lightHub(main, hub);
       partners?.forEach((partner, i) => {
         const other = team[i + 1];
         if (!other) return;
         turnWheels(other.wheels, partner.wheels ?? null);
+        turnBelts(THREE, other.belts, partner.wheels ?? null);
         lightHub(other, partner.hub);
         if (other.model && partner.parts && moving.length > 0) {
           turnSubmodels(

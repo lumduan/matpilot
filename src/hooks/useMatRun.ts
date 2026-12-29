@@ -423,6 +423,8 @@ export function useMatRun(
     setRealRobot,
     /** The chosen robot's drift (Robots page), which "drive like a real robot" draws from. */
     robotDrift: robot?.drift ?? null,
+    /** On belts, which slip sideways as a real robot turns; the run does not (ADR 0047). */
+    onTracks: robot?.tracks !== undefined,
     state,
     run,
     stop,

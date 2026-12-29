@@ -4159,6 +4159,90 @@ export const EN = {
   'share.oldBrowserOpen':
     'This browser is too old to open a program from a link. Update it, or ask for the program as a file.',
   // --- end of Share ---
+  // --- Tracks: robots on belts (ADR 0047; src/components/robots/WheelsOrTracks.tsx) ---
+  'tracks.section': 'Wheels or tracks',
+  'tracks.choose': 'What it drives on',
+  'tracks.wheels': 'Wheels',
+  'tracks.tracks': 'Tracks',
+  'tracks.like': 'like a tank or a digger',
+  'tracks.modelOnly':
+    'This robot was made from a LEGO® model, which stands on wheels. For tracks, press {button} and type its sizes.',
+  'tracks.runsOn': 'Drives on',
+  'tracks.hint': 'A ruler is enough. Tap i to see how.',
+  'tracks.height': 'Wheel with its belt',
+  'tracks.heightHint': 'How tall the wheel the motor turns is, belt and all.',
+  'tracks.width': 'Belt width',
+  'tracks.apart': 'Belt to belt',
+  'tracks.apartHint': 'From the left edge of one belt to the left edge of the other.',
+  'tracks.onFloor': 'Belt on the floor',
+  'tracks.onFloorHint': 'How long the part that lies flat is.',
+  'tracks.middle': 'Middle of the belts from the back',
+  'tracks.middleHint':
+    'To the middle of the part that lies flat. The robot turns around it, not around the motor’s axle.',
+  'tracks.bodyWidthHint': 'At the widest place, belts too.',
+  'tracks.sensorsHint':
+    'Where each sensor is, measured from the point the robot turns around, in the middle of the belts: ahead (+) or behind (−), and left (+) or right (−).',
+  'tracks.motors': 'Drive motors',
+  'tracks.leftBelt': 'Left belt',
+  'tracks.rightBelt': 'Right belt',
+  'tracks.noteTitle': 'Belts rub when they turn',
+  'tracks.note':
+    'Put your hand flat on the table and turn it: your fingers rub sideways. A belt does too, so the robot turns less than its motors count. A ruler cannot see that. Let the robot tell you.',
+  'tracks.told.ruler': 'Programs use your ruler’s numbers now.',
+  'tracks.told.floor':
+    'Measured on the floor: programs use a {wheel} mm wheel and {track} mm between the belts.',
+  'tracks.gyro': 'Turn by the hub’s gyro',
+  'tracks.gyroHint':
+    'The gyro feels how far the robot really turned, even when the belts rub. Untick it if the hub stands on its end. If the robot spins and does not stop, press {button}',
+  'tracks.floorText':
+    'Belts rub in every turn, more on a carpet than on a smooth table. Two short runs on the floor find the numbers that make your robot drive as far and turn as much as the program says.',
+  'tracks.modelNone':
+    'MatPilot cannot read belts from a LEGO® model yet: a robot made from a model goes back to wheels.',
+  'tracks.problem.middle':
+    'The middle of the belts is behind the back of the body: it must be within the length.',
+  'tracks.problem.overlap': 'The belts overlap: belt to belt must be more than a belt’s width.',
+  'tracks.help.side': 'From the side: a sheet of paper from each end',
+  'tracks.help.sideLabel':
+    'A belt from the side, on a table. A sheet of paper is pushed under it from the front and one from the back until they stop; the belt lies flat between the two sheets. The height goes from the table to the top of the belt.',
+  'tracks.help.onFloor': 'on the floor',
+  'tracks.help.paper': 'paper',
+  'tracks.help.above': 'From above: where it turns',
+  'tracks.help.aboveLabel':
+    'The robot from above, with a belt on each side. Belt to belt goes from the left edge of one belt to the left edge of the other. A dot in the middle of the belts is the point the robot turns around, measured from the back.',
+  'tracks.help.middle': 'middle from back',
+  'tracks.help.apart': 'belt to belt',
+  'tracks.help.step.floorTitle': 'Belt on the floor:',
+  'tracks.help.step.floor':
+    'push a sheet of paper under the belt from the front until it stops, and another from the back. Measure from one sheet to the other.',
+  'tracks.help.step.middleTitle': 'Middle of the belts:',
+  'tracks.help.step.middle':
+    'halfway between the two sheets. Measure from the robot’s back edge to there.',
+  'tracks.help.step.heightTitle': 'Wheel with its belt:',
+  'tracks.help.step.height':
+    'measure straight across the wheel the motor turns, from the outside of the belt on one side to the outside on the other.',
+  'tracks.help.step.apartTitle': 'Belt to belt:',
+  'tracks.help.step.apart':
+    'from the left edge of one belt to the left edge of the other: the same as middle to middle.',
+  'tracks.help.step.measure':
+    'A ruler cannot see the belts rub. {button} lets the robot drive and turn, and finds the numbers that fit.',
+  'tracks.calibrate.intro':
+    'Two short programs drive the robot; you measure with a ruler or a tape measure, and MatPilot finds the numbers that fit your belts. Both programs use the numbers on this page now: {basis}. Measure on the floor or the table the robot will run on: another floor needs other numbers.',
+  'tracks.calibrate.basis': 'a {wheel} mm wheel, {track} mm between the belts',
+  'tracks.calibrate.turnText':
+    'Line the robot up with something straight: the mat’s edge, a table’s edge, a tile. Run it: it tries to turn {n} times on the spot, clockwise. The belts rub, so it may stop well before {n}: that is what you are measuring. Count the turns, then look at the way it points.',
+  'tracks.calibrate.wheels': 'Wheel with its belt: {from} → {to}',
+  'tracks.calibrate.between': 'Between the belts, for turning: {from} → {to}',
+  'tracks.calibrate.more':
+    'That is more than your ruler says, and it is right: it makes up for the rubbing. The drawing keeps your ruler’s numbers.',
+  'tracks.ports': 'Belts: left {left}, right {right}',
+  'tracks.robotFor':
+    'This program is for the robot “{name}”, on tracks: its drive motors are ports {left} and {right}, its wheels with their belts {diameter} mm, {track} mm between the belts.',
+  'tracks.run.exact':
+    'The robot moves exactly as told. Real belts rub sideways in every turn: this run does not show that.',
+  'tracks.run.drifts':
+    'The robot drifts as a real one does. Real belts also rub sideways in every turn: this run does not show that.',
+  'tracks.run.typical': '{figure} (a guess from robots on wheels, not measured)',
+  // --- end of Tracks ---
 } as const;
 
 /** A key of the words' tables. */

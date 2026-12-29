@@ -92,14 +92,19 @@ export function MeasurePicture({
             {view.wheels.map((wheel, index) => (
               <rect key={index} className="robot-wheel" {...wheel} rx={2} />
             ))}
-            {view.wheel && (
+            {view.treads.map(([a, b], index) => (
+              <line key={index} className="robot-tread" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+            ))}
+            {view.belt && <rect className="robot-belt" {...view.belt} rx={view.belt.height / 2} />}
+            {view.wheel.map((wheel, index) => (
               <circle
+                key={index}
                 className="robot-wheel"
-                cx={view.wheel.x}
-                cy={view.wheel.y}
-                r={view.wheel.r}
+                cx={wheel.x}
+                cy={wheel.y}
+                r={view.belt ? Math.max(1, wheel.r - 3) : wheel.r}
               />
-            )}
+            ))}
             {view.front && section !== 'sensors' && (
               <path
                 className="robot-front"

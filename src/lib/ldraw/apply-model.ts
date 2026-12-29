@@ -3,7 +3,7 @@
  * picks one for each motor and sensor, starting from the robot's own ports where they match.
  */
 import { PORTS, type PortName } from '../blocks/pybricks';
-import type { RobotModel, RobotProfile } from '../robots/profile';
+import { onWheels, type RobotModel, type RobotProfile } from '../robots/profile';
 import type { MovingPart } from './moving';
 import type { ModelRobot } from './robot-from-model';
 
@@ -92,7 +92,8 @@ export function movingFollowsPorts(
 
 /**
  * The robot with the model's numbers and the chosen ports. Its name, notes, speeds, mass and
- * measured drift stay: they belong to the real robot.
+ * measured drift stay: they belong to the real robot. Its belts do not (ADR 0047): what a model
+ * says is about wheels.
  */
 export function applyModel(
   robot: RobotProfile,
@@ -101,7 +102,7 @@ export function applyModel(
   model: RobotModel,
 ): RobotProfile {
   return {
-    ...robot,
+    ...onWheels(robot),
     body: {
       widthMm: found.body.widthMm,
       lengthMm: found.body.lengthMm,
@@ -141,7 +142,9 @@ export function modelChanges(
   next: RobotProfile,
 ): { readonly label: string; readonly now: string; readonly next: string }[] {
   const mm = (value: number) => `${value} mm`;
+  const runsOn = (each: RobotProfile) => (each.tracks ? 'tracks' : 'wheels');
   const rows: { label: string; now: string; next: string }[] = [
+    { label: 'Runs on', now: runsOn(robot), next: runsOn(next) },
     { label: 'Width', now: mm(robot.body.widthMm), next: mm(next.body.widthMm) },
     { label: 'Length', now: mm(robot.body.lengthMm), next: mm(next.body.lengthMm) },
     { label: 'Height', now: mm(robot.body.heightMm), next: mm(next.body.heightMm) },

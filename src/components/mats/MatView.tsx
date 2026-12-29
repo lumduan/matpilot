@@ -958,6 +958,9 @@ export function MatView({
             <polygon className="mat-robot-body" points={points(onRobot.body)} />
             <polygon className="mat-robot-wheel" points={points(onRobot.left)} />
             <polygon className="mat-robot-wheel" points={points(onRobot.right)} />
+            {onRobot.treads.map((ends, index) => (
+              <polyline key={index} className="mat-robot-tread" points={points(ends)} />
+            ))}
             {robot.sensors.map((sensor, index) => {
               const at = s(sensorOnMat(sensor, placement));
               return (
