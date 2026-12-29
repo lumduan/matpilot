@@ -1238,3 +1238,23 @@ part of the clip that took longest to explain.
   same citations as `pybricks.ts`, and a test runs every toolbox block's Python through it.
 - The simulation is a plan, not a promise: what the real robot does still decides, and the page
   says so.
+
+## Amendment (proposed, 2026-12-30): the empty pages show their choices as pictures
+
+The Robots and Mats pages opened, with nothing on them yet, as a paragraph, two or three small
+buttons and another paragraph. The maintainer said of the home page and of the Learn map that a child
+looks at pictures and not at a page of words (2026-12-29), and both were made over. The same goes
+for these two:
+
+- **Each choice is a drawn card** (`src/components/start/`), in the home page's look: a picture, the
+  button's own name and one short line. Robots: Make a robot, Make from a LEGO® model…, Try an
+  example. Mats: Add a mat, Try an example. The names are the ones the buttons had.
+- **The paragraphs are gone.** The how-to clips under the cards show what they told, and the Docs'
+  pages have all of it in words.
+- **On a phone** two cards stand side by side, the first of three on a row of its own, so every
+  choice is in the first window.
+- The Docs' first page has its cards at the top too; what it says about languages and about light and
+  dark comes after them.
+
+`scripts/e2e/start_cards.py` checks the cards. The first seconds of the Robots and Mats how-to
+clips show the pages as they were: they are filmed again if this is accepted.

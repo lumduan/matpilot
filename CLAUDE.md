@@ -673,6 +673,9 @@ entry in [NOTICE](NOTICE).
   its colour in `globals.css`. They show above 75rem and in a phone's menu, by one rule for every page,
   since no bar may get another row because of them.
   `scripts/e2e/home_cards.py`.
+- `src/components/start/`: the drawn cards of a page with nothing on it yet (Robots, Mats; ADR 0016,
+  amendment of 2026-12-30): a choice is a picture, its button's name and one short line, never a
+  paragraph. `scripts/e2e/start_cards.py`.
 - `src/components/`, `src/app/`: UI only. A button's picture comes from `src/components/Icon.tsx` (SVG
   in `currentColor`), never an emoji: a system without an emoji font shows a box instead. They must not touch `navigator.bluetooth` (ESLint
   enforces this).

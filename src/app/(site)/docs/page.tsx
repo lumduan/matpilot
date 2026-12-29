@@ -45,10 +45,25 @@ export default function DocsHome() {
     <>
       <h1>MatPilot Docs</h1>
       <p className="home-lead">
-        MatPilot lets you program a LEGO® SPIKE Prime robot with blocks, right in your browser.
-        These pages show how, with pictures. Start with{' '}
-        <Link href="/docs/get-started">Get started</Link> if your hub is new to MatPilot.
+        How to use every page, with pictures. A hub that is new to MatPilot? Start with{' '}
+        <Link href="/docs/get-started">Get started</Link>.
       </p>
+      <ul className="home-cards home-cards-links">
+        {DOC_PAGES.slice(1).map((page) => (
+          <li key={page.href}>
+            {ICONS[page.href]}
+            <h2>
+              <Link href={page.href}>{page.title}</Link>
+            </h2>
+            <p>{page.about}</p>
+          </li>
+        ))}
+      </ul>
+      <Shot
+        name="blocks-page"
+        alt="The Blocks page: the block categories on the left, the blocks in the middle, the Python on the right."
+        caption="The Blocks page, where you build programs."
+      />
       <p>
         MatPilot speaks English and Thai: the language button at the right end of the top bar
         changes it, and this browser keeps your choice. On a computer set to Thailand&apos;s time it
@@ -61,22 +76,6 @@ export default function DocsHome() {
         the first choice, follows the light or dark setting of your computer, tablet or phone; this
         browser keeps the choice you make.
       </p>
-      <Shot
-        name="blocks-page"
-        alt="The Blocks page: the block categories on the left, the blocks in the middle, the Python on the right."
-        caption="The Blocks page, where you build programs."
-      />
-      <ul className="home-cards home-cards-links">
-        {DOC_PAGES.slice(1).map((page) => (
-          <li key={page.href}>
-            {ICONS[page.href]}
-            <h2>
-              <Link href={page.href}>{page.title}</Link>
-            </h2>
-            <p>{page.about}</p>
-          </li>
-        ))}
-      </ul>
       <DocsNext from="/docs" />
     </>
   );

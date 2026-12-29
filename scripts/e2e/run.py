@@ -96,6 +96,7 @@ CHECKS = {
     "run_wheels": 164,
     "sim_worker": 40,
     "sounds_and_history": 87,
+    "start_cards": 45,
     "thai_sentences": 39,
     "together": 53,
     "try_on_screen": 120,

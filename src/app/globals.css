@@ -4300,6 +4300,12 @@ dialog.blocklyDialog {
   margin-top: 0;
 }
 
+/* No robot, no facts beside it: the cards have the page's width. */
+.robots-body-empty {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 62rem;
+}
+
 .robot-form {
   display: flex;
   flex-direction: column;
@@ -4725,7 +4731,7 @@ dialog.blocklyDialog {
 
 .mats-empty {
   /* A margin of its own on a phone, where the box is as wide as the screen. */
-  width: min(34rem, calc(100% - 2rem));
+  width: min(42rem, calc(100% - 2rem));
   margin: 2rem auto;
   padding: 1.25rem;
   background: var(--surface);
@@ -7028,6 +7034,62 @@ dialog.blocklyDialog {
   line-height: 1.45;
 }
 
+/* What to press on a page with nothing on it yet (src/components/start/): two or three cards. */
+.picture-cards.start-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  margin-top: 0.8rem;
+}
+
+.picture-cards.start-cards > li {
+  grid-column: auto;
+}
+
+.start-card-measure {
+  --card: #ff7a3d;
+}
+
+.start-card-model {
+  --card: #8b3ddb;
+}
+
+.start-card-claw {
+  --card: #ffc531;
+  --card-ink: #402b00;
+}
+
+.start-card-sheet {
+  --card: #35b5e8;
+}
+
+.start-card-town {
+  --card: #1f9d63;
+}
+
+.start-cards .picture-card {
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.start-cards .picture-card:disabled {
+  cursor: progress;
+}
+
+.start-cards .picture-card-picture {
+  height: 9rem;
+}
+
+.start-cards .picture-card-word {
+  flex-wrap: nowrap;
+  font-size: 1.2rem;
+}
+
+.start-cards .picture-card-word::after {
+  flex: none;
+}
+
 .home-about h3 {
   margin-top: 0;
 }
@@ -7071,6 +7133,28 @@ dialog.blocklyDialog {
   .picture-card-line {
     padding: 0.05rem 0.7rem 0.7rem;
     font-size: 0.9375rem;
+  }
+
+  /* In pairs, the first of three on a row of its own. */
+  .picture-cards.start-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .picture-cards.start-cards > li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .start-cards .picture-card-picture {
+    height: 6.5rem;
+  }
+
+  .start-cards > li:first-child:nth-last-child(odd) .picture-card-picture {
+    height: 9.5rem;
+  }
+
+  .start-cards .picture-card-word {
+    font-size: 1.05rem;
+    line-height: 1.35;
   }
 }
 

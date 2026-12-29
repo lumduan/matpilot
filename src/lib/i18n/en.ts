@@ -1118,14 +1118,12 @@ export const EN = {
   'robots.exampleFailed':
     'The example robot could not be loaded ({error}). Check that you are online, then try again.',
   'robots.unknownError': 'unknown error',
-  'robots.emptyTitle': 'Describe your robot',
-  'robots.emptyText':
-    'Measure your robot and type in its size, its wheels, and which ports its motors and sensors use. MatPilot draws it to scale, works out how fast it drives and how much room it needs to turn, and checks it against competition rules. A block program can then use it, and later it runs on a mat.',
+  'robots.emptyTitle': 'Put your robot here',
   'robots.make': 'Make a robot',
+  'robots.makeLine': 'Measure it with a ruler',
   'robots.gettingExample': 'Getting the example…',
   'robots.tryExample': 'Try an example',
-  'robots.exampleHint':
-    'No robot to measure yet? {button} adds MatPilot’s claw robot, the one in the Learn course, so you can see what this page does.',
+  'robots.exampleLine': 'The claw robot from Learn',
   'robots.howToMeasure': 'How to measure',
   'robots.howToMeasureLabel': 'How to measure: {what}',
   'robots.portN': 'Port {port}',
@@ -1253,6 +1251,7 @@ export const EN = {
     'Built it in BrickLink Studio, the free LEGO® building program? Export it as an LDraw file, and MatPilot measures it: its size, its wheels, its motors and its sensors.',
   'robots.modelOpen': 'Open the LEGO® model…',
   'robots.modelMake': 'Make from a LEGO® model…',
+  'robots.modelMakeLine': 'A file from Studio, no measuring',
   'robots.floorTitle': 'Measure it on the floor',
   'robots.floorText':
     'Wheel sizes printed on the tyre and a gap measured with a ruler are close, not exact. Two short runs on the floor make them right, so the robot drives as far and turns as much as the program says.',
@@ -1727,6 +1726,7 @@ export const EN = {
     '{n} kinds of part are drawn as plain boxes of their size: MatPilot has the shapes of the SPIKE Prime and Technic parts only.',
   'model.3d.title': 'In 3D',
   'mats.add': 'Add a mat',
+  'mats.addLine': 'A PDF, a photo or a picture',
   'mats.loadTitle': 'Load a mat from this computer or from GitHub',
   'mats.saveTitle': 'Save this mat on this computer or on GitHub',
   'mats.saveDialog': 'Save this mat',
@@ -1734,10 +1734,7 @@ export const EN = {
   'mats.publicWarning':
     'A competition mat is the organiser’s work: keep it for your own team, in a private repository.',
   'mats.emptyTitle': 'Put your mat here',
-  'mats.emptyText':
-    'Add the mat’s PDF (the printing file a competition gives out) and MatPilot reads its real size from the file. A photo or a picture works too: you type its size. Then place a robot from the Robots page on it, measure distances, and mark the start area and the targets.',
-  'mats.exampleHint':
-    'No mat file? {button} adds Harbour Town, MatPilot’s own mat: a little town with roads, a black line and four coloured houses, as big as a competition table.',
+  'mats.exampleLine': 'Harbour Town, a little town with roads',
   'mats.fromBlocks': 'This is the program from the Blocks page.',
   'mats.backToBlocks': 'Back to the blocks',
   'mats.exampleAdded':
