@@ -6,8 +6,13 @@ were cropped in Safari's engine, and a label stood across its box's edge, with e
 
 `layout.py` opens the built site's pages, and every dialog their buttons open, in Playwright's WebKit
 and in its Chromium, at 1180 × 820 and 390 × 844, in Thai. It fails when in WebKit alone a part sticks
-out of what holds it, words are cut, a label stands somewhere else, the page throws an error, or level
-1-1 does not run to its result. Lines that wrap a little earlier or later are no fault.
+out of what holds it, words are cut, a label stands somewhere else, a button opens no dialog, the page
+throws an error, or level 1-1 does not run to its result. Lines that wrap a little earlier or later are
+no fault.
+
+It says how many pages and dialogs it saw in both engines, and names what only one of them opened: a
+number that drops (100 on a tablet and 99 on a phone on 2026-12-30) means the check sees less, not that
+the site got better.
 
 ```sh
 docker compose run --rm dev pnpm build
