@@ -436,8 +436,8 @@ def map_part(page):
           order["units"] == 18 and order["projectsLikeUnits"] == 0, order)
     check("Projects comes after unit 17 and before Your levels",
           order["lastUnit"] < order["projects"] < order["own"], order)
-    intro = text(page, "document.querySelector('.learn-projects-intro')") or ""
-    check("one line says projects do not count towards the course", "do not count towards the course" in intro, intro)
+    intro = text(page, T("learn-grown-ups")) or ""
+    check("the words for grown-ups say projects do not count towards the course", "do not count towards the course" in intro, intro)
     row = T("learn-project-lane-keeping")
     check("project 1's row: P1, its title, 0 of 5",
           text(page, f"{row}.querySelector('.learn-project-number')") == "P1"
@@ -459,7 +459,7 @@ def map_part(page):
     count = text(page, T("learn-count")) or ""
     check("the course's count says 0 of 180", count.startswith("0 of 180 levels passed"), count)
     check("the course's Start opens 1-1", page.eval(f"{T('learn-continue')}.getAttribute('href')") == "/learn/moves-1"
-          and text(page, T("learn-continue")).strip() == "Start")
+          and text(page, T("learn-continue-word")).strip() == "Start")
     row2 = T("learn-project-adaptive-cruise")
     check("project 2's row comes after project 1's",
           page.eval(f"!!({row}.compareDocumentPosition({row2}) & Node.DOCUMENT_POSITION_FOLLOWING)"))
@@ -737,7 +737,7 @@ def a_level(page):
     count = text(page, T("learn-count")) or ""
     check("the course's count still says 0 of 180", count.startswith("0 of 180 levels passed"), count)
     check("the course's button still says Start and opens 1-1",
-          text(page, T("learn-continue")).strip() == "Start"
+          text(page, T("learn-continue-word")).strip() == "Start"
           and page.eval(f"{T('learn-continue')}.getAttribute('href')") == "/learn/moves-1")
     # The guide at the end leads back to the project.
     page.go(f"{BASE}/learn/lane-5")

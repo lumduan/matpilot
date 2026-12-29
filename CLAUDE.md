@@ -385,7 +385,7 @@ entry in [NOTICE](NOTICE).
     versions of its mat and be a predict level (ADR 0023 D12, D13), be driven by a recording of
     the controller, have blocks of your own (`own-names.ts`: the Python generator's reserved
     words, kept in step by `own-names.test.ts`: when the generator gains a helper name, add it
-    there), and be a guide (`own-guide.ts`: its links only to MatPilot's own pages) (D14-D16); `useMakeLevel` makes a new one for the map's two buttons (beside Start, `MakeLevelShortcut`, and at Your levels); the pages are `/learn/make` and `/learn/play`, and the course's level page body
+    there), and be a guide (`own-guide.ts`: its links only to MatPilot's own pages) (D14-D16); `useMakeLevel` makes a new one for the map's two buttons (the picture at its top, `LearnGo`, and at Your levels); the pages are `/learn/make` and `/learn/play`, and the course's level page body
     is `LevelPlayer`, which plays both. The map shows each level as its 3D view (`public/learn-thumbs/`,
     taken by `scripts/docs-pictures/docs_pictures.py --thumbs-only`; `idea.ts` gives the words on
     it): retake a level's picture when its mat or the course robot changes. Adding or removing a
@@ -612,6 +612,11 @@ entry in [NOTICE](NOTICE).
     storage for good, shared with the offline copy (`persist.ts`). Learners on one computer are
     `src/lib/learn/learners.ts` (through `useLearners`): Learn progress is per learner, under
     `progressKey`.
+    A learner is a name and a drawn face (`src/lib/learn/faces.ts`: five choices, never a picture or a
+    photo; drawn by `LearnerFace.tsx`). **The Learn map's top is pictures, not words** (the
+    maintainer's ask of 2026-12-29: `LearnGo.tsx`, `LearnersPicker.tsx`): a new thing there is an icon
+    and a word, words for grown-ups go in the box at the page's end, and **a new unit or project needs
+    its one short line**, `unit.<id>.line` or `project.<id>.line`, in both tables.
   - `src/lib/backup/`: Back up everything and Restore (ADR 0031): one file with every learner's
     progress, made levels, robots, mats and paths, each part in its own file's format and read back
     by that file's reader. A new kind of work kept in the browser belongs in it; the stores are

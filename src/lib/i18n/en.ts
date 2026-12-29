@@ -2379,13 +2379,15 @@ export const EN = {
   'learn.title': 'Learn to program a robot, one level at a time',
   'learn.intro':
     'Each level is a small problem for the claw robot on a mat: a parcel to deliver, a house to reach, a bug to fix. Use the blocks, press Run, and watch the robot in 3D. The same program runs on the real robot. The course builds up to a WRO RoboMission style mission.',
-  'learn.count':
-    '{passed} of {total} levels passed. Your progress stays in this browser: save it to a file to keep it safe, or to carry on at another computer.',
+  'learn.count': '{passed} of {total} levels passed',
   'learn.start': 'Start',
   'learn.carryOn': 'Carry on',
-  'learn.files': 'Keep my work as a file',
-  'learn.save': 'Save progress to a file',
-  'learn.load': 'Load progress from a file',
+  'learn.allPassed': 'You passed them all!',
+  'learn.tryProjects': 'Try the projects next',
+  'learn.grownUps': 'For grown-ups',
+  'learn.kept': 'Each learner’s stars and programs stay in this browser, on this computer.',
+  'learn.save': 'Save stars as a file',
+  'learn.load': 'Open stars from a file',
   'learn.tooLarge': 'This file is too large to be a Learn progress file.',
   'learn.unreadable': 'This file could not be read.',
   'learn.oneLevel': 'one level',
@@ -2397,6 +2399,7 @@ export const EN = {
 
   // --- Projects in Learn (ADR 0033): the map's part, a project's page --------------------------
   'learn.projects.title': 'Projects',
+  'learn.projects.line': 'Real things, made small.',
   'learn.projects.intro':
     'Each project goes with one of MatPilot’s videos: a real technology, a few levels to program a small version of it in 3D, then the real robot. Projects do not count towards the course.',
   'learn.projects.about': 'About this project',
@@ -2581,9 +2584,9 @@ export const EN = {
   'tape.record': 'Record my own drive',
   'tape.useDriver': 'Use the driver’s recording',
   'own.title': 'Your levels',
-  'own.about':
-    'Make a level for a friend to solve, or load one someone made: from a file, or from your team’s GitHub. Save yours the same ways to share it. To start from a level above, open it and press {icon} Make your own version.',
+  'own.about': 'Make a level for a friend, or open one a friend made.',
   'own.make': 'Make a level',
+  'own.makeLine': 'A game for a friend',
   'own.load': 'Load a level…',
   'own.loadTitle': 'Load a level',
   'own.opening': 'Opening and checking…',
@@ -2951,6 +2954,7 @@ export const EN = {
   // rest its dialog. `askAi.idea.*`: one sentence naming the idea of each unit and project, with an
   // everyday example; a new one needs its own (ask-ai/prompt.test.ts names any that lacks it).
   'askAi.open': 'Ask your own AI',
+  'askAi.short': 'Ask AI',
   'askAi.openFor': 'Ask your own AI: {title}',
   'askAi.intro':
     'MatPilot has written a question for you. Read it, change it, then copy it into the AI app you use.',
@@ -3177,6 +3181,35 @@ export const EN = {
   'unit.where.title': 'Know where you are',
   'unit.where.about':
     'Special: the robot keeps track of where it is, like a ship’s navigator: places by their x and y, keeping count, and a black line that puts it right.',
+  // The map's one short line under each unit's title, and each project's (2026-12-29).
+  'unit.build.line': 'Build it, then plug it in.',
+  'unit.moves.line': 'Drive, turn, and push a parcel home.',
+  'unit.loops.line': 'Do it again, without building it again.',
+  'unit.sensors.line': 'Look at the mat, then choose.',
+  'unit.lines.line': 'Follow a road, and stop on a line.',
+  'unit.functions.line': 'Name a job once, use it anywhere.',
+  'unit.variables.line': 'Remember a number, and count.',
+  'unit.claw.line': 'Grab it, carry it, put it down.',
+  'unit.controller.line': 'Drive with an Xbox controller.',
+  'unit.sure.line': 'Right every time, and in time.',
+  'unit.mission.line': 'Read the cards, deliver it all, come home.',
+  'unit.inputs.line': 'One block for a job of any size.',
+  'unit.parking.line': 'Back up until the wall is close.',
+  'unit.tables.line': 'A full-size table, points, and two minutes.',
+  'unit.together.line': 'One robot, two jobs at the same time.',
+  'unit.team.line': 'Two robots that send each other messages.',
+  'unit.events.line': 'Keep watch while the robot works.',
+  'unit.where.line': 'Keep count of the way, like a ship’s navigator.',
+  'project.lane-keeping.line': 'Stay on the line, as a car stays in its lane.',
+  'project.adaptive-cruise.line': 'Keep a safe gap to the car ahead.',
+  'project.where-am-i.line': 'Know where you are without GPS.',
+  'project.warehouse-robots.line': 'Bring a shelf to the packer.',
+  'project.robots-that-talk.line': 'Who goes first? Send a message.',
+  'project.robot-vacuum.line': 'Bump, turn, and clean row by row.',
+  'project.two-minutes.line': 'Several jobs, one clock.',
+  'project.ai-wrote-this.line': 'Read it first. Is the AI right?',
+  'project.two-plans.line': 'Your plan against the AI’s.',
+  'project.too-hot-too-cold.line': 'Turn a little, wait, look again.',
 
   // --- The theme (light, dark, auto) ---------------------------------------------------------
   // The top bar's light or dark menu (src/components/ThemeMenu.tsx, src/lib/theme/).
@@ -3516,13 +3549,12 @@ export const EN = {
 
   // --- Where a child starts, and keeping their work (ADR 0031) ------------------------------
   // The Learn map's unit 0, for children with the real robot (D1).
-  'learn.optional': 'Optional',
-  'learn.optionalNote':
-    'Got the robot? Build it first. No robot? Skip this unit: Start takes you to unit 1, all in 3D.',
+  'learn.optional': 'No robot? Skip it',
   // The claw robot's building guide, a PDF: in unit 0's row, and in a level's "Set it up for real".
   'learn.guide.title': 'Building guide',
   // How many colour sensors the child's real robot has (src/components/learn/ColourSensorsChoice.tsx).
   'learn.sensors.ask': 'My real robot has',
+  'learn.sensors.short': 'My colour sensors',
   'learn.sensors.two': 'two colour sensors',
   'learn.sensors.one': 'one colour sensor',
   'learn.sensors.build':
@@ -3544,26 +3576,37 @@ export const EN = {
     'This file was saved by a newer MatPilot. Reload the page to update, then try again.',
   'learn.robotFailed': 'The robot could not be loaded. Reload the page to try again. ({error})',
   'learners.title': 'Who is learning?',
-  'learners.about': 'Each learner has their own stars and programs on this computer.',
   'learners.unnamed': 'Learner {n}',
   // Beside a level's number, when two or more learn on this computer.
   'learners.now': 'Learning now: {name}',
   'learners.this': 'this learner',
   'learners.add': 'Add a learner',
-  'learners.newName': 'The new learner’s name',
-  'learners.addOk': 'Add',
-  'learners.rename': 'Rename {name}',
-  'learners.renameTo': 'A new name for {name}',
-  'learners.renameOk': 'Rename',
+  'learners.new': 'A new learner',
+  'learners.change': 'Change face or name',
+  'learners.menu': '{name}: face, name and stars',
+  'learners.more': 'Show {n} more learners',
+  'learners.name': 'Name',
+  'learners.ok': 'OK',
+  'face.one': 'Face',
+  'face.ready': 'Choose a face',
+  'face.own': 'Make my own',
+  'face.choice': '{part} {n}',
+  'face.hair': 'Hair',
+  'face.extra': 'Extras',
+  'face.skin': 'Skin',
+  'face.hairColour': 'Hair colour',
+  'face.ground': 'Background',
   'learners.cancel': 'Cancel',
-  'learners.remove': 'Remove {name}',
+  'learners.remove': 'Remove',
   'learners.removeConfirm':
-    'Remove {name}? Their stars and the programs they left in the levels on this computer will be deleted. To keep them, press Back up everything first.',
+    'Remove {name}? Their stars and the programs they left in the levels on this computer will be deleted. To keep them, press Back up first.',
   'learners.onlyOne': 'There is always one learner. Add another before removing this one.',
   'learners.full': 'This computer has {n} learners, as many as it keeps.',
   // Back up everything, and Restore (D5).
-  'backup.save': 'Back up everything',
-  'backup.restore': 'Restore from a backup',
+  'backup.save': 'Back up',
+  'backup.restore': 'Restore',
+  'backup.saveTitle': 'Back up everything here as one file',
+  'backup.restoreTitle': 'Bring work back from a backup',
   'backup.about':
     'A backup is one file with your work in this browser: the stars and level programs, your own levels, robots, mats and their paths, and the programs on the Blocks page and the Program & Monitor page. Settings are not in it, nor your GitHub token or AI key.',
   'backup.whose': 'Whose stars and programs go in the backup?',
@@ -3592,7 +3635,7 @@ export const EN = {
   'backup.tooLarge': 'This file is too large to be a MatPilot backup.',
   'backup.notJson': 'This file is not a MatPilot backup (it is not JSON).',
   'backup.notBackup':
-    'This file is not a MatPilot backup. A progress file opens with Load progress from a file.',
+    'This file is not a MatPilot backup. A progress file opens with Open stars from a file, in the learner’s menu.',
   'backup.newer':
     'This backup was saved by a newer MatPilot. Reload the page to update, then try again.',
   // The programs of the Blocks page and the Program & Monitor page in the backup (D5, 2026-12-27).

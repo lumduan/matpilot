@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_LEARNER, MAX_LEARNERS, onlyLearner, type Learners } from '../learn/learners';
+import { READY_FACES } from '../learn/faces';
+import {
+  FIRST_LEARNER,
+  MAX_LEARNERS,
+  onlyLearner,
+  withFace,
+  type Learners,
+} from '../learn/learners';
 import { newOwnLevel } from '../learn/own-level';
 import { NO_PROGRESS, readProgress, withReason, type Progress } from '../learn/progress';
 import type { Mat } from '../mats/mat';
@@ -102,6 +109,15 @@ describe('the backup of everything (ADR 0031, D5)', () => {
     const told = { ...ann, progress: withReason(ann.progress, 'moves-3', 'It turns first.') };
     const parsed = parseBackupFile(backupFileText({ ...everything(), learners: [told] }));
     expect(parsed.ok && parsed.backup.learners).toEqual([told]);
+  });
+
+  it('keeps the face a learner chose, and leaves out one that is no face', () => {
+    const ann = { ...learner(FIRST_LEARNER, 'Ann', 'moves-3'), face: READY_FACES[3]! };
+    const text = backupFileText({ ...everything(), learners: [ann] });
+    const parsed = parseBackupFile(text);
+    expect(parsed.ok && parsed.backup.learners).toEqual([ann]);
+    const odd = parseBackupFile(text.replace('"curly"', '"wings"'));
+    expect(odd.ok && odd.backup.learners[0]).not.toHaveProperty('face');
   });
 
   it('is named for the day, and for the learner when it holds one', () => {
@@ -230,6 +246,16 @@ describe('restoring the learners (ADR 0031, D5)', () => {
       'moves-2',
     ]);
     expect(restored.merged).toBe(1);
+  });
+
+  it('brings a learner’s face with them, and leaves the face of one who is here', () => {
+    const ann = { ...learner('a2n', 'Ann'), face: READY_FACES[2]! };
+    const alone = restoreLearners(onlyLearner(''), none, [ann], ids);
+    expect(alone.learners.list).toEqual([{ id: FIRST_LEARNER, name: 'Ann', face: ann.face }]);
+    const second = restoreLearners(onlyLearner('Bo'), none, [ann], ids);
+    expect(second.learners.list[1]).toEqual({ id: 'a2n', name: 'Ann', face: ann.face });
+    const here = withFace(onlyLearner('Ann'), FIRST_LEARNER, READY_FACES[5]!);
+    expect(restoreLearners(here, none, [ann], ids).learners).toEqual(here);
   });
 
   it('never fills a learner here who has played, nor a named one', () => {
