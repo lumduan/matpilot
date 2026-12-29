@@ -8434,6 +8434,23 @@ dialog.blocklyDialog {
   margin: 0 0 0.6rem;
 }
 
+/* Start (or Carry on), making a level, and the way down to one's own levels. */
+.learn-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+}
+
+.learn-go-own {
+  padding: 0.75rem 0.4rem;
+  color: var(--accent);
+}
+
+.learn-go .notice {
+  flex-basis: 100%;
+}
+
 /*
  * On a phone, Start (or Carry on) right under the title (LearnMap). Its room is there before the
  * learner's progress is read, and before the page wakes up as one column, so nothing moves.
@@ -8451,6 +8468,23 @@ dialog.blocklyDialog {
 
   .learn-intro:not([data-columns='1']) h2 {
     margin-bottom: 4rem;
+  }
+}
+
+/* All three in one row on a phone, Carry on too: the room kept for them is one row's. */
+@media (max-width: 480px) {
+  .learn-go {
+    gap: 0.35rem;
+  }
+
+  .learn-go .button {
+    padding-inline: 0.7rem;
+    font-size: 1rem;
+  }
+
+  .learn-go-own {
+    padding-inline: 0.2rem;
+    font-size: 0.9rem;
   }
 }
 

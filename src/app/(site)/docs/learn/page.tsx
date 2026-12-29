@@ -498,12 +498,13 @@ export default function LearnDocs() {
       <section className="doc-section" aria-labelledby="own-title">
         <h2 id="own-title">Make your own level</h2>
         <p>
-          Make a problem for a friend to solve, and share it. At the end of the Learn page, under{' '}
-          <strong>Your levels</strong>, press{' '}
+          Make a problem for a friend to solve, and share it. At the top of the Learn page, press{' '}
           <strong>
             <Icon name="plus" /> Make a level
           </strong>
-          . Or start from a level of the course: open it and press{' '}
+          . The levels you made or loaded are at the end of the page, under{' '}
+          <strong>Your levels</strong>; the link beside the button goes there. Or start from a level
+          of the course: open it and press{' '}
           <strong>
             <Icon name="pencil" /> Make your own version of this level
           </strong>
