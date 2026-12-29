@@ -349,6 +349,16 @@ describe('the errors the blocks really give, in the simulation', () => {
     });
   }
 
+  it('are never in words that hold a name Python writes another way: a page can show them', async () => {
+    // Python's errors speak of values and their kinds, not of the names the values have.
+    for (const { program, blocks } of Object.values(CASES)) {
+      const [main] = bare(program, blocks);
+      const found = await stopped([{ ...main!, variables: [{ ...X, name: 'ระยะ' }] }]);
+      expect(found.message).not.toMatch(/_E0_|ระยะ/);
+      expect(found.block).toBe('here');
+    }
+  });
+
   it('finds the list block that could not do what it was told, and says one thing to try', async () => {
     const [added, taken] = [addToList('route', 90), takeOut('route', 'LAST')].map(
       (state) => state as unknown as State,

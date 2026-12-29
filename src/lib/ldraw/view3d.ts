@@ -28,6 +28,7 @@ import {
   matBounds,
   type CameraView,
 } from './run-camera';
+import type { ViewBox } from './sign-side';
 import { isStudioExport, libraryName } from './studio';
 import { NoWebGlError } from './view-error';
 
@@ -917,6 +918,8 @@ export interface RunView {
   readonly ruler: (onMeasure: ((measured: Measured | null) => void) | null) => void;
   /** Moves the camera of a whole-mat view; does nothing otherwise. */
   readonly look: (view: CameraView) => void;
+  /** The box around the robot standing at `pose`, in the view's pixels from its top-left corner. */
+  readonly robotBox: (pose: RobotPose) => ViewBox;
   readonly dispose: () => void;
 }
 
@@ -1742,6 +1745,29 @@ export async function createRunView(
       view = next;
       placeCamera();
       render();
+    },
+    robotBox: (pose) => {
+      const o = setup.robot.outline;
+      const turn = (pose.headingDeg * Math.PI) / 180;
+      const points = [o.minX, o.maxX].flatMap((x) =>
+        [o.minY, o.maxY].flatMap((y) =>
+          [0, setup.robot.heightMm].map((z) =>
+            new THREE.Vector3(
+              pose.xMm + x * Math.cos(turn) - y * Math.sin(turn),
+              z,
+              -(pose.yMm + x * Math.sin(turn) + y * Math.cos(turn)),
+            ).project(camera),
+          ),
+        ),
+      );
+      const xs = points.map((p) => ((p.x + 1) / 2) * canvas.clientWidth);
+      const ys = points.map((p) => ((1 - p.y) / 2) * canvas.clientHeight);
+      return {
+        left: Math.min(...xs),
+        right: Math.max(...xs),
+        top: Math.min(...ys),
+        bottom: Math.max(...ys),
+      };
     },
     dispose: () => {
       canvas.removeEventListener('pointerdown', onDown);

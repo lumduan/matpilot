@@ -13,6 +13,7 @@ import {
 import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { blockOfLine, linesOfBlock, type BlockRanges } from '@/lib/blocks/block-lines';
 import type { BlockLink, SelectedBlock } from '@/lib/blocks/block-link';
+import { CodeNames } from './CodeNames';
 import { CodeView } from './CodeView';
 
 /** The height of a line and where the first starts, as drawn. */
@@ -45,6 +46,8 @@ function showLines(view: HTMLElement, from: number, to: number, smooth = true): 
  * and come into view, and a line pressed selects its block. With the keyboard, ↑ and ↓ go through
  * the lines, each marking its block's, and Enter goes to that block. It says nothing in words, and
  * nothing happens for a line no one block makes, or while `link` is null (stepping, Debug).
+ *
+ * Above it, the child's own names for the Python's that do not show them (./CodeNames.tsx).
  *
  * Only this part of the page is drawn again when another block is selected.
  */
@@ -178,12 +181,15 @@ export function BlockCode({
   };
 
   return (
-    <CodeView
-      {...code}
-      band={shown ? { ranges: shown.block.ranges, colour: shown.colour } : null}
-      at={at}
-      viewRef={viewRef}
-      view={link ? { onClick, onMouseMove, onKeyDown, onBlur: () => setAt(null) } : undefined}
-    />
+    <>
+      <CodeNames names={program?.names.get(file)} />
+      <CodeView
+        {...code}
+        band={shown ? { ranges: shown.block.ranges, colour: shown.colour } : null}
+        at={at}
+        viewRef={viewRef}
+        view={link ? { onClick, onMouseMove, onKeyDown, onBlur: () => setAt(null) } : undefined}
+      />
+    </>
   );
 }

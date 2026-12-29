@@ -17,8 +17,9 @@ Needs what ./docs_pictures.py needs (Python 3.10+, websocket-client, Pillow, and
 Chrome through --chrome or CHROME), and DejaVu Sans for the Learn mosaic's words. No emoji font
 is needed: the pictures on the pages' buttons are drawn as SVG (src/components/Icon.tsx). The Learn
 pictures use the levels' own pictures in public/learn-thumbs/, which ./docs_pictures.py
---thumbs-only takes. --only takes some of them (mat, blocks, robots, mats, learn, infographic, og);
-the Mats pictures make the Robots picture's robot first.
+--thumbs-only takes. --only takes some of them (mat, blocks, robots, mats, learn, infographic, og,
+share); the Mats pictures make the Robots picture's robot first. "share" is the projects' link
+pictures, public/share/<project>.jpg (./readme-infographic/share.html): a new project needs one.
 
 The infographic (./readme-infographic/infographic.html) is taken last, as it shows four of the
 other pictures. Its numbers of levels and units are counted on the built site's Learn page and
@@ -27,7 +28,7 @@ fails when the course no longer has as many, so after adding a level, take it ag
 
     python3 scripts/docs-pictures/readme_pictures.py http://127.0.0.1:3398 --only infographic
 
-Its fonts (Barlow Condensed, IBM Plex Mono and Nunito, from Google Fonts, under the SIL Open Font
+Its fonts, and the link pictures' (Barlow Condensed, IBM Plex Mono, Nunito and Kanit, from Google Fonts, under the SIL Open Font
 License) are downloaded the first time into ~/.cache/matpilot/readme-fonts/ (or under
 XDG_CACHE_HOME), and taken from there afterwards, without the internet.
 """
@@ -372,6 +373,7 @@ MATS_3D_AT_MS = 9000
 INFOGRAPHIC_DIR = os.path.join(HERE, "readme-infographic")
 INFOGRAPHIC_HTML = os.path.join(INFOGRAPHIC_DIR, "infographic.html")
 OG_HTML = os.path.join(INFOGRAPHIC_DIR, "og.html")
+SHARE_HTML = os.path.join(INFOGRAPHIC_DIR, "share.html")
 INFOGRAPHIC_JSON = os.path.join(OUT_DIR, "infographic.json")
 # The poster's width in the browser (CSS pixels), how many pixels each of them gets, and the
 # picture's width: twice the README's 880, so it stays sharp on a phone.
@@ -490,7 +492,7 @@ def main():
     parser.add_argument("base", help="where the built site is served, e.g. http://127.0.0.1:3398")
     parser.add_argument("--chrome", default=os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome"))
     parser.add_argument("--port", type=int, default=9340, help="the browser's DevTools port (default 9340)")
-    parser.add_argument("--only", nargs="*", default=None, help="mat, robots, blocks, mats, learn, infographic, og: take only these")
+    parser.add_argument("--only", nargs="*", default=None, help="mat, robots, blocks, mats, learn, infographic, og, share: take only these")
     args = parser.parse_args()
     if not args.chrome:
         sys.exit("Chromium or Chrome is needed: pass --chrome or set CHROME.")
@@ -519,6 +521,8 @@ def main():
             infographic(page, args.base)
         if "og" in only:
             og_image(page)
+        if "share" in only:
+            share_pictures(page, args.base)
         errors = page.errors()
         if errors:
             print("Errors on the pages:", *errors, sep="\n  ", file=sys.stderr)
@@ -534,7 +538,7 @@ OG_SIZE = (1200, 630)
 def og_image(page):
     """The picture a shared link shows (LINE, Facebook, a chat): ./readme-infographic/og.html, the
     name, the words and the run in 3D on the infographic's blueprint, at 1200 × 630
-    (public/og-image.png, named by src/app/layout.tsx). Square-safe: Messenger and LINE crop it to
+    (public/og-image.png, named by src/app/share.ts). Square-safe: Messenger and LINE crop it to
     the square in its middle, where everything that matters is. No counts of levels or units, so it
     never needs taking again when a level is added. When the picture changes, change its `v` in
     src/app/layout.tsx (OG_IMAGE), or chat apps and the CDN keep showing the old one."""
@@ -555,6 +559,75 @@ def og_image(page):
     card.save(OG_IMAGE, "PNG", optimize=True)
     print(f"og-image: {card.width}×{card.height}, {os.path.getsize(OG_IMAGE) // 1024} KB"
           " (if it changed, change its v in src/app/layout.tsx)", flush=True)
+
+
+
+SHARE_DIR = os.path.join(ROOT, "public", "share")
+# The level each project's link picture shows: one where the robot and what it does are both big.
+SHARE_LEVELS = {
+    "lane-keeping": "lane-3", "adaptive-cruise": "cruise-3", "where-am-i": "tunnel-1",
+    "warehouse-robots": "shelf-1", "robots-that-talk": "crossing-2", "robot-vacuum": "vacuum-2",
+    "two-minutes": "minutes-4", "ai-wrote-this": "ai-answer-4", "two-plans": "race-2",
+    "too-hot-too-cold": "shower-3",
+}
+
+
+def share_pictures(page, base):
+    """The picture a shared link to each project shows (./readme-infographic/share.html): its
+    number, its title in English and Thai, and one of its levels in 3D, at 1200 × 630, saved as
+    public/share/<project>.jpg and named by src/app/share.ts. Square-safe, as og_image's is."""
+    learn = os.path.join(ROOT, "src", "lib", "learn")
+    with open(os.path.join(learn, "cards.json"), encoding="utf-8") as cards:
+        projects = json.load(cards)["projects"]
+    missing = [project["id"] for project in projects if project["id"] not in SHARE_LEVELS]
+    if missing:
+        raise RuntimeError(f"give SHARE_LEVELS a level for {', '.join(missing)}")
+    os.makedirs(SHARE_DIR, exist_ok=True)
+    for project in projects:
+        with open(os.path.join(learn, "texts", "th", f"{project['id']}.json"), encoding="utf-8") as words:
+            thai = json.load(words)[project["id"]]["title"]
+        view, folder = level_view(page, base, SHARE_LEVELS[project["id"]]), tempfile.mkdtemp(prefix="matpilot-share-")
+        view_path = os.path.join(folder, "view.png")
+        view.save(view_path)
+        path, page_folder = poster_html({"number": project["number"], "title": project["title"], "thai": thai, "view": f"file://{view_path}"},
+                                        template_path=SHARE_HTML)
+        try:
+            page.send("Emulation.setDeviceMetricsOverride", {"width": OG_SIZE[0], "height": OG_SIZE[1], "deviceScaleFactor": 2, "mobile": False})
+            page.go(f"file://{path}")
+            page.eval("document.fonts.ready.then(() => true)")
+            page.until("[...document.images].every((image) => image.complete && image.naturalWidth > 0)")
+            # A long title gets smaller, so that it stays inside the square a chat crops to.
+            page.eval("""[...document.querySelectorAll('.name, .thai')].forEach((line) => {
+              for (let size = parseFloat(getComputedStyle(line).fontSize); line.scrollWidth > 600 && size > 20; size -= 1) line.style.fontSize = `${size - 1}px`; })""")
+            page.wait(0.3)
+            image = page.shot(page.rect("document.querySelector('.card')")).convert("RGB")
+        finally:
+            page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+            shutil.rmtree(folder, ignore_errors=True)
+            shutil.rmtree(page_folder, ignore_errors=True)
+        out_path = os.path.join(SHARE_DIR, f"{project['id']}.jpg")
+        image.resize(OG_SIZE, Image.LANCZOS).save(out_path, "JPEG", quality=86, optimize=True, progressive=True)
+        print(f"share: {project['id']}, {os.path.getsize(out_path) // 1024} KB", flush=True)
+
+
+def level_view(page, base, level):
+    """A level's 3D view as it opens (a race's scene), at 16:10 and twice the map's picture's size."""
+    page.send("Emulation.setDeviceMetricsOverride", {"width": dp.THUMB_WINDOW[0], "height": dp.THUMB_WINDOW[1], "deviceScaleFactor": 2, "mobile": False})
+    page.go(f"{base}/learn")
+    page.eval("localStorage.clear()")
+    page.go(f"{base}/learn/{level}")
+    page.until(f"{by_testid('mat-3d')}?.dataset.status === 'ready' || !!document.querySelector('.race-scene')", timeout=180)
+    if page.eval("!!document.querySelector('.race-scene')"):
+        page.eval("""(() => { const scene = document.querySelector('.race-scene');
+          scene.setAttribute('viewBox', '0 -35 360 225');
+          scene.style.cssText = 'position:fixed;left:0;top:0;width:600px;height:375px;z-index:99;border-radius:0';
+          scene.parentElement.style.cssText = 'position:static;z-index:auto'; })()""")
+        page.wait(0.4)
+        return page.shot([0, 0, 600, 375]).convert("RGB")
+    page.eval("document.querySelectorAll('.mat-3d-hint, .mat-3d-note').forEach((el) => { el.style.display = 'none'; })")
+    page.wait(2)
+    return dp.frame_the_mat(page.shot(page.rect(by_testid("mat-3d"))).convert("RGB")).resize((1200, 750), Image.LANCZOS)
+
 
 if __name__ == "__main__":
     main()

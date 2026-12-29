@@ -10,6 +10,7 @@
  * (./simple-definitions.ts, ./simple-toolbox.ts); a test loads them into Blockly and checks the
  * Python they make.
  */
+import type { WordKey, Words } from '../i18n/words';
 import type { PathStep } from '../mats/path';
 import { LINE_EDGES, LINE_TARGETS, type LineEdge, type LineTarget } from '../robots/line-program';
 import { PORTS, type PortName } from './pybricks';
@@ -124,23 +125,26 @@ export function readIncoming(raw: string | null): IncomingBlocks | null {
 }
 
 /** What the steps are, for the Blocks page's offer: "moves and turns", "moves, turns and a wait". */
-export function describeSteps(steps: readonly PathStep[]): string {
-  const count = (kind: PathStep['kind']) => steps.filter((step) => step.kind === kind).length;
-  const words = [
-    count('straight') > 0 && (count('straight') === 1 ? 'a move' : 'moves'),
-    count('turn') > 0 && (count('turn') === 1 ? 'a turn' : 'turns'),
-    count('wait') > 0 && (count('wait') === 1 ? 'a wait' : 'waits'),
-    count('speed') > 0 && (count('speed') === 1 ? 'a speed' : 'speeds'),
-    count('untilLine') > 0 &&
-      (count('untilLine') === 1 ? 'a search for the line' : 'searches for the line'),
-    count('follow') + count('followUntil') + count('followBetween') + count('followBetweenUntil') >
-      0 && 'line following',
-    count('lineUp') > 0 && 'lining up on the line',
-    count('wall') > 0 && 'squaring up on a wall',
-  ].filter((word): word is string => Boolean(word));
-  return words.length <= 1
-    ? (words[0] ?? '')
-    : `${words.slice(0, -1).join(', ')} and ${words.at(-1)!}`;
+export function describeSteps(steps: readonly PathStep[], words: Words): string {
+  const count = (...kinds: readonly PathStep['kind'][]) =>
+    steps.filter((step) => kinds.includes(step.kind)).length;
+  const counted = (one: WordKey, many: WordKey, n: number) =>
+    n === 0 ? null : words(n === 1 ? one : many);
+  const kinds = [
+    counted('path.kind.move', 'path.kind.moves', count('straight')),
+    counted('path.kind.turn', 'path.kind.turns', count('turn')),
+    counted('path.kind.wait', 'path.kind.waits', count('wait')),
+    counted('path.kind.speed', 'path.kind.speeds', count('speed')),
+    counted('path.kind.toLine', 'path.kind.toLines', count('untilLine')),
+    count('follow', 'followUntil', 'followBetween', 'followBetweenUntil') > 0
+      ? words('path.kind.follow')
+      : null,
+    count('lineUp') > 0 ? words('path.kind.lineUp') : null,
+    count('wall') > 0 ? words('path.kind.wall') : null,
+  ].filter((word): word is string => word !== null);
+  return kinds.length <= 1
+    ? (kinds[0] ?? '')
+    : words('path.kind.and', { most: kinds.slice(0, -1).join(', '), last: kinds.at(-1)! });
 }
 
 /** Blockly's JSON for the steps as one stack of simple blocks. */

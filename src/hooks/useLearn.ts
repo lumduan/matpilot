@@ -52,6 +52,7 @@ import { keepText } from '@/lib/storage/keep';
 import { useRunWait } from './useRunWait';
 import { downloadBlob, downloadTextFile } from './downloadFile';
 import { useLearners } from './useLearners';
+import { useLabelTexts, useMatNames } from './useLevelTexts';
 import { loadBoxTable } from './useLdrawBoxes';
 import { drawnModels } from './useModelView3d';
 
@@ -368,6 +369,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     speedRef.current = speed;
   }, [speed]);
   const [pictures, setPictures] = useState<readonly (ImageBitmap | null)[]>([]);
+  /** The names written on the mat, in the language shown; `undefined` until they are known. */
+  const names = useMatNames();
   const timeRef = useRef(0);
   const frame = useRef(0);
   /** Where the playback pauses by itself (step through a run, ADR 0028), or null for the end. */
@@ -388,24 +391,25 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     const zones = visitZones(trial);
     return {
       colours,
-      props: townProps(trial.scene, trial.start ?? level.start),
+      props: townProps(trial.scene, trial.start ?? level.start, trial.goals),
       snaps: rulerSnaps(trial.scene),
       // The flags to pass, faded as the run visits them (`visits`).
-      ...(zones.length > 0 ? { flags: { scene: trial.scene, zones } } : {}),
+      ...(zones.length > 0 ? { flags: { scene: trial.scene, zones, names: names ?? null } } : {}),
       // The dust the robot cleans up as the run plays (project 6).
       ...(trial.scene.tiles ? { floor: trial.scene } : {}),
     };
-  }, [trial, level]);
+  }, [trial, level, names]);
   // The 3D view's pictures, one for each version of the mat (the page is made anew per level):
   // the first version's first, which the view shows as it opens, then the others one at a time,
   // each in a task of its own, so a slow computer shows the level sooner.
   useEffect(() => {
+    if (names === undefined) return;
     let live = true;
     const made: (ImageBitmap | null)[] = trials.map(() => null);
     const next = async (index: number) => {
       const trial = trials[index];
       if (!live || !trial) return;
-      made[index] = await scenePicture(trial.scene).catch(() => null);
+      made[index] = await scenePicture(trial.scene, names).catch(() => null);
       if (!live) return;
       setPictures([...made]);
       window.setTimeout(() => void next(index + 1), 0);
@@ -414,7 +418,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     return () => {
       live = false;
     };
-  }, [trials]);
+  }, [trials, names]);
 
   /** The run being worked out, to stop: its worker ends at once (../lib/sim/run.ts). */
   const working = useRef<AbortController | null>(null);
@@ -697,18 +701,22 @@ const PRINT_PER_MM = 4;
  * the shapes and names at 4 pixels per mm. Gives false if the browser could not make it.
  */
 export function useMatDownload(): (scene: Scene, fileName: string) => Promise<boolean> {
-  return useCallback(async (scene, fileName) => {
-    try {
-      const canvas = sceneCanvas(scene, PRINT_PER_MM);
-      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
-      if (!blob) return false;
-      const png = withDensity(new Uint8Array(await blob.arrayBuffer()), PRINT_PER_MM);
-      downloadBlob(fileName, new Blob([png], { type: 'image/png' }));
-      return true;
-    } catch {
-      return false;
-    }
-  }, []);
+  const names = useLabelTexts();
+  return useCallback(
+    async (scene, fileName) => {
+      try {
+        const canvas = sceneCanvas(scene, PRINT_PER_MM, { names });
+        const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
+        if (!blob) return false;
+        const png = withDensity(new Uint8Array(await blob.arrayBuffer()), PRINT_PER_MM);
+        downloadBlob(fileName, new Blob([png], { type: 'image/png' }));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [names],
+  );
 }
 
 /**

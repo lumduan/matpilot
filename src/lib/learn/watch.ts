@@ -22,6 +22,7 @@ import { hasProgram, levelTrials, solutionWorkspace, type Level, type Trial } fr
 import { programWorkspace, type WorkspaceState } from './program';
 import type { WatchShown } from './progress';
 import { SCENE_RGB, type Scene, type Zone } from './scene';
+import type { LabelTexts } from './texts';
 import { hexColour, townProps } from './town-props';
 
 /**
@@ -139,11 +140,16 @@ export function passRun(robot: SimResult, partners: readonly SimResult[] = []): 
 export function passLook(
   level: Level,
   trial: Trial,
+  names: LabelTexts | null = null,
 ): {
   readonly colours: Readonly<Record<string, number>>;
   readonly props: readonly Prop[];
   readonly snaps: readonly [];
-  readonly flags?: { readonly scene: Scene; readonly zones: readonly Zone[] };
+  readonly flags?: {
+    readonly scene: Scene;
+    readonly zones: readonly Zone[];
+    readonly names: LabelTexts | null;
+  };
   readonly floor?: Scene;
 } {
   const colours: Record<string, number> = {};
@@ -154,9 +160,9 @@ export function passLook(
   const zones = visitZones(trial);
   return {
     colours,
-    props: townProps(trial.scene, trial.start ?? level.start),
+    props: townProps(trial.scene, trial.start ?? level.start, trial.goals),
     snaps: [],
-    ...(zones.length > 0 ? { flags: { scene: trial.scene, zones } } : {}),
+    ...(zones.length > 0 ? { flags: { scene: trial.scene, zones, names } } : {}),
     ...(trial.scene.tiles ? { floor: trial.scene } : {}),
   };
 }

@@ -15,9 +15,22 @@ import {
   validMatSize,
 } from '@/lib/mats/mat';
 import type { PageSize } from '@/lib/mats/pdf-box';
+import type { RobotProfile } from '@/lib/robots/profile';
 import { RULES_PROFILES } from '@/lib/robots/rules';
 
 const round = (value: number) => Math.round(value * 10) / 10;
+
+/** The mat seen from its corner: with walls standing round it, or flat on the floor. */
+function PlacePicture({ walls }: { walls: boolean }) {
+  return (
+    <svg viewBox="0 0 120 66" aria-hidden="true">
+      {walls && <path className="add-mat-wall-back" d="M12 34V22L60 4L108 22V34L60 16Z" />}
+      <path className="add-mat-sheet" d="M12 34L60 16L108 34L60 52Z" />
+      <path className="add-mat-line" d="M36 43L84 25" />
+      {walls && <path className="add-mat-wall" d="M12 34V46L60 64L108 46V34L60 52ZM60 52V64" />}
+    </svg>
+  );
+}
 
 /**
  * Adding a mat (ADR 0016, D5): a PDF's real size comes from the file; a picture's size is typed
@@ -26,11 +39,14 @@ const round = (value: number) => Math.round(value * 10) / 10;
 export function AddMatDialog({
   draft,
   mats,
+  robot,
   onClose,
   onAdded,
 }: {
   draft: MatDraft;
   mats: MatsStore;
+  /** The robot that will stand on it. */
+  robot: RobotProfile | null;
   onClose: () => void;
   onAdded: (message: string) => void;
 }) {
@@ -43,6 +59,9 @@ export function AddMatDialog({
   const [widthMm, setWidthMm] = useState<number | null>(null);
   const [heightMm, setHeightMm] = useState<number | null>(null);
   const [rulesId, setRulesId] = useState<string>('');
+  // A mat's PDF is a competition's, which lies on a table with walls; a picture is more often a
+  // mat of one's own on the floor.
+  const [walls, setWalls] = useState(draft.kind === 'pdf');
   const [error, setError] = useState<string | null>(null);
 
   const submit = async (event: FormEvent) => {
@@ -54,6 +73,8 @@ export function AddMatDialog({
         page,
         ...(draft.kind === 'image' ? { widthMm: widthMm ?? 0, heightMm: heightMm ?? 0 } : {}),
         rulesId: rulesId || null,
+        walls,
+        robot,
       });
       onAdded(
         words('mats.added', {
@@ -148,7 +169,7 @@ export function AddMatDialog({
                 testId="add-mat-width"
               />
               <NumberField
-                label={words('model.change.height')}
+                label={words('model.change.length')}
                 unit={words('robots.unit.mm')}
                 value={heightMm}
                 optional
@@ -161,6 +182,23 @@ export function AddMatDialog({
             </div>
           </>
         )}
+
+        <fieldset className="add-mat-place">
+          <legend className="field-label">{words('mats.lies')}</legend>
+          {([true, false] as const).map((each) => (
+            <label key={String(each)} className="add-mat-place-choice" data-chosen={walls === each}>
+              <input
+                type="radio"
+                name="mat-lies"
+                checked={walls === each}
+                onChange={() => setWalls(each)}
+                data-testid={each ? 'add-mat-table' : 'add-mat-floor'}
+              />
+              <PlacePicture walls={each} />
+              <span>{words(each ? 'mats.lies.table' : 'mats.lies.floor')}</span>
+            </label>
+          ))}
+        </fieldset>
 
         <label className="field">
           <span className="field-label">{words('mats.rules')}</span>

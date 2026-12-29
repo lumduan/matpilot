@@ -53,6 +53,13 @@ export const DOC_PAGES = [
     about: 'Find the robot’s place again on the mat: a line, two sensors, the wall, how sure.',
   },
   {
+    href: '/docs/teaching',
+    key: 'teaching',
+    title: 'Teaching',
+    about:
+      'For a class, a club or a family: a meeting in four steps, the course as a plan, and what to do when somebody is stuck.',
+  },
+  {
     href: '/docs/grown-ups',
     key: 'grownUps',
     title: 'For grown-ups',

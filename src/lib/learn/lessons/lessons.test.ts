@@ -14,6 +14,7 @@ import {
   lessonFiles,
   lessonFor,
   lessonKey,
+  PAGE_GUIDES,
 } from './lessons';
 
 const ROOT = join(__dirname, '..', '..', '..', '..');
@@ -56,9 +57,11 @@ describe('the lesson clips (ADR 0030)', () => {
       expect(file.bytes, file.name).toBeGreaterThan(0);
       expect(file.bytes, file.name).toBeLessThanOrEqual(MAX_BYTES);
       expect(file.sha256, file.name).toMatch(/^[0-9a-f]{64}$/);
-      // Only the clip about installing has a release of its own: the units' come together.
+      // Only the clips that are no unit's have releases of their own: the units' come together.
       if (file.name.startsWith(`${INSTALL_CLIP.key}.`))
         expect(file.release, file.name).toMatch(/^install-pybricks-\d{4}-\d{2}-\d{2}[a-z]?$/);
+      else if (file.name.startsWith('guide-'))
+        expect(file.release, file.name).toMatch(/^page-guides-\d{4}-\d{2}-\d{2}[a-z]?$/);
       else expect(file.release, file.name).toBeUndefined();
     }
   });
@@ -73,6 +76,21 @@ describe('the lesson clips (ADR 0030)', () => {
       'install-pybricks.th.mp4',
     ]);
     expect(INSTALL_CLIP.seconds).toBeLessThan(10 * 60);
+  });
+
+  it('has a clip about using a page, its captions in the picture too, and no unit of the course', () => {
+    for (const [id, clip] of Object.entries(PAGE_GUIDES)) {
+      expect(clip.key).toBe(`guide-${id}`);
+      expect(LESSONS).not.toContain(clip);
+      expect(UNITS.map((unit) => unit.id)).not.toContain(clip.unit);
+      expect(lessonFileNames(clip)).toEqual([
+        `guide-${id}.en.mp4`,
+        `guide-${id}.jpg`,
+        `guide-${id}.th.mp4`,
+      ]);
+      expect(clip.seconds).toBeGreaterThan(60);
+      expect(clip.seconds).toBeLessThan(10 * 60);
+    }
   });
 
   it('give the addresses the player loads, all in the lessons folder but the map’s picture', () => {

@@ -9,10 +9,13 @@
  * - which block each running part of the program is at (D5 B: "at the same time" and "when"
  *   blocks each keep their block glowing);
  * - the values when a step's block starts: the program's variables and the last sensor readings
- *   (D3 B).
+ *   (D3 B);
+ * - with two robots, both robots' steps on their one clock (D5 B, step 18e), each robot keeping a
+ *   list of its own: everything above is asked of one robot's list.
  *
  * Pure and framework-agnostic: the page draws it (src/components/learn/StepBar.tsx); the steps themselves are noted by the simulation (./runner.ts, ADR 0028 18b).
  */
+import { shownName, type NamesShown } from '../blocks/names-shown';
 import type { Frame, Pose } from './engine';
 import type { SimEvent, TaskGroup } from './runner';
 
@@ -31,6 +34,8 @@ export interface StepBlockRef {
   readonly blockId: string;
   readonly file: string;
   readonly line: number;
+  /** What the child calls the values the marker notes (../blocks/names-shown.ts). */
+  readonly names?: NamesShown;
 }
 
 /** A sensor's reading when it changed (`SensorReading` in ./runner.ts). */
@@ -55,7 +60,7 @@ export interface Step {
   readonly timeMs: number;
   /** The part it ran in: `main`, `part_1`, `when_1`, or null without run_task. */
   readonly part: string | null;
-  /** The variables that changed since the step before, as the block starts. */
+  /** The variables that changed since the step before, as the block starts, by the child's names. */
   readonly variables: Readonly<Record<string, StepValue>>;
 }
 
@@ -74,21 +79,53 @@ export function stepsOf(marks: readonly StepMark[], blocks: readonly StepBlockRe
       line: block.line,
       timeMs: mark.timeMs,
       part: mark.part,
-      variables: mark.variables ?? {},
+      variables: Object.fromEntries(
+        Object.entries(mark.variables ?? {}).map(([name, value]) => [
+          shownName(name, block.names),
+          value,
+        ]),
+      ),
     });
   }
   return steps;
 }
 
 /** The step running at `timeMs`: the last one that had started by then (the first, before any). */
-export function stepAtTime(steps: readonly Step[], timeMs: number): number {
-  let found = 0;
-  for (const step of steps) {
-    if (step.timeMs > timeMs) break;
-    found = step.index;
-  }
-  return found;
+export function stepAtTime(steps: readonly { readonly timeMs: number }[], timeMs: number): number {
+  const later = steps.findIndex((step) => step.timeMs > timeMs);
+  return Math.max(0, (later < 0 ? steps.length : later) - 1);
 }
+
+/** One step of a run with one robot or more: whose it is, and its place in that robot's list. */
+export interface Turn {
+  readonly robot: number;
+  readonly index: number;
+  readonly timeMs: number;
+}
+
+/**
+ * Every robot's steps on their one clock (D5 B, 18e): by time, and at one moment the first robot's
+ * before the second's, as the simulation runs each round (./team.ts). One robot: its own list.
+ */
+export function inTurn(robots: readonly (readonly Step[])[]): Turn[] {
+  return robots
+    .flatMap((steps, robot) => steps.map(({ index, timeMs }) => ({ robot, index, timeMs })))
+    .sort((a, b) => a.timeMs - b.timeMs || a.robot - b.robot || a.index - b.index);
+}
+
+/**
+ * Where robot `robot`'s own list is at place `at` of the order: the last step it had started, -1
+ * before its first, and one past its last at the run's end (`at` one past the order's last).
+ */
+export function ownStep(order: readonly Turn[], at: number, robot: number): number {
+  if (at >= order.length) return order.filter((turn) => turn.robot === robot).length;
+  for (let i = at; i >= 0; i -= 1) if (order[i]!.robot === robot) return order[i]!.index;
+  return -1;
+}
+
+/** The place in the order of a robot's own step. */
+export const placeOf = (order: readonly Turn[], robot: number, index: number): number =>
+  order.findIndex((turn) => turn.robot === robot && turn.index === index);
 
 /**
  * Where tapping a block goes (D4 B): the next time it runs after `from`, or, when it does not run
@@ -188,11 +225,15 @@ export interface StepValues {
   readonly changed: ReadonlySet<string>;
 }
 
-/** The values as step `index`'s block starts (D3 B). */
+/**
+ * The values as step `index`'s block starts (D3 B), or at `now`, later in it: with two robots the
+ * step looked at can be the other robot's.
+ */
 export function valuesAt(
   steps: readonly Step[],
   readings: readonly StepReading[],
   index: number,
+  now: number = steps[index]?.timeMs ?? 0,
 ): StepValues {
   const step = steps[index];
   const variables = new Map<string, StepValue>();
@@ -206,7 +247,7 @@ export function valuesAt(
   const before = index > 0 ? steps[index - 1]!.timeMs : -1;
   const last = new Map<string, StepReading>();
   for (const reading of readings) {
-    if (reading.timeMs > step.timeMs) break;
+    if (reading.timeMs > now) break;
     const key = `${reading.port}:${reading.kind}`;
     last.set(key, reading);
     if (reading.timeMs > before) changed.add(key);

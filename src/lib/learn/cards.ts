@@ -24,6 +24,11 @@ export interface LevelCard extends Pick<Level, 'id' | 'title' | 'kind'> {
   readonly idea: string;
   /** How many versions its mat has. */
   readonly mats: number;
+  /**
+   * The colour sensors its answer looks with, where the left one is not enough (./real-robot.ts):
+   * `both`, or the `right` one only.
+   */
+  readonly colour?: 'both' | 'right';
 }
 
 export interface UnitCard extends Omit<Unit, 'levels'> {

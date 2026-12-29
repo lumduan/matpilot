@@ -27,6 +27,14 @@ const projectTables = new Map<Locale, ProjectTexts | null>([[DEFAULT_LOCALE, nul
 const loadProjects = (locale: Locale): Promise<unknown> =>
   loadProjectTexts(locale).then((table) => projectTables.set(locale, table));
 
+/** The names of the things on the mats in each language loaded so far; English needs none. */
+const labelTables = new Map<Locale, LabelTexts | null>([[DEFAULT_LOCALE, null]]);
+
+const loadLabels = (locale: Locale): Promise<unknown> =>
+  loadLabelTexts(locale)
+    .catch(() => null)
+    .then((table) => labelTables.set(locale, table));
+
 // A Thai visitor's first view waits for these words (src/lib/i18n/first-paint.ts), so they start
 // loading as soon as the page's scripts run, beside the page starting, and the page draws them in
 // the same pass as its other Thai words when they are in by then. Before, they loaded after the
@@ -35,6 +43,8 @@ const loadProjects = (locale: Locale): Promise<unknown> =>
 if (typeof window !== 'undefined' && currentLocale() !== DEFAULT_LOCALE) {
   void loadTable(currentLocale());
   void loadProjects(currentLocale());
+  // The names too: they come with the words, and the mat is drawn with them the first time.
+  void loadLabels(currentLocale());
 }
 
 /**
@@ -99,15 +109,29 @@ export function useProjectTexts(): ProjectTexts | null {
  */
 export function useLabelTexts(): LabelTexts | null {
   const { locale } = useLocale();
-  const [loaded, setLoaded] = useState<{ locale: Locale; table: LabelTexts | null } | null>(null);
+  const [, setArrived] = useState<Locale | null>(null);
+  const ready = labelTables.has(locale);
   useEffect(() => {
+    if (ready) return;
     let live = true;
-    void loadLabelTexts(locale).then((table) => {
-      if (live) setLoaded({ locale, table });
+    void loadLabels(locale).then(() => {
+      if (live) setArrived(locale);
     });
     return () => {
       live = false;
     };
-  }, [locale]);
-  return loaded && loaded.locale === locale ? loaded.table : null;
+  }, [locale, ready]);
+  return labelTables.get(locale) ?? null;
+}
+
+/**
+ * The names to write on a mat's picture: `useLabelTexts`, but `undefined` while they are not known,
+ * so that the picture, some 17 MB of pixels, is made once and never with the English names first.
+ * That is so while the page starts, when it draws the built page's English (`useLocale`), and while
+ * the table loads. A table that cannot be loaded gives `null`: the English names.
+ */
+export function useMatNames(): LabelTexts | null | undefined {
+  const { locale } = useLocale();
+  const table = useLabelTexts();
+  return locale === currentLocale() && labelTables.has(locale) ? table : undefined;
 }

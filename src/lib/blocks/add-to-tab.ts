@@ -1,7 +1,8 @@
 /**
  * Adding a stack of blocks to a tab where it runs (asked for on 2026-11-08: a path from the Mats
  * page goes into the tab the child chose, not only main):
- * - main: at the end of the program, under "when the program starts";
+ * - main: at the end of the program, under "when the program starts"; in place of the example a
+ *   first visit starts with (`instead`), which is nobody's work and would run before it;
  * - another tab: blocks there run only inside a "define" block (ADR 0013), so at the end of its
  *   last "define" block; a tab with none gets a new one, "path", that main can call.
  * When the last block takes nothing after it (repeat forever), the stack goes below, on its own.
@@ -49,6 +50,8 @@ export function addToTab(
   state: Blockly.serialization.blocks.State,
   /** Where the blocks' bottom is, when the caller can measure it (a rendered workspace). */
   bottom?: number,
+  /** In main: in place of what is under "when the program starts". */
+  instead = false,
 ): AddedBlocks {
   const below =
     bottom ??
@@ -61,6 +64,8 @@ export function addToTab(
     if (tab.isMain) {
       const added = Blockly.serialization.blocks.append({ ...state, ...at }, workspace);
       const hat = workspace.getTopBlocks(true).find((block) => block.type === 'mp_program');
+      const old = instead ? hat?.getNextBlock() : null;
+      old?.dispose(false);
       const last = hat ? lastOf(hat) : null;
       const attached = Boolean(last?.nextConnection && added.previousConnection);
       if (attached) last!.nextConnection!.connect(added.previousConnection!);
@@ -70,7 +75,11 @@ export function addToTab(
         attached,
         shownId: added.id,
         ...notice({
-          key: attached ? 'blocks.addedMain' : 'blocks.addedMainBelow',
+          key: !attached
+            ? 'blocks.addedMainBelow'
+            : old
+              ? 'blocks.addedInstead'
+              : 'blocks.addedMain',
           values: { blocks: { said: blockCount(blocks) } },
         }),
       };

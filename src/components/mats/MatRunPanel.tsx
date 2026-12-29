@@ -67,7 +67,12 @@ function endMessage(words: Words, end: SimEnd, timeMs: number, limitS: number): 
   }
 }
 
-function Checks({ review }: { review: RunReview }) {
+/**
+ * What the run did, each with its mark. A program tried from the Blocks page (`tried`) was not
+ * written for the targets of the mat that was put out for it: ending outside them is told, and is
+ * no mistake.
+ */
+function Checks({ review, tried }: { review: RunReview; tried: boolean }) {
   const words = useWords();
   const seconds = (ms: number) => secondsIn(words, ms);
   const items: { ok: boolean | 'note'; text: string }[] = [
@@ -108,7 +113,7 @@ function Checks({ review }: { review: RunReview }) {
                   names: review.endedIn.map((name) => `“${name}”`).join(', '),
                 }),
               }
-            : { ok: false, text: words('matrun.endedOutside') },
+            : { ok: tried ? ('note' as const) : false, text: words('matrun.endedOutside') },
         ]
       : []),
   ];
@@ -195,7 +200,14 @@ function Stopped({ run }: { run: MatRun }) {
  * Run a program on the mat (ADR 0016, step 7c): which program, Run, how it ended, what the run
  * shows, and what it printed. Playback is on the mat itself.
  */
-export function MatRunPanel({ run }: { run: MatRun }) {
+export function MatRunPanel({
+  run,
+  tried = false,
+}: {
+  run: MatRun;
+  /** The page was opened by Try on screen (ADR 0016, amendment proposed 2026-12-29). */
+  tried?: boolean;
+}) {
   const words = useWords();
   const sayIt = useSaid();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -276,15 +288,6 @@ export function MatRunPanel({ run }: { run: MatRun }) {
         </span>
       </label>
       {run.realRobot && <DriftHint drift={run.robotDrift} />}
-      <p className="field-hint" data-testid="run-hint">
-        {[
-          words('matrun.hint.time', { s: run.seconds }),
-          run.realRobot ? words('matrun.hint.drifts') : words('matrun.hint.exact'),
-          words('matrun.hint.walls'),
-          run.physics ? words('matrun.hint.physics') : words('matrun.hint.noPhysics'),
-          words('matrun.hint.sensors'),
-        ].join(' ')}
-      </p>
       <div className="button-row">
         <RunButtons
           running={state.kind === 'running'}
@@ -321,12 +324,28 @@ export function MatRunPanel({ run }: { run: MatRun }) {
         <RunResult
           state={state}
           fromBlocks={run.source.kind === 'blocks'}
+          tried={tried && run.source.kind === 'blocks'}
           limitS={run.seconds}
           spread={run.spread}
           showSpread={run.showSpread}
           onShowSpread={run.setShowSpread}
         />
       )}
+      {/* Twenty lines of small print stood between the program and Run until 2026-12-28. */}
+      <details className="run-how" data-testid="run-how">
+        <summary>{words('matrun.how')}</summary>
+        <ul className="field-hint" data-testid="run-hint">
+          {[
+            words('matrun.hint.time', { s: run.seconds }),
+            run.realRobot ? words('matrun.hint.drifts') : words('matrun.hint.exact'),
+            words('matrun.hint.walls'),
+            run.physics ? words('matrun.hint.physics') : words('matrun.hint.noPhysics'),
+            words('matrun.hint.sensors'),
+          ].map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }
@@ -586,6 +605,7 @@ const LISTED = 300;
 const RunResult = memo(function RunResult({
   state,
   fromBlocks,
+  tried = false,
   limitS,
   spread,
   showSpread,
@@ -594,6 +614,8 @@ const RunResult = memo(function RunResult({
   state: Extract<RunState, { kind: 'done' }>;
   /** The program is the Blocks page's, where its blocks can be found. */
   fromBlocks: boolean;
+  /** It was tried from there, by Try on screen. */
+  tried?: boolean;
   limitS: number;
   spread: Spread | null;
   showSpread: boolean;
@@ -642,7 +664,7 @@ const RunResult = memo(function RunResult({
           {endMessage(words, end, state.result.timeMs, limitS)}
         </p>
       )}
-      <Checks review={state.review} />
+      <Checks review={state.review} tried={tried} />
       <p className="mats-size" data-testid="run-final">
         {words('matrun.final', {
           x: round(state.review.final.xMm),

@@ -400,12 +400,14 @@ export function checkRun(
         const target = zone(goal.zone)!;
         const far = last ? distanceToZone(target, last.pose.xMm, last.pose.yMm) : Infinity;
         const where = { label: target.label };
-        return far === 0
-          ? goalResult(goal, true, { key: 'check.robotIn', values: { zone: where } })
-          : goalResult(goal, false, {
-              key: 'check.robotFrom',
-              values: { zone: where, far: { mm: far } },
-            });
+        if (far === 0)
+          return goalResult(goal, true, { key: 'check.robotIn', values: { zone: where } });
+        // Its front is in already, which looks like enough: say what it is measured by.
+        const partly = last ? overlaps(zonePolygon(target), robotAt(last)) : false;
+        return goalResult(goal, false, {
+          key: partly ? 'check.middleFrom' : 'check.robotFrom',
+          values: { zone: where, far: { mm: far } },
+        });
       }
       case 'robot-inside': {
         const target = zone(goal.zone)!;

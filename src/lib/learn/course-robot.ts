@@ -20,7 +20,7 @@
  * right. (Until 2026-12-23 the left colour sensor was C and the right one D, crossed over: programs
  * from then are changed as they are read, ./old-ports.ts.)
  */
-import { applyModel } from '../ldraw/apply-model';
+import { applyModel, noPortsYet, type ModelChoices } from '../ldraw/apply-model';
 import { readLdraw, type LdrawModel } from '../ldraw/model';
 import { submodelNames, type MovingPart } from '../ldraw/moving';
 import type { BoxTable } from '../ldraw/parts';
@@ -132,6 +132,36 @@ export function courseClawMoving(
   return parts;
 }
 
+/** The course's port for each sensor a course robot can have. */
+function coursePort(sensor: ModelRobot['sensors'][number]): PortName {
+  if (sensor.sensor === 'distance') return COURSE_PORTS.distance;
+  if (sensor.sensor === 'force') return COURSE_PORTS.touch;
+  return sensor.yMm > 0 ? COURSE_PORTS.leftColour : COURSE_PORTS.rightColour;
+}
+
+/**
+ * The ports the LEGO model dialog starts with for MatPilot's own claw robot, on a robot nobody has
+ * given a port yet: the ones its building guide and every level name (B, A, E, D, C, F). Until
+ * 2026-12-28 it started at A, B, E, C, D, where the wheels and the colour sensors are crossed over.
+ * `null` for any other model, and for a robot with ports of its own: they are the child's.
+ */
+export function courseChoices(
+  model: LdrawModel,
+  found: ModelRobot,
+  robot: RobotProfile,
+): ModelChoices | null {
+  if (!noPortsYet(robot) || !courseClawMoving(model, found, COURSE_PORTS.claw)) return null;
+  const sensors = found.sensors.map(coursePort);
+  // Another model with fingers of these names, or one sensor too many, is not the course's.
+  if (new Set(sensors).size !== sensors.length) return null;
+  return {
+    left: COURSE_PORTS.left,
+    right: COURSE_PORTS.right,
+    sensors,
+    motors: [{ port: COURSE_PORTS.claw, name: 'claw' }],
+  };
+}
+
 /** A course robot read from its model: the profile, the model, and what the model says. */
 export interface CourseRobotRead {
   readonly robot: RobotProfile;
@@ -150,11 +180,7 @@ export function readCourseRobot(
   if (!read.ok) return null;
   const found = robotFromModel(read.model, table, { turned: spec.turned });
   if (!found.ok) return null;
-  const sensors = found.robot.sensors.map((sensor): PortName => {
-    if (sensor.sensor === 'distance') return COURSE_PORTS.distance;
-    if (sensor.sensor === 'force') return COURSE_PORTS.touch;
-    return sensor.yMm > 0 ? COURSE_PORTS.leftColour : COURSE_PORTS.rightColour;
-  });
+  const sensors = found.robot.sensors.map(coursePort);
   const motors = found.robot.motors
     .filter((motor) => motor.drives === null)
     .map(() => ({ port: COURSE_PORTS.claw as PortName, name: 'claw' }));

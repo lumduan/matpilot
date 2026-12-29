@@ -67,6 +67,19 @@
   --series-6: #008300;
   --series-7: #6250d6;
   --series-8: #e34948;
+
+  /* The thinking helper's answers (ADR 0039): a border and a picture at 3:1 or more on its own
+     background, where the page's text reads at 4.5:1 (src/lib/theme/readable.test.ts). */
+  --tint-blue: #1d4ed8;
+  --tint-blue-bg: #e8f0fd;
+  --tint-purple: #7e22ce;
+  --tint-purple-bg: #f3e8fd;
+  --tint-orange: #b45309;
+  --tint-orange-bg: #fdf0e1;
+  --tint-teal: #0e7490;
+  --tint-teal-bg: #e2f4f7;
+  --tint-pink: #be185d;
+  --tint-pink-bg: #fce7f1;
 }
 
 :root[data-theme='light'] {
@@ -136,6 +149,17 @@
   --series-6: #008300;
   --series-7: #9085e9;
   --series-8: #e66767;
+
+  --tint-blue: #7fb0ff;
+  --tint-blue-bg: #16233f;
+  --tint-purple: #c79bff;
+  --tint-purple-bg: #2a1a3d;
+  --tint-orange: #f0ab5c;
+  --tint-orange-bg: #33230f;
+  --tint-teal: #5cc6da;
+  --tint-teal-bg: #0f2b31;
+  --tint-pink: #f58cb8;
+  --tint-pink-bg: #3a1628;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -196,6 +220,17 @@
     --series-6: #008300;
     --series-7: #9085e9;
     --series-8: #e66767;
+
+    --tint-blue: #7fb0ff;
+    --tint-blue-bg: #16233f;
+    --tint-purple: #c79bff;
+    --tint-purple-bg: #2a1a3d;
+    --tint-orange: #f0ab5c;
+    --tint-orange-bg: #33230f;
+    --tint-teal: #5cc6da;
+    --tint-teal-bg: #0f2b31;
+    --tint-pink: #f58cb8;
+    --tint-pink-bg: #3a1628;
   }
 }
 
@@ -652,6 +687,39 @@ code {
   background: var(--bg);
 }
 
+/* Which of the Python's names is which of the child's, above it (CodeNames). */
+.code-names {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.6rem;
+  max-height: 5.5rem;
+  overflow-y: auto;
+  padding: 0.4rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.code-names > span {
+  color: var(--muted);
+}
+
+.code-names ul {
+  display: contents;
+  list-style: none;
+}
+
+.code-names code {
+  display: inline-block;
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
 /* The lines the selected block made (ADR 0045), in the block's own colour (--band, set by
    CodeView): a soft band behind the text, a bar at the left edge that stays there when the
    Python is scrolled sideways, and their numbers in bold, so it is not said by colour alone.
@@ -769,6 +837,29 @@ code {
   color: var(--muted);
   text-decoration: none;
   border-radius: 0.4rem;
+}
+
+/* Each page's little picture, in the colour of its card on the home page (.picture-card-…). */
+.page-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 0.4rem;
+  background: var(--card);
+}
+
+.page-icon svg {
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.studio-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .studio-nav-link:hover {
@@ -1914,6 +2005,45 @@ code {
 }
 
 /*
+ * Try on screen: its icon alone where its words would give the bar one more line, and Upload's
+ * beside it where that is still not enough (1024 px in English).
+ */
+@media (max-width: 1199px) {
+  .button-screen .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1099px) {
+  .button-upload .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* On a phone Debug is its icon too: with its word it went to a line of its own, and the blocks
+   lost that much of a small window (2026-12-29). */
+@media (max-width: 640px) {
+  .button-debug .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/*
  * Undo and redo float over the top right of the blocks, large enough for small fingers. Above
  * Blockly's scrollbars (z-index 20 in Blockly 13): the workspace's runs down its right edge, 15 px
  * wide and 25 px on a touch screen, and covered Redo's right side there (2026-12-21). Below
@@ -2589,6 +2719,34 @@ code {
   }
 }
 
+/* The pages' little pictures are in a wide bar and in a phone's menu. Between them, on a tablet,
+   they would cost the editors' bars another row, so the names stand alone there, on every page:
+   the links stay in the same place whichever page is open. */
+@media (48rem < width <= 75rem) {
+  .studio-nav .page-icon {
+    display: none;
+  }
+}
+
+/* Above that, the pictures have the status's room on the pages with buttons in the bar. */
+@media (70rem < width < 80rem) {
+  main > .studio-bar .status-pill {
+    display: none;
+  }
+}
+
+/* A tablet on its side: the bar's buttons keep to one row less without the status, as on a phone.
+   The pages without them (home, Docs) keep it. */
+@media (max-width: 70rem) {
+  main > .studio-bar .status-pill {
+    display: none;
+  }
+
+  main > .studio-bar {
+    column-gap: 0.4rem;
+  }
+}
+
 /* Phones and narrow windows: the Python panel becomes a sheet over the blocks, panes stack. */
 @media (max-width: 48rem) {
   /* Two rows: home and hub; then the view switch, Start over and Run. */
@@ -2629,7 +2787,8 @@ code {
     max-width: 14rem;
   }
 
-  .segmented {
+  .segmented,
+  .studio-bar > .page-guide {
     order: 3;
   }
 
@@ -4145,6 +4304,115 @@ dialog.blocklyDialog {
   align-items: start;
 }
 
+.robot-measured {
+  display: grid;
+  gap: 0.75rem 1.1rem;
+  align-items: start;
+}
+
+.measure-pictures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 11.5rem));
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.measure-one {
+  grid-template-columns: minmax(0, 16rem);
+}
+
+.measure-picture {
+  margin: 0;
+  text-align: center;
+}
+
+.measure-picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.measure-picture figcaption {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.measure-arrow line {
+  stroke: var(--text);
+  stroke-width: 1.4;
+}
+
+.measure-arrow .measure-arrow-guide,
+.measure-arrow-ground {
+  stroke: var(--muted);
+  stroke-width: 0.7;
+  stroke-dasharray: 3 3;
+}
+
+.measure-arrow-ground {
+  stroke-width: 1;
+  stroke-dasharray: none;
+}
+
+.measure-arrow circle,
+.measure-mark {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.2;
+}
+
+.measure-arrow text {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* The box being typed in: its arrow, and the number beside its words. */
+.measure-arrow[data-active] line {
+  stroke: var(--warn-border);
+  stroke-width: 2.6;
+}
+
+.measure-arrow[data-active] circle {
+  fill: var(--warn-border);
+  stroke: var(--warn-border);
+}
+
+.measure-arrow[data-active] text {
+  fill: var(--surface);
+}
+
+.measure-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: 0.3rem;
+  border: 1.5px solid var(--text);
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.robot-number:focus-within .measure-mark {
+  color: var(--surface);
+  background: var(--warn-border);
+  border-color: var(--warn-border);
+}
+
+/* Room for the pictures beside the boxes: from here the section is wide enough for both. */
+@media (min-width: 70rem) {
+  .robot-measured {
+    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+  }
+}
+
 .robot-fields > .button {
   justify-self: start;
   margin-top: 0.75rem;
@@ -4153,10 +4421,21 @@ dialog.blocklyDialog {
 .robot-name,
 .robot-notes,
 .robot-mirrored,
+.robot-motor-type,
 .robot-speed-mode,
 .robot-auto-speed,
 .robot-row {
   grid-column: 1 / -1;
+}
+
+/* The arrow has room of its own, so a name need not leave it more. */
+.robot-fields select {
+  padding-right: 0.25rem;
+}
+
+/* Its names are longer than a port's: “SPIKE medium motor” was cut off. */
+.robot-motor-type {
+  max-width: 16rem;
 }
 
 .robot-number-input {
@@ -4493,6 +4772,19 @@ dialog.blocklyDialog {
   font-size: 0.95rem;
 }
 
+.path-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.path-heading > .mats-heading {
+  margin: 0;
+}
+
 .mats-areas {
   margin: 0;
   padding: 0;
@@ -4679,6 +4971,82 @@ dialog.blocklyDialog {
   stroke-width: 2.5;
   vector-effect: non-scaling-stroke;
   cursor: grab;
+}
+
+.mat-robot-turn {
+  fill: none;
+  stroke: #1f5fbf;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Where the mat lies: two pictures, one pressed. */
+.add-mat-place {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.add-mat-place > legend {
+  margin-bottom: 0.3rem;
+  padding: 0;
+}
+
+.add-mat-place-choice {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  justify-items: center;
+  padding: 0.6rem 0.4rem;
+  text-align: center;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.add-mat-place-choice[data-chosen='true'] {
+  border-color: var(--accent);
+}
+
+.add-mat-place-choice input {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+}
+
+.add-mat-place-choice svg {
+  width: 100%;
+  max-width: 7.5rem;
+}
+
+.add-mat-sheet {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.add-mat-line {
+  stroke: var(--text);
+  stroke-width: 4;
+}
+
+.add-mat-wall,
+.add-mat-wall-back {
+  fill: var(--warn-border);
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.add-mat-wall-back {
+  opacity: 0.65;
 }
 
 .mat-ruler line {
@@ -5207,6 +5575,94 @@ dialog.blocklyDialog {
 .calibrate-turn .calibrate-fields {
   flex: 1 1 16rem;
   flex-direction: column;
+}
+
+/* "It drives the wrong way?": a picture to press for what the robot did. */
+.way-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 9rem));
+  gap: 0.6rem;
+}
+
+.robot-fields > .way-open {
+  grid-column: 1 / -1;
+}
+
+.way-foot .calibrate-changes,
+.way-foot p {
+  margin: 0;
+}
+
+.way-foot .button {
+  margin-top: 0.5rem;
+}
+
+.way-choice {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+  padding: 0.5rem 0.4rem 0.6rem;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+@media (max-width: 30rem) {
+  .way-choices {
+    gap: 0.4rem;
+  }
+
+  .way-choice {
+    padding-inline: 0.15rem;
+    font-size: 0.875rem;
+  }
+}
+
+.way-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.way-choice:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.way-picture {
+  width: 100%;
+  max-width: 7rem;
+  height: auto;
+}
+
+.way-body {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.way-wheel {
+  fill: var(--text);
+}
+
+.way-front {
+  fill: var(--accent);
+}
+
+.way-ghost {
+  opacity: 0.3;
+}
+
+.way-arrow {
+  fill: none;
+  stroke: var(--warn-border);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .calibrate-dial {
@@ -5932,9 +6388,67 @@ dialog.blocklyDialog {
   flex-wrap: wrap;
 }
 
+/* The panel scrolls and its list grows with every point: Run it on the mat and Send to Blocks stay
+   at its bottom, where a phone's page has them at the end of the panel. */
+@media (min-width: 48.01rem) {
+  .path-foot {
+    position: sticky;
+    bottom: -0.75rem;
+    z-index: 2;
+    margin: 0 -0.75rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* Room between the last tick and Run. */
+.mats-section > .field-check + .button-row {
+  margin-top: 0.6rem;
+}
+
+.run-how {
+  margin-top: 0.6rem;
+}
+
+.run-how summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.run-how ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
 /* A robot from a LEGO model on the Robots page (ADR 0017). */
 .dialog:has(.model-dialog) {
   width: min(54rem, calc(100vw - 2rem));
+}
+
+/* Use these numbers and Cancel stay at the bottom of the window while its long middle scrolls. */
+/* What keeps "Use these numbers" grey, right over it. */
+.model-foot > .notice {
+  flex-basis: 100%;
+  max-height: 30vh;
+  margin: 0;
+  padding-block: 0.4rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.model-foot {
+  position: sticky;
+  bottom: -1px;
+  z-index: 2;
+  margin: 0 -1.1rem -1.1rem;
+  padding: 0.7rem 1.1rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
 }
 
 .model-file {
@@ -6209,7 +6723,7 @@ dialog.blocklyDialog {
   gap: 0.4rem 0.6rem;
 }
 
-.model-ports li > span:not(.model-tag-chip) {
+.model-ports li > span:not(.model-tag-chip):not(.model-port-guess) {
   flex: 1 1 12rem;
 }
 
@@ -6341,25 +6855,298 @@ dialog.blocklyDialog {
 /* --- Home page and Docs ---------------------------------------------------------------------- */
 
 .home-hero {
-  padding: 2rem 0 0.5rem;
+  padding-top: 2rem;
+  padding-bottom: 0.5rem;
 }
 
 .home-hero h1 {
-  font-size: 1.9rem;
-  line-height: 1.2;
+  margin-bottom: 0.25rem;
+  font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.1rem);
+  line-height: 1.25;
+}
+
+.home-hero .home-lead {
+  margin-top: 0;
+  color: var(--muted);
+}
+
+/* The five pages as cards with a big drawn picture (src/components/home/). Six columns: Learn is
+   two cards wide on a computer and the whole width on a phone, where the others are in pairs. */
+.picture-cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picture-cards > li {
+  grid-column: span 2;
+}
+
+.picture-cards > .picture-card-learn {
+  --card-ink: #402b00;
+  grid-column: span 4;
+}
+
+/* The five pages' colours: their cards here, and their little pictures in the top bar. */
+.picture-card-learn,
+.page-icon-learn {
+  --card: #ffc531;
+}
+
+.picture-card-blocks,
+.page-icon-blocks {
+  --card: #8b3ddb;
+}
+
+.picture-card-robots,
+.page-icon-robots {
+  --card: #ff7a3d;
+}
+
+.picture-card-mats,
+.page-icon-mats {
+  --card: #35b5e8;
+}
+
+.picture-card-docs,
+.page-icon-docs {
+  --card: #ec5a8d;
+}
+
+.page-icon-videos {
+  --card: #1f9d63;
+}
+
+.picture-card {
+  --play: paused;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: 3px solid var(--card);
+  border-radius: 1.2rem;
+}
+
+.picture-cards > li:hover > .picture-card,
+.picture-card:is(:focus-visible, [data-moving]) {
+  --play: running;
+}
+
+.picture-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.picture-card-picture {
+  position: relative;
+  height: 11rem;
+  overflow: hidden;
+  background: var(--card);
+  border-bottom: 3px solid var(--card);
+}
+
+.picture-card-picture svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.picture-card-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  padding: 0.7rem 1rem 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* The round arrow at the end of the word's line: this is something to press. */
+.picture-card-word::after {
+  content: '›';
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-left: auto;
+  padding-bottom: 0.2rem;
+  color: var(--card-ink, #fff);
+  font-size: 1.6rem;
+  line-height: 1;
+  background: var(--card);
+  border-radius: 50%;
+}
+
+.picture-card-first {
+  padding: 0.15rem 0.7rem;
+  color: #2b1d00;
+  font-size: 0.875rem;
+  font-weight: 700;
+  background: #ffc531;
+  border-radius: 1rem;
+}
+
+.picture-card-line {
+  padding: 0.1rem 1rem 0.9rem;
+  color: var(--muted);
+  font-size: 1.03rem;
+  line-height: 1.45;
+}
+
+.home-about h3 {
+  margin-top: 0;
+}
+
+.home-about h3 svg {
+  vertical-align: -0.15em;
+}
+
+@media (max-width: 45rem) {
+  .picture-cards {
+    gap: 0.75rem;
+  }
+
+  .picture-cards > li {
+    grid-column: span 3;
+  }
+
+  .picture-cards > .picture-card-learn {
+    grid-column: 1 / -1;
+  }
+
+  .picture-card-picture {
+    height: 6rem;
+  }
+
+  .picture-card-learn .picture-card-picture {
+    height: 9.8rem;
+  }
+
+  .picture-card-word {
+    padding: 0.55rem 0.7rem 0;
+    font-size: 1.25rem;
+  }
+
+  .picture-card-word::after {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 1.35rem;
+  }
+
+  .picture-card-line {
+    padding: 0.05rem 0.7rem 0.7rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* The drawn pictures move while pointed at, or for a moment on a touch screen (useMovesInView).
+   Every movement begins and ends at rest, and pauses where it is. None with less motion asked for. */
+@media (prefers-reduced-motion: no-preference) {
+  .picture-card {
+    transition:
+      transform 0.18s,
+      box-shadow 0.18s;
+  }
+
+  /* The card's place in the grid, which does not lift: with the pointer on the card's lower edge,
+     a card that lifts by its own :hover leaves the pointer, falls back under it, and shakes. */
+  .picture-cards > li:hover > .picture-card {
+    transform: translateY(-0.3rem);
+    box-shadow: 0 0.9rem 1.7rem -0.8rem rgb(0 0 0 / 45%);
+  }
+
+  .picture-cards > li > .picture-card:active {
+    transform: scale(0.985);
+  }
+
+  .picture-card [class^='move-'] {
+    transform-box: fill-box;
+  }
+
+  .picture-card .move-go {
+    animation: picture-go 1.3s ease-in-out infinite alternate var(--play);
+  }
+
+  .picture-card .move-bob {
+    animation: picture-bob 0.8s ease-in-out infinite alternate var(--play);
+  }
+
+  .picture-card .move-wave {
+    transform-origin: 0 50%;
+    animation: picture-wave 1s ease-in-out infinite var(--play);
+  }
+
+  .picture-card .move-dash {
+    animation: picture-dash 0.8s linear infinite var(--play);
+  }
+
+  .picture-card-mats .move-dash {
+    animation-name: picture-dash-wide;
+  }
+
+  .picture-card .move-snap {
+    animation: picture-snap 2.4s ease-in-out infinite var(--play);
+  }
+}
+
+@keyframes picture-go {
+  to {
+    transform: translateX(26px);
+  }
+}
+
+@keyframes picture-bob {
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes picture-wave {
+  25% {
+    transform: rotate(-7deg);
+  }
+
+  75% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes picture-dash {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+@keyframes picture-dash-wide {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+@keyframes picture-snap {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+
+  15% {
+    transform: translate(42px, 10px);
+  }
 }
 
 .home-lead {
   font-size: 1.1rem;
   line-height: 1.55;
   max-width: 42rem;
-}
-
-/* The line for the grown-up beside the child: there to be read, never pressing. */
-.home-parents {
-  max-width: 42rem;
-  color: var(--muted);
-  font-size: 0.95rem;
 }
 
 .doc-actions {
@@ -6942,6 +7729,178 @@ dialog.blocklyDialog {
 
 .privacy-arrow {
   color: var(--muted);
+}
+
+/*
+ * The Teaching page (src/components/docs/Teaching.tsx): a meeting as a flow of four pictures, and the
+ * course as a plan.
+ */
+.meeting {
+  display: grid;
+  gap: 1.75rem;
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meeting > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 0.2rem 0.9rem;
+  padding: 0.9rem;
+  line-height: 1.45;
+  background: var(--surface);
+  border: 1px solid var(--neutral-border);
+  border-radius: 0.7rem;
+}
+
+.meeting-picture {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  color: var(--accent);
+  background: var(--bg);
+  border-radius: 50%;
+}
+
+.meeting-picture .doc-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* The arrow to the next step: down on a phone, along on a computer. */
+.meeting > li + li::before {
+  content: '';
+  position: absolute;
+  top: -1.4rem;
+  left: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-left: -0.35rem;
+  border: solid var(--accent);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+@media (min-width: 62rem) {
+  .meeting {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .meeting > li {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .meeting-picture {
+    grid-row: auto;
+  }
+
+  .meeting > li + li::before {
+    top: 50%;
+    left: -1.3rem;
+    margin: -0.35rem 0 0;
+    transform: rotate(-45deg);
+  }
+}
+
+.course-plan {
+  display: grid;
+  gap: 0;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: stretch;
+}
+
+/* A road down the side, with a stop for each stretch. */
+.course-plan > li {
+  position: relative;
+  padding: 0 0 1.4rem 2.6rem;
+  counter-increment: stretch;
+}
+
+.course-plan > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 0.9rem;
+  bottom: -0.9rem;
+  left: 0.8rem;
+  border-left: 3px dashed var(--neutral-border);
+}
+
+.course-plan > li::after {
+  content: counter(stretch);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.course-plan h3 {
+  margin: 0 0 0.4rem;
+}
+
+.course-plan p {
+  margin: 0.35rem 0;
+}
+
+.course-plan-units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.course-plan-units a {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  min-height: 2.2rem;
+  padding: 0.2rem 0.75rem;
+  color: var(--accent);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--neutral-border);
+  border-radius: 1.4rem;
+}
+
+@media (pointer: coarse) {
+  .course-plan-units a {
+    min-height: var(--finger);
+  }
+}
+
+.course-plan-units a:hover {
+  border-color: var(--accent);
+}
+
+.course-plan-units span {
+  font-weight: 700;
+}
+
+.course-plan-robot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.6rem;
+  color: var(--muted);
+}
+
+.course-plan-robot .doc-icon {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 /* The Docs: their menu beside the page, above it on a phone. */
@@ -7783,6 +8742,7 @@ dialog.blocklyDialog {
 
 .learn-thumb-kind,
 .learn-thumb-idea,
+.learn-thumb-sensors,
 .learn-thumb-mats {
   position: absolute;
   padding: 0.05rem 0.4rem;
@@ -7803,6 +8763,13 @@ dialog.blocklyDialog {
 .learn-thumb-idea {
   bottom: 0.3rem;
   left: 0.3rem;
+}
+
+/* Only for a robot with one colour sensor: this level needs two on a real mat. */
+.learn-thumb-sensors {
+  top: 0.3rem;
+  left: 0.3rem;
+  background: rgb(31 41 55 / 92%);
 }
 
 .learn-thumb-mats {
@@ -7955,6 +8922,38 @@ dialog.blocklyDialog {
 
 .install-clip-words strong {
   font-size: 1.15rem;
+}
+
+/* How to use a page, as a clip (PageGuide.tsx): two cards side by side where the page is empty. */
+.page-guides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.page-guide-card {
+  margin: 1rem 0 0;
+}
+
+.page-guides .page-guide-card {
+  align-items: flex-start;
+  align-content: flex-start;
+  margin: 0;
+}
+
+.page-guides .install-clip-still {
+  flex: 1 1 100%;
+}
+
+.page-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.page-guide svg {
+  color: var(--accent);
 }
 
 /* The lesson clip's player, in a dialog wide enough for the clip. Its own controls sit under the
@@ -8822,6 +9821,311 @@ dialog.blocklyDialog {
 }
 
 /*
+ * The thinking helper (ADR 0039, src/components/learn/ThinkingHelper.tsx), under the hints: its
+ * button, what it is, and the conversation. Everything to press is 44 px high, and what is typed
+ * in is 16 px (iOS zooms into smaller fields).
+ */
+.coach {
+  align-self: stretch;
+}
+
+.coach-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+
+.coach-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.coach-what-button {
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+
+.coach-off,
+.coach-what p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.coach-off:not(:empty) {
+  margin-top: 0.3rem;
+}
+
+.coach-what {
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.4rem;
+  background: var(--neutral-bg);
+  color: var(--neutral-text);
+}
+
+.coach-what p + p {
+  margin-top: 0.4rem;
+}
+
+.coach-talk {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.7rem 0.7rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.coach-talk:focus {
+  outline: none;
+}
+
+.coach-talk:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.coach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.coach-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.coach-close {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.coach-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+/* A phone keeps the newest answer and what follows it; this shows the rest. */
+.coach-before {
+  flex: 1;
+  min-height: 44px;
+  text-align: right;
+}
+
+.coach-line[hidden] {
+  display: none;
+}
+
+.coach-line {
+  margin: 0;
+  scroll-margin-top: 0.5rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.5rem;
+}
+
+.coach-line-helper {
+  border-left: 4px solid var(--accent);
+  background: var(--neutral-bg);
+  color: var(--neutral-text);
+}
+
+/* The child's own words stand to the right, with "You:" before them. */
+.coach-line-child {
+  align-self: flex-end;
+  margin-left: 1.5rem;
+  border: 1px solid var(--border);
+}
+
+.coach-you {
+  font-weight: 700;
+}
+
+.coach-choices,
+.coach-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.coach-choices {
+  gap: 0.7rem;
+  /* On a phone this is what comes into view after each step (ThinkingHelper.tsx). */
+  scroll-margin-bottom: 0.75rem;
+}
+
+.coach-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+/* The fifth answer has a row of its own, so it stays on one line. */
+.coach-sides > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.coach-on {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.coach-choice {
+  min-height: 44px;
+}
+
+.coach-blocks .coach-choice {
+  text-align: left;
+}
+
+/*
+ * What can be pressed has a colour of its own (ThinkingHelper.tsx and AskYourOwnAi.tsx say which),
+ * and a picture that says it without the colour. The words stay in the page's own colour, so they read on every tint.
+ */
+.tinted[data-tint] {
+  border: 2px solid var(--tint);
+  background: var(--tint-bg);
+}
+
+.tinted[data-tint] .icon {
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0.15em;
+  vertical-align: -0.4em;
+  color: var(--tint);
+}
+
+.tinted[data-tint]:hover:not([aria-disabled='true']) {
+  border-color: var(--text);
+}
+
+.tinted[data-tint='blue'] {
+  --tint: var(--tint-blue);
+  --tint-bg: var(--tint-blue-bg);
+}
+
+.tinted[data-tint='purple'] {
+  --tint: var(--tint-purple);
+  --tint-bg: var(--tint-purple-bg);
+}
+
+.tinted[data-tint='orange'] {
+  --tint: var(--tint-orange);
+  --tint-bg: var(--tint-orange-bg);
+}
+
+.tinted[data-tint='teal'] {
+  --tint: var(--tint-teal);
+  --tint-bg: var(--tint-teal-bg);
+}
+
+.tinted[data-tint='grey'] {
+  --tint: var(--neutral-border);
+  --tint-bg: var(--neutral-bg);
+}
+
+.tinted[data-tint='pink'] {
+  --tint: var(--tint-pink);
+  --tint-bg: var(--tint-pink-bg);
+}
+
+.tinted[data-tint='green'] {
+  --tint: var(--ok-border);
+  --tint-bg: var(--ok-bg);
+}
+
+/* A block's answer looks like the block: white words on its own colour. */
+.coach-blocks .coach-block {
+  border-color: transparent;
+  background: var(--block, #4b5563);
+  color: #ffffff;
+}
+
+.coach-block:hover {
+  border-color: var(--text);
+}
+
+.coach-to-ai {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.coach-why {
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.coach-why p {
+  margin: 0 0 0.4rem;
+}
+
+.coach-why p.field-hint {
+  margin: 0.3rem 0 0;
+}
+
+.coach-why summary {
+  display: list-item;
+  padding-block: 0.6rem;
+  cursor: pointer;
+}
+
+.coach-why-text {
+  display: block;
+  font-size: 1rem;
+}
+
+/* Beside Run: what the child expects of the next run. Empty, it takes no room. */
+.coach-beside:not(:has(.coach-expects, .coach-expected:not(:empty))) {
+  height: 0;
+  margin-top: -0.5rem;
+}
+
+.coach-expects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  padding: 0.5rem 0.8rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.coach-expects p,
+.coach-expected {
+  margin: 0;
+}
+
+.coach-expected:not(:empty) {
+  padding: 0.4rem 0.7rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--neutral-bg);
+  color: var(--neutral-text);
+}
+
+/* On a phone it is under the blocks, and once it is open, right under the robot it talks about. */
+.learn-body[data-columns='1']:has(.coach-talk) > .learn-brief,
+.learn-body[data-columns='1']:has(.coach-talk) > .learn-stage {
+  order: -2;
+}
+
+.learn-body[data-columns='1']:has(.coach-talk) > .learn-coach {
+  order: -1;
+}
+
+/*
  * Ask your own AI (src/components/learn/AskYourOwnAi.tsx): its button in a row of its own under
  * the hints, on a unit's row and on a project's page, and its dialog. Everything to press is
  * 44 px high, and what is typed in is 16 px (iOS zooms into smaller fields).
@@ -8939,11 +10243,35 @@ dialog.blocklyDialog {
 
 .ask-ai-think {
   min-height: 4rem;
+  max-height: 60vh;
+  /* As high as what is in it, where the browser can; elsewhere its rows. */
+  field-sizing: content;
 }
 
 .ask-ai-text {
   height: min(22rem, 45vh);
   min-height: 10rem;
+}
+
+.ask-ai-saw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ask-ai-saw p {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
+}
+
+.ask-ai-saw .button {
+  min-height: 44px;
+}
+
+/* Its sentence is in the box: a second ring says so without the colour. */
+.ask-ai-saw .button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--tint);
 }
 
 .ask-ai-copy {
@@ -9036,6 +10364,16 @@ dialog.blocklyDialog {
   box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
   transform: translateX(-50%);
   animation: learn-banner-in 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+/* Where it would cover the robot at the top, it comes at the bottom (src/lib/ldraw/sign-side.ts). */
+.mat-3d-sign {
+  display: contents;
+}
+
+.mat-3d-sign[data-side='bottom'] .learn-banner {
+  top: auto;
+  bottom: 0.75rem;
 }
 
 /* Its words alone: they are said under the goal, and × stays clear of the few there are. */
@@ -9369,6 +10707,17 @@ dialog.blocklyDialog {
   border-color: #c2410c;
   background: #c2410c;
   color: #fff;
+}
+
+/* Step by step, the robot whose step is being looked at: a dot, as the step's block glows. */
+.learn-team-switch .button[data-now]::after {
+  display: inline-block;
+  margin-left: 0.4rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #ffcf33;
+  content: '';
 }
 
 .learn-team-note {
@@ -10197,13 +11546,13 @@ div.injectionDiv .blocklyTrashLid {
   background-color: #ffd84d;
 }
 
-/* A warning's bubble in Thai blocks, in a normal weight (ADR 0029, "Thai in the blocks' small
+/* A warning's bubble in Thai, in a normal weight (ADR 0029, "Thai in the blocks' small
    text", 2026-12-21). Blockly's Zelos renderer draws every text of the blocks bold; at a bubble's
-   size the Thai letters ran together (ถูก read as ถูภ, the maintainer on a phone). The editor puts
-   the blocks' language on the blocks (`lang`), so English blocks on a Thai page keep Blockly's
-   weight. `:root div.injectionDiv` outweighs the renderer's rule, which names the renderer and
+   size the Thai letters ran together (ถูก read as ถูภ, the maintainer on a phone). A note is in
+   the page's language, whatever the blocks speak (2026-12-29), so the page's language decides.
+   `:root div.injectionDiv` outweighs the renderer's rule, which names the renderer and
    theme. The room between the bubble's lines is src/lib/blocks/bubble-text.ts. */
-:root div.injectionDiv:lang(th) .blocklyText.blocklyBubbleText {
+:root:lang(th) div.injectionDiv .blocklyText.blocklyBubbleText {
   font-weight: normal;
 }
 
@@ -10887,6 +12236,41 @@ a.video-link:focus-visible {
   margin: 0 0 0.8rem;
 }
 
+/* How many colour sensors the real robot has (src/components/learn/ColourSensorsChoice.tsx). */
+.learn-sensors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.2rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.1rem 0.8rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+
+.learn-sensors legend {
+  padding: 0 0.3rem;
+  font-weight: 700;
+}
+
+.learn-sensors label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.learn-sensors p {
+  flex-basis: 100%;
+  margin: 0.2rem 0;
+}
+
+.learn-real-mat .learn-sensors {
+  margin: 0.5rem 0 0.8rem;
+}
+
 /* The claw robot's building guide (src/components/learn/BuildingGuide.tsx): the robot on paper. */
 .learn-guide {
   display: inline-flex;
@@ -11124,6 +12508,16 @@ a.video-link:focus-visible {
 .model-ports li.hub-warn {
   border-left-color: var(--warn-border);
   background: var(--warn-bg);
+}
+
+.model-ports li > .model-port-guess {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: 1rem;
 }
 
 .model-port-hub {

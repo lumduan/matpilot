@@ -167,7 +167,7 @@ def parents(page):
     page.until("!document.documentElement.hasAttribute('data-words-wait')", 30)
     page.wait(0.5)
     line = page.eval(f"{T('home-parents')}.textContent.trim()")
-    check("the home page's line for parents speaks to them, in Thai", line.startswith("สำหรับผู้ปกครอง: ใช้ฟรี") and "ไม่มีโฆษณา" in line, line)
+    check("the home page's box for parents speaks to them, in Thai", line.startswith("สำหรับผู้ปกครองใช้ฟรี") and "ไม่มีโฆษณา" in line, line)
     check("nothing on the home page is wider than the phone", page.eval("document.documentElement.scrollWidth <= innerWidth"))
     shot(page, "home")
     link = f"{T('home-parents')}.querySelector('a')"

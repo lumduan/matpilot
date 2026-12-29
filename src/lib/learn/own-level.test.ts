@@ -277,10 +277,37 @@ describe('changing a made level', () => {
     expect(goalOfKind('robot-in', level)).toEqual({ kind: 'robot-in', zone: 'zone-1' });
     expect(goalOfKind('uses', level)).toEqual({ kind: 'uses', block: 'mp_move', name: 'move' });
     // Changing a goal's kind keeps its zone.
-    expect(goalOfKind('avoid', level, { kind: 'visit', zone: 'zone-7' })).toEqual({
-      kind: 'avoid',
+    expect(goalOfKind('visit', level, { kind: 'robot-in', zone: 'zone-7' })).toEqual({
+      kind: 'visit',
       zone: 'zone-7',
     });
+  });
+
+  it('keeps off the zone no other goal wants reached, or the one made for it', () => {
+    const from = reach();
+    const house = from.scene.zones[0]!;
+    const bed = { ...house, id: 'zone-2', label: 'flower bed' };
+    const card = { ...house, id: 'zone-3', label: 'Blue card' };
+    const level = (kind: 'goal' | 'keep-out'): OwnLevel => ({
+      ...from,
+      scene: { ...from.scene, zones: [house, card, { ...bed, kind }] },
+      goals: [
+        { kind: 'robot-in', zone: 'zone-1' },
+        { kind: 'robot-in', zone: 'zone-1' },
+      ],
+    });
+    const avoid = (now: OwnLevel, was = now.goals[1]) => goalOfKind('avoid', now, was);
+    // Add a goal starts at the first zone, the house: another goal has it.
+    expect(avoid(level('goal'))).toEqual({ kind: 'avoid', zone: 'zone-3' });
+    expect(avoid(level('keep-out'))).toEqual({ kind: 'avoid', zone: 'zone-2' });
+    // A zone the maker chose for this goal stays.
+    const chosen = { ...level('goal'), goals: [level('goal').goals[0]!] };
+    expect(avoid(chosen, { kind: 'visit', zone: 'zone-2' })).toEqual({
+      kind: 'avoid',
+      zone: 'zone-2',
+    });
+    // With one zone only there is nothing better to offer.
+    expect(avoid(from, from.goals[0])).toEqual({ kind: 'avoid', zone: 'zone-1' });
   });
 });
 
@@ -529,14 +556,16 @@ describe('blocks of your own, recordings and guides (ADR 0023 D14-D16)', () => {
     expect(isProved({ ...proved, functions: ['go_back'] })).toBe(false);
   });
 
-  it('need names Python can use, and a recording for the controller blocks', () => {
+  it('need names of their own, and a recording for the controller blocks', () => {
     const level: OwnLevel = { ...reach(), blocks: ['move', 'functions'], functions: [] };
     expect(levelProblems(level)).toEqual([
       'Name a block of your own in the Blocks tab, for the “blocks of your own”.',
     ]);
-    expect(levelProblems({ ...level, functions: ['line_up'] })).toEqual([
-      'Block of your own 1: “line_up” is a name Python or the robot’s program already uses.',
-    ]);
+    // Python's own words, and names in any language, are names like any other (ADR 0046).
+    expect(levelProblems({ ...level, functions: ['line_up', 'เลี้ยวกลับ'] })).toEqual([]);
+    expect(levelProblems({ ...level, functions: ['go', 'Go'] })).toContain(
+      'Block of your own 2: “Go” is the name of another of the level’s blocks or variables.',
+    );
     const driven: OwnLevel = { ...reach(), blocks: ['forever', 'controller-drive'] };
     expect(levelProblems(driven)).toEqual([
       'A level with the controller blocks needs a recording: in ▶ Try it, press “Record my own drive” with a controller plugged in, then “Use this recording for the level”.',

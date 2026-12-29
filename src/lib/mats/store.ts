@@ -33,6 +33,8 @@ interface MatFileBytes {
 }
 
 let opening: Promise<IDBDatabase> | null = null;
+/** The database once it is open, for a save that cannot wait (a page being left). */
+let opened: IDBDatabase | null = null;
 
 function database(): Promise<IDBDatabase> {
   opening ??= new Promise((resolve, reject) => {
@@ -42,7 +44,10 @@ function database(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(MATS)) db.createObjectStore(MATS, { keyPath: 'id' });
       if (!db.objectStoreNames.contains(FILES)) db.createObjectStore(FILES);
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      opened = request.result;
+      resolve(request.result);
+    };
     request.onerror = () => {
       opening = null;
       reject(request.error ?? new MatError({ key: 'mats.error.noStorage' }));
@@ -102,9 +107,13 @@ async function asBytes({ source, picture }: MatFiles): Promise<MatFileBytes> {
   };
 }
 
-/** Saves a mat's description, and its files when given. */
+/**
+ * Saves a mat's description, and its files when given. A description is written before this
+ * returns, once the database is open, and committed without waiting for its requests' events: as a
+ * page is left there is no time after.
+ */
 export async function saveMat(mat: Mat, files?: MatFiles): Promise<void> {
-  const db = await database();
+  const db = opened ?? (await database());
   // Made ready before the transaction opens: one left waiting closes by itself.
   const kept =
     files &&
@@ -114,6 +123,7 @@ export async function saveMat(mat: Mat, files?: MatFiles): Promise<void> {
   const transaction = db.transaction([MATS, FILES], 'readwrite');
   transaction.objectStore(MATS).put(matData(mat));
   if (kept) transaction.objectStore(FILES).put(kept, mat.id);
+  else transaction.commit();
   await finish(transaction);
 }
 

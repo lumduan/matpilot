@@ -58,6 +58,8 @@ export const EN = {
   'blocks.status.ready': 'Ready. Press Run to send the program to the hub.',
   'blocks.status.uploaded': 'Sent, not started: press the hub’s centre button to run it.',
   // Upload only, beside Run (the maintainer's ask of 2026-12-18).
+  'blocks.tryScreen': 'Try on screen',
+  'blocks.tryScreenTitle': 'See this program run in 3D, with no hub',
   'blocks.upload': 'Upload',
   'blocks.uploadTitle':
     'Send the program to the hub without running it. It waits in the hub’s selected slot: press the hub’s centre button to run it.',
@@ -87,6 +89,8 @@ export const EN = {
   'blocks.openIt': 'Open it',
   'blocks.fromMats': 'From the Mats page: the path “{name}”, {blocks} ({steps}).',
   'blocks.addAtEnd': 'Add at the end of {tab}',
+  // While main still holds the example a first visit starts with.
+  'blocks.addInstead': 'Use this path in place of the example',
   'blocks.stillRunning':
     'The program keeps running on the hub: press the hub’s centre button to stop it.',
   'blocks.batteryLow': 'Battery low.',
@@ -112,6 +116,7 @@ export const EN = {
   'blocks.deletedShared':
     'Deleted the shared variable “{name}” and the {blocks} that used it, in every tab.',
   'blocks.addedMain': 'Added {blocks} at the end of main.',
+  'blocks.addedInstead': 'Put {blocks} in main, in place of the example.',
   'blocks.addedMainBelow':
     'Added {blocks} to main, below the other blocks: drag them where they should run.',
   'blocks.addedNewOwn':
@@ -216,14 +221,11 @@ export const EN = {
   'blocks.finger.rightIndex': 'right index finger',
   // A name typed on a block (src/lib/blocks/name-note.ts): each name in a {slot} looks like a name
   // on a block, so it has no quotes here. The words are true before the name is given and just after.
-  'names.letters': 'English letters, like {example}',
-  'names.start': 'Start with a letter, like {example}',
-  'names.reserved': 'Python or the hub already uses {name}.',
+  'names.any': 'Any name you like, such as {example}',
+  'names.exampleBlock': 'go forward',
+  'names.exampleInput': 'speed',
   'names.taken': 'This block already has {name}.',
   'names.use': 'Use {name}',
-  'names.will': 'The name becomes {name}.',
-  'names.willLetters': 'The name becomes {name}. English letters only.',
-  'names.willStart': 'The name becomes {name}. It starts with a letter.',
   'names.willLong': 'The name becomes {name}. {n} letters at most.',
   'names.willTaken': '{taken} is taken, so this one is {name}.',
   'names.still': 'The name is still {name}.',
@@ -255,6 +257,9 @@ export const EN = {
   'code.fromBlocks': 'Python made from the blocks',
   'code.fromYourBlocks': 'Python made from your blocks',
   'code.file': 'Python: {name}',
+  // Above the Python, before a list like "block1 = ยกแขน", and an input's place in it.
+  'code.yourNames': 'Your names here:',
+  'code.nameIn': '{name} in {block}',
   'code.files': 'Python files',
   'code.closePanel': 'Close the Python panel',
   'code.editHelp':
@@ -578,7 +583,8 @@ export const EN = {
   'sound.title': 'Sounds',
   'sound.off': 'Sounds: off',
   'sound.effects': 'Block sounds',
-  'sound.effectsHint': 'Blocks clicking together, dials, Run, flags reached, and a level’s result',
+  'sound.effectsHint':
+    'Blocks clicking together, dials, the home page’s cards, Run, flags reached, and a level’s result',
   'sound.motors': 'Motor sounds',
   'sound.motorsHint': 'The robot’s motors while a run plays, faster sounds higher',
   'sound.motorButton': 'Motor sound',
@@ -1048,15 +1054,24 @@ export const EN = {
   'notFound.docs': 'the Docs',
 
   // --- The home page -------------------------------------------------------------------------
-  'home.title': 'Program your LEGO® SPIKE Prime robot with blocks',
-  'home.lead':
-    'Snap blocks together, see the Python they make, and run it on your hub. MatPilot is free, runs in your browser, and needs no account. It is made for classrooms and robot competitions.',
-  'home.try': 'Try it in 3D, no robot needed',
-  'home.blocks': 'Start with blocks',
-  'home.docs': 'Read the Docs',
+  'home.title': 'Build a robot, code it, watch it go',
+  'home.lead': 'Press the picture you want to play with.',
+  // The five picture cards: one short line under each page's name (HomeCards.tsx).
+  'home.card.first': 'Start here',
+  'home.card.learn': 'Play one level at a time, no robot needed',
+  'home.card.blocks': 'Snap blocks to move your robot',
+  'home.card.robots': 'Tell MatPilot your robot’s size',
+  'home.card.mats': 'Draw your robot’s way',
+  'home.card.docs': 'Every page, with pictures',
+  'home.about.title': 'About MatPilot',
+  'home.about.what': 'What it is',
+  'home.about.parents': 'For parents',
+  'home.about.language': 'The site in your language',
+  'home.about':
+    'MatPilot programs LEGO® SPIKE Prime robots with blocks: snap them together, see the Python they make, and run it on your hub. It runs in your browser, and is made for classrooms and robot competitions.',
   // For the grown-up beside the child (ADR 0035, D13: never to the child, and nothing that presses).
   'home.parents':
-    'For parents: it is free, with no account and no adverts on this site, and there is nothing to buy to try it in 3D. More in {link}.',
+    'It is free, with no account and no adverts on this site, and there is nothing to buy to try it in 3D. More in {link}.',
   'home.steps': 'Get started in four steps',
   'home.step1.title': 'A computer',
   'home.step1.text':
@@ -1122,22 +1137,27 @@ export const EN = {
   'robots.howToMeasureLabel': 'How to measure: {what}',
   'robots.portN': 'Port {port}',
   'robots.name': 'Name',
+  'robots.kept': 'This browser keeps your robot as you type.',
   'robots.body': 'Body',
   'robots.bodyHint':
-    'Measure the whole robot from above and from the side, in millimetres. Tap i to see how.',
+    'Measure the whole robot, in millimetres. On a ruler, each small line is 1 mm: 12 cm and 6 small lines is 126. Tap i to see how.',
   'robots.width': 'Width (left to right)',
+  'robots.widthHint': 'At the widest place, wheels too.',
+  'robots.widthModelHint': 'The body alone; {mm} mm with the wheels.',
   'robots.length': 'Length (back to front)',
   'robots.height': 'Height',
   'robots.axle': 'Wheel axle from the back',
-  'robots.axleHint': 'Where the robot turns around.',
+  'robots.axleHint': 'From the back of the robot to the middle of the wheel.',
   'robots.wheels': 'Wheels',
   'robots.wheelsHint': 'A caliper measures wheels best. Tap i to see how, and how to read one.',
   'robots.wheelDiameter': 'Wheel diameter',
-  'robots.wheelDiameterHint': 'The number on a LEGO® tyre is often its diameter.',
+  'robots.wheelDiameterHint': 'How tall the wheel is. The number on a LEGO® tyre is often this.',
   'robots.wheelWidth': 'Wheel width',
   'robots.track': 'Axle track',
-  'robots.trackHint': 'From the middle of one wheel to the middle of the other.',
+  'robots.trackHint':
+    'From the left side of one wheel to the left side of the other: the same as middle to middle.',
   'robots.driveMotors': 'Drive motors',
+  'robots.driveMotorsHint': 'Left and right as you stand behind the robot.',
   'robots.leftWheel': 'Left wheel',
   'robots.rightWheel': 'Right wheel',
   'robots.motorType': 'Motor type',
@@ -1149,18 +1169,20 @@ export const EN = {
   'robots.mirrored.right': 'The right motor',
   'robots.mirroredHint':
     'The two motors face opposite ways, so one turns backwards to drive forward. Usually the left one.',
+  'robots.wrongWay': 'It drives the wrong way?…',
   'robots.otherMotors': 'Other motors',
   'robots.otherMotorsHint': 'An arm, a claw: a port and a name for each.',
   'robots.port': 'Port',
   'robots.remove': 'Remove',
   'robots.addMotor': 'Add a motor',
+  'robots.newMotor': 'Motor {n}',
   'robots.sensors': 'Sensors',
   'robots.sensorsHint':
     'Where each sensor is, measured from the point between the wheels: ahead (+) or behind (−), and left (+) or right (−).',
   'robots.sensor': 'Sensor',
   'robots.sensor.color': 'Colour sensor',
   'robots.sensor.distance': 'Distance sensor',
-  'robots.sensor.force': 'Touch (force) sensor',
+  'robots.sensor.force': 'Touch (force)',
   'robots.ahead': 'Ahead',
   'robots.left': 'Left',
   'robots.looks': 'Looks',
@@ -1186,6 +1208,7 @@ export const EN = {
     'Leave empty what you have not measured. A robot made from a LEGO model starts with its parts’ weights added up: weigh it and type the real one.',
   'robots.mass': 'Mass',
   'robots.driftMetre': 'Off after driving 1 m',
+  'robots.driftMetreHint': '“{button}” finds it for you.',
   'robots.drift90': 'Off after a 90° turn',
   'robots.notes': 'Notes',
   'robots.typeNumber': 'Type a number.',
@@ -1323,6 +1346,33 @@ export const EN = {
   'robots.help.step.floor':
     'A ruler and a caliper are close, not exact. {button}, below, lets the robot drive and turn, and corrects the wheel size and the track.',
   'robots.help.floor': 'Measure on the floor',
+  'way.title': 'It drives the wrong way?',
+  'way.intro':
+    'Watch two short moves, press the picture of what the robot really did, and MatPilot puts its motors right.',
+  'way.run': '1. Run two moves',
+  'way.runText':
+    'Put the robot on the floor, its front away from you. It is told to go forward {cm} cm, stop, and turn right {deg}°.',
+  'way.seen':
+    'Seen it already, with a “move forward” and a “turn right” block? Go straight to the questions.',
+  'way.went': '2. First it went…',
+  'way.went.forward': 'forward',
+  'way.went.backward': 'backward',
+  'way.went.round': 'round and round',
+  'way.turned': '3. Then it turned…',
+  'way.turned.left': 'left',
+  'way.turned.right': 'right',
+  'way.answer': 'Press what you saw, and the answer is here.',
+  'way.fine': 'Nothing to put right: the robot goes the way it is told.',
+  'way.cables':
+    'The two cables are the other way round: the left wheel is on port {left}, and the right wheel on port {right}.',
+  'way.mirrored': 'The motor mounted turned round is {side}.',
+  'way.mirrored.left': 'the left one',
+  'way.mirrored.right': 'the right one',
+  'way.putRight': 'Put it right',
+  'way.saved':
+    'Done. Run the two moves again to see. Programs on the Blocks page that use this robot offer {update}.',
+  'way.round':
+    'One wheel turned the other way, or did not turn. Look at the cables first: the left wheel goes in port {left}, and the right wheel in port {right}. If they do, both motors are mounted the same way round: turn one of them round on the robot.',
   'calibrate.title': 'Measure your robot on the floor',
   'calibrate.intro':
     'Two short programs drive the robot; you measure with a ruler or a tape measure, and MatPilot corrects the wheel size and the gap between the wheels. Both programs use the numbers on this page now: {basis}. Measure on the floor or the table the robot will run on.',
@@ -1386,6 +1436,8 @@ export const EN = {
   'model.body': 'Body:',
   'model.bodyText':
     '{w} mm wide, {l} mm long, {h} mm high; the wheels’ axle is {a} mm from the back.',
+  'model.bodyWheelsText':
+    '{w} mm wide ({over} mm with the wheels), {l} mm long, {h} mm high; the wheels’ axle is {a} mm from the back.',
   'model.weight': 'Weight:',
   'model.weightText':
     'about {g} g, adding up the published weights of {listed} parts ({listedGrams} g){bySize}{unknown}.',
@@ -1488,6 +1540,9 @@ export const EN = {
   'balance.help.turn':
     'Turn more slowly, or drive more slowly while turning: a “set movement speed” block lowers both.',
   'model.ports': 'Ports',
+  'model.portGuess': 'a guess',
+  'model.portsGuessed':
+    'A model does not say which port each cable is in. The ports marked “a guess” are only MatPilot’s guess: follow each cable on your robot, and choose its port here.',
   'model.leftWheel': 'Left wheel: {motor}{turned}',
   'model.rightWheel': 'Right wheel: {motor}{turned}',
   'model.noMotor': 'no motor found',
@@ -1690,6 +1745,8 @@ export const EN = {
     'Add the mat’s PDF (the printing file a competition gives out) and MatPilot reads its real size from the file. A photo or a picture works too: you type its size. Then place a robot from the Robots page on it, measure distances, and mark the start area and the targets.',
   'mats.exampleHint':
     'No mat file? {button} adds Harbour Town, MatPilot’s own mat: a little town with roads, a black line and four coloured houses, as big as a competition table.',
+  'mats.fromBlocks': 'This is the program from the Blocks page.',
+  'mats.backToBlocks': 'Back to the blocks',
   'mats.exampleAdded':
     'Added MatPilot’s example mat, Harbour Town, {width} × {height} mm: the size of a competition table. Its garage to start in, four houses to deliver to, a pond to keep out of and its black line are marked already. {robot}',
   'mats.exampleRobot': '{name} stands in the garage.',
@@ -1744,6 +1801,9 @@ export const EN = {
   'mats.areaSize': '{width} × {height} mm at {x}, {y}',
   'mats.area.start': 'Start',
   'mats.area.target': 'Target {n}',
+  'mats.lies': 'Where does it lie?',
+  'mats.lies.table': 'On a table with walls',
+  'mats.lies.floor': 'On the floor',
   'mats.walls': 'Walls',
   'mats.wallsRound': 'Walls round the mat',
   'mats.wallsText':
@@ -1772,7 +1832,7 @@ export const EN = {
   'mats.error.pdf': 'This PDF could not be opened. It may be damaged or locked with a password.',
   'mats.error.notPicture':
     'This file is neither a PDF nor a picture this browser can read (PNG, JPEG, WebP).',
-  'mats.error.size': 'Type the mat’s real width and height in millimetres.',
+  'mats.error.size': 'Type the mat’s real width and length in millimetres.',
   'mats.error.missing': 'The mat’s file is missing from this browser.',
   'mats.error.example': 'The example mat did not load (HTTP {status}).',
   'mats.error.noStorage': 'This browser cannot keep mats (IndexedDB is not available).',
@@ -2020,9 +2080,21 @@ export const EN = {
   'path.lengthOne': '{n} block, {mm} mm of driving.',
   'path.lengthMany': '{n} blocks, {mm} mm of driving.',
   'path.runOnMat': 'Run it on the mat',
+  'path.kind.move': 'a move',
+  'path.kind.moves': 'moves',
+  'path.kind.turn': 'a turn',
+  'path.kind.turns': 'turns',
+  'path.kind.wait': 'a wait',
+  'path.kind.waits': 'waits',
+  'path.kind.speed': 'a speed',
+  'path.kind.speeds': 'speeds',
+  'path.kind.toLine': 'a search for the line',
+  'path.kind.toLines': 'searches for the line',
+  'path.kind.follow': 'line following',
+  'path.kind.lineUp': 'lining up on the line',
+  'path.kind.wall': 'squaring up on a wall',
+  'path.kind.and': '{most} and {last}',
   'path.send': 'Send to Blocks',
-  'path.sent': 'Sent. Open {blocks}, choose the tab they go in, and press {add} there.',
-  'path.addAtEnd': 'Add at the end of …',
   'path.sendFailed':
     'This browser would not keep the path for the Blocks page (its storage is blocked).',
   'mats.viewLabel':
@@ -2049,6 +2121,7 @@ export const EN = {
   'matrun.physicsName': 'Physics',
   'matrun.real': '{name}: a little off, as real ones are',
   'matrun.realName': 'Drive like a real robot',
+  'matrun.how': 'What is real in this run?',
   'matrun.hint.time':
     'It runs the program’s own Python for at most {s} s, starting where the robot stands.',
   'matrun.hint.drifts': 'The robot drifts as a real one does, and never slips.',
@@ -2215,7 +2288,7 @@ export const EN = {
   'mats.realSizePage': 'Real size: {width} × {height} mm, the size of the page.',
   'mats.measuring': 'Measuring the page…',
   'mats.pictureHint':
-    'A picture has no size of its own: measure the real mat and type its width. The height follows the picture’s shape ({width} × {height} pixels); change it if your mat is cut differently.',
+    'A picture has no size of its own: measure the real mat and type its width. The length follows the picture’s shape ({width} × {height} pixels); change it if your mat is cut differently.',
   'mats.drawing': 'Drawing the mat…',
   'mats.addIt': 'Add the mat',
   'mats.fileStays':
@@ -2676,9 +2749,7 @@ export const EN = {
   'own.problem.answer': 'Choose the question’s right answer in the Goals tab.',
   'own.problem.answerGoal':
     'Goal {n} asks the robot to stop in the {zone}, but the answer is the {answer}: remove the goal (the answer is a goal already).',
-  'own.name.form':
-    '“{name}”: start with a small letter, then small letters, digits or _ (up to 20).',
-  'own.name.reserved': '“{name}” is a name Python or the robot’s program already uses.',
+  'own.name.form': 'A name is one line of at most {n} letters, with something to read in it.',
   'own.name.taken': '“{name}” is the name of another of the level’s blocks or variables.',
   'make.missing':
     'This level is not in this browser. Levels you make are kept in the browser you made them in: load its file on the map to bring it here.',
@@ -2702,12 +2773,15 @@ export const EN = {
   'make.versionsHint':
     'A program must pass every version. Move a card or a line on one, so a program has to look, not guess. The mat’s size, grid and walls are the same on all.',
   'make.add': 'Add to the mat',
+  'make.newZone': 'Green area',
+  'make.newParcel': 'blue parcel',
+  'make.newBlock': 'block',
   'make.addZone': '+ Zone',
   'make.addLine': '+ Line',
   'make.addParcel': '+ Parcel',
   'make.addBlock': '+ Block',
   'make.matHint':
-    'Press a piece to choose it, then drag it. The robot’s blue dot turns it. Every number can be typed in the Mat tab, in millimetres from the mat’s bottom-left corner.',
+    'Press a piece to choose it, then drag it. The small circle in front of the robot turns it. Every number can be typed in the Mat tab, in millimetres from the mat’s bottom-left corner.',
   'make.side': 'The level',
   'make.beforeTry': 'Before it can be tried:',
   'make.beforePlay': 'Before others can play it:',
@@ -2754,7 +2828,7 @@ export const EN = {
   'make.story': 'The story',
   'make.storyPlaceholder': 'A parcel for the Green house: it is behind the flower bed…',
   'make.goal': 'The goal, in one sentence',
-  'make.goalHint': 'Left empty, the goals below say it.',
+  'make.goalHint': 'Left empty, the sentence shown here is used: it comes from the Goals tab.',
   'make.hint': 'Hint {n}',
   'make.lastHint': 'Hint {n} (the last one nearly gives the answer)',
   'make.time': 'Time limit',
@@ -2772,7 +2846,7 @@ export const EN = {
   'make.blockPiece': '{name} (block)',
   'make.onMat': 'On the mat',
   'make.width': 'Width',
-  'make.height': 'Height',
+  'make.height': 'Length',
   'make.town': 'Parcel Town, 1200 × 900',
   'make.wroTable': 'WRO table, 2362 × 1143',
   'make.grid': 'A faint line every 100 mm, to count by',
@@ -2839,7 +2913,7 @@ export const EN = {
   'make.versionHint': 'Players see it on the version’s button, and with what went wrong on it.',
   'make.deleteVersion': 'Delete this version',
   'make.blocksHint':
-    'The blocks a child can use. Fewer blocks make a level harder to solve, and easier to start.',
+    'The blocks a player can use. Fewer blocks make a level harder to solve, and easier to start.',
   'make.group.drive': 'Drive',
   'make.group.repeat': 'Repeat',
   'make.group.walls': 'Walls',
@@ -2851,11 +2925,11 @@ export const EN = {
   'make.variables': 'Variables',
   'make.varNeeded': 'The variable blocks need a variable to set and read.',
   'make.newVariable': 'A new variable',
-  'make.nameRule': 'Small letters, digits and _, starting with a letter.',
+  'make.nameRule': 'Any name you like, in any language: at most {n} letters.',
   'make.addShort': 'Add',
   'make.controllerNote':
     'A level with the controller blocks is driven by a recording, as unit 8’s: in ▶ Try it, plug an Xbox controller into the computer, press “{icon} Record my own drive”, then “Use this recording for the level”.',
-  'make.ownName': 'Give each block of your own a name, such as go_round.',
+  'make.ownName': 'Give each block of your own a name, such as go round.',
   'make.ownFill':
     'Fill a block’s “define” in ▶ Try it, or leave it for the players to fill, and keep it with “Use these blocks as the starting program”.',
   'make.newOwn': 'A new block of your own',
@@ -2897,7 +2971,22 @@ export const EN = {
   'askAi.thinkSample.wrong': 'For example: it turned too early, because …',
   'askAi.thinkSample.life': 'For example: the doors at the shop …',
   'askAi.thinkSample.place': 'For example: I think it is like …',
+  // For a child who has no words for it: one press writes a sentence (ask-ai/say-it.ts).
+  'askAi.saw': 'What did you see? Press it, and it is written for you.',
+  'askAi.saw.short': 'Too early',
+  'askAi.saw.short.say': 'The robot stopped too early.',
+  'askAi.saw.past': 'Too far',
+  'askAi.saw.past.say': 'The robot went too far.',
+  'askAi.saw.wrongWay': 'Wrong way',
+  'askAi.saw.wrongWay.say': 'The robot turned or drove the wrong way.',
+  'askAi.saw.nothing': 'Nothing happened',
+  'askAi.saw.nothing.say': 'At one point nothing happened, and I thought something would.',
+  'askAi.saw.lost': 'I cannot say',
+  'askAi.saw.lost.say':
+    'I can see that it is not right, but I do not know how to say what is wrong. Please ask me easy questions.',
   'askAi.thinkHint': 'In your own words. You can leave it empty: then the AI asks you first.',
+  'askAi.thinkTold':
+    'The thinking helper wrote this from what you pressed. Is it what you mean? Change it until it is.',
   'askAi.text': 'The text to copy',
   'askAi.textHint': 'This is everything you will paste.',
   'askAi.textNames':
@@ -2952,7 +3041,7 @@ export const EN = {
   'askAi.p.wentWho': 'Robot {who} started at {from}. It stopped at {to}.',
   'askAi.p.degrees': 'Seen from above, 0° is to the right, 90° is up, 180° is to the left.',
   'askAi.p.mat':
-    'The mat is {width} mm wide and {height} mm high. x is measured from its left edge, y from its bottom edge. On it:',
+    'The mat is {width} mm wide and {height} mm long. x is measured from its left edge, y from its bottom edge. On it:',
   'askAi.p.thing': '{name}: x {left} to {right}, y {bottom} to {top}',
   'askAi.p.moreThings': 'and {n} more',
   'askAi.p.lines': 'black lines the robot can follow',
@@ -3167,6 +3256,7 @@ export const EN = {
   'check.seconds': '{n} s',
   'check.robotIn': 'The robot stopped in the {zone}.',
   'check.robotFrom': 'The robot stopped {far} from the {zone}.',
+  'check.middleFrom': 'The robot’s middle, between its wheels, stopped {far} from the {zone}.',
   'check.robotInside': 'The whole robot is inside the {zone}.',
   'check.robotOutside': 'Part of the robot is outside the {zone}.',
   'check.droveOver': 'The robot drove over the {zone}.',
@@ -3237,12 +3327,16 @@ export const EN = {
   'check.took': 'The run took {seconds} s of the {allowed} s allowed.',
   'result.unproved':
     '{blocks}. Its maker has not solved this level yet, so every pass earns three stars.',
+  'result.proved':
+    '{blocks}. You solved your own level! Anyone who does it in {best} or fewer gets three stars.',
   'result.fewest': '{blocks}: as few as it can take.',
   'result.par': '{blocks}: a short program for this level.',
   'result.canFewer': '{blocks}. It can be done in {best}: can you find how?',
   'result.blocksOne': 'One block',
   'result.blocksMany': '{n} blocks',
   'result.bannerFewest': 'As few blocks as it can take.',
+  'result.bannerProved': 'You solved your own level.',
+  'result.bannerUnproved': 'Its maker has not solved it yet.',
   'result.bannerPar': 'A short program for this level.',
   'result.bannerFewer': 'It can be done in {best} blocks.',
   'result.changeAndRun': 'Change the blocks and press Run again.',
@@ -3252,6 +3346,10 @@ export const EN = {
   'steps.count': 'Step {n} of {of} · {s} s',
   'steps.of': 'Step {n} of {of}',
   'steps.also': 'also running: {list}',
+  // Two robots (ADR 0028, 18e): whose step it is, and what the other robot is doing then.
+  'steps.whose': 'Robot {who}: {what}',
+  'steps.meanwhile': 'at the same time: {list}',
+  'steps.itEnded': 'its program has ended',
   'steps.which': 'Which step',
   'steps.back': 'Back',
   'steps.next': 'Next',
@@ -3314,6 +3412,16 @@ export const EN = {
   'installClip.watch': 'Watch and do it together',
   'installClip.about': 'The whole installation, one step at a time ({time})',
   'installClip.title': 'Put Pybricks on your hub',
+
+  // How to use a page, as a clip (src/components/PageGuide.tsx).
+  'guide.bar': 'How to',
+  'guide.line': 'Watch how',
+  'guide.about': 'Watch and do it together ({time})',
+  'guide.robots.title': 'Measure your own robot',
+  'guide.robots-model.title': 'Your robot from a LEGO® model',
+  'guide.mats.title': 'How to use the Mats page',
+  'guide.learn.title': 'How to play a Learn level',
+  'guide.blocks.title': 'How to use the Blocks page',
   'lesson.tile': 'Watch the lesson',
   'lesson.tileLabel': 'Watch the lesson clip of unit {n}, {title} ({time})',
   'lesson.title': 'Lesson clip: unit {n}, {title}',
@@ -3392,6 +3500,9 @@ export const EN = {
   'docs.page.linesAndWalls.title': 'Lines and walls',
   'docs.page.linesAndWalls.about':
     'Find the robot’s place again on the mat: a line, two sensors, the wall, how sure.',
+  'docs.page.teaching.title': 'Teaching',
+  'docs.page.teaching.about':
+    'For a class, a club or a family: a meeting in four steps, the course as a plan, and what to do when somebody is stuck.',
   'docs.page.grownUps.title': 'For grown-ups',
   'docs.page.grownUps.about':
     'Saving on GitHub, the AI helper, using it without the internet, and checking a computer.',
@@ -3409,6 +3520,19 @@ export const EN = {
     'Got the robot? Build it first. No robot? Skip this unit: Start takes you to unit 1, all in 3D.',
   // The claw robot's building guide, a PDF: in unit 0's row, and in a level's "Set it up for real".
   'learn.guide.title': 'Building guide',
+  // How many colour sensors the child's real robot has (src/components/learn/ColourSensorsChoice.tsx).
+  'learn.sensors.ask': 'My real robot has',
+  'learn.sensors.two': 'two colour sensors',
+  'learn.sensors.one': 'one colour sensor',
+  'learn.sensors.build':
+    'On page 24 of the building guide, put on only the sensor on the left of the picture. Its cable goes to port D.',
+  'learn.sensors.both':
+    'On a real mat this level needs two colour sensors. With one, do it here on the screen.',
+  'learn.sensors.right':
+    'This level’s answer looks with the right colour sensor, port C. Yours is the left one: choose port D in the blocks.',
+  'thumb.sensors': '2 sensors',
+  'thumb.sensorsTitle':
+    'On a real mat this level needs two colour sensors. On the screen it works as it is.',
   'learn.guide.size': 'PDF, {n} pages',
   'learn.loadedInto':
     'Loaded “{file}” into {name}’s progress: {count} passed in it. For each level, the better of the two is kept.',
@@ -3552,6 +3676,10 @@ export const EN = {
   'debug.sensor.distance': 'Distance sensor {port}',
   'debug.sensor.force': 'Touch sensor {port}: force',
   'debug.sensorName': '{port} ({name})',
+  'debug.sensorKind.ColorSensor': 'colour sensor',
+  'debug.sensorKind.UltrasonicSensor': 'distance sensor',
+  'debug.sensorKind.ForceSensor': 'touch sensor',
+  'debug.nameInTab': '{name} (tab {tab})',
   'debug.true': 'true',
   'debug.false': 'false',
   'debug.nothing': 'nothing',
@@ -3611,6 +3739,194 @@ export const EN = {
   'judge.settled.caught': 'You said No, and you judged right. The blocks are yours now.',
   'judge.settled.fooled': 'You said Yes, but the AI was wrong. The blocks are yours now.',
   'judge.settled.trusted': 'You said Yes, and you judged right. The blocks are yours now.',
+
+  // --- The thinking helper (ADR 0039, src/lib/learn/coach/) ------------------------------------
+  'coach.name': 'Thinking helper',
+  'coach.ask': 'Help me think',
+  'coach.what': 'What is the thinking helper?',
+  'coach.what.1':
+    'I am a program on this device. I do not use the internet, and I send nothing anywhere.',
+  'coach.what.2':
+    'I try small changes to your program on the pretend mat, and I choose my questions by rules that people wrote. I do not chat, and I have not learned from data.',
+  'coach.what.3':
+    'I can be wrong. If you see it differently, try it: the robot shows who is right.',
+  'coach.off.noRun':
+    'Press Run first. If the robot does not do what you had in mind, you can ask me.',
+  'coach.off.playing': 'The robot is still driving. Wait until it stops.',
+  'coach.off.passed': 'Your last run passed, so there is nothing to look for.',
+  'coach.off.changed': 'You changed the program. Press Run first, to see what it does now.',
+  'coach.off.empty': 'Your program has no blocks yet. Put one in, then press Run.',
+  'coach.you': 'You:',
+  'coach.show': 'Show me on the mat',
+  'coach.close': 'Close',
+  'coach.before': 'Show earlier',
+  // Its sentences. A slot is a block's number ({n}) or the block's own words ({block}), nothing else.
+  'coach.say.first': 'First: from which block did the robot stop doing what you had in mind?',
+  'coach.say.trying': 'Thank you. I am still trying things out. Wait a moment.',
+  'coach.say.same': 'That is where I would look too.',
+  'coach.say.other':
+    'All right. From what I tried, I would look at block {n} first. Then you decide which of us is right.',
+  'coach.say.together': 'That is fine. Let us look together.',
+  'coach.say.sideBefore':
+    'Look at the robot on the mat. It is about to do block {n}. For the robot, where is the next place it has to reach?',
+  'coach.say.sideAfter':
+    'Look at the robot on the mat. It has just done block {n}. For the robot, where is the next place it has to reach?',
+  'coach.say.reach':
+    'Look at the robot on the mat. It has just done block {n}. How far did it get, compared with the next place it has to reach?',
+  'coach.say.yes': 'Yes, that is how it is on the mat. Now read block {n} again.',
+  'coach.say.lookSide': 'Look at the robot again. You can tilt your head the way it faces.',
+  'coach.say.lookReach':
+    'Look at the robot again. Which way did it drive, and is the place still ahead of it?',
+  'coach.say.idea.turn':
+    'Something to think about: left and right belong to the robot, not to you looking at the mat. When the robot turns, its left and right turn with it.',
+  'coach.say.idea.angle':
+    'Something to think about: the number in a turn block says how much the robot turns, not how far it goes.',
+  'coach.say.idea.direction':
+    'Something to think about: forward and backward count from the robot’s nose, not from you looking at the mat.',
+  'coach.say.idea.distance':
+    'Something to think about: a distance is counted from where the robot is when the block starts.',
+  'coach.say.idea.order':
+    'Something to think about: the robot does one block at a time, from top to bottom. The same blocks in another order end in another place.',
+  'coach.say.idea.choice':
+    'Something to think about: the small menu on a block says what its number means. The same number can be a little or a lot.',
+  'coach.say.idea.extra':
+    'Something to think about: every block has a job. Ask each one: what do you help with?',
+  'coach.say.idea.missing':
+    'Something to think about: the robot does only what a block tells it. It never adds a step by itself.',
+  'coach.say.like.turn':
+    'It is like this: a friend walks towards you. On which side of you is their right hand? Stand up and try it.',
+  'coach.say.like.angle':
+    'It is like this: in a quarter of an hour, the long hand of a clock goes a quarter of the way round. The hand turns, but the clock does not go anywhere.',
+  'coach.say.like.direction':
+    'It is like this: a shopping trolley stands with its nose against a shelf. To get it out, you first have to see which way it points.',
+  'coach.say.like.distance':
+    'It is like this: you measure a pencil with a ruler. If the pencil does not start at zero, the number at its other end is not its length.',
+  'coach.say.like.order':
+    'It is like this: socks and shoes. The same two things in the other order do not end the same way.',
+  'coach.say.like.choice':
+    'It is like this: a friend says “wait two”. Two minutes, or two hours? You have to ask.',
+  'coach.say.like.extra':
+    'It is like this: there is salt in the soup already. Put it in again, and the soup is not the same.',
+  'coach.say.like.missing':
+    'It is like this: you tell a friend how to make a sandwich and leave out one step. What happens if they do exactly what you said?',
+  'coach.say.end':
+    'That is all I can help with. The rest is yours: change one thing, say what you expect, then press Run.',
+  'coach.say.lost':
+    'I tried one small change at a time, and I do not know where to look. There may be more than one thing. Make it smaller: what does the robot have to do first?',
+  'coach.say.lostTwo':
+    'I tried one small change at a time, and I do not know where to look. There may be more than one thing. Make it smaller: do the first two blocks end where you had in mind?',
+  'coach.say.lostOne':
+    'I tried one small change at a time, and I do not know where to look. There may be more than one thing. Make it smaller: does the first block end where you had in mind?',
+  'coach.say.free': 'Good. You decide. Try your own idea, and let the robot show whether it works.',
+  'coach.say.yours': 'Good. Change one thing, say what you expect, then press Run.',
+  'coach.say.changed': 'You changed the program. Say what you expect, then press Run.',
+  // What the child can answer.
+  'coach.answer.block': 'Block {n}: {block}',
+  'coach.answer.unsure': 'Not sure yet',
+  'coach.answer.ahead': 'In front of it',
+  'coach.answer.left': 'On its left',
+  'coach.answer.right': 'On its right',
+  'coach.answer.behind': 'Behind it',
+  'coach.answer.here': 'It is there already',
+  'coach.answer.short': 'Not far enough',
+  'coach.answer.level': 'Just right',
+  'coach.answer.past': 'Too far',
+  'coach.answer.more': 'Help me think a bit more',
+  'coach.answer.differ': 'I see it differently',
+  'coach.answer.got': 'I know. Let me change it',
+  // What the child found, in the child's own voice, for the text to take to their own AI
+  // (src/lib/learn/coach/tell.ts). It goes into the box for their own thinking, to change.
+  'coach.toAi': 'Take this to my own AI',
+  'coach.toAi.off': 'Answer the first question. Then there is something to tell.',
+  'coach.tell.mine': 'I think the robot stops doing what I had in mind from block {n} ({block}).',
+  'coach.tell.unsure':
+    'I am not sure from which block the robot does something else than I had in mind.',
+  'coach.tell.looked': 'Then I looked at the robot at block {n} ({block}).',
+  'coach.tell.before': 'Just before that block, the next place to reach was {where}.',
+  'coach.tell.after': 'Just after that block, the next place to reach was {where}.',
+  'coach.tell.where.ahead': 'in front of the robot',
+  'coach.tell.where.left': 'on the robot’s left',
+  'coach.tell.where.right': 'on the robot’s right',
+  'coach.tell.where.behind': 'behind the robot',
+  'coach.tell.where.here': 'right where the robot was',
+  'coach.tell.short': 'After that block, the robot had not reached the next place yet.',
+  'coach.tell.level': 'After that block, the robot was just at the next place.',
+  'coach.tell.past': 'After that block, the robot had gone past the next place.',
+  'coach.tell.heard': 'The page’s helper asked me to think about {idea}.',
+  'coach.tell.idea.turn': 'the robot’s own left and right',
+  'coach.tell.idea.angle': 'what the number in a turn block says',
+  'coach.tell.idea.direction': 'which way the robot’s nose points',
+  'coach.tell.idea.distance': 'where a distance is counted from',
+  'coach.tell.idea.order': 'the order of the blocks',
+  'coach.tell.idea.choice': 'the small menu on a block',
+  'coach.tell.idea.extra': 'what each block helps with',
+  'coach.tell.idea.missing': 'whether a step is left out',
+  'coach.tell.lost':
+    'The page’s helper tried one small change at a time and did not find it. There may be more than one thing.',
+  'coach.tell.differ': 'I see it differently from the page’s helper.',
+  'coach.tell.still':
+    'I can see that it is not right, but I cannot put it into words. Please help me to say it.',
+  // Before the next run, and after a pass.
+  'coach.expect.ask': 'Before you press Run, what do you expect: will it pass this time?',
+  'coach.expect.yes': 'Yes, it will',
+  'coach.expect.no': 'Not yet',
+  'coach.expect.right': 'That is what you expected.',
+  'coach.expect.wrong': 'That is not what you expected. Where was it different?',
+  'coach.why.ask': 'It works, and you found it yourself. What did you change, and why did it work?',
+  'coach.why.hint': 'Write it in your own words. It stays on this device, with your progress.',
+  'coach.why.kept': 'What you wrote when you passed this level',
+  // On the levels with loops, sensors and variables (step 26b).
+  'coach.say.idea.times':
+    'Something to think about: a loop does everything inside it again in every round. One round more or less ends in another place.',
+  'coach.say.idea.inside':
+    'Something to think about: what is inside a loop happens in every round. What is under the loop happens once, when all the rounds are done.',
+  'coach.say.idea.sees':
+    'Something to think about: a sensor answers only what its block asks: which sensor, and what to look for. It says nothing about anything else.',
+  'coach.say.idea.limit':
+    'Something to think about: a check with a number says yes on one side of that number and no on the other. When in this run does the answer change?',
+  'coach.say.idea.ways':
+    'Something to think about: a question has two ways, one for yes and one for no. The robot takes one of them, each time it gets there. Follow both with your finger.',
+  'coach.say.idea.value':
+    'Something to think about: the robot uses the number that is kept at that moment, not the one you have in mind. Follow the number from block to block.',
+  'coach.say.idea.time':
+    'Something to think about: while a block waits, only time goes by. What the robot was doing before, it goes on doing.',
+  'coach.say.idea.speed':
+    'Something to think about: a faster robot needs more room to stop, and its sensors have less time to look.',
+  'coach.say.idea.place':
+    'Something to think about: a place on the mat is two numbers, counted from the mat’s corner. They stay the same, wherever the robot stands.',
+  'coach.say.like.times':
+    'It is like this: you go up the stairs and take one step too few. You are not at the top yet.',
+  'coach.say.like.inside':
+    'It is like this: you brush tooth after tooth, and rinse once when all of them are done. You do not rinse after every tooth.',
+  'coach.say.like.sees':
+    'It is like this: you look for a friend in a red coat, but today the coat is blue. Your friend can walk right past you.',
+  'coach.say.like.limit':
+    'It is like this: you fill a glass with water. Stop too early, and it is half empty. Stop too late, and it runs over.',
+  'coach.say.like.ways':
+    'It is like this: if it rains you take an umbrella, and if the sun shines you take a hat. Mix them up, and you get wet.',
+  'coach.say.like.value':
+    'It is like this: the score in a game. If it does not start at zero, the number at the end is not what you won.',
+  'coach.say.like.time':
+    'It is like this: an egg in boiling water. Take it out early, and it is still soft. Leave it in for long, and it is hard.',
+  'coach.say.like.speed':
+    'It is like this: you run along a corridor and want to stop at a door. The faster you run, the harder it is to stop right there.',
+  'coach.say.like.place':
+    'It is like this: a seat in a cinema has a row and a number. Mix the two up, and you sit somewhere else.',
+  'coach.say.reachStill':
+    'Look at the robot on the mat. The run ended here, before block {n} was done. How far did it get, compared with the next place it has to reach?',
+  'coach.say.lostRound':
+    'I tried one small change at a time, and I do not know where to look. There may be more than one thing. Make it smaller: block {n} goes round and round. Does its first round end where you had in mind?',
+  // What it asked about, as the text for the child’s own AI says it (./tell.ts).
+  'coach.tell.idea.times': 'how many times a loop goes round',
+  'coach.tell.idea.inside': 'what is inside a loop and what is under it',
+  'coach.tell.idea.sees': 'what a sensor looks for',
+  'coach.tell.idea.limit': 'when a check says yes and when no',
+  'coach.tell.idea.ways': 'the two ways of a question',
+  'coach.tell.idea.value': 'the number that is kept',
+  'coach.tell.idea.time': 'how long to wait',
+  'coach.tell.idea.speed': 'how fast the robot goes',
+  'coach.tell.idea.place': 'a place on the mat as two numbers',
+
   // --- A race (ADR 0040): a plan as a picture flow chart, against a plan written by AI --------
   'level.kind.race': 'Race the AI',
   'thumb.race': 'race the AI',

@@ -20,7 +20,9 @@
   - Watch how to pass (2026-12-17, PRs #270 and #272; `src/lib/learn/watch.ts`), in no ADR;
     ➡️ recorded here since 2026-12-21:
     [Watch how to pass, as built](#watch-how-to-pass-as-built-2026-12-17);
-  - [ADR 0030](0030-lesson-videos.md), a lesson clip on each unit's row of the map (2026-12-18).
+  - [ADR 0030](0030-lesson-videos.md), a lesson clip on each unit's row of the map (2026-12-18);
+  - [ADR 0039](0039-ai-on-the-device.md), the Thinking helper under the hints of seven levels of unit
+    1, and the learner's own reason why a program works (2026-12-24, step 26a).
 
 ## Context
 
@@ -955,6 +957,22 @@ Every Learn page carried the whole course and the projects, with their mats, sol
 
 A Learn page's scripts are 80 KB lighter. The offline copy is a little larger, as each level is now
 in its own page's files. A new level needs its card written again (`cards.test.ts -u`).
+
+## Seeing how near it came (2026-12-29)
+
+Found while the clip about this page was written. In level 1-1 a robot 50 mm short of the Green
+house has its claw on the green, and the page said only "stopped 50 mm from the Green house", on a
+sign that covered the robot. So:
+
+- a robot whose front is in the place already is told what counts: "The robot's middle, between its
+  wheels, stopped 50 mm from the Green house." Further away the words are the short ones;
+- the sign over the 3D view comes at the bottom when the top would cover the robot, never over the
+  hub's lights, and stays where it came (`src/lib/ldraw/sign-side.ts`);
+- the 100 mm grid, which 1-1's first hint asks a child to count, has 3 mm lines in the 3D view: 1 mm
+  was lost on a mat over a metre wide. The mat the sensors read keeps its 1 mm lines.
+
+`scripts/e2e/learn_near_miss.py` checks it. The map's pictures of the levels were not taken again:
+at their size the grid is not seen.
 
 ## Consequences
 

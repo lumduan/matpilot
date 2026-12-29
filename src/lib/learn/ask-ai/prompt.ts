@@ -33,8 +33,11 @@ export const ASK_KINDS: readonly AskKind[] = ['idea', 'wrong', 'life'];
  */
 export const MAX_ASK_LENGTH = 4000;
 
-/** What the learner types as their own thinking, at most. */
-export const MAX_THOUGHT_LENGTH = 400;
+/**
+ * What the learner types as their own thinking, at most: room for what the thinking helper wrote
+ * for them (../coach/tell.ts) and a few sentences of their own.
+ */
+export const MAX_THOUGHT_LENGTH = 550;
 
 /** A line of the program: a block's words, `depth` steps in; `off` when the block is turned off. */
 export interface OutlineLine {
@@ -359,6 +362,16 @@ export function placeAskText(ask: PlaceAsk): string {
     ],
     thoughtText(ask.thought, words),
   ]);
+}
+
+/**
+ * The learner's own thinking with what the thinking helper wrote for them (../coach/tell.ts) in it:
+ * in place of what it wrote before, else under their own words, which always stay. `null` for
+ * nothing to tell: what it wrote about an earlier run goes, unless the learner made it their own.
+ */
+export function withTold(thought: string, before: string | null, now: string | null): string {
+  const own = (before ? thought.replace(before, '') : thought).trim();
+  return [own, now ?? ''].filter(Boolean).join('\n').slice(0, MAX_THOUGHT_LENGTH);
 }
 
 /**

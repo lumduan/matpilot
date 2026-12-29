@@ -195,8 +195,16 @@ export default function LearnDocs() {
             <strong>Hints</strong> come one at a time. The last one nearly gives the answer.
           </li>
           <li>
+            <strong>Help me think</strong>, on many of the levels, opens the thinking helper after a
+            run that did not pass. It asks you questions and points at a block or at a moment of
+            your own run, and never tells you the answer. It is a small program on this device and
+            sends nothing anywhere.
+          </li>
+          <li>
             <strong>Ask your own AI</strong> writes a question about the level for you to copy into
-            an AI app you choose. MatPilot sends nothing itself.
+            an AI app you choose. MatPilot sends nothing itself. After the thinking helper,{' '}
+            <strong>Take this to my own AI</strong> puts what you found together into the question,
+            in your own voice, for you to check and change.
           </li>
           <li>
             <strong>Undo and Redo</strong>, the round arrows at the bottom of your blocks, take back
@@ -297,8 +305,10 @@ export default function LearnDocs() {
             it starts: where the robot is, the claw, what each sensor last read, and your variables,
             with what changed in bold. When two places run at the same time, each place&apos;s block
             glows, and the timeline under the robot marks each block that started on its
-            place&apos;s bar. Tap a block to go to the next time it runs; a block that ran more than
-            once shows how many times. <strong>Done</strong> goes back to your blocks.
+            place&apos;s bar. In a level with two robots, Next goes through both robots&apos; blocks
+            in the order they ran, and says what the other robot is doing. Tap a block to go to the
+            next time it runs; a block that ran more than once shows how many times.{' '}
+            <strong>Done</strong> goes back to your blocks.
           </li>
           <li>
             <strong>
@@ -511,7 +521,7 @@ export default function LearnDocs() {
             {
               at: 'piece',
               label:
-                'Press a piece to choose it and drag it. Drag a zone’s corner to size it, a line’s points to bend it, and the robot’s blue dot to turn it.',
+                'Press a piece to choose it and drag it. Drag a zone’s corner to size it, a line’s points to bend it, and the small circle in front of the robot to turn it.',
             },
             {
               at: 'tabs',

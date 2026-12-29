@@ -156,12 +156,20 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
     }, KEEP_AFTER_MS);
     return () => clearTimeout(timer);
   }, [level, save]);
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // By a link, or by reloading, closing or putting away the tab.
+    const leaving = () => {
       if (pending.current) save(pending.current);
-    },
-    [save],
-  );
+      pending.current = null;
+    };
+    window.addEventListener('pagehide', leaving);
+    document.addEventListener('visibilitychange', leaving);
+    return () => {
+      window.removeEventListener('pagehide', leaving);
+      document.removeEventListener('visibilitychange', leaving);
+      leaving();
+    };
+  }, [save]);
 
   const change = (next: OwnLevel) => {
     edited.current = true;
@@ -181,7 +189,11 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
   };
 
   const add = (kind: 'zone' | 'road' | 'parcel' | 'obstacle') => {
-    const added = addPiece(view, kind);
+    const added = addPiece(view, kind, {
+      zone: words('make.newZone'),
+      parcel: words('make.newParcel'),
+      obstacle: words('make.newBlock'),
+    });
     changeView(added.level);
     setSelected(added.piece);
     setTab('mat');

@@ -53,7 +53,9 @@ export default function RobotsDocs() {
             SPIKE Prime wheel (56 mm across).
           </li>
           <li>
-            <strong>Track</strong>: from the middle of one wheel to the middle of the other.
+            <strong>Track</strong>: from the middle of one wheel to the middle of the other. With a
+            ruler, measure from the left side of one wheel to the left side of the other: it is just
+            as far.
           </li>
           <li>
             <strong>Ports</strong>: which port each motor and sensor is plugged into. Say which
@@ -66,8 +68,10 @@ export default function RobotsDocs() {
           </li>
         </ul>
         <p>
-          On the Robots page, the <strong>i</strong> beside <strong>Body</strong> and{' '}
-          <strong>Wheels</strong> shows how to measure, with pictures. The same help is here.
+          On the Robots page, every box to measure has a number, and the small pictures beside the
+          boxes show what that number measures: press in a box and its arrow lights up. The{' '}
+          <strong>i</strong> beside <strong>Body</strong> and <strong>Wheels</strong> shows how to
+          measure, with pictures. The same help is here.
         </p>
         <h3 id="measure-body-title">How to measure the body</h3>
         <MeasureHelp topic="body" />
@@ -78,6 +82,25 @@ export default function RobotsDocs() {
           with your hub and corrects the wheel size and the track, so the robot drives as far and
           turns as much as the program says.
         </p>
+        <h3 id="wrong-way-title">It drives the wrong way?</h3>
+        <p>
+          The robot backs up when the program says forward, or turns left when it says right: a
+          cable is in the other motor’s port, or the other motor is mounted turned round. You do not
+          have to work out which. In <strong>Drive motors</strong>, press{' '}
+          <strong>It drives the wrong way?…</strong>, watch the robot do two short moves, and press
+          the picture of what it really did. MatPilot says what is the other way round, and{' '}
+          <strong>Put it right</strong> changes it.
+        </p>
+        <Shot
+          name="robots-wrong-way"
+          alt="The window “It drives the wrong way?”: the robot went backward and then turned right, and MatPilot says that the two cables are the other way round."
+          marks={[
+            { at: 'run', label: 'The robot does two short moves. Seen it already? Go on to 2.' },
+            { at: 'went', label: 'Press the picture of what it did first.' },
+            { at: 'turned', label: 'And the way it turned.' },
+            { at: 'apply', label: 'What is the other way round, and the button that changes it.' },
+          ]}
+        />
       </section>
 
       <section className="doc-section" id="lego-model" aria-labelledby="model-title">
@@ -108,7 +131,8 @@ export default function RobotsDocs() {
           </li>
           <li>
             Give each motor and sensor the port it is plugged into on the real robot, or let the hub
-            fill them in (<a href="#hub-ports">below</a>).
+            fill them in (<a href="#hub-ports">below</a>). A port marked “a guess” is only
+            MatPilot’s: follow that cable on the robot.
           </li>
           <li>
             Press <strong>Use these numbers</strong>. The robot keeps the model, so you can open it

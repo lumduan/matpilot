@@ -37,6 +37,7 @@ export default function BlocksDocs() {
               label: '“when the program starts”: put your blocks under it, in order.',
             },
             { at: 'run', label: 'Run sends the program to the hub and starts it.' },
+            { at: 'try', label: 'Try on screen runs it in 3D, with no hub.' },
             {
               at: 'upload',
               label: 'Upload sends it without starting it: the hub’s centre button starts it.',
@@ -601,6 +602,34 @@ export default function BlocksDocs() {
             kept) keeps the robot it was saved with, or none.
           </li>
         </ul>
+      </section>
+
+      <section className="doc-section" aria-labelledby="try-title">
+        <h2 id="try-title">Try it on the screen first</h2>
+        <p>
+          <strong>Try on screen</strong>, beside <strong>Run</strong>, needs no hub. One press opens
+          the <Link href="/mats">Mats page</Link>, puts your robot on a mat and runs your program in
+          3D. <strong>Back to the blocks</strong>, at the top there, brings you back to change
+          something and try again.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            If you have a mat open on the Mats page, the robot drives on that one. If not, MatPilot
+            puts out its example mat.
+          </li>
+          <li>
+            With No robot, the page first asks which robot the program is for, as Run does. If you
+            have made no robot yet, it offers MatPilot’s example, the claw robot.
+          </li>
+          <li>
+            The Blocks page closes while you try, so a connected hub is let go. Connect it again
+            when you come back.
+          </li>
+        </ul>
+        <p>
+          What a run on the screen can and cannot tell you is in{' '}
+          <Link href="/docs/mats#run-title">Try a program on the mat</Link>.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="upload-title">

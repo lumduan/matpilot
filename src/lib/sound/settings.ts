@@ -1,7 +1,7 @@
 /**
  * Whether MatPilot makes sounds, kept in this browser: the small sounds of building a program
  * (a block clicking into place, a dial's clicks, a choice made, Run, a flag reached as a run
- * plays, a pass or a try again) and
+ * plays, a pass or a try again; and the home page's cards under the mouse) and
  * the robot's motors while a run plays. Each is on until switched off (the maintainer's ask of
  * 2026-12-09: sounds that make the blocks and the robot feel real, the motors' able to be muted).
  *

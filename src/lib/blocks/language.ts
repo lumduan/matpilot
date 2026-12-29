@@ -19,6 +19,7 @@
  *
  * Framework-agnostic and without Blockly, so the Docs can read the same words.
  */
+import { withEnglishBlocks } from '../i18n/block-quotes';
 import type { Locale } from '../i18n/locales';
 
 /** A language's words for the blocks (`./texts/<locale>.json`). */
@@ -38,10 +39,11 @@ let table: BlockTexts | null = null;
 
 /**
  * The words of the language the site shows while the blocks are English in it (the blocks start
- * in English in every language, src/lib/i18n/block-words.ts): only the block search reads them,
- * so a block is still found by its words in that language (./search.ts).
+ * in English in every language, src/lib/i18n/block-words.ts): the block search reads them, so a
+ * block is still found by its words in that language (./search.ts), and so does what is said
+ * about the program (`sentenceText`).
  */
-let searchOnly: BlockTexts | null = null;
+let page: { readonly locale: Locale; readonly texts: BlockTexts } | null = null;
 
 /** The language the blocks are in now. */
 export const blockLocale = (): Locale => shown;
@@ -49,12 +51,12 @@ export const blockLocale = (): Locale => shown;
 /** The words of the language the blocks are in, or null for English. */
 export const blockTexts = (): BlockTexts | null => table;
 
-/** The site's language's words for the search while the blocks are English, or null. */
-export const searchOnlyTexts = (): BlockTexts | null => (table ? null : searchOnly);
+/** The blocks' words in the site's language while the blocks are English, or null. */
+export const pageTexts = (): BlockTexts | null => (table ? null : (page?.texts ?? null));
 
-/** Gives the search the site's language's words while the blocks are English (null: none). */
-export function setSearchOnlyTexts(texts: BlockTexts | null): void {
-  searchOnly = texts;
+/** Gives the blocks' words in the site's language, for while they are English (null: none). */
+export function setPageTexts(locale: Locale, texts: BlockTexts | null): void {
+  page = texts && { locale, texts };
 }
 
 /**
@@ -90,6 +92,25 @@ export const blockText = (
   english: string,
   values?: Readonly<Record<string, string | number>>,
 ): string => translateWith(table, english, values);
+
+/**
+ * A sentence about the program (what is wrong with it, what the hub lacks), which the page says:
+ * in the site's language even while the blocks are English, with each block it quotes (“…”) as
+ * the English block reads, as every other sentence of the site has it (../i18n/block-quotes.ts).
+ * So a child who reads Thai can read what is wrong, and still finds the block it names. `english`
+ * is its key, as in `blockText`; a word put in one of its slots (“left”, “a motor”) is said with
+ * this too, and a block's own words are put in as they are shown.
+ */
+export function sentenceText(
+  english: string,
+  values?: Readonly<Record<string, string | number>>,
+): string {
+  const said = table || !page ? undefined : page.texts.words[english];
+  if (!page || !said) return blockText(english, values);
+  // The quotes first: a slot may hold a name that a block's words happen to equal.
+  const text = withEnglishBlocks(page.locale, said);
+  return values ? fill(text, values) : text;
+}
 
 // ---------------------------------------------------------------------------------------------
 // JSON blocks

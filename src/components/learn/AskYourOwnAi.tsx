@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { Dialog } from '@/components/Dialog';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { useCopyBox, useProgramWords, type SavedProgram } from '@/hooks/useAskAi';
 import type { useLevelRun } from '@/hooks/useLearn';
 import { useLabelTexts, useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
@@ -15,9 +15,11 @@ import {
   levelAskText,
   placeAskText,
   withThought,
+  withTold,
   type AskKind,
   type AskRun,
 } from '@/lib/learn/ask-ai/prompt';
+import { SAW, sayIt, saysIt, type Saw } from '@/lib/learn/ask-ai/say-it';
 import { askRun } from '@/lib/learn/ask-ai/run';
 import type { Level } from '@/lib/learn/level';
 import type { WorkspaceState } from '@/lib/learn/program';
@@ -37,6 +39,15 @@ interface AskOption {
   readonly off: string | null;
 }
 
+/** What can be pressed for what went wrong: a picture and a colour each, none green or red. */
+const SAW_LOOK: Readonly<Record<Saw, { readonly tint: string; readonly icon: IconName }>> = {
+  short: { tint: 'blue', icon: 'reachShort' },
+  past: { tint: 'orange', icon: 'reachPast' },
+  wrongWay: { tint: 'purple', icon: 'wrongWay' },
+  nothing: { tint: 'teal', icon: 'nothing' },
+  lost: { tint: 'pink', icon: 'ask' },
+};
+
 /** The dialog: what to ask, the learner's own thinking first, and the whole text to copy. */
 function AskDialog<Id extends AskKind | 'place'>({
   title,
@@ -44,6 +55,7 @@ function AskDialog<Id extends AskKind | 'place'>({
   first,
   thoughts,
   onThought,
+  told,
   make,
   hasProgram,
   words,
@@ -56,6 +68,8 @@ function AskDialog<Id extends AskKind | 'place'>({
   /** What the learner thinks, for each thing to ask: kept while the page is open. */
   readonly thoughts: Readonly<Partial<Record<string, string>>>;
   readonly onThought: (id: Id, thought: string) => void;
+  /** What the thinking helper wrote for the learner, to check and change; `null` for nothing. */
+  readonly told?: string | null;
   /** The text, or `null` while the program's words load. */
   readonly make: (id: Id, thought: string) => string | null;
   /** The text has the learner's program in it, and so the names they gave. */
@@ -76,6 +90,7 @@ function AskDialog<Id extends AskKind | 'place'>({
   const name = useId();
   const thought = thoughts[id] ?? '';
   const text = edited[id] ?? make(id, thought);
+  const fromHelper = Boolean(told) && thought.includes(told!);
   const think = (next: string) => {
     forget();
     const mine = edited[id];
@@ -129,15 +144,40 @@ function AskDialog<Id extends AskKind | 'place'>({
           <span className="field-label">{words(`askAi.think.${id}` as WordKey)}</span>
           <textarea
             className="field-input ask-ai-think"
-            rows={2}
+            // Room to read what the helper wrote, without a second scroll bar on a phone.
+            rows={fromHelper ? 9 : 2}
             value={thought}
             maxLength={MAX_THOUGHT_LENGTH}
             placeholder={words(`askAi.thinkSample.${id}` as WordKey)}
             onChange={(event) => think(event.target.value)}
             data-testid="ask-ai-think"
           />
-          <span className="field-hint">{words('askAi.thinkHint')}</span>
+          <span className="field-hint" data-testid="ask-ai-think-hint">
+            {words(fromHelper ? 'askAi.thinkTold' : 'askAi.thinkHint')}
+          </span>
         </label>
+        {id === ('wrong' as string) && (
+          <div className="ask-ai-saw" role="group" aria-labelledby={`${name}-saw`}>
+            <p id={`${name}-saw`}>{words('askAi.saw')}</p>
+            {SAW.map((saw) => {
+              const sentence = words(`askAi.saw.${saw}.say`);
+              return (
+                <button
+                  key={saw}
+                  type="button"
+                  className="button button-small tinted"
+                  data-tint={SAW_LOOK[saw].tint}
+                  aria-pressed={saysIt(thought, sentence)}
+                  title={sentence}
+                  onClick={() => think(sayIt(thought, sentence))}
+                  data-testid={`ask-ai-saw-${saw}`}
+                >
+                  <Icon name={SAW_LOOK[saw].icon} /> {words(`askAi.saw.${saw}`)}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="field">
           <label className="field-label" htmlFor={`${name}-text`}>
             {words('askAi.text')}
@@ -215,6 +255,11 @@ interface Asked {
   readonly noRun: WordKey | null;
 }
 
+/** What the thinking helper presses: this dialog, open. */
+export interface AskHandle {
+  readonly open: () => void;
+}
+
 /**
  * In a level, under its hints: the button, and its dialog. A row of its own, with room for
  * another way to ask for help beside it.
@@ -227,6 +272,8 @@ export function AskYourOwnAi({
   passed,
   predicted,
   programOf,
+  told = null,
+  ref,
 }: {
   readonly level: Level;
   /** "4-2", "P1-2"; `null` for a made level. */
@@ -240,6 +287,10 @@ export function AskYourOwnAi({
   readonly predicted: string | null;
   /** A robot's program as it is now: robot A's, or the only one's. */
   readonly programOf: (who: 'A' | 'B') => WorkspaceState;
+  /** What the learner found with the thinking helper, in their own voice (../coach/tell.ts). */
+  readonly told?: string | null;
+  /** To open it from the thinking helper. */
+  readonly ref?: Ref<AskHandle>;
 }) {
   const { locale, words } = useLocale();
   const shown = shownLevel(level, useLevelTexts());
@@ -274,7 +325,13 @@ export function AskYourOwnAi({
         : passed
           ? 'askAi.off.passed'
           : null;
+  /** What the helper wrote, once it was put into the learner's thinking: from then on it is theirs. */
+  const [toldIn, setToldIn] = useState<string | null>(null);
   const open = () => {
+    if (!noRun && told !== toldIn) {
+      setThoughts({ ...thoughts, wrong: withTold(thoughts.wrong ?? '', toldIn, told) });
+      setToldIn(told);
+    }
     const now = programs();
     setAsked({
       noRun,
@@ -291,6 +348,7 @@ export function AskYourOwnAi({
           : null,
     });
   };
+  useImperativeHandle(ref, () => ({ open }));
   return (
     <div className="ask-ai-row">
       <button
@@ -312,6 +370,7 @@ export function AskYourOwnAi({
           words={words}
           thoughts={thoughts}
           onThought={(id, thought) => setThoughts({ ...thoughts, [id]: thought })}
+          told={toldIn}
           onClose={() => setAsked(null)}
         />
       )}
@@ -377,6 +436,7 @@ function LevelAskDialog({
   words,
   thoughts,
   onThought,
+  told = null,
   onClose,
 }: {
   readonly asked: Asked;
@@ -388,6 +448,7 @@ function LevelAskDialog({
   readonly words: Words;
   readonly thoughts: Readonly<Partial<Record<string, string>>>;
   readonly onThought: (id: AskKind, thought: string) => void;
+  readonly told?: string | null;
   readonly onClose: () => void;
 }) {
   const now = useProgramWords(asked.now);
@@ -404,6 +465,7 @@ function LevelAskDialog({
       first={asked.first}
       thoughts={thoughts}
       onThought={onThought}
+      told={told}
       make={(kind, thought) => {
         const programs = kind === 'wrong' ? ran : now;
         return (

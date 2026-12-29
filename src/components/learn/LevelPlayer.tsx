@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -20,12 +22,14 @@ import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import { BlockWordsButton } from '@/components/BlockWordsButton';
 import { HubFace, isPictureWords } from '@/components/HubFace';
 import { Icon, type IconName } from '@/components/Icon';
+import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
 import { HistoryButtons } from '@/components/HistoryButtons';
 import { ReadAloud } from '@/components/ReadAloud';
 import { MotorSoundToggle } from '@/components/SoundMenu';
 import { SwapLabel } from '@/components/SwapLabel';
 import { WhyStopped } from '@/components/WhyStopped';
+import { useBlockLanguage } from '@/hooks/useBlockLanguage';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
 import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
@@ -42,7 +46,16 @@ import {
   type Level,
   type Trial,
 } from '@/lib/learn/level';
-import { levelProgress, withPass, withPlayed, withProgram, withWatch } from '@/lib/learn/progress';
+import {
+  levelProgress,
+  withPass,
+  withPlayed,
+  withProgram,
+  withReason,
+  withWatch,
+} from '@/lib/learn/progress';
+import { findCard } from '@/lib/learn/cards';
+import { coachHelps } from '@/lib/learn/coach/scope';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import { teamGenerate, type TeamRobot } from '@/lib/learn/team';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
@@ -56,9 +69,11 @@ import { showUnderGoal } from '@/lib/learn/result-place';
 import { errorStops, missedGoals, otherEnds, signReason } from '@/lib/learn/stopped';
 import { zoneAt } from '@/lib/learn/scene';
 import { cleanCount, cleaningOf } from '@/lib/learn/tiles';
+import { asBuilt, colourSensors } from '@/lib/learn/real-robot';
 import { fromLearnData } from '@/lib/learn/to-blocks';
-import { AskYourOwnAi } from './AskYourOwnAi';
+import { AskYourOwnAi, type AskHandle } from './AskYourOwnAi';
 import { BuildingGuide } from './BuildingGuide';
+import { ColourSensorsChoice } from './ColourSensorsChoice';
 import { Stars } from './Stars';
 import { RecordPanel } from './RecordPanel';
 import { NavReport } from '@/components/NavReport';
@@ -72,16 +87,22 @@ import { whyStopped } from '@/lib/blocks/why-stopped';
 import { hubAt } from '@/lib/sim/hub-lights';
 import type { SimResult } from '@/lib/sim/runner';
 import {
+  inTurn,
   momentAt,
   nextOfBlock,
+  ownStep,
+  placeOf,
   runCounts,
   runningAt,
   stepAtTime,
   stepsOf,
   valuesAt,
+  type RunningBlock,
   type Step,
   type StepReading,
+  type Turn,
 } from '@/lib/sim/stepping';
+import type { SavedBlocks } from '@/lib/blocks/saved-words';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { Say } from '@/components/Say';
 import { useLocale, useWords } from '@/hooks/useLocale';
@@ -107,6 +128,9 @@ import { useOneColumn } from '@/hooks/useOneColumn';
 import { hintsNow, judgedRight } from '@/lib/learn/ai-answer';
 import { bringIntoWindow } from '@/lib/learn/in-view';
 import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
+
+/** The thinking helper (ADR 0039), loaded only on the levels that have it. */
+const ThinkingHelper = lazy(() => import('./ThinkingHelper'));
 
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
@@ -193,21 +217,20 @@ function endWords({ end, trace }: SimResult, words: Words, sayIt: (said: Said) =
   }
 }
 
-/** The values as a step's block starts (ADR 0028 D3 B), as rows for the step bar. */
-function stepRows(
-  result: SimResult,
-  steps: readonly Step[],
-  readings: readonly StepReading[],
-  index: number,
-  words: Words,
-): StepValueRow[] {
+/**
+ * The values as a step's block starts (ADR 0028 D3 B), as rows for the step bar: robot `robot`'s
+ * own, at the step looked at, which can be the other robot's (18e).
+ */
+function stepRows(stepping: Stepping, robot: number, words: Words): StepValueRow[] {
+  const { result, steps, readings } = stepping.robots[robot]!;
+  const turn = stepping.order[stepping.index];
   // The step after the last block is the run's end (`Stepping`).
-  const atEnd = index >= steps.length;
-  const last = Math.min(index, steps.length - 1);
-  if (last < 0) return [];
-  const timeMs = atEnd ? result.timeMs : steps[last]!.timeMs;
+  const atEnd = turn === undefined;
+  const mine = turn?.robot === robot;
+  const last = Math.min(ownStep(stepping.order, stepping.index, robot), steps.length - 1);
+  const timeMs = atEnd ? result.timeMs : turn.timeMs;
   const moment = momentAt(result.frames, result.events, timeMs);
-  const values = valuesAt(steps, readings, last);
+  const values = valuesAt(steps, readings, last, timeMs);
   const rows: StepValueRow[] = [
     {
       label: words('learn2d.time'),
@@ -217,7 +240,10 @@ function stepRows(
   if (moment.pose) {
     const heading = ((Math.round(moment.pose.headingDeg) % 360) + 360) % 360;
     rows.push({
-      label: words('learn2d.robot'),
+      label:
+        stepping.robots.length > 1
+          ? words('learn2d.robotWho', { who: 'AB'[robot]! })
+          : words('learn2d.robot'),
       value: words('learn2d.robotAt', {
         x: Math.round(moment.pose.xMm),
         y: Math.round(moment.pose.yMm),
@@ -263,14 +289,14 @@ function stepRows(
     rows.push({
       label: words('learn2d.port', { port: reading.port, kind: reading.kind }),
       value: hubWords(String(reading.value)),
-      changed: !atEnd && values.changed.has(key),
+      changed: mine && values.changed.has(key),
     });
   }
   for (const [name, value] of values.variables) {
     rows.push({
       label: name,
       value: hubWords(String(value)),
-      changed: !atEnd && values.changed.has(name),
+      changed: mine && values.changed.has(name),
     });
   }
   return rows;
@@ -298,21 +324,56 @@ function sameEnd(a: SimResult, b: SimResult): boolean {
   );
 }
 
-/**
- * Step through a run (ADR 0028): its steps, and the one being looked at. One more step than
- * there are blocks run: the last is the run's end, where Next from the last block plays the
- * robot to where it stopped, and how the run ended is said.
- */
-interface Stepping {
-  /** The run it was made for (`useLevelRun`'s state), the version of the mat and the robot. */
-  readonly forRun: unknown;
-  readonly trial: number;
-  readonly who: TeamRobot;
+/** One robot's own steps in a run being stepped through. */
+interface RobotSteps {
+  /** Its program, to say its blocks while the other robot's are in the editor. */
+  readonly program: WorkspaceState;
   readonly steps: readonly Step[];
   readonly readings: readonly StepReading[];
   readonly result: SimResult;
+}
+
+/**
+ * Step through a run (ADR 0028): its steps, and the one being looked at. One more step than
+ * there are blocks run: the last is the run's end, where Next from the last block plays the
+ * robot to where it stopped, and how the run ended is said. In a level with two robots Next goes
+ * through both robots' steps on their one clock (D5 B, 18e), whichever robot's blocks are shown.
+ */
+interface Stepping {
+  /** The run it was made for (`useLevelRun`'s state), and the version of the mat. */
+  readonly forRun: unknown;
+  readonly trial: number;
+  /** The robot, or robot A and robot B. */
+  readonly robots: readonly RobotSteps[];
+  readonly order: readonly Turn[];
   readonly cut: boolean;
   readonly index: number;
+}
+
+/** The blocks a robot is running at the step looked at, and whether its program has ended by then. */
+function runningOf(
+  { robots, order, index }: Stepping,
+  robot: number,
+  type: (blockId: string) => string | null,
+): { readonly blocks: readonly RunningBlock[]; readonly ended: boolean } {
+  const turn = order[index];
+  const { steps, result } = robots[robot]!;
+  const own = ownStep(order, index, robot);
+  if (!turn || own < 0) return { blocks: [], ended: false };
+  // The other robot's step: this one is still at its last block, unless its program is over.
+  const mine = turn.robot === robot;
+  if (!mine && result.timeMs <= turn.timeMs) return { blocks: [], ended: true };
+  const blocks = runningAt(
+    steps,
+    own,
+    result.tasks ?? [],
+    result.timeMs,
+    (id) => type(id) === TASKS_BLOCK,
+  );
+  return {
+    blocks: mine ? blocks : blocks.map((each) => ({ ...each, current: false })),
+    ended: false,
+  };
 }
 
 /** Replay speeds: slow to see a turn or a grab closely, fast to get to the end. */
@@ -358,6 +419,8 @@ export interface LevelPlace {
   readonly back: PlaceLink;
   /** A made level its maker has not solved yet: every pass earns three stars. */
   readonly unproved?: boolean;
+  /** Its maker has just solved it here: the blocks three stars take from now on; else `null`. */
+  readonly provedNow?: number | null;
 }
 
 /**
@@ -514,19 +577,18 @@ export function LevelPlayer({
     const program = editor.program;
     if (!robot || !program || !editor.state) return;
     const python = program.files.map(({ name, code }) => ({ name, code }));
-    const data = fromLearnData(level, editor.state, robot, python, new Date().toISOString());
+    // The robot as the child built it: with one colour sensor, the Blocks page marks a block that
+    // wants the other (src/lib/learn/real-robot.ts).
+    const real = asBuilt(robot, colourSensors());
+    const data = fromLearnData(level, editor.state, real, python, new Date().toISOString());
     if (sendToBlocks(data)) router.push('/blocks');
     else setHandOver(words('learn2d.handOver'));
   };
   // --- Step through a run (ADR 0028) ------------------------------------------------------------
   const [steppingState, setStepping] = useState<Stepping | null>(null);
-  // Step mode belongs to the run it was made for: a new run, another version of the mat or the
-  // other robot ends it.
+  // Step mode belongs to the run it was made for: a new run or another version of the mat ends it.
   const stepping =
-    steppingState &&
-    steppingState.forRun === run.state &&
-    steppingState.trial === run.shownTrial &&
-    steppingState.who === which
+    steppingState && steppingState.forRun === run.state && steppingState.trial === run.shownTrial
       ? steppingState
       : null;
   const [stepProblem, setStepProblem] = useState<string | null>(null);
@@ -540,50 +602,49 @@ export function LevelPlayer({
     setStepLoading(true);
     try {
       const { generateSaved } = await import('@/lib/blocks/headless');
-      const made = (who: TeamRobot | null) =>
-        generateSaved(
-          [
-            {
-              name: MAIN_TAB_NAME,
-              workspace: (who === null || who === which ? state : programOf(who)) as object,
-            },
-          ],
-          robot,
-          { ...(who ? teamGenerate(who) : {}), steps: true },
-        );
-      const mine = made(partner ? which : null);
-      const other = partner ? made(which === 'A' ? 'B' : 'A') : null;
-      const a = partner && which === 'B' ? other : mine;
-      const b = partner ? (which === 'B' ? mine : other) : null;
-      if (!mine.stepped || !a?.stepped || (b && !b.stepped)) {
+      // The robot, or robot A and robot B, each with its own program.
+      const team: readonly (TeamRobot | null)[] = partner ? ['A', 'B'] : [null];
+      const programs = team.map((who) => (who === null || who === which ? state : programOf(who)));
+      const made = team.map((who, i) =>
+        generateSaved([{ name: MAIN_TAB_NAME, workspace: programs[i] as object }], robot, {
+          ...(who ? teamGenerate(who) : {}),
+          steps: true,
+        }),
+      );
+      const files = made.map((each) => each.stepped?.files);
+      if (files.some((each) => !each)) {
         setStepProblem(words('learn2d.stepsNotMade'));
         return;
       }
-      const out = await run.stepRun(a.stepped.files, ranTape.current, b?.stepped?.files ?? null);
+      const out = await run.stepRun(files[0]!, ranTape.current, files[1] ?? null);
       if (!out) return;
-      const result = out.team ? out.team.robots[which === 'B' ? 1 : 0]!.result : out.result;
-      const shown = partner && which === 'B' ? run.partners[0] : run.shown;
-      if (!shown || !sameEnd(result, shown)) {
+      const results = out.team ? out.team.robots.map((each) => each.result) : [out.result];
+      const shown = [run.shown, ...(partner ? run.partners : [])];
+      if (results.some((result, i) => !shown[i] || !sameEnd(result, shown[i]))) {
         setStepProblem(words('learn2d.stepsDiffer'));
         return;
       }
-      const steps = stepsOf(result.steps ?? [], mine.stepped.blocks);
-      if (steps.length === 0) {
+      const robots = results.map((result, i) => ({
+        program: programs[i]!,
+        steps: stepsOf(result.steps ?? [], made[i]!.stepped!.blocks),
+        readings: result.readings ?? [],
+        result,
+      }));
+      const order = inTurn(robots.map((each) => each.steps));
+      if (order.length === 0) {
         setStepProblem(words('learn2d.stepsNone'));
         return;
       }
-      const index = atTime === null ? 0 : stepAtTime(steps, atTime);
+      const index = atTime === null ? 0 : stepAtTime(order, atTime);
       setStepping({
         forRun: run.state,
         trial: run.shownTrial,
-        who: which,
-        steps,
-        readings: result.readings ?? [],
-        result,
-        cut: Boolean(result.stepsCut),
+        robots,
+        order,
+        cut: results.some((result) => result.stepsCut),
         index,
       });
-      run.seek(steps[index]!.timeMs);
+      run.seek(order[index]!.timeMs);
     } catch (error) {
       setStepProblem(
         words('learn2d.stepsFailed', {
@@ -594,11 +655,12 @@ export function LevelPlayer({
       setStepLoading(false);
     }
   };
+  /** When the run ended: with two robots, when the last of them did. */
+  const stepsEnd = stepping ? Math.max(...stepping.robots.map((each) => each.result.timeMs)) : 0;
   const goToStep = (to: number) => {
     if (!stepping) return;
-    const index = Math.max(0, Math.min(stepping.steps.length, to));
-    const target =
-      index === stepping.steps.length ? stepping.result.timeMs : stepping.steps[index]!.timeMs;
+    const index = Math.max(0, Math.min(stepping.order.length, to));
+    const target = stepping.order[index]?.timeMs ?? stepsEnd;
     // Forward one step at a time plays the robot there; anything else jumps.
     if (index === stepping.index + 1) run.playTo(target);
     else run.seek(target);
@@ -608,19 +670,42 @@ export function LevelPlayer({
     setStepping(null);
     run.seek(run.end);
   };
-  // The blocks running at the step glow, with how many times each has run (D4 B, D5 B).
-  const stepIndex = stepping?.index ?? -1;
-  const stepList = stepping?.steps ?? null;
-  const stepResult = stepping?.result ?? null;
+  // The blocks running at the step glow, with how many times each has run (D4 B, D5 B): those of
+  // the robot whose blocks are shown.
+  const shownRobot = partner && which === 'B' ? 1 : 0;
+  const stepRobots = stepping?.robots ?? null;
+  const stepOwn = stepping ? ownStep(stepping.order, stepping.index, shownRobot) : -1;
   const { showSteps, blockType, onBlockTap, setLocked } = editor;
   useEffect(() => {
-    if (!stepList) return;
+    if (!stepRobots) return;
     return () => showSteps(null);
-  }, [stepList, showSteps]);
+  }, [stepRobots, showSteps]);
+  // The other robot's blocks are not in the editor: what they say, in the language blocks are in.
+  const { blockLocale } = useBlockLanguage();
+  const [stepBlocks, setStepBlocks] = useState<readonly SavedBlocks[] | null>(null);
+  useEffect(() => {
+    if (!stepRobots || stepRobots.length < 2) return;
+    let current = true;
+    void import('@/lib/blocks/saved-words')
+      .then(({ savedBlocksIn }) =>
+        savedBlocksIn(
+          stepRobots.map((each) => each.program as object),
+          blockLocale,
+          () => current,
+        ),
+      )
+      .then(
+        (blocks) => current && setStepBlocks(blocks),
+        (error: unknown) => console.error('The other robot’s blocks could not be read.', error),
+      );
+    return () => {
+      current = false;
+    };
+  }, [stepRobots, blockLocale]);
   // While stepping, the blocks are locked, and while an AI's program is being judged: the run is of
   // the program the child read. Start over and its Undo put new blocks in (`change`), and so does
   // going over to the other robot's program (`which`): locked again.
-  const locked = (stepList !== null || asking) && editor.status === 'ready';
+  const locked = (stepRobots !== null || asking) && editor.status === 'ready';
   const { change } = editor;
   useEffect(() => {
     if (!locked) return;
@@ -628,38 +713,27 @@ export function LevelPlayer({
     return () => setLocked(false);
   }, [locked, change, which, setLocked]);
   useEffect(() => {
-    if (!stepList || !stepResult) return;
-    if (stepIndex >= stepList.length) {
-      showSteps([], runCounts(stepList, stepIndex));
-      return;
-    }
-    showSteps(
-      runningAt(
-        stepList,
-        stepIndex,
-        stepResult.tasks ?? [],
-        stepResult.timeMs,
-        (id) => blockType(id) === TASKS_BLOCK,
-      ),
-      runCounts(stepList, stepIndex),
-    );
-  }, [stepList, stepResult, stepIndex, showSteps, blockType]);
+    if (!stepping) return;
+    const { blocks } = runningOf(stepping, shownRobot, blockType);
+    showSteps(blocks, runCounts(stepping.robots[shownRobot]!.steps, stepOwn));
+    // `which` and `change`: other blocks are in the editor, with nothing marked on them yet.
+  }, [stepping, shownRobot, stepOwn, showSteps, blockType, which, change]);
   // Tapping a block goes to the next time it runs (D4 B); ← and → step.
   useEffect(() => {
-    if (!stepList) return;
+    if (!stepping) return;
     const off = onBlockTap((blockId) => {
-      const to = nextOfBlock(stepList, blockId, stepIndex);
-      if (to !== null) goToStep(to);
+      const own = nextOfBlock(stepping.robots[shownRobot]!.steps, blockId, stepOwn);
+      if (own !== null) goToStep(placeOf(stepping.order, shownRobot, own));
     });
     const keys = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
       if (event.key === 'ArrowRight') {
         event.preventDefault();
-        goToStep(stepIndex + 1);
+        goToStep(stepping.index + 1);
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        goToStep(stepIndex - 1);
+        goToStep(stepping.index - 1);
       }
     };
     window.addEventListener('keydown', keys);
@@ -669,7 +743,59 @@ export function LevelPlayer({
     };
     // goToStep is made anew each render; the steps and the step are what it depends on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stepList, stepIndex, onBlockTap]);
+  }, [stepping, shownRobot, stepOwn, onBlockTap, which]);
+  /** The step in words: whose block it is, what else runs then, and how the run ended (18e). */
+  const stepSays =
+    stepping &&
+    (() => {
+      const turn = stepping.order[stepping.index];
+      const whose = (robot: number, text: string) =>
+        stepping.robots.length < 2
+          ? text
+          : words('steps.whose', { who: robot === 0 ? 'A' : 'B', what: text });
+      const block = (robot: number, id: string) =>
+        (robot === shownRobot ? editor.blockWords(id) : stepBlocks?.[robot]?.get(id)?.words) ??
+        words('steps.aBlock');
+      const type = (robot: number) => (id: string) =>
+        robot === shownRobot ? editor.blockType(id) : (stepBlocks?.[robot]?.get(id)?.type ?? null);
+      if (!turn) {
+        return {
+          words: words('learn2d.end'),
+          also: null,
+          ending: stepping.robots
+            .map(({ result }, robot) => whose(robot, endWords(result, words, sayIt)))
+            .join(' '),
+        };
+      }
+      const also = stepping.robots.flatMap((_, robot) => {
+        const { blocks, ended } = runningOf(stepping, robot, type(robot));
+        if (ended) return [whose(robot, words('steps.itEnded'))];
+        return blocks
+          .filter((each) => !each.current)
+          .map((each) =>
+            whose(
+              robot,
+              // One robot's one program needs no name of its part.
+              each.part === null || (robot !== turn.robot && blocks.length === 1)
+                ? block(robot, each.blockId)
+                : `${partWords(each.part, words)}: ${block(robot, each.blockId)}`,
+            ),
+          );
+      });
+      return {
+        words: whose(
+          turn.robot,
+          block(turn.robot, stepping.robots[turn.robot]!.steps[turn.index]!.blockId),
+        ),
+        also:
+          also.length === 0
+            ? null
+            : words(stepping.robots.length > 1 ? 'steps.meanwhile' : 'steps.also', {
+                list: also.join('; '),
+              }),
+        ending: null,
+      };
+    })();
   /** The ruler: on or off, and what it measured. */
   const [ruler, setRuler] = useState(false);
   const [measured, setMeasured] = useState<Measured | null>(null);
@@ -818,6 +944,19 @@ export function LevelPlayer({
   const watchUnderRun = watchPlace.underRun && watch === 'panel';
   /** The run whose Success or Try again over the robot was closed. */
   const [bannerClosed, setBannerClosed] = useState<object | null>(null);
+  // The thinking helper (ADR 0039): it shows a moment of the run, out of Step by step and with the
+  // sign over the robot put away, and asks what the child expects in a place of its own by Run.
+  const helped = coachHelps(level);
+  const [besideRun, setBesideRun] = useState<HTMLElement | null>(null);
+  const showMoment = (timeMs: number) => {
+    setStepping(null);
+    setBannerClosed(run.state);
+    run.seek(timeMs);
+  };
+  const setReason = useCallback(
+    (reason: string) => update((was) => withReason(was, level.id, reason)),
+    [update, level.id],
+  );
   // The robots' motors heard as the run plays (robot B's too, in a level with two robots).
   const soundRuns = useMemo(
     () => (run.shown && done ? [run.shown, ...(partner ? run.partners : [])] : null),
@@ -829,6 +968,10 @@ export function LevelPlayer({
   // back, and once for flags reached together.
   const lessMotion = useLessMotion();
   const oneColumn = useOneColumn();
+  /** What the child found with the thinking helper, for the text to take to their own AI. */
+  const [told, setTold] = useState<{ readonly run: object; readonly text: string } | null>(null);
+  const tellRun = useCallback((text: string) => setTold({ run: run.state, text }), [run.state]);
+  const askAi = useRef<AskHandle>(null);
   const { visits, time: runTime, playing: runPlaying } = run;
   const visited = useMemo(
     () => (visits ? visitFades(visits, runTime, runPlaying && !lessMotion) : null),
@@ -940,19 +1083,21 @@ export function LevelPlayer({
   const timeLine = timed ? sayIt(timed) : null;
   const blocksLine = verdict
     ? words(
-        place.unproved
-          ? 'result.unproved'
-          : verdict.stars === 3
-            ? level.par
-              ? 'result.par'
-              : 'result.fewest'
-            : 'result.canFewer',
+        place.provedNow
+          ? 'result.proved'
+          : place.unproved
+            ? 'result.unproved'
+            : verdict.stars === 3
+              ? level.par
+                ? 'result.par'
+                : 'result.fewest'
+              : 'result.canFewer',
         {
           blocks:
             verdict.blocks === 1
               ? words('result.blocksOne')
               : words('result.blocksMany', { n: verdict.blocks }),
-          best: level.best,
+          best: place.provedNow ?? level.best,
         },
       )
     : '';
@@ -1106,6 +1251,33 @@ export function LevelPlayer({
       )}
     </>
   );
+  /** Asks the child, and never gives the answer (ADR 0039). */
+  const coachPart = helped && (
+    <Suspense
+      fallback={
+        <button type="button" className="button button-small coach-ask" disabled>
+          <Icon name="think" /> {words('coach.ask')}
+        </button>
+      }
+    >
+      <ThinkingHelper
+        key={level.id}
+        level={level}
+        course={course}
+        run={run}
+        editor={editor}
+        passed={passed}
+        stepping={stepping !== null}
+        onMoment={showMoment}
+        folded={oneColumn}
+        beside={besideRun}
+        reason={mine.reason ?? ''}
+        onReason={setReason}
+        onTold={tellRun}
+        onAskAi={() => askAi.current?.open()}
+      />
+    </Suspense>
+  );
   /** A question to copy to an AI app of the learner's own (2026-12-24). */
   const askPart = (
     <AskYourOwnAi
@@ -1118,6 +1290,8 @@ export function LevelPlayer({
       passed={passed}
       predicted={predicted ? null : failReason}
       programOf={(who) => (who === which && editor.state ? editor.state : programOf(who))}
+      told={told?.run === run.state ? told.text : null}
+      ref={askAi}
     />
   );
   /** Why a run did not start, or broke. */
@@ -1446,6 +1620,7 @@ export function LevelPlayer({
       <header className="studio-bar">
         <StudioBrand current="learn" heading={false} />
         <div className="studio-actions">
+          <PageGuide id="learn" as="bar" />
           <Link href={place.back.href} className="button button-small" data-testid="learn-map-link">
             <PlaceLabel link={place.back} />
           </Link>
@@ -1574,18 +1749,13 @@ export function LevelPlayer({
           {!oneColumn && (
             <div className="learn-hints">
               {hintsPart}
+              {coachPart}
               {askPart}
             </div>
           )}
           {stepping && (
             <StepValues
-              values={stepRows(
-                stepping.result,
-                stepping.steps,
-                stepping.readings,
-                stepping.index,
-                words,
-              )}
+              values={stepRows(stepping, shownRobot, words)}
               className="learn-step-values-side"
               heading
             />
@@ -1634,7 +1804,7 @@ export function LevelPlayer({
               picture={run.picture}
               time={run.time}
               visited={visited}
-              stepping={stepping !== null && stepping.index < stepping.steps.length}
+              stepping={stepping !== null && stepping.index < stepping.order.length}
               waiting={!blocksCame}
               overlay={
                 verdict &&
@@ -1652,9 +1822,13 @@ export function LevelPlayer({
                       judging.outcome
                         ? words(JUDGED[judging.outcome].short)
                         : passed
-                          ? place.unproved || verdict.stars === 3
-                            ? words(level.par ? 'result.bannerPar' : 'result.bannerFewest')
-                            : words('result.bannerFewer', { best: level.best })
+                          ? place.unproved
+                            ? words(
+                                place.provedNow ? 'result.bannerProved' : 'result.bannerUnproved',
+                              )
+                            : verdict.stars === 3
+                              ? words(level.par ? 'result.bannerPar' : 'result.bannerFewest')
+                              : words('result.bannerFewer', { best: level.best })
                           : signReason(stops, failReason ?? words('result.changeAndRun'))
                     }
                     onClose={() => setBannerClosed(done)}
@@ -1678,9 +1852,9 @@ export function LevelPlayer({
               for an answer: with those words too, hardly any of the 3D view was left. */}
           {run.shown && !waiting && (
             <RunTimeline
-              result={stepping?.result ?? run.shown}
+              result={stepping?.robots[shownRobot]!.result ?? run.shown}
               time={run.time}
-              steps={stepping?.steps ?? null}
+              steps={stepping?.robots[shownRobot]!.steps ?? null}
             />
           )}
 
@@ -1694,52 +1868,18 @@ export function LevelPlayer({
               )}
             </p>
           )}
-          {stepping && (
+          {stepping && stepSays && (
             <StepBar
               index={stepping.index}
-              total={stepping.steps.length + 1}
-              timeMs={
-                stepping.index < stepping.steps.length
-                  ? stepping.steps[stepping.index]!.timeMs
-                  : stepping.result.timeMs
-              }
-              words={
-                stepping.index < stepping.steps.length
-                  ? (editor.blockWords(stepping.steps[stepping.index]!.blockId) ??
-                    words('steps.aBlock'))
-                  : words('learn2d.end')
-              }
-              also={
-                stepping.index < stepping.steps.length
-                  ? runningAt(
-                      stepping.steps,
-                      stepping.index,
-                      stepping.result.tasks ?? [],
-                      stepping.result.timeMs,
-                      (id) => editor.blockType(id) === TASKS_BLOCK,
-                    )
-                      .filter((each) => !each.current)
-                      .map(
-                        (each) =>
-                          `${partWords(each.part, words)}: ${editor.blockWords(each.blockId) ?? words('steps.aBlock')}`,
-                      )
-                  : []
-              }
-              ending={
-                stepping.index === stepping.steps.length
-                  ? endWords(stepping.result, words, sayIt)
-                  : null
-              }
+              total={stepping.order.length + 1}
+              timeMs={stepping.order[stepping.index]?.timeMs ?? stepsEnd}
+              words={stepSays.words}
+              also={stepSays.also}
+              ending={stepSays.ending}
               cut={stepping.cut}
-              values={stepRows(
-                stepping.result,
-                stepping.steps,
-                stepping.readings,
-                stepping.index,
-                words,
-              )}
+              values={stepRows(stepping, shownRobot, words)}
               onGo={goToStep}
-              onEnd={() => goToStep(stepping.steps.length)}
+              onEnd={() => goToStep(stepping.order.length)}
               onDone={leaveSteps}
               extra={
                 <button
@@ -1821,6 +1961,7 @@ export function LevelPlayer({
             {!oneColumn && programButtons}
           </div>
           {waiting && <AnswerFirst />}
+          {helped && <div ref={setBesideRun} className="coach-beside" />}
           {oneColumn && alertsPart}
           {run.state.kind === 'stopped' && (
             <p
@@ -1855,6 +1996,8 @@ export function LevelPlayer({
                   type="button"
                   className={`button button-small learn-team-${who.toLowerCase()}`}
                   aria-pressed={which === who}
+                  // The robot whose step is being looked at, step by step.
+                  data-now={'AB'[stepping?.order[stepping.index]?.robot ?? -1] === who || undefined}
                   disabled={editing}
                   onClick={() => switchTo(who)}
                   data-testid={`learn-robot-${who}`}
@@ -1950,8 +2093,11 @@ export function LevelPlayer({
                   code={editor.program?.code ?? ''}
                   errorLine={null}
                   mark={
-                    stepping && stepping.index < stepping.steps.length
-                      ? { line: stepping.steps[stepping.index]!.line, at: stepping.index }
+                    stepping?.order[stepping.index]?.robot === shownRobot
+                      ? {
+                          line: stepping.robots[shownRobot]!.steps[stepOwn]!.line,
+                          at: stepping.index,
+                        }
                       : null
                   }
                   label={words('learn2d.pythonLabel')}
@@ -1976,6 +2122,8 @@ export function LevelPlayer({
             disabled={editor.status !== 'ready' || run.state.kind === 'running' || run.playing}
           />
         )}
+        {/* Under the blocks; its conversation, once open, stands under the robot (globals.css). */}
+        {oneColumn && coachPart && <div className="learn-coach">{coachPart}</div>}
         {oneColumn && (
           <div className="learn-under" data-testid="learn-under">
             <div className="learn-controls" hidden={guide !== null || stepping !== null}>
@@ -2025,6 +2173,7 @@ function RealMat({
     label: (english) => labelTexts?.[english] ?? english,
   });
   const version = trial && levelTrials(level).length > 1 ? ` (${name(trial.label)})` : '';
+  const card = findCard(level.id);
   return (
     <details className="learn-real-mat" data-testid="learn-real-mat">
       <summary>
@@ -2050,6 +2199,7 @@ function RealMat({
       </p>
       {/* The guide builds the claw robot; the robots with one sensor more have a step it lacks. */}
       {(level.robot ?? 'claw') === 'claw' && <BuildingGuide />}
+      {(card?.colour || (level.robot ?? 'claw') === 'claw') && <ColourSensorsChoice card={card} />}
       <button
         type="button"
         className="button button-small"

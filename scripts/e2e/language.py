@@ -3,8 +3,8 @@
 
 - a device that keeps UTC gets English, and one that keeps Thailand's time gets Thai, by itself:
   the top bar, the home page's own words, the Learn map with its units' and levels' names, and a
-  level's buttons and own words (title, goal, hints), and what a run's check says; `<html lang>`
-  follows;
+  level's buttons and own words (title, goal, hints), the names written on its mat, and what a
+  run's check says; `<html lang>` follows;
 - the language button at the right end of the top bar changes it, and the choice is kept after a
   reload, over the device's time;
 - at a phone's width the button is in the top bar and nothing scrolls sideways;
@@ -50,6 +50,16 @@ def THAI(value):
 def text(page, js):
     return page.eval(f"(() => {{ const e = {js}; return e ? e.textContent.trim() : null; }})()")
 
+
+# Notes every text written on a canvas: the names on a level's mat are part of its picture.
+WRITTEN = """(() => {
+  const plain = CanvasRenderingContext2D.prototype.fillText;
+  window.__mpWritten = [];
+  CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+    window.__mpWritten.push(String(text));
+    return plain.call(this, text, ...rest);
+  };
+})();"""
 
 # The words a Thai visitor sees first (src/lib/i18n/first-paint.ts): the head script's attribute,
 # and on each page a heading, by the selector the checks below use.
@@ -177,7 +187,7 @@ def main():
         # --- English by itself, on a device that keeps UTC -------------------------------------
         visit(page, "/", "UTC", clear=True)
         check("UTC: the home page is in English", text(page, "document.querySelector('.home-hero h1')") ==
-              "Program your LEGO® SPIKE Prime robot with blocks")
+              "Build a robot, code it, watch it go")
         check("UTC: <html lang> is en, and the button says EN",
               page.eval("document.documentElement.lang") == "en" and text(page, T("language-button")) == "EN")
         check("UTC: no note that parts are still in English", not page.eval(f"!!{T('language-note')}"))
@@ -188,7 +198,7 @@ def main():
         # --- Thai by itself, on a device that keeps Thailand's time ----------------------------
         visit(page, "/", "Asia/Bangkok", clear=True)
         check("Bangkok: the home page is in Thai",
-              text(page, "document.querySelector('.home-hero h1')") == "เขียนโปรแกรมหุ่นยนต์ LEGO® SPIKE Prime ด้วยบล็อก",
+              text(page, "document.querySelector('.home-hero h1')") == "สร้างหุ่น เขียนโค้ด แล้วดูมันวิ่ง",
               text(page, "document.querySelector('.home-hero h1')"))
         check("Bangkok: <html lang> is th, and the button says ไทย",
               page.eval("document.documentElement.lang") == "th" and text(page, T("language-button")) == "ไทย")
@@ -203,7 +213,18 @@ def main():
               THAI(text(page, "document.querySelector('[data-testid=learn-bubble-moves-1] .learn-bubble-title')")),
               text(page, "document.querySelector('[data-testid=learn-bubble-moves-1] .learn-bubble-title')"))
         check("Bangkok: the map counts in Thai", "จาก" in (text(page, T("learn-count")) or ""), text(page, T("learn-count")))
-        visit(page, "/learn/moves-1", "Asia/Bangkok")
+        # The names on the mat are the ones the goal says (ADR 0029, proposed 2026-12-29).
+        writes = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": WRITTEN})["identifier"]
+        for zone, house, other in (("Etc/UTC", "Green house", "บ้านสีเขียว"),
+                                   ("Asia/Bangkok", "บ้านสีเขียว", "Green house")):
+            visit(page, "/learn/moves-1", zone)
+            page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && window.__mpWritten.length > 0", timeout=120)
+            page.wait(0.5)
+            written = page.eval("window.__mpWritten")
+            check(f"{zone}: the mat says “{house}”, as the goal does", house in written and other not in written,
+                  str(written)[:200])
+            check(f"{zone}: the mat's picture is made once", written.count(house) == 1, str(written)[:200])
+        page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": writes})
         page.until(f"!!{T('learn-run')}", timeout=120)
         page.wait(0.5)
         check("Bangkok: a level's buttons are in Thai",
@@ -278,7 +299,7 @@ def main():
               text(page, T("learn-camera-whole")) == "Whole mat" and page.eval("document.documentElement.lang") == "en")
         visit(page, "/", "Asia/Bangkok")
         check("the choice is kept after a reload, over Thailand's time",
-              text(page, "document.querySelector('.home-hero h1')") == "Program your LEGO® SPIKE Prime robot with blocks")
+              text(page, "document.querySelector('.home-hero h1')") == "Build a robot, code it, watch it go")
         visit(page, "/", "UTC")
         page.click(T("language-button"))
         page.wait(0.3)

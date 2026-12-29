@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/lines-and-walls/page.tsx 2714a72ca389
+// from: src/app/(site)/docs/lines-and-walls/page.tsx 413bf8f59639
 
 import Link from 'next/link';
 import { entryId, referenceEntries } from '@/lib/blocks/reference';
@@ -218,7 +218,7 @@ export default function LinesAndWallsDocsTh() {
         <h2 id="walls-title">กำแพงรอบสนาม</h2>
         <p>
           ในแท็บสนามเช่นกัน <strong>กำแพงรอบสนาม</strong> บอกว่าสนามมีกำแพงล้อมอยู่หรือไม่ เหมือนบนโต๊ะแข่งขัน
-          ตอนเริ่มจะเปิดอยู่ เมื่อเปิดไว้ ในการรันบนสนาม กำแพงจะหยุดหุ่น เซนเซอร์วัดระยะจะเห็นกำแพง และปุ่ม{' '}
+          ตามภาพที่คุณกดตอนเพิ่มสนาม เมื่อเปิดไว้ ในการรันบนสนาม กำแพงจะหยุดหุ่น เซนเซอร์วัดระยะจะเห็นกำแพง และปุ่ม{' '}
           <strong>กำแพง</strong> จะชิดกำแพงให้ตรงได้ ปิดไว้ถ้าเป็นสนามซ้อมที่วางบนพื้น: การรันจะวิ่งออกนอกขอบสนามได้
           และปุ่ม กำแพง จะเป็นสีเทา (กดไม่ได้)
         </p>
@@ -504,7 +504,7 @@ export default function LinesAndWallsDocsTh() {
       <section className="doc-section" aria-labelledby="blocks-title">
         <h2 id="blocks-title">ส่งไปหน้าบล็อก</h2>
         <p>
-          <strong>ส่งไปหน้าบล็อก</strong> แปลงท่าเป็นบล็อก: ในหน้าบล็อก เปิดแท็บที่จะใส่ แล้วกด{' '}
+          <strong>ส่งไปหน้าบล็อก</strong> แปลงท่าเป็นบล็อก แล้วเปิดหน้าบล็อกให้: เลือกแท็บที่จะใส่ แล้วกด{' '}
           <strong>ต่อท้ายใน …</strong> ถ้าท่ามองหาเส้น บล็อก “ตั้งค่าเส้น” จะมาก่อน พร้อมค่าที่อ่านได้ที่ใช้: ค่าที่วัดแล้ว
           หรือค่าประมาณ บล็อกที่ได้มีดังนี้:
         </p>

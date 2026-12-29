@@ -158,7 +158,9 @@ entry in [NOTICE](NOTICE).
     removed or renamed, convert it there so programs that used it still open), their picture fields
     (`fields/`), toolbox, themes, tabs (`tabs.ts`: tab names, and the registry that lets a block
     see the other tabs), copy and paste between tabs (`clipboard.ts`), and the Python generator,
-    which makes one file per tab with functions plus `setup.py`. Every Pybricks name a block generates
+    which makes one file per tab with functions plus `setup.py`. A variable or a list may have a name
+    in any language: its Python name is Blockly's, cut where the hub's compiler would refuse it
+    (`python-names.ts`). Every Pybricks name a block generates
     is cited in `src/lib/blocks/pybricks.ts`; add the citation there before adding a block.
     A block's help card (`help/`, the maintainer's ask of 2026-12-14) replaces Blockly's tooltip
     for blocks: Every block's words in the site's language (`help/texts.ts`, the Thai through
@@ -177,9 +179,12 @@ entry in [NOTICE](NOTICE).
     this block do?" first, and a tip shows once; a mouse is unchanged.
     A warning's bubble spaces its lines so Thai's marks never meet (`bubble-text.ts`, wrapping
     Blockly's `TextBubble.createTextFragments`; `bubble-text.test.ts` names what it wraps), and
-    is in a normal weight in Thai blocks: the editor puts the blocks' language on their host
-    (`lang`), which `globals.css` reads (ADR 0029, "Thai in the blocks' small text";
-    `scripts/e2e/block_bubble_lines.py`).
+    is in a normal weight on the Thai site (`globals.css`; ADR 0029, "Thai in the blocks' small
+    text"; `scripts/e2e/block_bubble_lines.py`).
+    **What is said about a program goes through `sentenceText`, never `blockText`** (ADR 0029,
+    "What is wrong, in the page's language"): a problem, a warning, the Python editor's messages
+    are in the page's language with the blocks they quote as the blocks read; `blockText` is for
+    the words on a block, in the toolbox and in menus (`sentences.test.ts`).
     Blockly is browser-loaded lazily (`editor.ts`): no page may import it, or a module that
     does, statically (`src/app/page-imports.test.ts`), so a block-type name that code outside
     the editor needs goes in `names.ts`, which imports nothing. The generator also runs headless in tests,
@@ -232,7 +237,9 @@ entry in [NOTICE](NOTICE).
     blocks and a path's program (`line-program.ts`, cited; ADR 0021), the calibration helper's
     two programs and corrections
     (`calibrate.ts`; its dialog runs them through `useHubRunner`), its shape and turning circle
-    (`shape.ts`), competition rules checks with quoted rules (`rules.ts`), and which of a LEGO
+    (`shape.ts`), the numbered arrows that show on the Robots page what each box measures
+    (`measures.ts`, 2026-12-28: a new length there needs its arrow and its number), what a robot that
+    drives the wrong way has the other way round, from what it did (`wrong-way.ts`), competition rules checks with quoted rules (`rules.ts`), and which of a LEGO
     model's motors and sensors is on which of the hub's ports (`hub-ports.ts`,
     [ADR 0037](docs/adr/0037-ports-from-the-hub.md): the classes, the match, the steps as a
     reducer given each live values reading and the time, the result rows and the new choices;
@@ -289,8 +296,9 @@ entry in [NOTICE](NOTICE).
     on a mat, ADR 0020 step 13b, through `useRunView3d`), and where a run's camera may go
     (`run-camera.ts`, the maintainer's ask of 2026-12-11: the middle of the view stays on the mat,
     the camera above it, neither too near nor too far; pressing a Learn level's chosen view
-    again puts it back; `scripts/e2e/learn_camera.py`) and the Robots dialog's (`model-camera.ts`,
-    asked for the same day: the middle of the view stays inside the model's box, neither too near
+    again puts it back; `scripts/e2e/learn_camera.py`), where a sign over that view goes so that it
+    does not cover the robot (`sign-side.ts`; `scripts/e2e/learn_near_miss.py`), and the Robots
+    dialog's camera (`model-camera.ts`, asked for the same day: the middle of the view stays inside the model's box, neither too near
     nor too far, all the way round, the underside too; "Put the view back";
     `scripts/e2e/robots_camera.py`). In a run's 3D view the drive wheels turn as their motors did
     (the maintainer's ask of 2026-12-24, ADR 0020, "The wheels turn as the robot drives"): the
@@ -326,7 +334,10 @@ entry in [NOTICE](NOTICE).
     `fixtures/claw-bot-bumper.ldr`, checked by `bumper-build.test.ts`), the run's input (`run-input.ts`: its `LEVEL_SEED` makes "random integer" the same in every run of a level), a level with two robots (`partner`, ADR 0026: `team.ts` makes each robot's Python, with run_task and its radio channels, `check.ts`'s checkTeamRun checks the team's run, the page runs both in one worker, `runTeamOnMat` in `src/lib/sim/run.ts`, and the 3D view draws both, `partners` in `view3d.ts`), the goals
     checked from the run and the program's blocks (`check.ts`, `program.ts`), and progress in
     this browser (`progress.ts`), a level's program handed to the Blocks page to run on the
-    real robot (`to-blocks.ts`), and the blocks a level gives, which its Python may become when
+    real robot (`to-blocks.ts`), how many colour sensors the
+    child's real robot has (`real-robot.ts`: one means the left one, D; the Blocks page is then
+    handed a robot without the right one; `LevelCard.colour`, worked out from each level's own
+    solution, says which levels need more: write `cards.json` again after changing a solution), and the blocks a level gives, which its Python may become when
     edited on the level's page (`offered.ts`; `offered.test.ts` types every level's solution as
     Python). **Watch how to pass** (the maintainer's ask of 2026-12-17; `watch.ts`): under a
     level's goal, the level's own solution (robot B's too) run once in the simulation's worker
@@ -357,7 +368,11 @@ entry in [NOTICE](NOTICE).
     device on request, one language at a time (`lessons/saved.ts`, D8, the maintainer's ask of
     2026-12-18): Save for offline and Also save the other language in the player, a mark on the
     tile, Remove, and Save all / Remove all in the top bar's
-    dialog for MatPilot on this device, in a cache of their own (`matpilot-lessons`). The clip about putting Pybricks on a hub (`INSTALL_CLIP`, no unit's, in a release of its own; `src/components/docs/InstallClip.tsx`) is on the home page and in Docs › Get started: when the installer changes, change the clip and `PybricksInstall.tsx`'s words together. A new unit needs its clip on the list (`lessons.test.ts`) and its 400 × 250
+    dialog for MatPilot on this device, in a cache of their own (`matpilot-lessons`). The clip about putting Pybricks on a hub (`INSTALL_CLIP`, no unit's, in a release of its own; `src/components/docs/InstallClip.tsx`) is on the home page and in Docs › Get started: when the installer changes, change the clip and `PybricksInstall.tsx`'s words together.
+    The clips about using a page (`PAGE_GUIDES`, the maintainer's ask of 2026-12-28, in a release of their own) are behind How to
+    in the top bar of Learn, Blocks, Robots, Mats and a level (`src/components/PageGuide.tsx`, `scripts/e2e/page_guides.py`): they show
+    those pages, so when a button a clip presses moves or changes its name, the clip is made again.
+    A new unit needs its clip on the list (`lessons.test.ts`) and its 400 × 250
     picture in `public/lesson-thumbs/`; a new set of clips is a new release. `scripts/e2e/learn_lessons.py`.
     Levels made on the page ([ADR 0023](docs/adr/0023-make-your-own-level.md)):
     the level, its goals' words and its proof (`own-level.ts`: a level is proved when its maker passed it,
@@ -382,10 +397,21 @@ entry in [NOTICE](NOTICE).
     site connects to nothing. `prompt.ts` makes it from the level's data, the program in the words on
     its blocks (`outline.ts`, which imports Blockly: loaded only then) and a run that did not pass
     (`run.ts`), at most 4,000 characters; its words are `askAi.*` in `en.ts` and `th.ts`, the
-    instructions to the AI `askAi.p.how.*`. **Never the answer:** `prompt.test.ts` makes every
+    instructions to the AI `askAi.p.how.*`. For what went wrong, `say-it.ts` has sentences to press for
+    a child who has no words for it (`askAi.saw.*`): what can be seen on the mat, never why. **Never the answer:** `prompt.test.ts` makes every
     level's texts with the solution and hints made to throw when read. **A new unit or project needs
     its sentence, `askAi.idea.<id>`, in both tables.** `src/components/learn/AskYourOwnAi.tsx`,
     `src/hooks/useAskAi.ts`, `scripts/e2e/learn_ask_ai.py`.
+    **The thinking helper** (ADR 0039; `coach/`, `useCoach`, `ThinkingHelper.tsx`) asks, points at a
+    moment of the child's own run and never says what to change: what it can say is the fixed list in
+    `coach/talk.ts`. What the child found with it goes to Ask your own AI in the child's own voice
+    (`coach/tell.ts`, words `coach.tell.*`), made only from what the conversation said already: a
+    new idea needs its `coach.tell.idea.<idea>`, and a new answer about the mat its line there and
+    its colour and picture in `ThinkingHelper.tsx` (never green or red). **A level gets the helper by
+    being measured:** a new level with nothing to push needs a row from `coach/measure.test.ts`
+    (`COACH_CASES=6 COACH_LEVELS='^<level>$'`), and `coach/scope.ts` lists it only as
+    `scope.test.ts` allows. A new block on a level needs its small changes in `coach/changes.ts`,
+    or a line in `changes.test.ts` that it has none.
     **A judge level** (`kind: 'judge'`, `Level.aiAnswer`; a trial, ADR 0033) asks whether an AI's
     program is right before Run (`ai-answer.ts`, `useJudgement`, `JudgeAnswer.tsx`): its answer is
     written beforehand, never fetched; every judge level has the same goal and first hint, and
@@ -445,7 +471,10 @@ entry in [NOTICE](NOTICE).
     README's counts, the map's Start and Carry on, the units' certificates); a project has its own
     Start, "x of 5" and certificate. A project is listed only with its levels; a project's address
     and its levels' ids never change once a video's description carries them, and no level is
-    called `make`, `play` or `projects` (`projects.test.ts`).
+    called `make`, `play` or `projects` (`projects.test.ts`). A new project
+    also needs its link picture (`public/share/`, `readme_pictures.py --only share`), which Facebook
+    or LINE shows for a link to it or to one of its levels (`src/app/share.ts`: every page names its
+    own address, `verify-export.mjs` check 12).
   - `src/lib/sim/`: running a program on a mat ([ADR 0016](docs/adr/0016-robots-and-mats.md), 7c
     and 7d): the engine on a virtual clock (`engine.ts`, citing the firmware), the sensors on the
     mat (`sensors.ts`: the colour sensor's firmware steps, each cited, from the picture at
@@ -528,8 +557,8 @@ entry in [NOTICE](NOTICE).
     problems, a run's review) is a `Phrase` (`phrase.ts`: a key and its values), said by the page:
     never a finished English string; tests read it with `english()`. What the simulation's worker
     runs imports `phrase` from `phrase-key.ts`: the word tables stay out of it (`page-imports.test.ts`). What names a block follows the
-    blocks' language: `useWordsAsBlocks()` for the page's words, `blockText()` for the Python
-    editor's messages (`src/lib/blocks/from-python/`).
+    blocks' language: `useWordsAsBlocks()` for the page's words, `sentenceText()` for a sentence of
+    the blocks' code that quotes one (`src/lib/blocks/language.ts`).
     What a run's check says is a `Said` (`src/lib/learn/said.ts`): a new message in `check.ts` is
     a `check.*` key in both tables, and a new thing on a mat needs its Thai name in
     `texts/th-labels.json` (`texts.test.ts` names any that lack one). **The blocks start in
@@ -549,8 +578,11 @@ entry in [NOTICE](NOTICE).
     motors' speeds and whine during a run's playback (`motor.ts`, from the frames), the two
     switches kept in this browser, block sounds and motor sounds, both on until switched off
     (`settings.ts`), and the page's one AudioContext, made at the first press (`player.ts`,
-    a no-op where there is no Web Audio). The top bar's loudspeaker (`src/components/SoundMenu.tsx`)
-    and the Motor sound button beside a run's playback write the switches.
+    a no-op where there is no Web Audio). The mouse coming onto a home page card ticks softly (the
+    maintainer's ask of 2026-12-29: `playHover`, through `useHoverSound`; a mouse only, with the
+    block sounds' switch, and never before the page's first press: the browsers' rule). The top
+    bar's loudspeaker (`src/components/SoundMenu.tsx`) and the Motor sound button beside a run's
+    playback write the switches.
   - `src/lib/theme/`: light, dark or Auto (the maintainer's ask of 2026-12-13): the choice and
     how it resolves against the device's setting, the theme-color meta tags' colours and the
     script the root layout puts in `<head>` so a page opens in the chosen theme with no flash
@@ -575,7 +607,8 @@ entry in [NOTICE](NOTICE).
     ([ADR 0031](docs/adr/0031-learners-and-keeping-work.md)): every save of work goes through
     `keepText` (or tells `keepWatch` itself, as IndexedDB's mats do), so one notice
     (`src/components/KeepNotice.tsx`) says when the browser would not keep it (`keep.ts`): a new
-    store of a child's work must too, never an empty `catch`; and asking the browser to keep the
+    store of a child's work must too, never an empty `catch`; what changes many times in a row
+    is saved through `SaveSoon` (`save-soon.ts`), which leaves nothing waiting when the page is left; and asking the browser to keep the
     storage for good, shared with the offline copy (`persist.ts`). Learners on one computer are
     `src/lib/learn/learners.ts` (through `useLearners`): Learn progress is per learner, under
     `progressKey`.
@@ -620,6 +653,16 @@ entry in [NOTICE](NOTICE).
   **When a change alters a page the Docs show, retake the pictures** with
   `scripts/docs-pictures/docs_pictures.py` (its docstring says how) and check the Docs' words; a
   test fails when a picture or a mark a page asks for is missing.
+- `src/components/home/`: the home page's five picture cards (the maintainer's ask of 2026-12-29: a child
+  looks at pictures, not at a page of words). One word and one short line each, no words in a picture,
+  the whole card a link; the drawings (`pictures.tsx`) begin and end at rest and move only while pointed
+  at, or for a moment on a touch screen (`useMovesInView`), never when the device asks for less motion.
+  Words for grown-ups go at the end of the page (`HomeAbout.tsx`), and all below the cards keeps their
+  width. The top bar's pages carry the same colours, each with a little picture before its name
+  (`src/components/PageIcon.tsx`, asked for the same day): a new page there needs its picture and
+  its colour in `globals.css`. They show above 75rem and in a phone's menu, by one rule for every page,
+  since no bar may get another row because of them.
+  `scripts/e2e/home_cards.py`.
 - `src/components/`, `src/app/`: UI only. A button's picture comes from `src/components/Icon.tsx` (SVG
   in `currentColor`), never an emoji: a system without an emoji font shows a box instead. They must not touch `navigator.bluetooth` (ESLint
   enforces this).

@@ -1,7 +1,8 @@
 # ADR 0043: Read to me, a level's words read aloud on the device
 
-- Status: **Proposed** 2026-12-26. Built on a branch of its own to be tried; nothing here is decided
-  until the maintainer has tried it.
+- Status: **Accepted** 2026-12-28, as built: proposed on 2026-12-26 on a branch of its own, and the
+  maintainer said yes to it on the page where every idea of those days was shown. Live since
+  that day (PR #371, in with #382; released with #400).
 - Date: 2026-12-26
 - Builds on:
   - [ADR 0022](0022-learn-course.md): a Learn level, its goal, its hints and what its check says;

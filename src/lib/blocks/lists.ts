@@ -35,7 +35,7 @@ import type { BlockJson } from './definitions';
 import { icon } from './fields/images';
 import { enclosingInputs } from './functions';
 import { arg, blockProblem, helper, needListMax, variableName } from './generator-context';
-import { blockText } from './language';
+import { blockText, sentenceText } from './language';
 import { LIST_MAX, LIST_SENTENCES as SAY } from './list-mistakes';
 import { DEFAULT_LIST_NAME, LISTS, LIST_BLOCKS, LIST_VARIABLE_TYPE } from './names';
 import type { FlyoutItem } from './toolbox';
@@ -220,7 +220,7 @@ export function registerListGenerators(): void {
     if (enclosingInputs(block).includes(name)) {
       blockProblem(
         block,
-        blockText(
+        sentenceText(
           '“{name}” is a list and an input of this block of your own. Rename one of them.',
           {
             name,

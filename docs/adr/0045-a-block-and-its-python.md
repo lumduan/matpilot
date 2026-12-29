@@ -1,7 +1,8 @@
 # ADR 0045: A block and its Python
 
-- Status: **Proposed** 2026-12-26. Built on a branch of its own to try; nothing here is decided
-  until the maintainer has tried it.
+- Status: **Accepted** 2026-12-28, as built: proposed on 2026-12-26 on a branch of its own, and the
+  maintainer said yes to it on the page where every idea of those days was shown. Live since
+  that day (PR #383, in with #382; released with #400).
 - Date: 2026-12-26
 - Builds on:
   - [ADR 0008](0008-block-editor.md) and [ADR 0014](0014-python-editing-on-blocks-page.md): the

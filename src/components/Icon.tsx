@@ -87,6 +87,14 @@ const PICTURES = {
   plus: <path d="M8 3v10M3 8h10" strokeWidth="1.75" />,
   /** ▶: the same triangle as the Blocks page's Run. */
   play: <path d="M5 3.5v9l7.5-4.5z" {...FILLED} />,
+  /** 🎬: a screen with a film to play on it, for a clip: not the ▶ of Run. */
+  clip: (
+    <>
+      <rect x="1.25" y="2.5" width="13.5" height="9" rx="1.5" />
+      <path d="M5 14.25h6" />
+      <path d="M6.5 4.75v4.5L10.25 7z" {...FILLED} />
+    </>
+  ),
   /** ◀: Back a step, Play's triangle turned round. */
   back: <path d="M11 3.5v9L3.5 8z" {...FILLED} />,
   /** A box with an arrow out of its corner: the link opens a new tab (ADR 0034 D2). */
@@ -211,6 +219,85 @@ const PICTURES = {
     <>
       <path d="M1.25 8C2.9 5 5.2 3.25 8 3.25S13.1 5 14.75 8C13.1 11 10.8 12.75 8 12.75S2.9 11 1.25 8z" />
       <circle cx="8" cy="8" r="2.25" />
+    </>
+  ),
+  /** A light bulb: the thinking helper (ADR 0039). */
+  think: (
+    <>
+      <path d="M6 10.75c-1.4-.8-2.25-2.1-2.25-3.75a4.25 4.25 0 0 1 8.5 0c0 1.65-.85 2.95-2.25 3.75z" />
+      <path d="M6.25 12.75h3.5M7 14.5h2" />
+    </>
+  ),
+  /*
+   * Where a place is for the robot, and how far it got (the thinking helper's answers, ADR 0039).
+   * The robot is seen from above and faces up; the ring with a dot is the place.
+   */
+  placeAhead: (
+    <>
+      <path d="M5 15.25v-4.5h2l1-1.5 1 1.5h2v4.5z" {...FILLED} />
+      <circle cx="8" cy="3.75" r="2.25" />
+      <circle cx="8" cy="3.75" r="0.5" />
+    </>
+  ),
+  placeLeft: (
+    <>
+      <path d="M9 11.25v-4.5h2l1-1.5 1 1.5h2v4.5z" {...FILLED} />
+      <circle cx="3.5" cy="8.75" r="2.25" />
+      <circle cx="3.5" cy="8.75" r="0.5" />
+    </>
+  ),
+  placeRight: (
+    <>
+      <path d="M1 11.25v-4.5h2l1-1.5 1 1.5h2v4.5z" {...FILLED} />
+      <circle cx="12.5" cy="8.75" r="2.25" />
+      <circle cx="12.5" cy="8.75" r="0.5" />
+    </>
+  ),
+  placeBehind: (
+    <>
+      <path d="M5 7v-4.5h2l1-1.5 1 1.5h2V7z" {...FILLED} />
+      <circle cx="8" cy="12.25" r="2.25" />
+      <circle cx="8" cy="12.25" r="0.5" />
+    </>
+  ),
+  placeHere: (
+    <>
+      <circle cx="8" cy="8" r="6.5" />
+      <path d="M5 11V6.5h2L8 5l1 1.5h2V11z" {...FILLED} />
+    </>
+  ),
+  reachShort: (
+    <>
+      <path d="M1 5.5h4.5v1.75L7 8 5.5 8.75v1.75H1z" {...FILLED} />
+      <path d="M12.5 2.5v11" />
+    </>
+  ),
+  reachLevel: (
+    <>
+      <path d="M2.5 5.5H7v1.75L8.5 8 7 8.75v1.75H2.5z" {...FILLED} />
+      <path d="M9.75 2.5v11" />
+    </>
+  ),
+  reachPast: (
+    <>
+      <path d="M8.5 5.5H13v1.75l1.5.75-1.5.75v1.75H8.5z" {...FILLED} />
+      <path d="M5 2.5v11" />
+    </>
+  ),
+  /** The robot turned away from where the place is. */
+  wrongWay: (
+    <>
+      <path d="M8 14V9.5C8 6 5.5 4.5 2.5 4.5" />
+      <path d="M5 2 2.5 4.5 5 7" />
+      <circle cx="12.75" cy="4.5" r="2" />
+      <circle cx="12.75" cy="4.5" r="0.5" />
+    </>
+  ),
+  /** The robot stands still, and nothing comes. */
+  nothing: (
+    <>
+      <path d="M1.5 12V7h2l1-1.5 1 1.5h2v5z" {...FILLED} />
+      <path d="M10.25 9.5h.01M12.5 9.5h.01M14.75 9.5h.01" strokeWidth="1.75" />
     </>
   ),
   /** A speech bubble with a question mark: a question to take to an AI app of one's own. */

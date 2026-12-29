@@ -163,9 +163,6 @@ export const OWN_UNIT = 'own';
 /** Stars for an unproved level: any pass earns three (no best is known). */
 export const UNPROVED_BEST = 1000;
 
-/** A variable's name: a small letter, then small letters, digits or _. */
-export const VARIABLE_NAME = /^[a-z][a-z0-9_]{0,15}$/;
-
 export const SCENE_COLOURS: readonly SceneColour[] = [
   'green',
   'red',
@@ -1142,6 +1139,26 @@ export const GOAL_KIND_WORDS: readonly (readonly [Goal['kind'], WordKey])[] = [
   ['light-blinks', 'own.kind.light'],
 ];
 
+/**
+ * The zone to keep off, when a goal is made one that keeps off a zone: a zone the maker called a
+ * place to keep off, else one no other goal asks the robot or a parcel to reach; the zone the goal
+ * had, when that is as good. So the flower bed is offered, not the house the present goes to.
+ */
+function zoneToKeepOff(level: OwnLevel, was?: Goal): string | undefined {
+  const { zones } = level.scene;
+  const named = was && 'zone' in was ? was.zone : undefined;
+  const others = new Set(
+    level.goals.flatMap((goal) => (goal !== was && 'zone' in goal ? [goal.zone] : [])),
+  );
+  const fits = [
+    ...zones.filter((zone) => zone.kind === 'keep-out' && !others.has(zone.id)),
+    ...zones.filter((zone) => zone.kind === 'keep-out'),
+    ...zones.filter((zone) => zone.id === named && !others.has(zone.id)),
+    ...zones.filter((zone) => !others.has(zone.id)),
+  ];
+  return fits[0]?.id ?? named;
+}
+
 /** A goal of this kind, naming the mat's first zone and parcel, and the level's first block. */
 export function goalOfKind(kind: Goal['kind'], level: OwnLevel, was?: Goal): Goal {
   return { ...goalOfKindOnly(kind, level, was), ...scoring(was) } as Goal;
@@ -1156,9 +1173,10 @@ function goalOfKindOnly(kind: Goal['kind'], level: OwnLevel, was?: Goal): Goal {
   const parcel =
     (was && 'parcel' in was ? was.parcel : undefined) ?? level.scene.parcels[0]?.id ?? '';
   switch (kind) {
+    case 'avoid':
+      return { kind, zone: zoneToKeepOff(level, was) ?? zone };
     case 'robot-in':
     case 'robot-inside':
-    case 'avoid':
     case 'visit':
       return { kind, zone };
     case 'parcel-in':

@@ -7,16 +7,20 @@ import { useLocale, useWords } from '@/hooks/useLocale';
 import { useBlockWords } from '@/hooks/useBlockWords';
 import { useGuidePageWords } from '@/hooks/useGuidePageWords';
 import type { WordKey } from '@/lib/i18n/words';
+import { cleanOwnName } from '@/lib/blocks/own-name';
 import { CONTROLLER_BLOCKS, OWN_BLOCKS, OWN_BLOCK_GROUPS } from '@/lib/learn/own-blocks';
 import { GUIDE_PAGES } from '@/lib/learn/own-guide';
-import { FUNCTION_NAME, functionNameProblemSaid } from '@/lib/learn/own-names';
+import {
+  LEVEL_NAME_MAX,
+  functionNameProblemSaid,
+  variableNameProblemSaid,
+} from '@/lib/learn/own-names';
 import { removePiece, type Piece } from '@/lib/learn/own-edit';
 import {
   GOAL_KIND_WORDS,
   OWN_LIMITS,
   PARCEL_SIZES,
   SCENE_COLOURS,
-  VARIABLE_NAME,
   choosableZones,
   fitScene,
   goalOfKind,
@@ -251,9 +255,11 @@ export function WordsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
         label={words('make.goal')}
         value={level.goal}
         max={OWN_LIMITS.goal}
+        long
         placeholder={goalSentence(level, locale)}
         hint={words('make.goalHint')}
-        onChange={(goal) => set({ goal })}
+        // One sentence: Enter in it is a space.
+        onChange={(goal) => set({ goal: goal.replace(/\s*\n\s*/g, ' ') })}
         testId="maker-goal"
       />
       {hints.map((hint, index) => (
@@ -1150,11 +1156,14 @@ export function BlocksPanel({ level, onChange }: { level: OwnLevel; onChange: Ch
           )
         : level.blocks.filter((each) => each !== id),
     });
-  const words = useWords();
+  const { locale, words } = useLocale();
   // The blocks' names in the blocks' own words (ADR 0029, step 3).
   const blockWord = useBlockWords();
   const [name, setName] = useState('');
-  const fine = VARIABLE_NAME.test(name) && !level.variables.includes(name);
+  const typed = cleanOwnName(name, LEVEL_NAME_MAX.variable);
+  const problemSaid =
+    typed === '' ? null : variableNameProblemSaid(typed, [...level.variables, ...level.functions]);
+  const problem = problemSaid && say(problemSaid, plainNamer(locale));
   return (
     <div className="maker-panel" data-testid="maker-blocks">
       <p className="field-hint">{words('make.blocksHint')}</p>
@@ -1205,8 +1214,8 @@ export function BlocksPanel({ level, onChange }: { level: OwnLevel; onChange: Ch
               className="maker-row"
               onSubmit={(event) => {
                 event.preventDefault();
-                if (!fine) return;
-                onChange({ ...level, variables: [...level.variables, name] });
+                if (typed === '' || problem) return;
+                onChange({ ...level, variables: [...level.variables, typed] });
                 setName('');
               }}
             >
@@ -1215,14 +1224,20 @@ export function BlocksPanel({ level, onChange }: { level: OwnLevel; onChange: Ch
                 <input
                   className="field-input"
                   value={name}
-                  maxLength={16}
-                  placeholder="count"
-                  onChange={(event) => setName(event.target.value.toLowerCase())}
+                  maxLength={LEVEL_NAME_MAX.variable}
+                  placeholder={words('names.exampleInput')}
+                  onChange={(event) => setName(event.target.value)}
                   data-testid="maker-variable-name"
                 />
-                <span className="field-hint">{words('make.nameRule')}</span>
+                <span className="field-hint">
+                  {problem ?? words('make.nameRule', { n: LEVEL_NAME_MAX.variable })}
+                </span>
               </label>
-              <button type="submit" className="button button-small" disabled={!fine}>
+              <button
+                type="submit"
+                className="button button-small"
+                disabled={typed === '' || problem !== null}
+              >
                 {words('make.addShort')}
               </button>
             </form>
@@ -1246,8 +1261,9 @@ export function BlocksPanel({ level, onChange }: { level: OwnLevel; onChange: Ch
 function FunctionNames({ level, onChange }: { level: OwnLevel; onChange: Change }) {
   const { locale, words } = useLocale();
   const [name, setName] = useState('');
+  const typed = cleanOwnName(name, LEVEL_NAME_MAX.function);
   const problemSaid =
-    name === '' ? null : functionNameProblemSaid(name, [...level.variables, ...level.functions]);
+    typed === '' ? null : functionNameProblemSaid(typed, [...level.variables, ...level.functions]);
   const problem = problemSaid && say(problemSaid, plainNamer(locale));
   return (
     <section className="maker-fields" data-testid="maker-functions">
@@ -1278,8 +1294,8 @@ function FunctionNames({ level, onChange }: { level: OwnLevel; onChange: Change 
           className="maker-row"
           onSubmit={(event) => {
             event.preventDefault();
-            if (name === '' || problem) return;
-            onChange({ ...level, functions: [...level.functions, name] });
+            if (typed === '' || problem) return;
+            onChange({ ...level, functions: [...level.functions, typed] });
             setName('');
           }}
         >
@@ -1288,19 +1304,19 @@ function FunctionNames({ level, onChange }: { level: OwnLevel; onChange: Change 
             <input
               className="field-input"
               value={name}
-              maxLength={20}
-              placeholder="go_round"
-              onChange={(event) =>
-                setName(event.target.value.toLowerCase().replace(/[\s-]+/g, '_'))
-              }
+              maxLength={LEVEL_NAME_MAX.function}
+              placeholder={words('names.exampleBlock')}
+              onChange={(event) => setName(event.target.value)}
               data-testid="maker-function-name"
             />
-            <span className="field-hint">{problem ?? words('make.nameRule')}</span>
+            <span className="field-hint">
+              {problem ?? words('make.nameRule', { n: LEVEL_NAME_MAX.function })}
+            </span>
           </label>
           <button
             type="submit"
             className="button button-small"
-            disabled={name === '' || problem !== null || !FUNCTION_NAME.test(name)}
+            disabled={typed === '' || problem !== null}
             data-testid="maker-function-add"
           >
             {words('make.addShort')}

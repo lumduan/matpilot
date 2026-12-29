@@ -1,7 +1,9 @@
 # ADR 0044: The videos' programs, opened with one press
 
-- Status: **Proposed** 2026-12-26. Built as recommended below on branch `feat/video-programs`, for
-  the maintainer to try; nothing here is decided.
+- Status: **Accepted** 2026-12-28, as recommended and built: proposed on 2026-12-26 on a branch of
+  its own, and the maintainer said yes to it on the page where every idea of those days was shown.
+  Live since
+  that day (PR #374, in with #382; released with #400).
 - Date: 2026-12-26
 - Builds on:
   - [ADR 0011](0011-save-load-github.md): the program file, its reader and its checks;

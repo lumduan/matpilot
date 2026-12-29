@@ -8,11 +8,11 @@
  */
 
 /**
- * The effects: putting blocks together, a dial's click, a choice, Run, a flag reached as a run
- * plays, a pass, a try again.
+ * The effects: putting blocks together, a dial's click, a choice, the mouse coming onto a picture
+ * card, Run, a flag reached as a run plays, a pass, a try again.
  */
 export type Effect =
-  'snap' | 'place' | 'remove' | 'tick' | 'select' | 'start' | 'flag' | 'success' | 'fail';
+  'snap' | 'place' | 'remove' | 'tick' | 'select' | 'hover' | 'start' | 'flag' | 'success' | 'fail';
 
 export const EFFECTS: readonly Effect[] = [
   'snap',
@@ -20,6 +20,7 @@ export const EFFECTS: readonly Effect[] = [
   'remove',
   'tick',
   'select',
+  'hover',
   'start',
   'flag',
   'success',
@@ -229,6 +230,27 @@ export function playRecipe(
         attack: 0.0005,
         decay: 0.008,
         peak: 0.15,
+      });
+      return;
+    case 'hover':
+      // The mouse coming onto a picture card: rounder than a dial's tick and about as loud to the
+      // ear, though its highest point is lower. The first one, 10 dB below every other sound here,
+      // was not heard at all on a laptop (the maintainer, 2026-12-29).
+      hiss(context, out, at, noise, {
+        filter: 'bandpass',
+        frequency: 2600,
+        q: 0.8,
+        attack: 0.001,
+        decay: 0.016,
+        peak: 0.4,
+      });
+      tone(context, out, at, {
+        type: 'sine',
+        frequency: 1500 * wobble(0.03),
+        to: 1200,
+        attack: 0.001,
+        decay: 0.06,
+        peak: 0.27,
       });
       return;
     case 'start':

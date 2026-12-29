@@ -1,8 +1,9 @@
 # ADR 0041: List blocks
 
-- Status: **Proposed** 2026-12-26, for the maintainer to decide D1 to D8. The recommended choices are
-  built on the branch `feat/list-blocks`, so they can be tried on its preview link before anything is
-  decided. Nothing is merged.
+- Status: **Accepted** 2026-12-28, D1 to D8 as recommended and built: proposed on 2026-12-26 on a
+  branch of its own, and the maintainer said yes to it on the page where every idea of those days
+  was shown. Live since
+  that day (PR #367, in with #382; released with #400).
 - Date: 2026-12-26
 - Builds on:
   - [ADR 0010](0010-simple-blocks.md): the simple blocks, pictures on blocks;

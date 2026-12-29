@@ -12,11 +12,9 @@ import {
   type Box,
 } from '@/lib/robots/shape';
 
-const SENSOR_LETTER = { color: 'C', distance: 'D', force: 'T' } as const;
-
 /**
  * The robot from above, to scale (ADR 0016): the body, the wheels, the point it turns around, its
- * sensors, and the circle it sweeps turning on the spot. Front is up. Drawn in millimetres: the
+ * sensors with their ports' letters, and the circle it sweeps turning on the spot. Front is up. Drawn in millimetres: the
  * ROBOT frame's +x (forward) is up the screen and +y (left) is left.
  */
 export function RobotDrawing({ robot }: { robot: RobotProfile }) {
@@ -74,7 +72,7 @@ export function RobotDrawing({ robot }: { robot: RobotProfile }) {
         >
           <circle r={font * 0.8} />
           <text y={font * 0.35} fontSize={font}>
-            {SENSOR_LETTER[sensor.type]}
+            {sensor.port}
           </text>
         </g>
       ))}

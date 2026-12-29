@@ -1,11 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
+import { PageGuide } from '@/components/PageGuide';
 import { NumberField } from '@/components/robots/NumberField';
+import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { StudioBrand } from '@/components/StudioNav';
 import { useGitHub } from '@/hooks/useGitHub';
@@ -19,6 +22,7 @@ import { usePathPlan } from '@/hooks/usePathPlan';
 import { useMats, type MatDraft } from '@/hooks/useMats';
 import { useSendToBlocks } from '@/hooks/useIncomingBlocks';
 import { useStoredState } from '@/hooks/useStoredState';
+import { useTryOnScreen } from '@/hooks/useTryOnScreen';
 import { MAT_FILES } from '@/lib/github/files';
 import { useRobots } from '@/hooks/useRobots';
 import {
@@ -51,7 +55,14 @@ import {
 } from '@/lib/mats/path';
 import { matPixels } from '@/lib/mats/picture';
 import { insertItem, moveItem, removeItem, updateItem } from '@/lib/mats/path-edit';
-import { areaPolygon, matPolygon, normalHeading, poseInArea, robotInside } from '@/lib/mats/pose';
+import {
+  areaPolygon,
+  matPolygon,
+  normalHeading,
+  poseInArea,
+  poseInMiddle,
+  robotInside,
+} from '@/lib/mats/pose';
 import { robotProblems } from '@/lib/robots/profile';
 import { RULES_PROFILES } from '@/lib/robots/rules';
 import { HubFaces } from '@/components/HubFace';
@@ -103,6 +114,7 @@ export function MatsApp() {
       : reason instanceof Error
         ? reason.message
         : String(reason);
+  const router = useRouter();
   const mats = useMats();
   const library = useRobots();
   const [draft, setDraft] = useState<MatDraft | null>(null);
@@ -156,7 +168,7 @@ export function MatsApp() {
   // The Path tab's moves on this mat, from where the robot stands.
   const path = useMatPath(mat?.id ?? null);
   const [clickBackward, setClickBackward] = useState(false);
-  const [pathSent, setPathSent] = useState<'ok' | 'failed' | null>(null);
+  const [sendFailed, setSendFailed] = useState(false);
   const sendToBlocks = useSendToBlocks();
   // Lines on the mat (ADR 0021): picking one, measuring it, and what "To a line" sees.
   const [picking, setPicking] = useState(false);
@@ -206,7 +218,7 @@ export function MatsApp() {
   });
   const editPath = (next: Parameters<typeof path.change>[0]) => {
     path.change(next);
-    setPathSent(null);
+    setSendFailed(false);
   };
   const selectedIndex = path.draft.items.findIndex((each) => each.id === path.draft.selected);
   const current = selectedIndex === -1 ? null : path.draft.items[selectedIndex]!;
@@ -301,30 +313,27 @@ export function MatsApp() {
     }
     const pose = start
       ? poseInArea(chosen, start, mat.placement?.headingDeg ?? 0)
-      : {
-          robotId: chosen.id,
-          xMm: round(mat.widthMm / 2),
-          yMm: round(mat.heightMm / 2),
-          headingDeg: 0,
-        };
+      : poseInMiddle(chosen, mat);
     change({ placement: { ...pose, robotId: chosen.id } });
   };
+  /** The robot a new mat gets: the one open on the Robots page, or the first one. */
+  const onIt = usable.find((each) => each.id === library.openId) ?? usable[0] ?? null;
   /**
    * "Try an example" on the empty page: Harbour Town, fetched from this site, with the robot open
    * on the Robots page (or the first one) in its garage.
    */
-  const tryExample = async () => {
+  const tryExample = async (robotId: string | null = library.openId) => {
     setNotice(null);
-    const onIt = usable.find((each) => each.id === library.openId) ?? usable[0] ?? null;
+    const standing = usable.find((each) => each.id === robotId) ?? onIt;
     try {
-      const added = await mats.addExample(onIt);
+      const added = await mats.addExample(standing);
       setNotice({
         kind: 'ok',
         text: words('mats.exampleAdded', {
           width: Math.round(added.widthMm),
           height: Math.round(added.heightMm),
-          robot: onIt
-            ? words('mats.exampleRobot', { name: onIt.name })
+          robot: standing
+            ? words('mats.exampleRobot', { name: standing.name })
             : words('mats.exampleNoRobot'),
         }),
       });
@@ -335,6 +344,42 @@ export function MatsApp() {
       });
     }
   };
+  /**
+   * Try on screen, pressed on the Blocks page: the example mat when there is none, the program's
+   * robot on it, then the run in 3D.
+   */
+  const example = useRef<'no' | 'coming' | 'tried'>('no');
+  const fromBlocks = useTryOnScreen((note) => {
+    if (mats.status === 'loading' || mats.busy || example.current === 'coming') return 'wait';
+    if (!mat) {
+      // It could not be fetched: the page has said why.
+      if (mats.status !== 'ready' || example.current === 'tried') return 'done';
+      example.current = 'coming';
+      queueMicrotask(() => {
+        void tryExample(note.robotId ?? library.openId).finally(() => {
+          example.current = 'tried';
+        });
+      });
+      return 'wait';
+    }
+    const wanted =
+      usable.find((each) => each.id === note.robotId) ??
+      robot ??
+      usable.find((each) => each.id === library.openId) ??
+      usable[0];
+    if (wanted && robot?.id !== wanted.id) {
+      queueMicrotask(() => chooseRobot(wanted.id));
+      return 'wait';
+    }
+    if (wanted && !run.blocked && !mats.picture) return 'wait';
+    queueMicrotask(() => {
+      setSideTab('run');
+      if (!wanted || run.blocked) return;
+      setView3d(true);
+      void run.run();
+    });
+    return 'done';
+  });
   const addArea = (rect: Omit<MatArea, 'id' | 'name' | 'kind'>) => {
     if (!mat) return;
     const kind: AreaKind = mat.areas.some((area) => area.kind === 'start') ? 'target' : 'start';
@@ -345,8 +390,16 @@ export function MatsApp() {
       kind,
       ...rect,
     };
-    change({ areas: [...mat.areas, area] });
+    // The robot stands in its start area as soon as there is one, unless a path starts from where
+    // the robot stands now: then it moves only when "Put it in the start area" is pressed.
+    const standsIn =
+      kind === 'start' && robot && placement && path.draft.items.length === 0
+        ? { placement: poseInArea(robot, area, placement.headingDeg) }
+        : {};
+    change({ areas: [...mat.areas, area], ...standsIn });
     setSelectedArea(area.id);
+    // One rectangle a press, as in a drawing program: the next drag moves the robot or the mat.
+    setTool('move');
   };
   const setArea = (id: string, next: Partial<MatArea>) =>
     mat &&
@@ -357,6 +410,7 @@ export function MatsApp() {
       <header className="studio-bar">
         <StudioBrand current="mats" />
         <div className="studio-actions">
+          <PageGuide id="mats" as="bar" />
           <button
             type="button"
             className="button button-small button-primary"
@@ -441,6 +495,7 @@ export function MatsApp() {
                   slots={{ button: <strong>{words('robots.tryExample')}</strong> }}
                 />
               </p>
+              <PageGuide id="mats" as="card" />
             </div>
           )}
           {mats.busy && (
@@ -465,7 +520,7 @@ export function MatsApp() {
               onAdd={(kind) => editPath((draft) => insertItem(draft, newItem(kind)))}
               onUndo={() => {
                 path.undo();
-                setPathSent(null);
+                setSendFailed(false);
               }}
               onClear={() => editPath(() => ({ items: [], selected: null }))}
               onChange={(item) =>
@@ -474,7 +529,7 @@ export function MatsApp() {
               onSlide={(item, done) => {
                 if (!current) return;
                 path.drag((draft) => updateItem(draft, current.id, item), done);
-                setPathSent(null);
+                setSendFailed(false);
               }}
             />
           )}
@@ -539,7 +594,7 @@ export function MatsApp() {
                   (draft) => updateItem(draft, id, { ...point, xMm: at.x, yMm: at.y }),
                   done,
                 );
-                setPathSent(null);
+                setSendFailed(false);
               }}
               onPlanEdit={(value, done) => {
                 if (!current) return;
@@ -548,7 +603,7 @@ export function MatsApp() {
                     ? { kind: 'turn' as const, degrees: value }
                     : { kind: 'straight' as const, mm: value };
                 path.drag((draft) => updateItem(draft, current.id, item), done);
-                setPathSent(null);
+                setSendFailed(false);
               }}
               spread={run.showSpread ? run.spread : null}
               tool={sideTab === 'path' ? 'path' : picking && sideTab === 'mat' ? 'pick' : tool}
@@ -574,6 +629,19 @@ export function MatsApp() {
         </div>
 
         <aside className="mats-side" aria-label={words('mats.side')}>
+          {fromBlocks && (
+            <p className="notice notice-ok notice-actions" role="status" data-testid="from-blocks">
+              <span>{words('mats.fromBlocks')}</span>
+              <button
+                type="button"
+                className="button button-small button-primary"
+                onClick={() => router.push('/blocks')}
+                data-testid="back-to-blocks"
+              >
+                <Icon name="back" /> {words('mats.backToBlocks')}
+              </button>
+            </p>
+          )}
           {notice && (
             <p
               className={notice.kind === 'ok' ? 'notice notice-ok' : 'notice notice-error'}
@@ -601,6 +669,31 @@ export function MatsApp() {
               </div>
               {sideTab === 'mat' && (
                 <>
+                  {/* The tools first: Area was below the window's edge on a small screen. */}
+                  <section className="mats-section" aria-label={words('mats.tools')}>
+                    <div className="segmented" role="group" aria-label={words('mats.tool')}>
+                      {TOOLS.map((each) => (
+                        <button
+                          key={each.value}
+                          type="button"
+                          className="segmented-option"
+                          aria-pressed={tool === each.value}
+                          onClick={() => setTool(each.value)}
+                          data-testid={`mat-tool-${each.value}`}
+                        >
+                          {words(each.label)}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="field-hint">
+                      {words(TOOLS.find((each) => each.value === tool)!.hint)}
+                    </p>
+                    {rules?.startAreaMm && !start && (
+                      <p className="field-hint">
+                        {words('mats.startAreaHint', { rules: rules.name, mm: rules.startAreaMm })}
+                      </p>
+                    )}
+                  </section>
                   <section className="mats-section">
                     <label className="field">
                       <span className="field-label">{words('mats.mat')}</span>
@@ -641,6 +734,7 @@ export function MatsApp() {
                         className="field-input"
                         value={mat.name}
                         maxLength={60}
+                        onFocus={(event) => event.target.select()}
                         onChange={(event) => change({ name: event.target.value })}
                       />
                     </label>
@@ -806,31 +900,6 @@ export function MatsApp() {
                     )}
                   </section>
 
-                  <section className="mats-section" aria-label={words('mats.tools')}>
-                    <div className="segmented" role="group" aria-label={words('mats.tool')}>
-                      {TOOLS.map((each) => (
-                        <button
-                          key={each.value}
-                          type="button"
-                          className="segmented-option"
-                          aria-pressed={tool === each.value}
-                          onClick={() => setTool(each.value)}
-                          data-testid={`mat-tool-${each.value}`}
-                        >
-                          {words(each.label)}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="field-hint">
-                      {words(TOOLS.find((each) => each.value === tool)!.hint)}
-                    </p>
-                    {rules?.startAreaMm && !start && (
-                      <p className="field-hint">
-                        {words('mats.startAreaHint', { rules: rules.name, mm: rules.startAreaMm })}
-                      </p>
-                    )}
-                  </section>
-
                   {mat.areas.length > 0 && (
                     <section className="mats-section" aria-label={words('mats.areas')}>
                       <h2 className="mats-heading">{words('mats.areas')}</h2>
@@ -843,7 +912,10 @@ export function MatsApp() {
                               maxLength={40}
                               aria-label={words('mats.areaName')}
                               onChange={(event) => setArea(area.id, { name: event.target.value })}
-                              onFocus={() => setSelectedArea(area.id)}
+                              onFocus={(event) => {
+                                event.target.select();
+                                setSelectedArea(area.id);
+                              }}
                             />
                             <select
                               className="field-input"
@@ -934,7 +1006,7 @@ export function MatsApp() {
                   ready={Boolean(robot && placement)}
                   clickBackward={clickBackward}
                   canUndo={path.canUndo}
-                  sent={pathSent}
+                  sendFailed={sendFailed}
                   running={run.state.kind === 'running'}
                   settling={run.settling}
                   onStop={run.stop}
@@ -946,7 +1018,7 @@ export function MatsApp() {
                   onRemove={(id) => editPath((draft) => removeItem(draft, id))}
                   onUndo={() => {
                     path.undo();
-                    setPathSent(null);
+                    setSendFailed(false);
                   }}
                   onClear={() => editPath(() => ({ items: [], selected: null }))}
                   onRun={() =>
@@ -958,14 +1030,13 @@ export function MatsApp() {
                       files: [{ name: 'main.py', code: pathProgram(robot, plan.steps) }],
                     })
                   }
-                  onSend={() =>
-                    plan &&
-                    setPathSent(
-                      sendToBlocks(words('mats.pathOn', { name: mat.name }), plan.steps)
-                        ? 'ok'
-                        : 'failed',
-                    )
-                  }
+                  onSend={() => {
+                    if (!plan) return;
+                    // One press: the Blocks page opens and offers them there.
+                    if (sendToBlocks(words('mats.pathOn', { name: mat.name }), plan.steps))
+                      router.push('/blocks');
+                    else setSendFailed(true);
+                  }}
                   onShowMat={() => setSideTab('mat')}
                   sensorPorts={sensorPorts}
                   toLineWhy={toLineWhy}
@@ -980,7 +1051,7 @@ export function MatsApp() {
                   {pathRun && <RunSummary run={run} />}
                 </PathPanel>
               )}
-              {sideTab === 'run' && <MatRunPanel run={run} />}
+              {sideTab === 'run' && <MatRunPanel run={run} tried={fromBlocks} />}
             </>
           )}
         </aside>
@@ -1046,6 +1117,7 @@ export function MatsApp() {
         <AddMatDialog
           draft={draft}
           mats={mats}
+          robot={onIt}
           onClose={() => {
             if (draft.kind === 'pdf') draft.pdf.close();
             setDraft(null);

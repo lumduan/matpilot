@@ -2,27 +2,50 @@
  * A Learn level's mat as a picture (ADR 0022): the shapes the robot's sensors read (./scene.ts),
  * with each zone's name written on it. For the 3D view at 2 pixels per mm, and for printing the
  * mat at its real size at 4 (`sceneCanvas`). In the browser only.
+ *
+ * The names are in the language shown (`names`, ./texts/th-labels.json), as the goal and the run's
+ * messages say them. They are on the picture alone: the sensors read ./scene.ts, which has none.
  */
-import { SCENE_RGB, scenePixels, sceneUnder, type Scene, type Zone } from './scene';
+import type { LabelTexts } from './texts';
+import {
+  GRID_LINE_SEEN,
+  SCENE_RGB,
+  scenePixels,
+  sceneUnder,
+  type GridLine,
+  type Scene,
+  type Zone,
+} from './scene';
 
 const PER_MM = 2;
-
-export async function scenePicture(scene: Scene): Promise<ImageBitmap> {
-  return createImageBitmap(sceneCanvas(scene, PER_MM));
-}
-
 const NONE: ReadonlySet<string> = new Set();
 
+export async function scenePicture(
+  scene: Scene,
+  names: LabelTexts | null = null,
+): Promise<ImageBitmap> {
+  return createImageBitmap(sceneCanvas(scene, PER_MM, { names, grid: GRID_LINE_SEEN }));
+}
+
+/** How a mat is drawn. */
+export interface SceneLook {
+  /** The ids of the zones drawn faded, their names dark on them. */
+  readonly faded?: ReadonlySet<string>;
+  /** The zones' names in the language shown, by their English ones; `null` in English. */
+  readonly names?: LabelTexts | null;
+  /** The grid's lines; the sensors' own thin ones when it is left out. */
+  readonly grid?: GridLine;
+}
+
 /**
- * The mat drawn on a canvas, `perMm` pixels to a millimetre; the zones whose ids are in `faded`
- * faded, their names dark on them.
+ * The mat drawn on a canvas, `perMm` pixels to a millimetre.
  */
 export function sceneCanvas(
   scene: Scene,
   perMm: number,
-  faded: ReadonlySet<string> = NONE,
+  { faded = NONE, names = null, grid }: SceneLook = {},
 ): HTMLCanvasElement {
-  const pixels = scenePixels(scene, perMm, faded);
+  const pixels = scenePixels(scene, perMm, faded, grid);
   const canvas = document.createElement('canvas');
   canvas.width = pixels.width;
   canvas.height = pixels.height;
@@ -36,8 +59,14 @@ export function sceneCanvas(
   );
   // The zones' names, white on their colour, in the zone's top-left corner (or its top-right).
   for (const zone of scene.zones.filter((each) => !each.hidden)) {
-    const size = Math.max(9 * perMm, Math.min(zone.widthMm, zone.heightMm) * perMm * 0.16);
-    context.font = `700 ${size}px system-ui, sans-serif`;
+    const name = names?.[zone.label] ?? zone.label;
+    let size = Math.max(9 * perMm, Math.min(zone.widthMm, zone.heightMm) * perMm * 0.16);
+    context.font = nameFont(size);
+    if (name !== zone.label) {
+      // The size suits the English name; a longer one is smaller, rather than its letters narrow.
+      size *= nameScale(context.measureText(name).width, zone.widthMm * perMm - size * 0.8);
+      context.font = nameFont(size);
+    }
     context.textBaseline = 'top';
     context.fillStyle =
       zone.colour === 'yellow'
@@ -50,10 +79,19 @@ export function sceneCanvas(
       ? (zone.xMm + zone.widthMm) * perMm - size * 0.4
       : zone.xMm * perMm + size * 0.4;
     const y = (scene.heightMm - zone.yMm - zone.heightMm) * perMm + size * 0.35;
-    context.fillText(zone.label, x, y, zone.widthMm * perMm - size * 0.8);
+    context.fillText(name, x, y, zone.widthMm * perMm - size * 0.8);
   }
   return canvas;
 }
+
+const nameFont = (size: number) => `700 ${size}px system-ui, sans-serif`;
+
+/**
+ * How much smaller a name `width` wide is drawn to fit in `room`: never below 0.7 of its size,
+ * where it is still read; what is wider still is drawn narrower (`fillText`'s own limit).
+ */
+export const nameScale = (width: number, room: number): number =>
+  width > room ? Math.max(0.7, room / width) : 1;
 
 /** The tick on a visited zone: white on this green, as a task done. */
 const TICK_GREEN = `rgb(${SCENE_RGB.green.map((value) => Math.round(value * 0.8)).join(', ')})`;
@@ -63,8 +101,16 @@ const TICK_GREEN = `rgb(${SCENE_RGB.green.map((value) => Math.round(value * 0.8)
  * under the zone with the zone faded, its name still dark and clear, and a tick in a green
  * circle in its bottom-right corner. 2 pixels per mm, as `scenePicture`.
  */
-export function visitedPicture(scene: Scene, zone: Zone): HTMLCanvasElement {
-  const canvas = sceneCanvas(sceneUnder(scene, zone), PER_MM, new Set([zone.id]));
+export function visitedPicture(
+  scene: Scene,
+  zone: Zone,
+  names: LabelTexts | null = null,
+): HTMLCanvasElement {
+  const canvas = sceneCanvas(sceneUnder(scene, zone), PER_MM, {
+    faded: new Set([zone.id]),
+    names,
+    grid: GRID_LINE_SEEN,
+  });
   const context = canvas.getContext('2d');
   if (!context) return canvas;
   const radius = Math.min(zone.widthMm, zone.heightMm) * PER_MM * 0.16;

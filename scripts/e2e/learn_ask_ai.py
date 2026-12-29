@@ -14,6 +14,9 @@ Chromium:
   and the page says what to press; with the internet gone it still copies;
 - after a run that did not pass, the dialog opens on what went wrong: the program that ran (not the
   one changed since), what the check said and where the robot stopped, for both robots of a team;
+- for what went wrong there are five things to press ("Too far"), each a sentence written into the box
+  for the learner's own thinking; pressed again it goes, and their own words stay; there are none
+  for the other things to ask;
 - never the level's hints; no company's name and no link in the dialog or its text;
 - a unit's row on the map and a project's page have one about the idea of the whole, with a quiz;
 - in Thai, at 390 px and at 360 px, light and dark: nothing scrolls sideways, what is typed in is
@@ -261,7 +264,20 @@ def after_a_failed_run(page):
     text = page.eval(TEXT)
     for part in ("The program I ran", "move forward for 100 mm", "What happened when I ran it:", "It stopped at x ", "The mat is "):
         check(f"what went wrong has: {part}", part in text, text)
+    think = f"{T('ask-ai-think')}.value"
+    page.set_value("ask-ai-think", "Mine.", "HTMLTextAreaElement")
+    page.click(T("ask-ai-saw-short"))
+    page.wait(0.3)
+    check("a press writes its sentence under the learner's own words", page.eval(think) == "Mine.\nThe robot stopped too early.", page.eval(think))
+    check("and into the text", page.eval(TEXT).endswith("Mine.\nThe robot stopped too early."), page.eval(TEXT)[-200:])
+    check("it is pressed in", page.eval(f"{T('ask-ai-saw-short')}.getAttribute('aria-pressed')") == "true")
     dialog_shots(page, "wrong-en-1280")
+    page.click(T("ask-ai-saw-short"))
+    page.wait(0.3)
+    check("pressed again the sentence goes, and the learner's own words stay", page.eval(think) == "Mine.", page.eval(think))
+    choose(page, "idea")
+    check("nothing of the kind for the other things to ask", page.eval(f"!{T('ask-ai-saw-short')}"))
+    choose(page, "wrong")
     close_dialog(page)
     # The block deleted after the run: what went wrong keeps the program that ran.
     block = "[...document.querySelectorAll('.blocklyMainBackground ~ .blocklyBlockCanvas g.blocklyDraggable:not(.blocklyShadow)')].at(-1).querySelector('.blocklyText')"
@@ -367,6 +383,11 @@ def thai(page):
         check(f"{name}: the text is in Thai, the blocks as they are shown", "ตอบเป็นภาษาไทย" in text and "move forward for 100 mm" in text, text)
         said = [line for line in page.eval(f"{DIALOG}.innerText").split("\n") if line.strip()]
         check(f"{name}: the dialog is in Thai", all(THAI.search(line) for line in said), repr([l for l in said if not THAI.search(l)]))
+        for saw in ("wrongWay", "lost"):
+            into_view(page, T(f"ask-ai-saw-{saw}"))
+            page.click(T(f"ask-ai-saw-{saw}"))
+            page.wait(0.2)
+        check(f"{name}: two sentences written by pressing, in Thai", page.eval(f"{T('ask-ai-think')}.value").count("\n") == 1 and THAI.search(page.eval(f"{T('ask-ai-think')}.value")))
         fits(page, name)
         dialog_shots(page, f"wrong-th-{width}{'-dark' if dark else ''}")
         page.set_value("ask-ai-think", "น่าจะไปไม่ถึงบ้าน เพราะ 100 มม. สั้นไป", "HTMLTextAreaElement")

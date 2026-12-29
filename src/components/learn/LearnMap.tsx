@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
+import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
 import { LanguageNote } from '@/components/LanguageNote';
 import { useLearnProgress } from '@/hooks/useLearn';
@@ -22,6 +23,7 @@ import {
 import { AskAboutPlace } from './AskYourOwnAi';
 import { BackupPanel } from './BackupPanel';
 import { BuildingGuide } from './BuildingGuide';
+import { ColourSensorsChoice } from './ColourSensorsChoice';
 import { Certificate, type CertificateOf } from './Certificate';
 import { LearnersPicker } from './LearnersPicker';
 import { LessonClip, LessonTile } from './LessonClip';
@@ -132,6 +134,9 @@ export function LearnMap() {
     <main className="learn-map" data-testid="learn-map">
       <header className="studio-bar">
         <StudioBrand current="learn" />
+        <div className="studio-actions">
+          <PageGuide id="learn" as="bar" />
+        </div>
         <LanguageMenu />
       </header>
       <div className="learn-map-body">
@@ -250,6 +255,7 @@ export function LearnMap() {
                   <Icon name="robot" /> {words('learn.optionalNote')}
                 </p>
                 <BuildingGuide />
+                <ColourSensorsChoice />
               </div>
             )}
             {unit.levels.length === 0 && !lessonFor(unit.id) ? (

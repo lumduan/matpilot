@@ -434,5 +434,6 @@ export function cleanPlotLabel(text: string): string {
     .trim()
     .replace(/[\s,;:=]+/g, '_')
     .replace(/["\\]/g, '');
-  return cleaned === '' ? 'value' : cleaned.slice(0, 24);
+  // A sign such as 🚀 is two units long: never keep half of one.
+  return cleaned === '' ? 'value' : cleaned.slice(0, 24).replace(/[\uD800-\uDBFF]$/, '');
 }

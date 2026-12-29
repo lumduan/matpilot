@@ -14,7 +14,7 @@
  */
 import type { PortHint, PortHints } from './fields/hints';
 import type { PortDeviceKind } from './generator-context';
-import { blockText } from './language';
+import { sentenceText } from './language';
 import type { PortName } from './pybricks';
 
 /** One device the program makes on a port. */
@@ -71,9 +71,9 @@ export function hardwareWarnings(
       warnings.push({
         blockId: use.blockId,
         tabId: use.tabId,
-        message: blockText(
+        message: sentenceText(
           'Port {port} is empty, but {what} needs {needed} there. The program would stop as soon as it starts. Plug {needed} into {port}, or choose another port.',
-          { port: use.port, what: use.what, needed: blockText(needed) },
+          { port: use.port, what: use.what, needed: sentenceText(needed) },
         ),
       });
     } else if (hint.kind !== KIND[use.device]) {
@@ -81,9 +81,9 @@ export function hardwareWarnings(
       warnings.push({
         blockId: use.blockId,
         tabId: use.tabId,
-        message: blockText(
+        message: sentenceText(
           'Port {port} has a {device}, but {what} needs {needed} there. Plug {needed} into {port}, or choose another port.',
-          { port: use.port, device: hint.name, what: use.what, needed: blockText(needed) },
+          { port: use.port, device: hint.name, what: use.what, needed: sentenceText(needed) },
         ),
       });
     }
