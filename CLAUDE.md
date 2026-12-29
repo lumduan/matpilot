@@ -599,8 +599,9 @@ entry in [NOTICE](NOTICE).
     ([ADR 0042](docs/adr/0042-share-a-program-by-link.md)): what is packed and its limits (`pack.ts`,
     `part.ts`), a program (`link.ts`, its words in `words.ts`), a level someone made (`level-link.ts`,
     `level-words.ts`: **never change either table, links sent out are read with it**), the QR code
-    (`qr.ts`), the device's share sheet (`send.ts`); the hooks are in `useShare.ts`, and both dialogs
-    are `src/components/LinkDialog.tsx`. A new part of a made level goes into `leanLevel` in
+    (`qr.ts`), the device's share sheet (`send.ts`); the hooks are in `useShare.ts`, a level's in
+    `useShareLevel.ts` (the Blocks page must not load it), and both dialogs are
+    `src/components/LinkDialog.tsx`. A new part of a made level goes into `leanLevel` in
     `level-link.ts`, or a shared level loses it: `level-link.test.ts` compares every course level
     after a link.
   - `src/lib/sound/`: the small sounds (the maintainer's ask of 2026-12-09), made as they play
