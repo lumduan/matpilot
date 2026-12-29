@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
@@ -9,11 +8,12 @@ import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useLocale } from '@/hooks/useLocale';
+import { useMakeLevel } from '@/hooks/useMakeLevel';
 import { useOwnLevels } from '@/hooks/useOwnLevels';
 import type { WordKey } from '@/lib/i18n/words';
 import { LEVEL_FILES } from '@/lib/github/files';
 import { MAX_LEVEL_FILE_BYTES } from '@/lib/learn/own-file';
-import { isProved, makerHref, needsProof, newOwnLevel, playHref } from '@/lib/learn/own-level';
+import { isProved, makerHref, needsProof, playHref } from '@/lib/learn/own-level';
 import { MAX_OWN_LEVELS } from '@/lib/learn/own-store';
 import { levelProgress, type Progress } from '@/lib/learn/progress';
 import { plainNamer, say } from '@/lib/learn/said';
@@ -34,8 +34,8 @@ const KIND_WORDS: Record<'build' | 'fix' | 'challenge' | 'predict' | 'guide', Wo
  * GitHub), and each level made or loaded in this browser, to play or to change.
  */
 export function OwnLevels({ progress }: { progress: Progress }) {
-  const router = useRouter();
   const store = useOwnLevels();
+  const newLevel = useMakeLevel();
   const github = useGitHub();
   const { locale, words } = useLocale();
   const namer = plainNamer(locale);
@@ -43,9 +43,7 @@ export function OwnLevels({ progress }: { progress: Progress }) {
   const [notice, setNotice] = useState<{ ok: boolean; text: string; id?: string } | null>(null);
 
   const make = () => {
-    const level = newOwnLevel(store.newId(), new Date().toISOString(), words('make.myLevel'));
-    if (store.save(level)) router.push(makerHref(level.id));
-    else setNotice({ ok: false, text: words('own.notKeptNew') });
+    if (!newLevel.make()) setNotice({ ok: false, text: words('own.notKeptNew') });
   };
 
   return (
@@ -66,7 +64,7 @@ export function OwnLevels({ progress }: { progress: Progress }) {
           type="button"
           className="button button-small button-primary"
           onClick={make}
-          disabled={!store.loaded || store.full}
+          disabled={!newLevel.ready}
           data-testid="learn-own-make"
         >
           <Icon name="plus" /> {words('own.make')}

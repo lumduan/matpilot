@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/learn/page.tsx 3f22051808d2
+// from: src/app/(site)/docs/learn/page.tsx cceeb99c861d
 
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
@@ -439,10 +439,11 @@ export default function LearnDocsTh() {
       <section className="doc-section" aria-labelledby="own-title">
         <h2 id="own-title">สร้างด่านของคุณเอง</h2>
         <p>
-          สร้างโจทย์ให้เพื่อนแก้ แล้วแชร์ให้เพื่อน ที่ท้ายหน้าเรียน ใต้ <strong>ด่านของคุณ</strong> กด{' '}
+          สร้างโจทย์ให้เพื่อนแก้ แล้วแชร์ให้เพื่อน ที่ด้านบนของหน้าเรียน กด{' '}
           <strong>
             <Icon name="plus" /> สร้างด่าน
           </strong>{' '}
+          ด่านที่คุณสร้างหรือเปิดไว้อยู่ท้ายหน้า ใต้ <strong>ด่านของคุณ</strong> ลิงก์ข้างปุ่มจะพาไปตรงนั้น
           หรือเริ่มจากด่านในบทเรียน: เปิดด่านนั้นแล้วกด{' '}
           <strong>
             <Icon name="pencil" /> ทำด่านนี้ในแบบของเราเอง
