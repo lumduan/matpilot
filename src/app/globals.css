@@ -2735,6 +2735,33 @@ code {
   }
 }
 
+/* The level maker's bar has the most buttons: How to gets its room from the status and, on a tablet,
+   from the words "All levels", which are an arrow there (scripts/e2e/page_guides.py). */
+.maker-back-mark {
+  display: none;
+}
+
+@media (width <= 81rem) {
+  .maker-bar .status-pill {
+    display: none;
+  }
+}
+
+@media (48rem < width <= 66rem) {
+  .maker-back-mark {
+    display: inline;
+  }
+
+  .maker-back-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* A tablet on its side: the bar's buttons keep to one row less without the status, as on a phone.
    The pages without them (home, Docs) keep it. */
 @media (max-width: 70rem) {

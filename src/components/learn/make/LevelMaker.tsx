@@ -83,15 +83,19 @@ export function LevelMaker() {
 function MakerBar({ children }: { children?: ReactNode }) {
   const words = useWords();
   return (
-    <header className="studio-bar">
+    <header className="studio-bar maker-bar">
       <StudioBrand current="learn" />
       <div className="studio-actions">
         <Link
           href="/learn#your-levels"
-          className="button button-small"
+          className="button button-small maker-back"
+          title={words('level.allLevels')}
           data-testid="learn-map-link"
         >
-          {words('level.allLevels')}
+          <span aria-hidden="true" className="maker-back-mark">
+            ←
+          </span>
+          <span className="maker-back-word">{words('level.allLevels')}</span>
         </Link>
         <PageGuide id="level-maker" as="bar" />
         {children}
