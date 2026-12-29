@@ -419,6 +419,8 @@ export interface LevelPlace {
   readonly back: PlaceLink;
   /** A made level its maker has not solved yet: every pass earns three stars. */
   readonly unproved?: boolean;
+  /** Its maker has just solved it here: the blocks three stars take from now on; else `null`. */
+  readonly provedNow?: number | null;
 }
 
 /**
@@ -1081,19 +1083,21 @@ export function LevelPlayer({
   const timeLine = timed ? sayIt(timed) : null;
   const blocksLine = verdict
     ? words(
-        place.unproved
-          ? 'result.unproved'
-          : verdict.stars === 3
-            ? level.par
-              ? 'result.par'
-              : 'result.fewest'
-            : 'result.canFewer',
+        place.provedNow
+          ? 'result.proved'
+          : place.unproved
+            ? 'result.unproved'
+            : verdict.stars === 3
+              ? level.par
+                ? 'result.par'
+                : 'result.fewest'
+              : 'result.canFewer',
         {
           blocks:
             verdict.blocks === 1
               ? words('result.blocksOne')
               : words('result.blocksMany', { n: verdict.blocks }),
-          best: level.best,
+          best: place.provedNow ?? level.best,
         },
       )
     : '';
@@ -1818,9 +1822,13 @@ export function LevelPlayer({
                       judging.outcome
                         ? words(JUDGED[judging.outcome].short)
                         : passed
-                          ? place.unproved || verdict.stars === 3
-                            ? words(level.par ? 'result.bannerPar' : 'result.bannerFewest')
-                            : words('result.bannerFewer', { best: level.best })
+                          ? place.unproved
+                            ? words(
+                                place.provedNow ? 'result.bannerProved' : 'result.bannerUnproved',
+                              )
+                            : verdict.stars === 3
+                              ? words(level.par ? 'result.bannerPar' : 'result.bannerFewest')
+                              : words('result.bannerFewer', { best: level.best })
                           : signReason(stops, failReason ?? words('result.changeAndRun'))
                     }
                     onClose={() => setBannerClosed(done)}

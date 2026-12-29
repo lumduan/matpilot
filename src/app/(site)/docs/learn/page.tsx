@@ -521,7 +521,7 @@ export default function LearnDocs() {
             {
               at: 'piece',
               label:
-                'Press a piece to choose it and drag it. Drag a zone’s corner to size it, a line’s points to bend it, and the robot’s blue dot to turn it.',
+                'Press a piece to choose it and drag it. Drag a zone’s corner to size it, a line’s points to bend it, and the small circle in front of the robot to turn it.',
             },
             {
               at: 'tabs',

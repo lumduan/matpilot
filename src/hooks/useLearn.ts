@@ -391,7 +391,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     const zones = visitZones(trial);
     return {
       colours,
-      props: townProps(trial.scene, trial.start ?? level.start),
+      props: townProps(trial.scene, trial.start ?? level.start, trial.goals),
       snaps: rulerSnaps(trial.scene),
       // The flags to pass, faded as the run visits them (`visits`).
       ...(zones.length > 0 ? { flags: { scene: trial.scene, zones, names: names ?? null } } : {}),
