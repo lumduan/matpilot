@@ -267,6 +267,24 @@ describe('a link that is not a level of ours', () => {
 });
 
 describe('the words table', () => {
+  it('still opens a link made on 2026-12-29: links that children keep are read with it', async () => {
+    const link = [
+      '1.eJxVjzlLA1EUhd1QCy1ccI_CqV_gJSYuU4pt1MZKRCaTRwy-mTdkcQsPVAS1VyQKFmkEO_ebf3N_imRMMHbn3OU7',
+      '9w4lxrhxyfTI9MCNG6Y3phpTPRJ1iBiylYLOQcB3c2rtBA62tDnBAE5NoOIJiDmmJ6bvaLnGdM_0yY1rppdInDFdNE',
+      'WT-NzE5Y2rMYN8UakAC2kp5xfTUswmpZxKSml3BUK36CldgrNTRSEHp1X4y3qN4LdM1EqhWpT-HsVdMX0w1TC6LOV8',
+      'Ki2Hm0yTLZVdT6sOalYb76AFvWP6Yjr_vSeVlgJaBfnyfsaHs9S6bkUOTrSftqIaQ2Di2Yofwo5AoKhC5ZYh4Gn3KO',
+      '5pU1JtY0IVoH8Sfrjnm0OFnkUprbVWIFDHZTjdvanIrW_C6ZhKJP9N9a1G1nbWJrumsbGdgZP661lrx639AXo4vjA.',
+      'z',
+    ].join('');
+    const read = await unpackLevel(link);
+    if (!read.ok) throw new Error(read.message);
+    expect(sameLevel(read.level, aChilds())).toBe(true);
+    expect(isProved(read.level)).toBe(true);
+    expect(read.level).toMatchObject({ title: 'ไปบ้านยาย', madeBy: 'Ploy', seconds: 30 });
+    expect(read.level.scene).toMatchObject({ widthMm: 1200, heightMm: 900 });
+    expect(read.level.goals).toEqual([{ kind: 'robot-in', zone: 'zone-1' }, { kind: 'no-bump' }]);
+  });
+
   it('has 32 words, each once, the longest first, none with a character of the table itself', () => {
     expect(LEVEL_WORDS_1).toHaveLength(32);
     expect(new Set(LEVEL_WORDS_1).size).toBe(32);
