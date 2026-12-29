@@ -617,6 +617,8 @@ entry in [NOTICE](NOTICE).
     maintainer's ask of 2026-12-29: `LearnGo.tsx`, `LearnersPicker.tsx`): a new thing there is an icon
     and a word, words for grown-ups go in the box at the page's end, and **a new unit or project needs
     its one short line**, `unit.<id>.line` or `project.<id>.line`, in both tables.
+    A certificate saved as a picture is drawn again on a canvas (`src/lib/learn/certificate-picture.ts`,
+    `useCertificatePicture`): change it with `Certificate.tsx`.
   - `src/lib/backup/`: Back up everything and Restore (ADR 0031): one file with every learner's
     progress, made levels, robots, mats and paths, each part in its own file's format and read back
     by that file's reader. A new kind of work kept in the browser belongs in it; the stores are

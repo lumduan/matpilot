@@ -242,3 +242,8 @@ same turn, on the database already open: a browser lets nothing more run after t
   it, on the screen and in print. A child chose that face; the paper on the wall is theirs.
 - **The map's two cards tick softly** when the mouse comes onto them, as the home page's cards do
   (`useHoverSound`: a mouse only, with the block sounds' switch, never before the page's first press).
+- **The certificate is also saved as a picture** (`src/lib/learn/certificate-picture.ts`,
+  `useCertificatePicture`): a phone has no printer at hand, and a family passes a picture on. It is
+  drawn in the browser from what the certificate shows. A phone or tablet opens its own Share sheet,
+  where a person keeps it or chooses whom to send it to; a computer saves it in Downloads. MatPilot
+  sends nothing, and the note under the buttons says so.

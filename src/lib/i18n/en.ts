@@ -3276,8 +3276,12 @@ export const EN = {
   'cert.stars': '{stars} of {most} stars, in {levels} levels',
   'cert.levels': "The unit's levels",
   'cert.print': 'Print',
+  'cert.picture': 'Save as a picture',
+  'cert.pictureSaved': 'Saved in Downloads.',
+  'cert.pictureFailed': 'This browser could not make the picture. Print works still.',
   'cert.close': 'Close',
-  'cert.private': 'The name stays in this browser: it is not sent anywhere.',
+  'cert.private':
+    'The name stays in this browser and the picture is made on this device: MatPilot sends neither anywhere.',
   'level.remix': 'Make your own version of this level',
   'level.chose': 'You chose {choice}:',
   'level.stoppedIn': 'the robot stopped in {zone}.',
