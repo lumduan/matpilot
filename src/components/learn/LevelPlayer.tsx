@@ -125,7 +125,7 @@ import {
 } from './JudgeAnswer';
 import { useJudgement } from '@/hooks/useJudgement';
 import { useOneColumn } from '@/hooks/useOneColumn';
-import { hintsNow, judgedRight } from '@/lib/learn/ai-answer';
+import { hintsNow, judgedRight, keptJudgement } from '@/lib/learn/ai-answer';
 import { bringIntoWindow } from '@/lib/learn/in-view';
 import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
 
@@ -514,7 +514,7 @@ export function LevelPlayer({
     level,
     loaded && level.kind !== 'guide' ? robot : null,
     // A judge level not judged yet shows the AI's program, whatever was kept.
-    level.aiAnswer && !mine.judged ? null : mine.program,
+    level.aiAnswer && !keptJudgement(level.aiAnswer, mine.judged) ? null : mine.program,
     (program) =>
       update((was) =>
         withProgram(
