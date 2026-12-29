@@ -11,6 +11,7 @@ import { NumberField } from '@/components/robots/NumberField';
 import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { StudioBrand } from '@/components/StudioNav';
+import { StartCard, StartCards } from '@/components/start/StartCards';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useWords } from '@/hooks/useLocale';
 import { useSaid } from '@/hooks/useSaid';
@@ -470,31 +471,23 @@ export function MatsApp() {
           {mats.status === 'ready' && !mat && (
             <div className="mats-empty" data-testid="mats-empty">
               <h2>{words('mats.emptyTitle')}</h2>
-              <p>{words('mats.emptyText')}</p>
-              <div className="button-row">
-                <button
-                  type="button"
-                  className="button button-primary"
-                  onClick={() => addInput.current?.click()}
-                >
-                  {words('mats.add')}
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => void tryExample()}
-                  disabled={mats.busy}
-                  data-testid="mat-example"
-                >
-                  {words('robots.tryExample')}
-                </button>
-              </div>
-              <p className="field-hint">
-                <Say
-                  k="mats.exampleHint"
-                  slots={{ button: <strong>{words('robots.tryExample')}</strong> }}
+              <StartCards>
+                <StartCard
+                  picture="sheet"
+                  word={words('mats.add')}
+                  line={words('mats.addLine')}
+                  onPress={() => addInput.current?.click()}
+                  testId="mat-add-card"
                 />
-              </p>
+                <StartCard
+                  picture="town"
+                  word={words('robots.tryExample')}
+                  line={words('mats.exampleLine')}
+                  onPress={() => void tryExample()}
+                  disabled={mats.busy}
+                  testId="mat-example"
+                />
+              </StartCards>
               <PageGuide id="mats" as="card" />
             </div>
           )}

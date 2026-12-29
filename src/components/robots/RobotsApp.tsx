@@ -7,6 +7,7 @@ import { FileSaveDialog } from '@/components/files/FileSaveDialog';
 import { PageGuide } from '@/components/PageGuide';
 import { Say } from '@/components/Say';
 import { StudioBrand } from '@/components/StudioNav';
+import { StartCard, StartCards } from '@/components/start/StartCards';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useWords } from '@/hooks/useLocale';
 import { useRobots } from '@/hooks/useRobots';
@@ -144,7 +145,7 @@ export function RobotsApp() {
         <LanguageMenu />
       </header>
 
-      <div className="robots-body">
+      <div className={robot ? 'robots-body' : 'robots-body robots-body-empty'}>
         <section className="robots-list" aria-label={words('robots.yours')}>
           <div className="robots-picker">
             {library.robots.length > 0 && (
@@ -250,35 +251,32 @@ export function RobotsApp() {
           ) : (
             <div className="robots-empty" data-testid="robots-empty">
               <h2>{words('robots.emptyTitle')}</h2>
-              <p>{words('robots.emptyText')}</p>
-              <div className="button-row">
-                <button type="button" className="button button-primary" onClick={create}>
-                  {words('robots.make')}
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={createFromModel}
-                  data-testid="robot-from-model"
-                >
-                  {words('robots.modelMake')}
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => void tryExample()}
-                  disabled={gettingExample}
-                  data-testid="robot-example"
-                >
-                  {gettingExample ? words('robots.gettingExample') : words('robots.tryExample')}
-                </button>
-              </div>
-              <p className="field-hint">
-                <Say
-                  k="robots.exampleHint"
-                  slots={{ button: <strong>{words('robots.tryExample')}</strong> }}
+              <StartCards>
+                <StartCard
+                  picture="measure"
+                  word={words('robots.make')}
+                  line={words('robots.makeLine')}
+                  onPress={create}
+                  testId="robot-make"
                 />
-              </p>
+                <StartCard
+                  picture="model"
+                  word={words('robots.modelMake')}
+                  line={words('robots.modelMakeLine')}
+                  onPress={createFromModel}
+                  testId="robot-from-model"
+                />
+                <StartCard
+                  picture="claw"
+                  word={
+                    gettingExample ? words('robots.gettingExample') : words('robots.tryExample')
+                  }
+                  line={words('robots.exampleLine')}
+                  onPress={() => void tryExample()}
+                  disabled={gettingExample}
+                  testId="robot-example"
+                />
+              </StartCards>
               <div className="page-guides">
                 <PageGuide id="robots" as="card" />
                 <PageGuide id="robots-model" as="card" />
