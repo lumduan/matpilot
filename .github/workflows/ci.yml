@@ -1,7 +1,10 @@
 name: CI
 
+# A branch is checked by its pull request, as it would be once merged. Pushes are only watched on
+# the two branches that go online; with every branch's, each change ran the same jobs twice.
 on:
   push:
+    branches: [main, dev]
   pull_request:
 
 permissions:
@@ -258,9 +261,30 @@ jobs:
       # D5): they are fetched from their GitHub Release into the site, each checked against the
       # size and SHA-256 on the list, after the site was built and checked and before it is
       # uploaded. They are not in its offline copy. A wrong or missing file stops the deploy.
+      # A copy kept in the workflow's cache saves fetching about 250 MB for every push, and a
+      # deploy when GitHub refuses the downloads. It is trusted no more than a download: the script
+      # checks every file it finds there against the list and fetches the ones that are not right.
+      # Only dev and main keep one, which pull requests can read.
+      - name: Take the lesson clips from the cache
+        id: clips
+        if: env.HAS_CLOUDFLARE == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out/lessons
+          key: lesson-clips-${{ hashFiles('src/lib/learn/lessons/clips.json') }}
+          restore-keys: lesson-clips-
+
       - name: Add the lesson clips
         if: env.HAS_CLOUDFLARE == 'true'
         run: node scripts/lesson-clips.mjs --into out/lessons
+
+      - name: Keep the lesson clips in the cache
+        if: env.HAS_CLOUDFLARE == 'true' && github.event_name == 'push' && steps.clips.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out/lessons
+          key: lesson-clips-${{ hashFiles('src/lib/learn/lessons/clips.json') }}
 
       - name: Make sure the Pages project exists
         if: env.HAS_CLOUDFLARE == 'true'
