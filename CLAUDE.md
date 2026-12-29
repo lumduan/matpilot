@@ -370,7 +370,7 @@ entry in [NOTICE](NOTICE).
     tile, Remove, and Save all / Remove all in the top bar's
     dialog for MatPilot on this device, in a cache of their own (`matpilot-lessons`). The clip about putting Pybricks on a hub (`INSTALL_CLIP`, no unit's, in a release of its own; `src/components/docs/InstallClip.tsx`) is on the home page and in Docs › Get started: when the installer changes, change the clip and `PybricksInstall.tsx`'s words together.
     The clips about using a page (`PAGE_GUIDES`, the maintainer's ask of 2026-12-28, in a release of their own) are behind How to
-    in the top bar of Learn, Blocks, Robots, Mats and a level (`src/components/PageGuide.tsx`, `scripts/e2e/page_guides.py`): they show
+    in the top bar of Learn, Blocks, Robots, Mats, a level and the level maker (`src/components/PageGuide.tsx`, `scripts/e2e/page_guides.py`): they show
     those pages, so when a button a clip presses moves or changes its name, the clip is made again.
     A new unit needs its clip on the list (`lessons.test.ts`) and its 400 × 250
     picture in `public/lesson-thumbs/`; a new set of clips is a new release. `scripts/e2e/learn_lessons.py`.

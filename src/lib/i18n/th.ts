@@ -3158,6 +3158,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'guide.mats.title': 'วิธีใช้หน้าสนาม',
   'guide.learn.title': 'วิธีเล่นด่านในหน้าเรียน',
   'guide.blocks.title': 'วิธีใช้หน้าบล็อก',
+  'guide.level-maker.title': 'สร้างด่านของคุณเอง',
   'lesson.tile': 'ดูคลิปบทเรียน',
   'lesson.tileLabel': 'ดูคลิปบทเรียนของบทที่ {n} {title} ({time})',
   'lesson.title': 'คลิปบทเรียน: บทที่ {n} {title}',

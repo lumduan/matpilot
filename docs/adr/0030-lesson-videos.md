@@ -690,6 +690,10 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
   their captions are in the picture, and D8's saving does not offer them.
 - **Their files** are in a release of their own, `page-guides-2026-12-29`: 15 files, 1280 × 720, under
   Pages' 25 MiB each. The full-size films stay with the maintainer.
+- **A sixth, about making your own level** (the maintainer's choice of the next one, 2026-12-29):
+  behind How to on the level maker's page, `/learn/make`. It starts at "Make a level" beside Start,
+  the short way the maintainer asked for with it ([ADR 0023](0023-make-your-own-level.md)). Its three
+  files are in the same release.
 - **To keep right:** they show MatPilot's own pages, so a change to what a clip presses or reads means
   that clip is made again, in a new release.
 
