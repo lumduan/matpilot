@@ -6,7 +6,7 @@ import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/Icon';
 import { LinkDialog } from '@/components/LinkDialog';
 import { useLocale } from '@/hooks/useLocale';
-import { useLevelLink } from '@/hooks/useShare';
+import { useLevelLink } from '@/hooks/useShareLevel';
 import {
   beforeSharing,
   levelProblemsSaid,

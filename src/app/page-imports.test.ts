@@ -148,6 +148,15 @@ describe('what a page loads before anything is pressed (the 2026-12-14 review, P
     },
   );
 
+  it('the Blocks page does not load what reads a made level (ADR 0042): 29 KB it has no use for', () => {
+    const level = [
+      join(SRC, 'lib', 'learn', 'own-file.ts'),
+      join(SRC, 'lib', 'share', 'level-link.ts'),
+    ];
+    const chains = reached(page('(studio)/blocks/page.tsx'), (module) => level.includes(module));
+    expect(chains).toEqual([]);
+  });
+
   it('the simulation’s worker loads no words of the site', () => {
     const worker = join(SRC, 'lib', 'sim', 'sim.worker.ts');
     const words = ['en.ts', 'th.ts', 'words.ts'].map((name) => join(SRC, 'lib', 'i18n', name));
