@@ -696,6 +696,9 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
   files are in the same release.
 - **To keep right:** they show MatPilot's own pages, so a change to what a clip presses or reads means
   that clip is made again, in a new release.
+  - The first time, the same day: the home page became picture cards, so Blocks, Mats and the two for
+    Robots were filmed again where they open matpilot.org. Those eight files are in
+    `page-guides-2026-12-29b`; a file's own `release` in `clips.json` says where it is.
 
 ## Consequences
 
