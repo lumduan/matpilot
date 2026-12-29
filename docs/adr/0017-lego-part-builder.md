@@ -421,3 +421,13 @@ in the dialog, from the hub or by hand ([ADR 0037](0037-ports-from-the-hub.md) D
 - The wheels' diameters as LDraw draws them (to be measured from the shapes). ➡️ Measured in
   step 10a-1: 56 mm and 87.8 mm, both 14 mm wide (`src/lib/ldraw/parts.ts`, checked by a test).
 - A source for the SPIKE Prime sets' part lists, and its terms.
+
+## Amendment (2026-12-29): a guessed port says so
+
+A model has no cables, so the dialog starts from the robot's own ports where a motor or a sensor
+matches, and from free ones for the rest. The two looked the same in the list, and a child who
+pressed Use these numbers had a robot with ports nobody had chosen. Now each port nobody chose is
+marked "a guess", with a line over the list that says to follow the cables. The mark goes when the
+port is chosen in its list or the hub says it ([ADR 0037](0037-ports-from-the-hub.md)). MatPilot's
+own claw robot, whose ports are its building guide's, has none. `portsToStart` in
+`src/lib/ldraw/apply-model.ts`; `scripts/e2e/robots_hub_ports.py`.

@@ -6671,7 +6671,7 @@ dialog.blocklyDialog {
   gap: 0.4rem 0.6rem;
 }
 
-.model-ports li > span:not(.model-tag-chip) {
+.model-ports li > span:not(.model-tag-chip):not(.model-port-guess) {
   flex: 1 1 12rem;
 }
 
