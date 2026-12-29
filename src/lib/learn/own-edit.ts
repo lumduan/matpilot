@@ -165,15 +165,24 @@ export function moveHandle(level: OwnLevel, handle: Handle, x: number, y: number
   }
 }
 
-/** A new piece of this kind on the mat, chosen. */
+/** What new pieces are called until the child names them, in the site's language. */
+export interface NewPieceNames {
+  readonly zone: string;
+  readonly parcel: string;
+  readonly obstacle: string;
+}
+
+/** A new piece of this kind on the mat, chosen; in English when no names are given. */
 export function addPiece(
   level: OwnLevel,
   kind: 'zone' | 'road' | 'parcel' | 'obstacle',
+  names?: NewPieceNames,
 ): { readonly level: OwnLevel; readonly piece: Piece } {
   const { scene } = level;
   switch (kind) {
     case 'zone': {
-      const zone = newZone(scene);
+      const made = newZone(scene);
+      const zone = { ...made, label: names?.zone ?? made.label };
       return {
         level: { ...level, scene: { ...scene, zones: [...scene.zones, zone] } },
         piece: { kind, id: zone.id },
@@ -185,14 +194,16 @@ export function addPiece(
         piece: { kind, index: scene.roads.length },
       };
     case 'parcel': {
-      const parcel = newParcel(scene);
+      const made = newParcel(scene);
+      const parcel = { ...made, label: names?.parcel ?? made.label };
       return {
         level: { ...level, scene: { ...scene, parcels: [...scene.parcels, parcel] } },
         piece: { kind, id: parcel.id },
       };
     }
     case 'obstacle': {
-      const block = newObstacle(scene);
+      const made = newObstacle(scene);
+      const block = { ...made, label: names?.obstacle ?? made.label };
       return {
         level: { ...level, scene: { ...scene, obstacles: [...scene.obstacles, block] } },
         piece: { kind, id: block.id },

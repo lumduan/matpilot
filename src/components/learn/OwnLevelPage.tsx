@@ -243,6 +243,7 @@ function OwnLevelPlay({
           ? { href: makerHref(own.id), label: words('own.backToMaker'), icon: 'pencil' }
           : { href: '/learn#your-levels', label: words('level.allLevels') },
         unproved,
+        provedNow: trying && unproved ? best : null,
       }}
       recordable={trying && readsController(own)}
       goal={
