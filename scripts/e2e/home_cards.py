@@ -304,7 +304,8 @@ def bars(page):
                 page.wait(0.1)
                 bar = page.eval(BAR)
                 pictures = width <= 768 or bar["icons"] == (5 if width > 1200 else 0)  # a phone has them in its menu (below)
-                if bar["wrong"] or not pictures or bar["height"] > bar["plain"]["height"] + 1 or bar["over"] > max(0, bar["plain"]["over"]):
+                # One more row is 36 px or more; a few are only a taller button on the bar's other row.
+                if bar["wrong"] or not pictures or bar["height"] > bar["plain"]["height"] + 12 or bar["over"] > max(0, bar["plain"]["over"]):
                     wrong[width] = bar
             check(f"{locale} {path}: the top bar has its five pictures where they fit, and no more rows for them", not wrong, json.dumps(wrong, ensure_ascii=False))
     window(page, 390, 844)
