@@ -8,7 +8,7 @@ import { Say } from '@/components/Say';
 import { StudioBrand } from '@/components/StudioNav';
 import { useLocale } from '@/hooks/useLocale';
 import { useOwnLevels, type OwnLevelsStore } from '@/hooks/useOwnLevels';
-import { useSharedLevel } from '@/hooks/useShare';
+import { useSharedLevel } from '@/hooks/useShareLevel';
 import type { ControllerTape } from '@/lib/controller/tape';
 import type { WordKey } from '@/lib/i18n/words';
 import {
