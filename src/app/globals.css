@@ -12636,12 +12636,8 @@ a.video-link:focus-visible {
   padding: 0 0.7rem;
 }
 
-.learn-sensors-short legend {
-  float: left;
-  margin-right: 0.8rem;
-  padding: 0;
+.learn-sensors-title {
   font-weight: 600;
-  line-height: 44px;
 }
 
 .learn-sensors-dots {
@@ -12833,7 +12829,7 @@ a.video-link:focus-visible {
 
 .face-ready {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.4rem;
 }
 
@@ -12850,19 +12846,23 @@ a.video-link:focus-visible {
   border-color: var(--accent);
 }
 
-.face-ready .face-choice {
+/* The picture makes its button round, not the button the picture: Safari sizes a height in per cent
+   inside a button of a given shape by other rules, and the faces were cut (WebKit, 2026-12-30). */
+.face-choice > * {
+  width: 100%;
+  height: auto;
   aspect-ratio: 1;
 }
 
 .face-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.3rem;
   padding: 0.35rem 0;
 }
 
 .face-row-colours {
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .face-row + .face-row {
@@ -12871,7 +12871,6 @@ a.video-link:focus-visible {
 
 .face-row .face-choice {
   width: min(56px, 100%);
-  aspect-ratio: 1;
 }
 
 .face-row .face-choice-colour {
@@ -12880,8 +12879,6 @@ a.video-link:focus-visible {
 
 .face-colour {
   display: block;
-  width: 100%;
-  height: 100%;
   border: 1px solid rgb(0 0 0 / 20%);
   border-radius: 50%;
 }
