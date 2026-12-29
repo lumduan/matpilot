@@ -78,7 +78,8 @@ export function primeSound(): void {
     const out = makeOutput();
     if (out && out.context.state === 'suspended') void out.context.resume().catch(() => undefined);
   };
-  for (const kind of ['pointerdown', 'keydown', 'touchend'] as const) {
+  // `click` too: the press that surely counts as one in every browser.
+  for (const kind of ['pointerdown', 'keydown', 'touchend', 'click'] as const) {
     document.addEventListener(kind, unlock, { capture: true, passive: true });
   }
 }

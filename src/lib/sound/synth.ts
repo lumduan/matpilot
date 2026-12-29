@@ -233,23 +233,24 @@ export function playRecipe(
       });
       return;
     case 'hover':
-      // The mouse coming onto a picture card: a dial's tick, much softer and rounder, for it is
-      // heard without anything being pressed.
+      // The mouse coming onto a picture card: rounder than a dial's tick and about as loud to the
+      // ear, though its highest point is lower. The first one, 10 dB below every other sound here,
+      // was not heard at all on a laptop (the maintainer, 2026-12-29).
       hiss(context, out, at, noise, {
         filter: 'bandpass',
-        frequency: 3000,
+        frequency: 2600,
         q: 0.8,
         attack: 0.001,
-        decay: 0.01,
-        peak: 0.13,
+        decay: 0.016,
+        peak: 0.4,
       });
       tone(context, out, at, {
         type: 'sine',
         frequency: 1500 * wobble(0.03),
-        to: 1250,
+        to: 1200,
         attack: 0.001,
-        decay: 0.035,
-        peak: 0.07,
+        decay: 0.06,
+        peak: 0.27,
       });
       return;
     case 'start':

@@ -123,7 +123,7 @@ describe('the sounds', () => {
     }
   });
 
-  it('tick far more softly for the mouse on a card than for a dial', () => {
+  it('tick no harder for the mouse on a card than for a dial, yet loud enough to be heard', () => {
     const loudest = (effect: 'hover' | 'tick') => {
       const { context, out, noise } = fake();
       playRecipe(
@@ -135,7 +135,9 @@ describe('the sounds', () => {
       );
       return Math.max(...context.gains.flatMap(({ gain }) => gain.calls.map(([, value]) => value)));
     };
-    expect(loudest('hover')).toBeLessThan(loudest('tick') / 3);
+    expect(loudest('hover')).toBeLessThan(loudest('tick'));
+    // At a third of that, nobody heard it on a laptop.
+    expect(loudest('hover')).toBeGreaterThan(loudest('tick') / 2);
   });
 
   it('rev on from where they are when a speed changes again soon', () => {
