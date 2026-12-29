@@ -93,6 +93,17 @@ def main():
         check("round and round names the two cables and asks no turn",
               "port A" in page.eval(f"{T('way-result')}.innerText") and page.eval(f"{T('way-turned-left')}.disabled")
               and not page.eval(f"!!{T('way-apply')}"), page.eval(f"{T('way-result')}.innerText"))
+        # Every word under question 3's pictures can be read before it is answered, on a low window too.
+        for locale, height in (("en", 720), ("th", 720), ("en", 620)):
+            open_dialog(page, locale, 1280, height)
+            tap(page, "way-went-forward")
+            page.eval(f"{T('way-turned-left')}.scrollIntoView({{block: 'nearest'}})")
+            page.wait(0.2)
+            page.shot().save(os.path.join(SHOTS, f"{locale}-low-{height}.png"))
+            words = page.eval(f"""[{T('way-turned-left')}, {T('way-turned-right')}].map((e) => {{
+                const s = e.querySelector('span'), b = s.getBoundingClientRect();
+                return document.elementFromPoint(b.left + b.width / 2, b.bottom - 2) === s; }})""")
+            check(f"{locale}, {height} high: nothing covers the words of question 3", words == [True, True], words)
         for locale, width, height, theme in (("en", 1280, 800, "dark"), ("th", 1280, 800, "light"),
                                              ("en", 390, 844, "light"), ("th", 360, 740, "light")):
             open_dialog(page, locale, width, height, theme)

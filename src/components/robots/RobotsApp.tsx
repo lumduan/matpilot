@@ -472,6 +472,8 @@ function RobotForm({
             className="field-input"
             value={robot.name}
             maxLength={40}
+            // One press selects the name that is there, as a number's box does: typing replaces it.
+            onFocus={(event) => event.target.select()}
             onChange={(event) => set({ name: event.target.value })}
             aria-invalid={problem('name') ? true : undefined}
             data-testid="robot-name"
@@ -662,6 +664,7 @@ function RobotForm({
                 className="field-input"
                 value={motor.name}
                 maxLength={40}
+                onFocus={(event) => event.target.select()}
                 onChange={(event) =>
                   set({
                     motors: robot.motors.map((each, i) =>

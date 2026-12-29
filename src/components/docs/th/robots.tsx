@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/robots/page.tsx 4415c5c9b06a
+// from: src/app/(site)/docs/robots/page.tsx 6efa4d7a2890
 
 import Link from 'next/link';
 import { MeasureHelp } from '@/components/robots/MeasureHelp';
@@ -124,7 +124,8 @@ export default function RobotsDocsTh() {
           </li>
           <li>
             ใส่พอร์ตให้มอเตอร์และเซนเซอร์แต่ละตัว ตามที่เสียบอยู่บนหุ่นจริง หรือให้ฮับบอกพอร์ตให้ (
-            <a href="#hub-ports">ด้านล่าง</a>)
+            <a href="#hub-ports">ด้านล่าง</a>) พอร์ตที่มีป้าย “เดาไว้” คือ MatPilot เดาให้ก่อน
+            ให้ดูสายเส้นนั้นที่หุ่นจริง
           </li>
           <li>
             กด <strong>ใช้ค่าเหล่านี้</strong> หุ่นจะเก็บโมเดลไว้ด้วย เปิดดูอีกทีภายหลังได้

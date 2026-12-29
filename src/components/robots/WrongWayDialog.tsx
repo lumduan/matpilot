@@ -155,7 +155,12 @@ export function WrongWayDialog({
           </div>
         </section>
 
-        <section className="model-foot way-foot" aria-live="polite" data-testid="way-result">
+        {/* It stays in view once it has an answer to show, never over the questions before that. */}
+        <section
+          className={went === 'round' || fixed || saved ? 'model-foot way-foot' : 'way-foot'}
+          aria-live="polite"
+          data-testid="way-result"
+        >
           {saved ? (
             <p className="notice notice-ok" data-testid="way-saved">
               <Say k="way.saved" slots={{ update: <strong>{words('calibrate.update')}</strong> }} />

@@ -1398,6 +1398,9 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'ออกตัวให้นุ่มนวลขึ้น: ให้ต่ำกว่า {safe} ซึ่งเป็นครึ่งหนึ่งของค่าที่ทำให้ล้ม (ใน Python ใช้ robot.settings(straight_acceleration={n}))',
   'balance.help.turn': 'เลี้ยวให้ช้าลง หรือวิ่งให้ช้าลงตอนเลี้ยว: บล็อก “ตั้งความเร็วการเคลื่อนที่” ลดได้ทั้งสองอย่าง',
   'model.ports': 'พอร์ต',
+  'model.portGuess': 'เดาไว้',
+  'model.portsGuessed':
+    'โมเดลไม่ได้บอกว่าสายแต่ละเส้นเสียบพอร์ตไหน พอร์ตที่มีป้าย “เดาไว้” คือ MatPilot เดาให้ก่อน ให้ไล่ดูสายที่หุ่นจริงทีละเส้น แล้วเลือกพอร์ตให้ตรง',
   'model.leftWheel': 'ล้อซ้าย: {motor}{turned}',
   'model.rightWheel': 'ล้อขวา: {motor}{turned}',
   'model.noMotor': 'ไม่พบมอเตอร์',

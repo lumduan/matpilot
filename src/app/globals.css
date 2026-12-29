@@ -12153,6 +12153,16 @@ a.video-link:focus-visible {
   background: var(--warn-bg);
 }
 
+.model-ports li > .model-port-guess {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: 1rem;
+}
+
 .model-port-hub {
   display: inline-flex;
   align-items: center;

@@ -20,7 +20,7 @@
  * right. (Until 2026-12-23 the left colour sensor was C and the right one D, crossed over: programs
  * from then are changed as they are read, ./old-ports.ts.)
  */
-import { applyModel, type ModelChoices } from '../ldraw/apply-model';
+import { applyModel, noPortsYet, type ModelChoices } from '../ldraw/apply-model';
 import { readLdraw, type LdrawModel } from '../ldraw/model';
 import { submodelNames, type MovingPart } from '../ldraw/moving';
 import type { BoxTable } from '../ldraw/parts';
@@ -150,17 +150,7 @@ export function courseChoices(
   found: ModelRobot,
   robot: RobotProfile,
 ): ModelChoices | null {
-  const untouched = newRobot();
-  if (
-    robot.motors.length > 0 ||
-    robot.sensors.length > 0 ||
-    robot.model ||
-    robot.drive.left !== untouched.drive.left ||
-    robot.drive.right !== untouched.drive.right ||
-    !courseClawMoving(model, found, COURSE_PORTS.claw)
-  ) {
-    return null;
-  }
+  if (!noPortsYet(robot) || !courseClawMoving(model, found, COURSE_PORTS.claw)) return null;
   const sensors = found.sensors.map(coursePort);
   // Another model with fingers of these names, or one sensor too many, is not the course's.
   if (new Set(sensors).size !== sensors.length) return null;

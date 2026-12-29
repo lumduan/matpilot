@@ -190,7 +190,10 @@ def run(page):
     # --- The claw robot as wired: the whole flow -------------------------------------------------------
     check("the LEGO model dialog reads the claw robot", open_dialog())
     check("Fill in from the hub… sits above the Ports list",
-          page.eval(f"{T('model-hub-ports')}.closest('.model-ports-head')?.nextElementSibling?.nextElementSibling?.classList.contains('model-ports')"))
+          page.eval(f"{T('model-hub-ports')}.closest('.model-ports-head')?.parentElement.querySelector('.model-ports-head ~ .model-ports') !== null"))
+    guesses = lambda: page.eval("[...document.querySelectorAll('.model-port-guess')].map(e => e.dataset.testid.at(-2) + e.dataset.testid.at(-1))")
+    check("the two sensors' ports, which the robot did not have, are marked as guesses, and the list says why",
+          guesses() == ["S1", "S2"] and page.eval(f"!!{T('model-ports-guessed')}"), guesses())
     starts = [value(t) for t in ("model-port-left", "model-port-right", "model-motor-port-0", "model-sensor-port-0", "model-sensor-port-1")]
     check("the dialog starts on L A, R B, M1 E, S1 C, S2 D", starts == ["A", "B", "E", "C", "D"], starts)
     page.shot().save(os.path.join(SHOTS, "dialog-en-1280.png"))
@@ -262,6 +265,7 @@ def run(page):
     check("the lists are the hub's: L B, R A, M1 D, S1 F, S2 E", after == ["B", "A", "D", "F", "E"], after)
     check("each changed row is marked from the hub, with what it was",
           "from the hub · was A" in (text("model-port-hub-L") or "") and "was E" in (text("model-port-hub-M1") or ""), text("model-port-hub-L"))
+    check("and nothing is a guess any more", guesses() == [] and not page.eval(f"!!{T('model-ports-guessed')}"), guesses())
     check("it says nothing is saved until Use these numbers", "Nothing is saved until Use these numbers" in (text("model-hub-note") or ""))
     check("the claw's moving parts follow Motor 1 to D", wait_for(f"{T('model-moving-port-0')}?.value === 'D'", 5), value("model-moving-port-0"))
     saved = page.eval("JSON.parse(localStorage.getItem('matpilot.robots.v1')).robots[0].drive.left")
@@ -272,7 +276,7 @@ def run(page):
     page.shot().save(os.path.join(SHOTS, "filled-en-1280.png"))
     # A port changed by hand is no longer from the hub.
     page.set_value("model-sensor-port-1", "C", kind="HTMLSelectElement", event="change")
-    check("a row changed by hand loses its mark", page.eval(f"{T('model-port-hub-S2')} === null"))
+    check("a row changed by hand loses its mark, and is no guess", page.eval(f"{T('model-port-hub-S2')} === null") and guesses() == [])
     page.set_value("model-sensor-port-1", "E", kind="HTMLSelectElement", event="change")
     press(T("model-apply"))
     stored = page.eval("JSON.parse(localStorage.getItem('matpilot.robots.v1')).robots[0]")
