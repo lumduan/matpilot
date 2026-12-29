@@ -131,7 +131,8 @@ export default function RobotsDocs() {
           </li>
           <li>
             Give each motor and sensor the port it is plugged into on the real robot, or let the hub
-            fill them in (<a href="#hub-ports">below</a>).
+            fill them in (<a href="#hub-ports">below</a>). A port marked “a guess” is only
+            MatPilot’s: follow that cable on the robot.
           </li>
           <li>
             Press <strong>Use these numbers</strong>. The robot keeps the model, so you can open it

@@ -143,6 +143,14 @@ def run(page, locale, width, height):
     motors = kept(page)["motors"]
     check(f"{name}: a new motor starts with a name, and nothing is wrong",
           len(motors) == 1 and motors[0]["name"].strip() and not page.eval(f"!!{T('robot-problems')}"), motors)
+    # One tap, then type: the name that was there goes, as a number does.
+    tap(page, "document.querySelector('.robot-row input.field-input[maxlength=\"40\"]')")
+    key(page, "claw")
+    tap(page, T("robot-name"))
+    key(page, "Red")
+    page.wait(0.3)
+    names = [kept(page)["motors"][0]["name"], kept(page)["name"]]
+    check(f"{name}: a tap and a new name replace the old one", names == ["claw", "Red"], names)
 
 
 def from_model(page, locale, width, height):

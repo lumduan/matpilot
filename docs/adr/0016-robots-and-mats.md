@@ -1189,6 +1189,15 @@ say that it turns. In Thai, the list of moves speaks the blocks' language, Engli
 (ADR 0029), but the button to ask was only on the Blocks and Learn pages: it is beside the list now. And
 what a path is made of ("moves and turns") is said in the page's language in the Blocks page's offer.
 
+_2026-12-29, from the second take of that clip (the maintainer's OK of the same day):_
+
+- **The tools come first on the Mat tab.** Move, Ruler and Area were under the mat's and the robot's
+  settings, below the window's edge at 1280 × 720, so the first thing to do on a new mat had to be
+  scrolled to.
+- **The robot stands in its start area as soon as there is one.** It stayed in the middle of the mat
+  until "Put it in the start area" was pressed. The button stays, for a robot moved away since. A mat
+  that already has a path keeps its robot where it is, since the path starts there.
+
 **Tests:** `scripts/e2e/mats_first.py`, from adding a mat to the offer on the Blocks page, on a computer
 and a phone, in English and Thai.
 

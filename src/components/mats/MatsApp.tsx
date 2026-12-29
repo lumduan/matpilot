@@ -390,7 +390,13 @@ export function MatsApp() {
       kind,
       ...rect,
     };
-    change({ areas: [...mat.areas, area] });
+    // The robot stands in its start area as soon as there is one, unless a path starts from where
+    // the robot stands now: then it moves only when "Put it in the start area" is pressed.
+    const standsIn =
+      kind === 'start' && robot && placement && path.draft.items.length === 0
+        ? { placement: poseInArea(robot, area, placement.headingDeg) }
+        : {};
+    change({ areas: [...mat.areas, area], ...standsIn });
     setSelectedArea(area.id);
     // One rectangle a press, as in a drawing program: the next drag moves the robot or the mat.
     setTool('move');
@@ -663,6 +669,31 @@ export function MatsApp() {
               </div>
               {sideTab === 'mat' && (
                 <>
+                  {/* The tools first: Area was below the window's edge on a small screen. */}
+                  <section className="mats-section" aria-label={words('mats.tools')}>
+                    <div className="segmented" role="group" aria-label={words('mats.tool')}>
+                      {TOOLS.map((each) => (
+                        <button
+                          key={each.value}
+                          type="button"
+                          className="segmented-option"
+                          aria-pressed={tool === each.value}
+                          onClick={() => setTool(each.value)}
+                          data-testid={`mat-tool-${each.value}`}
+                        >
+                          {words(each.label)}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="field-hint">
+                      {words(TOOLS.find((each) => each.value === tool)!.hint)}
+                    </p>
+                    {rules?.startAreaMm && !start && (
+                      <p className="field-hint">
+                        {words('mats.startAreaHint', { rules: rules.name, mm: rules.startAreaMm })}
+                      </p>
+                    )}
+                  </section>
                   <section className="mats-section">
                     <label className="field">
                       <span className="field-label">{words('mats.mat')}</span>
@@ -703,6 +734,7 @@ export function MatsApp() {
                         className="field-input"
                         value={mat.name}
                         maxLength={60}
+                        onFocus={(event) => event.target.select()}
                         onChange={(event) => change({ name: event.target.value })}
                       />
                     </label>
@@ -868,31 +900,6 @@ export function MatsApp() {
                     )}
                   </section>
 
-                  <section className="mats-section" aria-label={words('mats.tools')}>
-                    <div className="segmented" role="group" aria-label={words('mats.tool')}>
-                      {TOOLS.map((each) => (
-                        <button
-                          key={each.value}
-                          type="button"
-                          className="segmented-option"
-                          aria-pressed={tool === each.value}
-                          onClick={() => setTool(each.value)}
-                          data-testid={`mat-tool-${each.value}`}
-                        >
-                          {words(each.label)}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="field-hint">
-                      {words(TOOLS.find((each) => each.value === tool)!.hint)}
-                    </p>
-                    {rules?.startAreaMm && !start && (
-                      <p className="field-hint">
-                        {words('mats.startAreaHint', { rules: rules.name, mm: rules.startAreaMm })}
-                      </p>
-                    )}
-                  </section>
-
                   {mat.areas.length > 0 && (
                     <section className="mats-section" aria-label={words('mats.areas')}>
                       <h2 className="mats-heading">{words('mats.areas')}</h2>
@@ -905,7 +912,10 @@ export function MatsApp() {
                               maxLength={40}
                               aria-label={words('mats.areaName')}
                               onChange={(event) => setArea(area.id, { name: event.target.value })}
-                              onFocus={() => setSelectedArea(area.id)}
+                              onFocus={(event) => {
+                                event.target.select();
+                                setSelectedArea(area.id);
+                              }}
                             />
                             <select
                               className="field-input"

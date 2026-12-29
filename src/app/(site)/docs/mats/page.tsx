@@ -68,7 +68,8 @@ export default function MatsDocs() {
             <strong>Ruler</strong>: measure from one point to another, in millimetres.
           </li>
           <li>
-            <strong>Area</strong>: mark the start area and the targets, one rectangle at a time.
+            <strong>Area</strong>: mark the start area and the targets, one rectangle at a time. The
+            first one is the start area, and the robot goes and stands in it.
           </li>
           <li>
             <strong>Lines on this mat</strong>: the line the colour sensor looks for, picked on the

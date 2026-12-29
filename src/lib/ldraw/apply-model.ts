@@ -3,7 +3,7 @@
  * picks one for each motor and sensor, starting from the robot's own ports where they match.
  */
 import { PORTS, type PortName } from '../blocks/pybricks';
-import type { RobotModel, RobotProfile } from '../robots/profile';
+import { newRobot, type RobotModel, type RobotProfile } from '../robots/profile';
 import type { MovingPart } from './moving';
 import type { ModelRobot } from './robot-from-model';
 
@@ -16,8 +16,36 @@ export interface ModelChoices {
   readonly sensors: readonly PortName[];
 }
 
+/** Which of `defaultChoices`' ports nobody chose: a model does not say where a cable goes. */
+export interface GuessedPorts {
+  /** Both wheels' ports: a robot nobody has given a port yet still has a new robot's. */
+  readonly wheels: boolean;
+  readonly motors: readonly boolean[];
+  readonly sensors: readonly boolean[];
+}
+
+/** A robot nobody has given a port, a motor, a sensor or a model yet. */
+export function noPortsYet(robot: RobotProfile): boolean {
+  const { drive } = newRobot();
+  return (
+    robot.motors.length === 0 &&
+    robot.sensors.length === 0 &&
+    !robot.model &&
+    robot.drive.left === drive.left &&
+    robot.drive.right === drive.right
+  );
+}
+
 /** Ports to start from: the robot's own where a motor or sensor matches, then free ones. */
 export function defaultChoices(found: ModelRobot, robot: RobotProfile): ModelChoices {
+  return portsToStart(found, robot).choices;
+}
+
+/** `defaultChoices`, and which of its ports are only guesses. */
+export function portsToStart(
+  found: ModelRobot,
+  robot: RobotProfile,
+): { readonly choices: ModelChoices; readonly guessed: GuessedPorts } {
   const used = new Set<PortName>([robot.drive.left, robot.drive.right]);
   const free = () => {
     const port = PORTS.find((each) => !used.has(each)) ?? 'F';
@@ -50,10 +78,17 @@ export function defaultChoices(found: ModelRobot, robot: RobotProfile): ModelCho
     return null;
   });
   return {
-    left: robot.drive.left,
-    right: robot.drive.right,
-    sensors: sensors.map((port) => port ?? free()),
-    motors: motors.map((motor, index) => motor ?? { port: free(), name: `Motor ${index + 1}` }),
+    choices: {
+      left: robot.drive.left,
+      right: robot.drive.right,
+      sensors: sensors.map((port) => port ?? free()),
+      motors: motors.map((motor, index) => motor ?? { port: free(), name: `Motor ${index + 1}` }),
+    },
+    guessed: {
+      wheels: noPortsYet(robot),
+      sensors: sensors.map((port) => port === null),
+      motors: motors.map((motor) => motor === null),
+    },
   };
 }
 

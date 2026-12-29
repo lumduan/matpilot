@@ -5,7 +5,8 @@ path", 2026-12-28), on the built site, in headless Chromium:
 - adding a picture: "Where does it lie?" starts at the floor and the mat has no walls; a press on the
   table gives it walls;
 - the robot open on the Robots page stands on it, in the middle;
-- the Area tool draws one rectangle and gives the hand back to Move: the next drag moves the robot;
+- the tools are first on the Mat tab, so Area is in view on a low window; it draws one rectangle, the
+  robot goes and stands in that start area, and the hand is Move's again: the next drag moves the robot;
 - the Path tab shows all of the mat under its bar, and a mat somebody zoomed stays as they left it;
 - the robot's round handle has a turning arrow each side, and a drag on it turns the robot;
 - on the Thai page the list of moves has the blocks' language button beside it;
@@ -113,12 +114,18 @@ def first_path(page, name, wide):
     show = lambda: (page.eval(f"{T('mat-view')}.scrollIntoView({{block: 'start'}})"), page.wait(0.3))
     page.wait(0.5)
     check(f"{name}: the robot open on the Robots page stands on it", page.eval("!!document.querySelector('.mat-robot')"))
+    if wide:
+        page.eval("document.querySelector('.mats-side')?.scrollTo(0, 0)")
+        box = page.rect(T("mat-tool-area"))
+        check(f"{name}: Area is in view without scrolling, on a low window too", box[1] >= 0 and box[1] + box[3] <= 720, box)
     tap(page, "mat-tool-area")
     show()
     drag(page, place(page, 100, 700), place(page, 420, 380))
     check(f"{name}: one rectangle drawn, and the hand is Move's again",
           page.eval(f"{T('mat-areas')}.children.length") == 1 and page.eval(f"{T('mat-tool-move')}.getAttribute('aria-pressed')") == "true")
     before = robot_at(page)
+    inside = page.eval(f"[...{T('mat-checks')}.children].map(e => e.dataset.ok)")
+    check(f"{name}: and the robot stands in its start area", 100 < before[0] < 420 and inside[1] == "true", (before, inside))
     show()
     at = place(page, before[0], HEIGHT - before[1])
     drag(page, at, (at[0] + 60, at[1] + 20))

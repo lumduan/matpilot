@@ -6671,7 +6671,7 @@ dialog.blocklyDialog {
   gap: 0.4rem 0.6rem;
 }
 
-.model-ports li > span:not(.model-tag-chip) {
+.model-ports li > span:not(.model-tag-chip):not(.model-port-guess) {
   flex: 1 1 12rem;
 }
 
@@ -12183,6 +12183,16 @@ a.video-link:focus-visible {
 .model-ports li.hub-warn {
   border-left-color: var(--warn-border);
   background: var(--warn-bg);
+}
+
+.model-ports li > .model-port-guess {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: 1rem;
 }
 
 .model-port-hub {
