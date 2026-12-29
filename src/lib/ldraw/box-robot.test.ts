@@ -13,7 +13,7 @@ const boxesOf = (robot: RobotProfile) =>
 const overlap = (a: BodyBox, b: BodyBox) =>
   a.min.every((value, i) => Math.min(a.max[i]!, b.max[i]!) - Math.max(value, b.min[i]!) > 1e-6);
 
-/** Each wheel, open to its side: from its inner face out past the body. */
+/** Each wheel, open to its side: from its inner face out past the body. A belt, open above too. */
 const wheelRooms = (robot: RobotProfile): BodyBox[] => {
   const { diameterMm, widthMm, trackMm, onFloorMm } = runningGear(robot);
   const reach = (onFloorMm + diameterMm) / 2;
@@ -22,7 +22,7 @@ const wheelRooms = (robot: RobotProfile): BodyBox[] => {
     const outer = side * 1000;
     return {
       min: [-reach, Math.min(inner, outer), 0],
-      max: [reach, Math.max(inner, outer), diameterMm],
+      max: [reach, Math.max(inner, outer), onFloorMm > 0 ? 1000 : diameterMm],
     };
   });
 };

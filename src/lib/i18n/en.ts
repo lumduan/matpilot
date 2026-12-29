@@ -4182,6 +4182,7 @@ export const EN = {
   'tracks.bodyWidthHint': 'At the widest place, belts too.',
   'tracks.sensorsHint':
     'Where each sensor is, measured from the point the robot turns around, in the middle of the belts: ahead (+) or behind (−), and left (+) or right (−).',
+  'tracks.motors': 'Drive motors',
   'tracks.leftBelt': 'Left belt',
   'tracks.rightBelt': 'Right belt',
   'tracks.noteTitle': 'Belts rub when they turn',

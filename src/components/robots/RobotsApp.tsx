@@ -611,7 +611,10 @@ function RobotForm({
         )}
       </Section>
 
-      <Section title={words('robots.driveMotors')} hint={words('robots.driveMotorsHint')}>
+      <Section
+        title={words(robot.tracks ? 'tracks.motors' : 'robots.driveMotors')}
+        hint={words('robots.driveMotorsHint')}
+      >
         <PortSelect
           label={words(robot.tracks ? 'tracks.leftBelt' : 'robots.leftWheel')}
           value={robot.drive.left}

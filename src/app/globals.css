@@ -8194,6 +8194,13 @@ dialog.blocklyDialog {
   fill: var(--accent);
 }
 
+/* The way a robot on tracks turns. */
+.measure-turn {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
 .measure-scale {
   stroke: var(--text);
   stroke-width: 1.2;

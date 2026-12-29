@@ -14,7 +14,6 @@ a computer and on a phone:
 
 Usage: robots_tracks.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS a folder)
 """
-import copy
 import json
 import os
 import shutil
@@ -122,7 +121,7 @@ def robots_page(page, locale, width, height):
     page.go(f"{BASE}/robot")
     page.until(f"!!{T('drive-on-tracks')}")
     page.wait(0.8)
-    before = copy.deepcopy(kept(page))
+    before = {key: value for key, value in kept(page).items() if key != "model"}  # no model: the page keeps no key
     check(f"{name}: a robot starts on wheels, with no belts drawn", pressed(page) == ["true", "false"]
           and "tracks" not in before and page.eval("document.querySelectorAll('.robot-tread').length") == 0, before)
     check(f"{name}: the choice names both", WORDS[locale]["tracks"] in page.eval(f"{T('drive-on-tracks')}.innerText"))
@@ -182,7 +181,7 @@ def robots_page(page, locale, width, height):
     robot = kept(page)
     check(f"{name}: the program's number is wider, the ruler's is as typed",
           robot["wheels"]["trackMm"] == 200 and robot["tracks"]["apartMm"] == 120, robot)
-    page.eval("document.querySelector('dialog[open] .dialog-close, dialog[open] button[aria-label]')?.click()")
+    page.eval("document.querySelector('dialog[open] .dialog-header .icon-button').click()")
     page.wait(0.3)
     told = page.eval(f"[{T('tracks-told')}.dataset.measured, {T('tracks-told')}.innerText, {T('tracks-apart')}.value]")
     check(f"{name}: the note says which numbers programs use", told[0] == "true" and "200" in told[1] and told[2] == "120", told)

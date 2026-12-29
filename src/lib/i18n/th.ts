@@ -3847,6 +3847,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'tracks.bodyWidthHint': 'วัดตรงที่กว้างที่สุด รวมสายพานด้วย',
   'tracks.sensorsHint':
     'ตำแหน่งของเซนเซอร์แต่ละตัว วัดจากจุดที่หุ่นหมุนตัวรอบ คือตรงกลางสายพาน: ข้างหน้า (+) หรือข้างหลัง (−) และซ้าย (+) หรือขวา (−)',
+  'tracks.motors': 'มอเตอร์ขับสายพาน',
   'tracks.leftBelt': 'สายพานซ้าย',
   'tracks.rightBelt': 'สายพานขวา',
   'tracks.noteTitle': 'ตอนเลี้ยว สายพานจะถูไปกับพื้น',

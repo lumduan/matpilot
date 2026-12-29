@@ -141,7 +141,8 @@ What can go wrong with it, and what the page does:
 ### D5. Drawn on belts wherever a robot without a LEGO model is drawn
 
 The Robots page, the mat from above, and a run in 3D. In 3D each belt goes round two wheels with bars, and
-its cleats move along it as far as that side's motor turned (`src/lib/ldraw/belts.ts`).
+its cleats move along it as far as that side's motor turned (`src/lib/ldraw/belts.ts`). The box that stands for
+the body is left open above the belts, since a run is looked at from above and the body hid them.
 
 **A run on a mat does not slip**, and says so: "Real belts rub sideways in every turn: this run does not
 show that." The typical drift figures ([ADR 0027](0027-navigation.md)) are from robots on wheels, and for a robot

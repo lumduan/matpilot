@@ -314,10 +314,10 @@ function BeltFromSide() {
       <circle cx="203" cy="93" r="31" className="measure-wheel" />
       <path d="M12 129 H86" className="measure-paper" />
       <path d="M288 129 H204" className="measure-paper" />
-      <text x="12" y="120" className="measure-note">
+      <text x="12" y="148" className="measure-note">
         {words('tracks.help.paper')}
       </text>
-      <text x="288" y="120" className="measure-note" textAnchor="end">
+      <text x="288" y="148" className="measure-note" textAnchor="end">
         {words('tracks.help.paper')}
       </text>
       <line x1="87" y1="132" x2="87" y2="154" className="measure-guide" />
@@ -363,8 +363,8 @@ function BeltsFromAbove() {
       ))}
       <line x1="60" y1="104" x2="204" y2="104" className="measure-guide" />
       <circle cx="150" cy="104" r="6" className="measure-guide-dot" />
-      <path d="M132 92 A22 22 0 1 1 134 119" className="measure-dim" />
-      <path d="M128 121 L139 113 L139 124 z" className="measure-head" />
+      <path d="M132 92 A22 22 0 1 1 134 119" className="measure-turn" />
+      <path d="M129 114 L141 118 L133 126 z" className="measure-head" />
       <line x1="40" y1="190" x2="96" y2="190" className="measure-guide" />
       <line x1="40" y1="104" x2="72" y2="104" className="measure-guide" />
       <Arrow x1={50} y1={104} x2={50} y2={190} />
