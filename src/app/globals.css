@@ -9645,6 +9645,11 @@ dialog.blocklyDialog {
   font-size: 0.88rem;
 }
 
+/* Its words stood against the box's top and bottom edge. */
+.learn-story {
+  padding-block: 0.4rem;
+}
+
 /* The whole row is the summary, so a tap anywhere in it opens it (it was its words only). */
 .learn-real-mat summary {
   padding: 0.55rem 0;
