@@ -839,6 +839,29 @@ code {
   border-radius: 0.4rem;
 }
 
+/* Each page's little picture, in the colour of its card on the home page (.picture-card-…). */
+.page-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 0.4rem;
+  background: var(--card);
+}
+
+.page-icon svg {
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.studio-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .studio-nav-link:hover {
   color: var(--text);
   background: var(--bg);
@@ -2693,6 +2716,22 @@ code {
 @media (max-width: 48rem) {
   .offline-button {
     padding: 0.1rem 0.45rem;
+  }
+}
+
+/* The pages' little pictures are in a wide bar and in a phone's menu. Between them, on a tablet,
+   they would cost the editors' bars another row, so the names stand alone there, on every page:
+   the links stay in the same place whichever page is open. */
+@media (48rem < width <= 75rem) {
+  .studio-nav .page-icon {
+    display: none;
+  }
+}
+
+/* Above that, the pictures have the status's room on the pages with buttons in the bar. */
+@media (70rem < width < 80rem) {
+  main > .studio-bar .status-pill {
+    display: none;
   }
 }
 
@@ -6847,25 +6886,38 @@ dialog.blocklyDialog {
 }
 
 .picture-cards > .picture-card-learn {
-  --card: #ffc531;
   --card-ink: #402b00;
   grid-column: span 4;
 }
 
-.picture-card-blocks {
+/* The five pages' colours: their cards here, and their little pictures in the top bar. */
+.picture-card-learn,
+.page-icon-learn {
+  --card: #ffc531;
+}
+
+.picture-card-blocks,
+.page-icon-blocks {
   --card: #8b3ddb;
 }
 
-.picture-card-robots {
+.picture-card-robots,
+.page-icon-robots {
   --card: #ff7a3d;
 }
 
-.picture-card-mats {
+.picture-card-mats,
+.page-icon-mats {
   --card: #35b5e8;
 }
 
-.picture-card-docs {
+.picture-card-docs,
+.page-icon-docs {
   --card: #ec5a8d;
+}
+
+.page-icon-videos {
+  --card: #1f9d63;
 }
 
 .picture-card {
@@ -6881,7 +6933,8 @@ dialog.blocklyDialog {
   border-radius: 1.2rem;
 }
 
-.picture-card:is(:hover, :focus-visible, [data-moving]) {
+.picture-cards > li:hover > .picture-card,
+.picture-card:is(:focus-visible, [data-moving]) {
   --play: running;
 }
 
@@ -7003,12 +7056,14 @@ dialog.blocklyDialog {
       box-shadow 0.18s;
   }
 
-  .picture-card:hover {
+  /* The card's place in the grid, which does not lift: with the pointer on the card's lower edge,
+     a card that lifts by its own :hover leaves the pointer, falls back under it, and shakes. */
+  .picture-cards > li:hover > .picture-card {
     transform: translateY(-0.3rem);
     box-shadow: 0 0.9rem 1.7rem -0.8rem rgb(0 0 0 / 45%);
   }
 
-  .picture-card:active {
+  .picture-cards > li > .picture-card:active {
     transform: scale(0.985);
   }
 

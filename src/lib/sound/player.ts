@@ -87,6 +87,7 @@ export function primeSound(): void {
 const REPEAT_GAP: Partial<Record<Effect, number>> = {
   tick: 0.03,
   select: 0.05,
+  hover: 0.06,
   snap: 0.05,
   place: 0.05,
   // Several blocks taken away at once (a shared variable's) crumple once.
@@ -112,6 +113,17 @@ export function playEffect(effect: Effect): void {
   } catch {
     // A sound is never worth an error on the page.
   }
+}
+
+/**
+ * Plays the tick of the mouse coming onto a picture card. Pointing is no press, so a browser may
+ * still keep the page silent (above): then nothing is played, nor kept to be heard all at once at
+ * the first press. The output is tried all the same, for some browsers let a site someone has
+ * already used make sound at once.
+ */
+export function playHover(): void {
+  if (!soundSettings().effects) return;
+  if (makeOutput()?.context.state === 'running') playEffect('hover');
 }
 
 /** Plays the sound of a change to the blocks. */

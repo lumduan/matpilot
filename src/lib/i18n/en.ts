@@ -583,7 +583,8 @@ export const EN = {
   'sound.title': 'Sounds',
   'sound.off': 'Sounds: off',
   'sound.effects': 'Block sounds',
-  'sound.effectsHint': 'Blocks clicking together, dials, Run, flags reached, and a level’s result',
+  'sound.effectsHint':
+    'Blocks clicking together, dials, the home page’s cards, Run, flags reached, and a level’s result',
   'sound.motors': 'Motor sounds',
   'sound.motorsHint': 'The robot’s motors while a run plays, faster sounds higher',
   'sound.motorButton': 'Motor sound',
