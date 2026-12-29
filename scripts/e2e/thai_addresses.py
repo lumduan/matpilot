@@ -8,8 +8,9 @@
   mismatch between the built page and the first render would draw it again);
 - its links lead to the other pages' Thai addresses, and to the page itself where it has none: that
   page is in Thai too, by a press and loaded again, while another tab on this device is in English;
-- the language button leads to the page's English address, in English, and the choice is kept: a
-  Thai address then shows English, with no Thai words first, and links on to the English addresses;
+- the language button leads to the page's English address, in English, and the choice is kept: each
+  Thai address then shows English, with no Thai words first (a Docs page at its English address),
+  and links on to the English addresses;
 - on the addresses there were before, nothing is different: a Thai device sees Thai at /, its links
   stay there, and the language button changes the words where they are;
 - at a phone's width nothing scrolls sideways;
@@ -213,11 +214,21 @@ def language_button(page):
     check("the language button leads to the same page in English, at its English address",
           heading(page, ".docs-main h1") == "Teaching with MatPilot" and page.eval("document.documentElement.lang") == "en",
           f"{where(page)}: {heading(page, '.docs-main h1')}")
-    frames = frames_of(page, "/th/learn", ".learn-intro h2")
-    thai = [frame for frame in frames if not frame[1] and THAI(frame[2])]
-    check("the choice is kept: a Thai address shows English then, with no Thai words first",
-          frames[-1][2] and not THAI(frames[-1][2]) and not thai and page.eval("document.documentElement.lang") == "en",
-          str(frames)[:300])
+    # The Docs' Thai pages are texts of their own: English is at the English address (ThaiDocsMain).
+    for path, selector in [each for each in PAGES if each[0] != "/learn"] + [("/learn", ".learn-intro h2")]:
+        own = thai_address(path)
+        frames_of(page, own, selector)
+        page.until("!document.documentElement.hasAttribute('data-words-wait')", timeout=30)
+        page.wait(0.5)
+        frames = page.eval("window.__mpFirstView")
+        thai = [frame for frame in frames if not frame[1] and THAI(frame[2])]
+        letters = page.eval("document.querySelector('main').innerText")
+        share = sum("\u0e00" <= letter <= "\u0e7f" for letter in letters) / max(1, len(letters))
+        there = path if path.startswith("/docs") else own
+        check(f"the choice is kept: {own} is in English then, all of it, with no Thai words first",
+              frames[-1][2] and not THAI(heading(page, selector)) and not thai and share < 0.03
+              and where(page) == there and page.eval("document.documentElement.lang") == "en",
+              f"{where(page)}, {share:.0%} Thai: {frames}"[:300])
     check("and its links lead back to the English addresses", href(page, T("nav-docs")) == "/docs", href(page, T("nav-docs")))
     page.click(T("language-button"))
     page.wait(0.3)

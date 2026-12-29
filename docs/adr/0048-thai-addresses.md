@@ -108,8 +108,14 @@ In this order:
 | a reader who once chose English | `/th/…`                                | English, with the words hidden until they are there; no Thai first |
 | a Thai device                   | `/`, `/learn` …                        | Thai, at the same address, as today                                |
 
-Nobody is sent from one address to another. An address in English says nothing about the language,
-since those are the addresses printed and shared until now, and they serve both.
+Nobody is sent to another address for what their device says. An address in English says nothing
+about the language, since those are the addresses printed and shared until now, and they serve both.
+
+One case leaves a Thai address by itself: **a reader who chose English and opens a Thai Docs page**
+goes on to its English address, with the words hidden until it is there
+(`src/components/docs/ThaiDocsMain.tsx`). A Docs page in Thai is a text of its own, and to carry the
+English one beside it would double the page. It follows a choice the reader made, never a guess, so
+a search engine, which has made none, always gets the Thai page.
 
 ### D5. The language button and the links
 
