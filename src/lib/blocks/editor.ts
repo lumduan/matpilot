@@ -107,6 +107,7 @@ import {
   type FlyoutItem,
   type ToolboxState,
 } from './toolbox';
+import { registerPictureCategories } from './toolbox-category';
 
 export { loadBlockLanguage, type BlockLanguage } from './register';
 
@@ -441,6 +442,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
   // The window that asks for a value on a phone or a tablet (./value-dialog.ts, 2026-12-26).
   installValueDialog();
   registerSearchCategory();
+  registerPictureCategories();
   registerClipboard();
   const themes = getThemes();
   let dark = options.dark;
