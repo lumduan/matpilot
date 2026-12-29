@@ -270,7 +270,7 @@ def the_map(page):
           json.dumps([(r["unit"], r["progress"], r["bubbles"]) for r in rows if not r["progress"].endswith(f"0 of {r['bubbles']}")]))
     total = sum(row["bubbles"] for row in rows)
     count = page.eval(f"{T('learn-count')}.innerText")
-    check(f"the map's count is the course's {total} levels", count.startswith(f"0 of {total} levels passed."), count)
+    check(f"the map's count is the course's {total} levels", count.startswith(f"0 of {total} levels passed"), count)
     check("Start still opens level 1-1",
           (page.eval(f"{T('learn-continue')}.getAttribute('href')") or "").endswith("/learn/moves-1"))
     check("the tiles are not levels: none has a level's test id or stars",

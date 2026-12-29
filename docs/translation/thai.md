@@ -120,48 +120,48 @@ block, the levels' words and `th-labels.json`. The other word stays only where i
 
 The site's own pages and the Docs, as chosen for steps 2d and 4 and settled above.
 
-| English                                                                    | Thai                                                                      |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Docs; Start here; Get started; Every block; Lines and walls; For grown-ups | คู่มือ; เริ่มที่นี่; เริ่มต้นใช้งาน; บล็อกทุกตัว; เส้นและกำแพง; สำหรับผู้ใหญ่                  |
-| Privacy                                                                    | ความเป็นส่วนตัว                                                              |
-| Credits                                                                    | เครดิต                                                                     |
-| the Blocks / Robots / Mats / Learn page                                    | หน้าบล็อก / หน้าหุ่นยนต์ / หน้าสนาม / หน้าเรียน                                    |
-| Program & Monitor (the page)                                               | Program & Monitor (its name, unchanged)                                   |
-| tab, category, port, installer                                             | แท็บ, หมวด, พอร์ต, ตัวติดตั้ง                                                   |
-| firmware, firmware revision, protocol version                              | เฟิร์มแวร์, รุ่นเฟิร์มแวร์, รุ่นโปรโตคอล                                            |
-| compatibility (checks), hub probe                                          | ความเข้ากันได้ (ตรวจความเข้ากันได้), ตรวจฮับ                                     |
-| Pass, Fail, Skipped, Info, To do, Answer                                   | ผ่าน, ไม่ผ่าน, ข้าม, ข้อมูล, ยังไม่ทำ, ตอบ                                        |
-| this device; without the internet                                          | เครื่องนี้; ใช้โดยไม่มีอินเทอร์เน็ต                                                 |
-| Connection lost, Hub disconnected, No hub selected                         | การเชื่อมต่อหลุด, ฮับหลุดการเชื่อมต่อ, ยังไม่ได้เลือกฮับ                                |
-| device picker                                                              | หน้าต่างเลือกอุปกรณ์                                                           |
-| Monitor, Plotter, live values                                              | มอนิเตอร์, กราฟ, ค่าสด                                                       |
-| touch sensor (LEGO's Force Sensor), force, reflection                      | เซนเซอร์สัมผัส (never เซนเซอร์แรงกด, 2026-12-19), แรงกด, แสงสะท้อน             |
-| large / medium / small motor                                               | มอเตอร์ใหญ่ / กลาง / เล็ก                                                    |
-| tilt, pitch, roll                                                          | เอียง, ก้มเงย, ตะแคง                                                        |
-| the colours the sensor sees                                                | สีแดง, สีเหลือง, สีเขียว, สีน้ำเงิน, สีขาว, ไม่มีสี                                   |
-| block editor, toolbox                                                      | พื้นที่ต่อบล็อก, รายการบล็อก                                                     |
-| faded blocks, turned-off block                                             | บล็อกสีจาง, บล็อกที่ปิดไว้                                                       |
-| shared variable, function, timer                                           | ตัวแปรที่ใช้ร่วมกัน, ฟังก์ชัน, ตัวจับเวลา                                            |
-| whole number, remainder, case, true / false                                | จำนวนเต็ม, เศษ, กรณี, จริง / เท็จ                                             |
-| a place of “at the same time”, a “when” block's stack, radio channel       | ช่อง, ชุดบล็อก, ช่องสัญญาณ                                                     |
-| Controller (the pane), its state words                                     | จอย; ใช้งานอยู่, รออยู่, …                                                     |
-| AI helper, prompt, key, model, provider, token                             | ผู้ช่วย AI, พรอมต์, คีย์, โมเดล, ผู้ให้บริการ, โทเค็น                                |
-| repository, folder                                                         | repository (as GitHub shows it), โฟลเดอร์                                  |
-| debugger, timeline                                                         | ดีบักเกอร์, เส้นเวลา                                                          |
-| motor stop modes hold / brake / coast                                      | English, with a gloss: hold (ยึดไว้ที่เดิม), brake (เบรก), coast (ปล่อยหมุนอิสระ) |
-| gyro, physics, simulation                                                  | ไจโร, ฟิสิกส์, การจำลอง                                                      |
-| axle, axle hole, axle track, beam, pin, submodel                           | เพลา, รูเพลา, ระยะห่างล้อ, คาน, หมุด, โมเดลย่อย                                |
-| keep out (an area), path, How sure                                         | ห้ามเข้า, เส้นทาง, แม่นแค่ไหน                                                  |
-| the line's edge, crossing line, junction                                   | ขอบเส้น, เส้นขวาง, ทางแยก                                                   |
-| Where it thought it was; a line put it right                               | หุ่นคิดว่าตัวเองอยู่ตรงไหน; เส้นช่วยแก้ตำแหน่ง                                       |
-| guide (a "With the real robot" level), Your levels                         | ด่านกับหุ่นจริง, ด่านของคุณ                                                      |
-| solved by its maker; proof, prove; starting program                        | คนสร้างผ่านแล้ว; การพิสูจน์, พิสูจน์; โปรแกรมเริ่มต้น                                 |
-| a recording's moments; the driver                                          | ช่วง; คนขับ                                                                 |
-| zone (in a made level); a block on the mat (an obstacle)                   | พื้นที่; ตึก                                                                   |
-| version of the mat; Version 2; The mat                                     | สนามแบบ…; แบบที่ 2; สนามแบบแรก                                              |
-| learner, Who is learning?; Optional (unit 0)                               | ผู้เรียน, ใครกำลังเรียนอยู่?; ไม่บังคับ                                             |
-| a backup, back up, Restore (ADR 0031)                                      | ไฟล์สำรอง, สำรองข้อมูล, กู้คืน                                                  |
-| a unit's lesson clip, its voice, captions (ADR 0030)                       | คลิปบทเรียน, เสียงพูด, คำบรรยาย                                               |
+| English                                                                       | Thai                                                                      |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Docs; Start here; Get started; Every block; Lines and walls; For grown-ups    | คู่มือ; เริ่มที่นี่; เริ่มต้นใช้งาน; บล็อกทุกตัว; เส้นและกำแพง; สำหรับผู้ใหญ่                  |
+| Privacy                                                                       | ความเป็นส่วนตัว                                                              |
+| Credits                                                                       | เครดิต                                                                     |
+| the Blocks / Robots / Mats / Learn page                                       | หน้าบล็อก / หน้าหุ่นยนต์ / หน้าสนาม / หน้าเรียน                                    |
+| Program & Monitor (the page)                                                  | Program & Monitor (its name, unchanged)                                   |
+| tab, category, port, installer                                                | แท็บ, หมวด, พอร์ต, ตัวติดตั้ง                                                   |
+| firmware, firmware revision, protocol version                                 | เฟิร์มแวร์, รุ่นเฟิร์มแวร์, รุ่นโปรโตคอล                                            |
+| compatibility (checks), hub probe                                             | ความเข้ากันได้ (ตรวจความเข้ากันได้), ตรวจฮับ                                     |
+| Pass, Fail, Skipped, Info, To do, Answer                                      | ผ่าน, ไม่ผ่าน, ข้าม, ข้อมูล, ยังไม่ทำ, ตอบ                                        |
+| this device; without the internet                                             | เครื่องนี้; ใช้โดยไม่มีอินเทอร์เน็ต                                                 |
+| Connection lost, Hub disconnected, No hub selected                            | การเชื่อมต่อหลุด, ฮับหลุดการเชื่อมต่อ, ยังไม่ได้เลือกฮับ                                |
+| device picker                                                                 | หน้าต่างเลือกอุปกรณ์                                                           |
+| Monitor, Plotter, live values                                                 | มอนิเตอร์, กราฟ, ค่าสด                                                       |
+| touch sensor (LEGO's Force Sensor), force, reflection                         | เซนเซอร์สัมผัส (never เซนเซอร์แรงกด, 2026-12-19), แรงกด, แสงสะท้อน             |
+| large / medium / small motor                                                  | มอเตอร์ใหญ่ / กลาง / เล็ก                                                    |
+| tilt, pitch, roll                                                             | เอียง, ก้มเงย, ตะแคง                                                        |
+| the colours the sensor sees                                                   | สีแดง, สีเหลือง, สีเขียว, สีน้ำเงิน, สีขาว, ไม่มีสี                                   |
+| block editor, toolbox                                                         | พื้นที่ต่อบล็อก, รายการบล็อก                                                     |
+| faded blocks, turned-off block                                                | บล็อกสีจาง, บล็อกที่ปิดไว้                                                       |
+| shared variable, function, timer                                              | ตัวแปรที่ใช้ร่วมกัน, ฟังก์ชัน, ตัวจับเวลา                                            |
+| whole number, remainder, case, true / false                                   | จำนวนเต็ม, เศษ, กรณี, จริง / เท็จ                                             |
+| a place of “at the same time”, a “when” block's stack, radio channel          | ช่อง, ชุดบล็อก, ช่องสัญญาณ                                                     |
+| Controller (the pane), its state words                                        | จอย; ใช้งานอยู่, รออยู่, …                                                     |
+| AI helper, prompt, key, model, provider, token                                | ผู้ช่วย AI, พรอมต์, คีย์, โมเดล, ผู้ให้บริการ, โทเค็น                                |
+| repository, folder                                                            | repository (as GitHub shows it), โฟลเดอร์                                  |
+| debugger, timeline                                                            | ดีบักเกอร์, เส้นเวลา                                                          |
+| motor stop modes hold / brake / coast                                         | English, with a gloss: hold (ยึดไว้ที่เดิม), brake (เบรก), coast (ปล่อยหมุนอิสระ) |
+| gyro, physics, simulation                                                     | ไจโร, ฟิสิกส์, การจำลอง                                                      |
+| axle, axle hole, axle track, beam, pin, submodel                              | เพลา, รูเพลา, ระยะห่างล้อ, คาน, หมุด, โมเดลย่อย                                |
+| keep out (an area), path, How sure                                            | ห้ามเข้า, เส้นทาง, แม่นแค่ไหน                                                  |
+| the line's edge, crossing line, junction                                      | ขอบเส้น, เส้นขวาง, ทางแยก                                                   |
+| Where it thought it was; a line put it right                                  | หุ่นคิดว่าตัวเองอยู่ตรงไหน; เส้นช่วยแก้ตำแหน่ง                                       |
+| guide (a "With the real robot" level), Your levels                            | ด่านกับหุ่นจริง, ด่านของคุณ                                                      |
+| solved by its maker; proof, prove; starting program                           | คนสร้างผ่านแล้ว; การพิสูจน์, พิสูจน์; โปรแกรมเริ่มต้น                                 |
+| a recording's moments; the driver                                             | ช่วง; คนขับ                                                                 |
+| zone (in a made level); a block on the mat (an obstacle)                      | พื้นที่; ตึก                                                                   |
+| version of the mat; Version 2; The mat                                        | สนามแบบ…; แบบที่ 2; สนามแบบแรก                                              |
+| learner, Who is learning?; a learner’s drawn face; No robot? Skip it (unit 0) | ผู้เรียน, ใครกำลังเรียนอยู่?; หน้า; ไม่มีหุ่น ข้ามได้เลย                                |
+| a backup, back up, Restore (ADR 0031)                                         | ไฟล์สำรอง, สำรองข้อมูล, กู้คืน                                                  |
+| a unit's lesson clip, its voice, captions (ADR 0030)                          | คลิปบทเรียน, เสียงพูด, คำบรรยาย                                               |
 
 ## The balance note (2026-12-18)
 
@@ -225,56 +225,56 @@ beside its levels'. A project's level keeps its number as it is: ด่าน P1
 
 Every page's buttons, as `th.ts` has them. Name a button with exactly these words.
 
-| English                                                           | Thai                                             |
-| ----------------------------------------------------------------- | ------------------------------------------------ |
-| Run, Python                                                       | Run, Python (unchanged)                          |
-| Connect hub, USB, Disconnect, Stop                                | เชื่อมต่อฮับ, USB, ตัดการเชื่อมต่อ, หยุด                  |
-| Install, Keep on this device, Reload now, Later                   | ติดตั้ง, เก็บไว้ในเครื่องนี้, โหลดใหม่เลย, ไว้ทีหลัง          |
-| Light or dark (the top bar); Auto, Light, Dark                    | สว่างหรือมืด; อัตโนมัติ, สว่าง, มืด                      |
-| Clear, Copy, Send, Resume                                         | ล้าง, คัดลอก, ส่ง, ทำต่อ                             |
-| Load, Save, Start over                                            | เปิด, บันทึก, เริ่มใหม่                                |
-| Undo, Redo                                                        | เลิกทำ, ทำอีกครั้ง                                   |
-| Edit, Update blocks, Cancel, OK                                   | แก้ไข, อัปเดตบล็อก, ยกเลิก, ตกลง                     |
-| Open it (a program from Learn), Hide, Dismiss                     | เปิดเลย, ซ่อน, ปิด                                  |
-| Monitor, Plotter, AI helper, Controller (the panes)               | มอนิเตอร์, กราฟ, ผู้ช่วย AI, จอย                      |
-| Ask, Forget the keys, Clear the list, How to get a token          | ถาม AI, ลืมคีย์ทั้งหมด, ล้างรายการ, วิธีรับโทเค็น          |
-| Try an example, New robot, Measure on the floor…                  | ลองตัวอย่าง, หุ่นยนต์ใหม่, วัดบนพื้นจริง…                  |
-| Make from a LEGO® model…, Turn the front round, Use these numbers | สร้างจากโมเดล LEGO®…, กลับด้านหน้า, ใช้ค่าเหล่านี้        |
-| Fill in from the hub…, Use these ports, Pick by hand (ADR 0037)   | ให้ฮับบอกพอร์ต…, ใช้พอร์ตเหล่านี้, เลือกพอร์ตเอง           |
-| Try again, It is not plugged in, That was the wrong one: again    | ลองอีกครั้ง, ยังไม่ได้เสียบ, ไม่ใช่ตัวนี้: ทำใหม่             |
-| Try it (a model's motors), Put the view back                      | ลองดู, มุมมองเดิม                                   |
-| Add a mat; the tabs Mat, Path, Run; the tools Move, Ruler, Area   | เพิ่มสนาม; สนาม, เส้นทาง, การรัน; ย้าย, ไม้บรรทัด, พื้นที่  |
-| Drive to, Back up to, Forward, Backward, Turn, Wait, Speed        | วิ่งไปที่, ถอยไปที่, เดินหน้า, ถอยหลัง, เลี้ยว, รอ, ความเร็ว |
-| To a line, Follow line, Line up, Wall                             | ไปที่เส้น, ตามเส้น, จัดตรงเส้น, กำแพง                  |
-| + Pick a line, Measure on the real mat, Read, Use these readings  | + เลือกเส้น, วัดบนสนามจริง, อ่านค่า, ใช้ค่าเหล่านี้         |
-| Run it on the mat, Send to Blocks, Add at the end of …            | รันบนสนาม, ส่งไปหน้าบล็อก, ต่อท้ายใน …                 |
-| Physics, Drive like a real robot                                  | ฟิสิกส์, วิ่งเหมือนหุ่นจริง                               |
-| Measure                                                           | วัดระยะ                                           |
-| Robot to start                                                    | หุ่นกลับที่เริ่ม                                        |
-| On the real robot                                                 | รันบนหุ่นจริง                                        |
-| Step by step, Watch again                                         | ทีละขั้น, ดูอีกครั้ง                                    |
-| Watch the lesson; Sound off, Sound on; Captions; Full screen      | ดูคลิปบทเรียน; ปิดเสียง, เปิดเสียง; คำบรรยาย; เต็มจอ     |
-| Save for offline (a clip), Remove, Remove all, Try again          | เก็บคลิปไว้ในเครื่อง, ลบ, ลบทั้งหมด, ลองอีกครั้ง           |
-| Also save (a clip's other language), its voice in English / Thai  | เก็บเสียง … ด้วย, เสียง English / เสียง ไทย           |
-| Whole mat, From above, Follow the robot                           | ทั้งสนาม, มองจากด้านบน, ตามหุ่น                       |
-| Set it up for real, Download the mat picture                      | จัดสนามจริง, ดาวน์โหลดภาพสนาม                       |
-| Make your own version of this level                               | ทำด่านนี้ในแบบของเราเอง                             |
-| Certificate                                                       | เกียรติบัตร                                         |
-| Add a learner, Rename …, Remove …                                 | เพิ่มผู้เรียน, เปลี่ยนชื่อ …, ลบ …                        |
-| Back up everything, Restore from a backup, Restore                | สำรองข้อมูลทั้งหมด, กู้คืนจากไฟล์สำรอง, กู้คืน              |
-| Robot A, Robot B                                                  | หุ่น A, หุ่น B                                       |
-| Record my own drive, Record again, Use the driver’s recording     | บันทึกการขับของฉันเอง, บันทึกใหม่, ใช้บันทึกการขับของคนขับ   |
-| Make a level, Load a level…, Make a copy, ▶ Try it                | สร้างด่าน, เปิดด่าน…, ทำสำเนา, ▶ ลองเล่น              |
-| the level maker's tabs Mat, Goals, Blocks, Words                  | สนาม, เป้าหมาย, บล็อก, ข้อความ                      |
-| Use these blocks as the starting program                          | ใช้บล็อกเหล่านี้เป็นโปรแกรมเริ่มต้น                       |
-| Use this recording for the level                                  | ใช้บันทึกการขับนี้กับด่าน                                |
-| Blocks page                                                       | หน้าบล็อก                                          |
-| Upload (send the program without running it, 2026-12-18)          | ส่งเข้าฮับ                                          |
-| Debug; Next, Continue, Pause (ADR 0036)                           | ดีบัก; ถัดไป, รันต่อ, หยุดชั่วคราว                       |
-| Move (the blocks to another robot's ports)                        | ย้าย                                              |
-| the blocks' words in Thai, and back (2026-12-14)                  | แปลเป็นไทย, กลับเป็นภาษาอังกฤษ                       |
-| What does this block do?, Add to the program (a block's help)     | บล็อกนี้ทำอะไร, ใส่ในโปรแกรม                         |
-| Watch how to pass; Play, Pause                                    | ดูวิธีผ่านด่าน; เล่น, หยุดชั่วคราว                        |
+| English                                                                | Thai                                             |
+| ---------------------------------------------------------------------- | ------------------------------------------------ |
+| Run, Python                                                            | Run, Python (unchanged)                          |
+| Connect hub, USB, Disconnect, Stop                                     | เชื่อมต่อฮับ, USB, ตัดการเชื่อมต่อ, หยุด                  |
+| Install, Keep on this device, Reload now, Later                        | ติดตั้ง, เก็บไว้ในเครื่องนี้, โหลดใหม่เลย, ไว้ทีหลัง          |
+| Light or dark (the top bar); Auto, Light, Dark                         | สว่างหรือมืด; อัตโนมัติ, สว่าง, มืด                      |
+| Clear, Copy, Send, Resume                                              | ล้าง, คัดลอก, ส่ง, ทำต่อ                             |
+| Load, Save, Start over                                                 | เปิด, บันทึก, เริ่มใหม่                                |
+| Undo, Redo                                                             | เลิกทำ, ทำอีกครั้ง                                   |
+| Edit, Update blocks, Cancel, OK                                        | แก้ไข, อัปเดตบล็อก, ยกเลิก, ตกลง                     |
+| Open it (a program from Learn), Hide, Dismiss                          | เปิดเลย, ซ่อน, ปิด                                  |
+| Monitor, Plotter, AI helper, Controller (the panes)                    | มอนิเตอร์, กราฟ, ผู้ช่วย AI, จอย                      |
+| Ask, Forget the keys, Clear the list, How to get a token               | ถาม AI, ลืมคีย์ทั้งหมด, ล้างรายการ, วิธีรับโทเค็น          |
+| Try an example, New robot, Measure on the floor…                       | ลองตัวอย่าง, หุ่นยนต์ใหม่, วัดบนพื้นจริง…                  |
+| Make from a LEGO® model…, Turn the front round, Use these numbers      | สร้างจากโมเดล LEGO®…, กลับด้านหน้า, ใช้ค่าเหล่านี้        |
+| Fill in from the hub…, Use these ports, Pick by hand (ADR 0037)        | ให้ฮับบอกพอร์ต…, ใช้พอร์ตเหล่านี้, เลือกพอร์ตเอง           |
+| Try again, It is not plugged in, That was the wrong one: again         | ลองอีกครั้ง, ยังไม่ได้เสียบ, ไม่ใช่ตัวนี้: ทำใหม่             |
+| Try it (a model's motors), Put the view back                           | ลองดู, มุมมองเดิม                                   |
+| Add a mat; the tabs Mat, Path, Run; the tools Move, Ruler, Area        | เพิ่มสนาม; สนาม, เส้นทาง, การรัน; ย้าย, ไม้บรรทัด, พื้นที่  |
+| Drive to, Back up to, Forward, Backward, Turn, Wait, Speed             | วิ่งไปที่, ถอยไปที่, เดินหน้า, ถอยหลัง, เลี้ยว, รอ, ความเร็ว |
+| To a line, Follow line, Line up, Wall                                  | ไปที่เส้น, ตามเส้น, จัดตรงเส้น, กำแพง                  |
+| + Pick a line, Measure on the real mat, Read, Use these readings       | + เลือกเส้น, วัดบนสนามจริง, อ่านค่า, ใช้ค่าเหล่านี้         |
+| Run it on the mat, Send to Blocks, Add at the end of …                 | รันบนสนาม, ส่งไปหน้าบล็อก, ต่อท้ายใน …                 |
+| Physics, Drive like a real robot                                       | ฟิสิกส์, วิ่งเหมือนหุ่นจริง                               |
+| Measure                                                                | วัดระยะ                                           |
+| Robot to start                                                         | หุ่นกลับที่เริ่ม                                        |
+| On the real robot                                                      | รันบนหุ่นจริง                                        |
+| Step by step, Watch again                                              | ทีละขั้น, ดูอีกครั้ง                                    |
+| Watch the lesson; Sound off, Sound on; Captions; Full screen           | ดูคลิปบทเรียน; ปิดเสียง, เปิดเสียง; คำบรรยาย; เต็มจอ     |
+| Save for offline (a clip), Remove, Remove all, Try again               | เก็บคลิปไว้ในเครื่อง, ลบ, ลบทั้งหมด, ลองอีกครั้ง           |
+| Also save (a clip's other language), its voice in English / Thai       | เก็บเสียง … ด้วย, เสียง English / เสียง ไทย           |
+| Whole mat, From above, Follow the robot                                | ทั้งสนาม, มองจากด้านบน, ตามหุ่น                       |
+| Set it up for real, Download the mat picture                           | จัดสนามจริง, ดาวน์โหลดภาพสนาม                       |
+| Make your own version of this level                                    | ทำด่านนี้ในแบบของเราเอง                             |
+| Certificate                                                            | เกียรติบัตร                                         |
+| Add a learner, Change face or name, Remove, Choose a face, Make my own | เพิ่มผู้เรียน, เปลี่ยนหน้าหรือชื่อ, ลบ, เลือกหน้า, แต่งเอง     |
+| Save stars as a file, Open stars from a file, Back up, Restore         | บันทึกดาวเป็นไฟล์, เปิดดาวจากไฟล์, สำรอง, กู้คืน          |
+| Robot A, Robot B                                                       | หุ่น A, หุ่น B                                       |
+| Record my own drive, Record again, Use the driver’s recording          | บันทึกการขับของฉันเอง, บันทึกใหม่, ใช้บันทึกการขับของคนขับ   |
+| Make a level, Load a level…, Make a copy, ▶ Try it                     | สร้างด่าน, เปิดด่าน…, ทำสำเนา, ▶ ลองเล่น              |
+| the level maker's tabs Mat, Goals, Blocks, Words                       | สนาม, เป้าหมาย, บล็อก, ข้อความ                      |
+| Use these blocks as the starting program                               | ใช้บล็อกเหล่านี้เป็นโปรแกรมเริ่มต้น                       |
+| Use this recording for the level                                       | ใช้บันทึกการขับนี้กับด่าน                                |
+| Blocks page                                                            | หน้าบล็อก                                          |
+| Upload (send the program without running it, 2026-12-18)               | ส่งเข้าฮับ                                          |
+| Debug; Next, Continue, Pause (ADR 0036)                                | ดีบัก; ถัดไป, รันต่อ, หยุดชั่วคราว                       |
+| Move (the blocks to another robot's ports)                             | ย้าย                                              |
+| the blocks' words in Thai, and back (2026-12-14)                       | แปลเป็นไทย, กลับเป็นภาษาอังกฤษ                       |
+| What does this block do?, Add to the program (a block's help)          | บล็อกนี้ทำอะไร, ใส่ในโปรแกรม                         |
+| Watch how to pass; Play, Pause                                         | ดูวิธีผ่านด่าน; เล่น, หยุดชั่วคราว                        |
 
 ## Not yet the same everywhere
 

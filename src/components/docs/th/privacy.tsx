@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/privacy/page.tsx 8a15529be51b
+// from: src/app/(site)/docs/privacy/page.tsx 03236161fe4e
 
 import Link from 'next/link';
 import { HOST, MATPILOT_SOURCE } from '@/lib/links';
@@ -50,7 +50,7 @@ export default function PrivacyDocsTh() {
         <h2 id="kept-title">อะไรอยู่ในเบราว์เซอร์นี้</h2>
         <ul className="doc-notes">
           <li>โปรแกรม หุ่นยนต์ และสนาม พร้อมรูป ไฟล์ PDF หรือโมเดล LEGO® ที่ใช้สร้าง</li>
-          <li>ชื่อ ดาว และโปรแกรมในด่านของผู้เรียนแต่ละคน สิ่งที่เขียนไว้ในผู้ช่วยคิด และด่านที่คุณสร้างเอง</li>
+          <li>ชื่อ ภาพวาดหน้า ดาว และโปรแกรมในด่านของผู้เรียนแต่ละคน สิ่งที่เขียนไว้ในผู้ช่วยคิด และด่านที่คุณสร้างเอง</li>
           <li>สิ่งที่เลือกไว้ เช่น ภาษา และผลการทดสอบฮาร์ดแวร์</li>
           <li>
             จากหน้า<strong>วิดีโอ</strong>: แค่เครื่องหมายว่าเปิดโปรแกรมไหนล่าสุด ไม่ได้จดว่าดูวิดีโอไหนไปบ้าง
@@ -121,12 +121,12 @@ export default function PrivacyDocsTh() {
         <h2 id="delete-title">เก็บสำรอง หรือลบ</h2>
         <ul className="doc-notes">
           <li>
-            <strong>เก็บสำรอง:</strong> <strong>สำรองข้อมูลทั้งหมด</strong> ใน
+            <strong>เก็บสำรอง:</strong> <strong>สำรอง</strong> ใน
             <Link href="/learn">หน้าเรียน</Link> รวมผู้เรียน ด่าน หุ่นยนต์ สนาม และโปรแกรมในหน้าบล็อกกับหน้า
             Program &amp; Monitor ไว้ในไฟล์เดียว ในไฟล์ไม่มีการตั้งค่า โทเค็นของ GitHub หรือคีย์ของ AI
           </li>
           <li>
-            <strong>ผู้เรียนหนึ่งคน:</strong> ในหน้าเรียน กดชื่อ แล้วกด <strong>ลบ</strong>{' '}
+            <strong>ผู้เรียนหนึ่งคน:</strong> ในหน้าเรียน กดที่หน้าของคนนั้น แล้วกด <strong>ลบ</strong>{' '}
             ใช้ได้เมื่อมีผู้เรียนตั้งแต่สองคนขึ้นไป
           </li>
           <li>

@@ -99,6 +99,7 @@ export async function makeBackup(
     learners: chosen.map((learner): BackupLearner => ({
       id: learner.id,
       name: learner.name,
+      ...(learner.face ? { face: learner.face } : {}),
       progress: storedProgress(learner.id),
     })),
     ownLevels: storedOwnLevels(),

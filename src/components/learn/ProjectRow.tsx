@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { useWords } from '@/hooks/useLocale';
+import type { WordKey } from '@/lib/i18n/words';
 import { type ProjectCard, projectHref, projectNumber } from '@/lib/learn/cards';
 import type { LevelKind } from '@/lib/learn/level';
 import { projectNextToDo, unitResult, type Progress } from '@/lib/learn/progress';
@@ -98,8 +99,11 @@ export function ProjectRow({
           </button>
         )}
       </Heading>
-      <ProjectFrom project={project} video={shown.video} />
-      <p className="learn-unit-about">{shown.about}</p>
+      {/* The map says one short line; the page of all the projects says what each is (2026-12-29). */}
+      {(Heading === 'h2' || !shown.video) && <ProjectFrom project={project} video={shown.video} />}
+      <p className="learn-unit-about">
+        {Heading === 'h2' ? shown.about : words(`project.${project.id}.line` as WordKey)}
+      </p>
       <ol className="learn-bubbles">
         {project.levels.map((level) => (
           <LevelBubble

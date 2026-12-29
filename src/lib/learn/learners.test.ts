@@ -3,6 +3,7 @@ import {
   FIRST_LEARNER,
   MAX_LEARNERS,
   currentLearner,
+  faceOf,
   keptName,
   learnersText,
   newLearnerId,
@@ -12,10 +13,12 @@ import {
   renamed,
   sameName,
   switched,
+  withFace,
   withLearner,
   without,
   type Learners,
 } from './learners';
+import { READY_FACES } from './faces';
 import { MAX_NAME_LENGTH, PROGRESS_KEY } from './progress';
 
 describe('learners on one computer (ADR 0031, D4)', () => {
@@ -81,6 +84,19 @@ describe('learners on one computer (ADR 0031, D4)', () => {
     });
     expect(without(onlyLearner('Ann'), FIRST_LEARNER)).toBeNull();
     expect(without(learners, 'nobody')).toBe(learners);
+  });
+
+  it('have a face: the one they chose, kept with them, or one that stays theirs', () => {
+    let learners = withLearner(onlyLearner('Ann'), 'Bo', 'b0b', READY_FACES[4]);
+    expect(faceOf(currentLearner(learners))).toEqual(READY_FACES[4]);
+    expect(faceOf(learners.list[0]!)).toEqual(READY_FACES[0]);
+    learners = withFace(learners, 'b0b', READY_FACES[7]!);
+    learners = renamed(learners, 'b0b', 'Bodhi');
+    expect(readLearners(learnersText(learners), '')).toEqual(learners);
+    expect(faceOf(currentLearner(learners))).toEqual(READY_FACES[7]);
+    // One that is no face is left out, and the learner stays.
+    const odd = JSON.stringify({ list: [{ id: 'b0b', name: 'Bo', face: { hair: 'x' } }] });
+    expect(readLearners(odd, '')).toEqual({ list: [{ id: 'b0b', name: 'Bo' }], current: 'b0b' });
   });
 
   it('hold at most MAX_LEARNERS, each with an id of their own', () => {
