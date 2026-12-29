@@ -392,6 +392,10 @@ entry in [NOTICE](NOTICE).
     level also means retaking the README's infographic (`readme_pictures.py --only infographic`,
     which counts the levels on the built site) and changing the README's counts:
     `readme-numbers.test.ts` fails, naming which number moved, until both agree with the course.
+    **The four help tiles** (`HelpTile.tsx`, ADR 0022, proposed 2026-12-30): beside a level on a wide
+    window, Watch, Hint, Think and Ask AI are one row of pictures (`tile` on each of the parts), what a
+    press shows under all four (`.learn-help`: its wrappers are `display: contents`); in one column
+    they are the buttons they were. A new way out for a stuck child is a tile there, never a row.
     **Ask your own AI** (the maintainer's ask of 2026-12-24; `ask-ai/`): under a level's hints, on a
     unit's row and on a project's page, a text to copy to an AI app of the learner's own choice; the
     site connects to nothing. `prompt.ts` makes it from the level's data, the program in the words on

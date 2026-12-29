@@ -9993,6 +9993,121 @@ dialog.blocklyDialog {
   list-style: none;
 }
 
+/* Stuck? Four ways out beside a level, as little pictures with a short word (HelpTile.tsx). What a
+   press shows stands under all four, whichever part it comes from. */
+.learn-help {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.55rem 0.6rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--surface);
+}
+
+.learn-help > *,
+.learn-help .coach > * {
+  grid-column: 1 / -1;
+  order: 1;
+}
+
+.learn-help .coach,
+.learn-help .coach-row,
+.learn-help .ask-ai-row {
+  display: contents;
+}
+
+.learn-help > .learn-help-title {
+  order: 0;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.learn-help .help-tile {
+  grid-column: auto;
+  order: 0;
+}
+
+.learn-help .coach-what-button {
+  grid-column: 1 / -1;
+  order: 2;
+  min-height: 1.7rem;
+  justify-self: start;
+}
+
+.learn-help .coach-off:empty {
+  display: none;
+}
+
+.help-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.3rem 0.1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.help-tile:hover,
+.help-tile[aria-expanded='true'] {
+  background: var(--bg);
+}
+
+.help-tile-picture {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 0.8rem;
+  background: var(--tile);
+  color: #fff;
+}
+
+.help-tile-picture svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.help-tile-word {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.help-tile-watch {
+  --tile: #1677a8;
+}
+
+.help-tile-hint {
+  --tile: #b45309;
+}
+
+.help-tile-think {
+  --tile: #8b3ddb;
+}
+
+.help-tile-ask {
+  --tile: #1a7f52;
+}
+
+.help-tile[aria-disabled='true'] .help-tile-picture {
+  background: var(--border);
+  color: var(--muted);
+}
+
+.help-tile[aria-disabled='true'] .help-tile-word {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .learn-hints {
   display: flex;
   flex-direction: column;
@@ -11362,7 +11477,15 @@ g.mp-step-count text {
   .learn-body:not([data-columns='1'])
     :is(
       .learn-brief
-        > :is(.learn-real-mat, .learn-record, .learn-tape, .learn-hints, .learn-hints ~ *),
+        > :is(
+          .learn-real-mat,
+          .learn-record,
+          .learn-tape,
+          .learn-hints,
+          .learn-hints ~ *,
+          .learn-help,
+          .learn-help ~ *
+        ),
       .learn-stage > .learn-cameras,
       .learn-stage > .learn-controls > :nth-child(n + 3)
     ) {
@@ -11469,7 +11592,7 @@ g.mp-step-count text {
   }
 
   /* Who was right comes right under the goal, in view beside the robot, before what was asked. */
-  .learn-body-judge .learn-brief > :is(.learn-ai, .learn-real-mat, .learn-hints) {
+  .learn-body-judge .learn-brief > :is(.learn-ai, .learn-real-mat, .learn-hints, .learn-help) {
     order: 1;
   }
 

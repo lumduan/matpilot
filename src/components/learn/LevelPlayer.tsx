@@ -112,6 +112,7 @@ import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
 import { videoAt } from '@/lib/videos';
 import { GuideVideoLink } from './VideoLink';
+import { HelpTile } from './HelpTile';
 import { LearningNow } from './LearningNow';
 import { WatchToPass } from './WatchToPass';
 import {
@@ -133,6 +134,13 @@ import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
 const ThinkingHelper = lazy(() => import('./ThinkingHelper'));
 
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
+
+/** What a help tile opens in the column, by the tile's test id; the thinking helper sees to its own. */
+const WATCH_PANEL = '[data-testid="learn-watch"]';
+const HELP_SHOWS: Readonly<Record<string, string>> = {
+  'learn-watch-open': WATCH_PANEL,
+  'learn-hint-button': '[data-testid="learn-hint"]',
+};
 
 /** Whether the device asks for less motion: then a visited flag is faded at once, not over time. */
 function useLessMotion(): boolean {
@@ -927,10 +935,13 @@ export function LevelPlayer({
     run: null,
     underRun: false,
   });
+  /** What a help tile was pressed for, or a run opened: the column shows it (below). */
+  const [helpShown, setHelpShown] = useState<{ readonly what: string } | null>(null);
   if (failedRun && watchPlace.run !== failedRun) {
     const { runs } = failedRun;
     const byError = runs.some((each) => errorStops(level, runs, each).length > 0);
     setWatchPlace({ run: failedRun, underRun: !byError });
+    setHelpShown({ what: WATCH_PANEL });
   }
   const setWatch = useCallback(
     (open: boolean) => {
@@ -1169,6 +1180,14 @@ export function LevelPlayer({
     if (!news || oneColumn || !said || !briefRef.current) return;
     showUnderGoal(briefRef.current, goalShown, said);
   }, [oneColumn, news, stoppedBlock]);
+  // What a help tile opens stands under all four, and may be below what the column shows: the
+  // column goes to it, when the tile is pressed and when a run that did not pass opens the first.
+  useLayoutEffect(() => {
+    if (!helpShown || oneColumn || !goalRef.current || !briefRef.current) return;
+    const all = briefRef.current.querySelectorAll(helpShown.what);
+    const opened = all[all.length - 1];
+    if (opened) showUnderGoal(briefRef.current, goalRef.current, opened);
+  }, [helpShown, watch, hints, oneColumn]);
 
   /** A judge level: Run waits for the answer. Its other hints wait for the run. */
   const waiting = asking && (judging.said === null || judging.outcome !== null);
@@ -1188,6 +1207,7 @@ export function LevelPlayer({
       ready={editor.status === 'ready'}
       open={watch === 'panel'}
       onOpen={setWatch}
+      tile={!oneColumn}
       holdStill={run.playing}
       versions={run.trials.length}
       firstVersion={shown.version(0, run.trials[0]!.label)}
@@ -1235,7 +1255,30 @@ export function LevelPlayer({
           />
         </div>
       ))}
-      {hints < offeredHints.length && (
+      {!oneColumn && offeredHints.length > 0 && (
+        <HelpTile
+          icon="hint"
+          word={
+            hints === 0
+              ? words('level.hint')
+              : words('help.hintCount', { n: hints, of: offeredHints.length })
+          }
+          name={
+            hints < offeredHints.length
+              ? words('level.hintCount', {
+                  which: hints === 0 ? words('level.hint') : words('level.anotherHint'),
+                  n: hints + 1,
+                  of: offeredHints.length,
+                })
+              : words('help.hintsShown')
+          }
+          tone="hint"
+          off={hints >= offeredHints.length}
+          onPress={() => setHints((count) => Math.min(count + 1, offeredHints.length))}
+          testId="learn-hint-button"
+        />
+      )}
+      {oneColumn && hints < offeredHints.length && (
         <button
           type="button"
           className="button button-small"
@@ -1270,6 +1313,7 @@ export function LevelPlayer({
         stepping={stepping !== null}
         onMoment={showMoment}
         folded={oneColumn}
+        tile={!oneColumn}
         beside={besideRun}
         reason={mine.reason ?? ''}
         onReason={setReason}
@@ -1291,6 +1335,7 @@ export function LevelPlayer({
       predicted={predicted ? null : failReason}
       programOf={(who) => (who === which && editor.state ? editor.state : programOf(who))}
       told={told?.run === run.state ? told.text : null}
+      tile={!oneColumn}
       ref={askAi}
     />
   );
@@ -1664,8 +1709,6 @@ export function LevelPlayer({
             </>
           )}
           {shown.ai && <AiRequest ai={shown.ai} />}
-          {!oneColumn && watchPart}
-          {!oneColumn && realMatPart}
           {!oneColumn && recordPart}
           {!oneColumn && tapePart}
 
@@ -1747,7 +1790,18 @@ export function LevelPlayer({
           )}
 
           {!oneColumn && (
-            <div className="learn-hints">
+            <div
+              className="learn-help"
+              role="group"
+              aria-label={words('help.title')}
+              onClick={(event) => {
+                const tile = (event.target as Element).closest<HTMLElement>('.help-tile');
+                const what = tile && HELP_SHOWS[tile.dataset.testid ?? ''];
+                if (what) setHelpShown({ what });
+              }}
+            >
+              <p className="learn-help-title">{words('help.title')}</p>
+              {watchPart}
               {hintsPart}
               {coachPart}
               {askPart}
@@ -1760,6 +1814,7 @@ export function LevelPlayer({
               heading
             />
           )}
+          {!oneColumn && realMatPart}
           {!oneColumn && footer}
         </section>
 
