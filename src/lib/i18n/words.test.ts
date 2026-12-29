@@ -68,6 +68,13 @@ describe('the words’ tables (ADR 0029)', () => {
     }
   });
 
+  it('keeps a name in English letters apart from the Thai around it, and a Thai one not', () => {
+    const inside = (zone: string) => translate('th', 'own.goal.robotInside', { zone });
+    expect(inside('Green area')).toBe('หยุดให้หุ่นอยู่ใน Green area ทั้งคัน');
+    expect(inside('บ้าน')).toBe('หยุดให้หุ่นอยู่ในบ้านทั้งคัน');
+    expect(translate('en', 'own.goal.robotIn', { zone: 'Green area' })).not.toContain('  ');
+  });
+
   it('fills the slots', () => {
     expect(translate('en', 'learn.unitProgress', { done: 3, of: 7 })).toBe('3 of 7');
     expect(translate('th', 'learn.unitProgress', { done: 3, of: 7 })).toBe('3 จาก 7');
