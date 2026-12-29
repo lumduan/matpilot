@@ -30,7 +30,8 @@ export default function PageStopped({ error }: { error: unknown }) {
   const keep = () => {
     setBackup('busy');
     save('all').then(
-      (file) => setBackup({ file }),
+      // No name: this browser saves no files, and has said so itself.
+      (file) => setBackup(file ? { file } : 'idle'),
       () => setBackup('failed'),
     );
   };
