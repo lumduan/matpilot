@@ -10,15 +10,7 @@ import { HomeCards } from '@/components/home/HomeCards';
 import { Say } from '@/components/Say';
 import { Shot } from '@/components/docs/Shot';
 import { PROJECT_NAME } from '@/lib/project';
-import {
-  BlocksIcon,
-  BluetoothIcon,
-  BookIcon,
-  ComputerIcon,
-  HubIcon,
-  MatIcon,
-  RobotIcon,
-} from '@/components/docs/icons';
+import { BlocksIcon, BluetoothIcon, ComputerIcon, HubIcon } from '@/components/docs/icons';
 
 export const metadata: Metadata = shareCard({
   title: `${PROJECT_NAME}: code your robot, test it in 3D`,
@@ -129,47 +121,6 @@ export default function HomePage() {
               <Say k="home.blocksMore" />
             </Link>
           </p>
-        </section>
-
-        <section className="doc-section" aria-labelledby="more-title">
-          <h2 id="more-title">
-            <Say k="home.more" />
-          </h2>
-          <ul className="home-cards home-cards-links">
-            <li>
-              <RobotIcon />
-              <h3>
-                <Link href="/robot">
-                  <Say k="nav.robots" />
-                </Link>
-              </h3>
-              <p>
-                <Say k="home.robots" />
-              </p>
-            </li>
-            <li>
-              <MatIcon />
-              <h3>
-                <Link href="/mats">
-                  <Say k="nav.mats" />
-                </Link>
-              </h3>
-              <p>
-                <Say k="home.mats" />
-              </p>
-            </li>
-            <li>
-              <BookIcon />
-              <h3>
-                <Link href="/docs">
-                  <Say k="nav.docs" />
-                </Link>
-              </h3>
-              <p>
-                <Say k="home.docsCard" />
-              </p>
-            </li>
-          </ul>
         </section>
 
         <PybricksCredit />
