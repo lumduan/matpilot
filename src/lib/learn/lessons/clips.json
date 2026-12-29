@@ -507,6 +507,24 @@
       "release": "page-guides-2026-12-29"
     },
     {
+      "name": "guide-level-maker.en.mp4",
+      "bytes": 21702943,
+      "sha256": "4625b2c719318cb2017ac1b04d59d8038fa36fec0e3ac0e779555c597baba002",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-level-maker.jpg",
+      "bytes": 73565,
+      "sha256": "76937f9510acdcce7cc79d1dff69c191a5ca9ccfbf03ac6a179c6f5e8434ca18",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-level-maker.th.mp4",
+      "bytes": 21705489,
+      "sha256": "ebed12a8d44f13d7efda999b2ff29cca5c2d5b8b038109eeb5a0bea726875254",
+      "release": "page-guides-2026-12-29"
+    },
+    {
       "name": "guide-mats.en.mp4",
       "bytes": 22161890,
       "sha256": "79ee4f5eeb2d4ed768b4d3cd84440287e4790b6dca423b89416441fd0d4d7f33",
