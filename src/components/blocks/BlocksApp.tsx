@@ -788,6 +788,8 @@ export function BlocksApp() {
           </Link>
         </StudioBrand>
 
+        {/* On the first row, which has room for it: the second is full of the program's buttons. */}
+        <PageGuide id="blocks" as="bar" />
         <div className="segmented" role="group" aria-label={words('blocks.view')}>
           {VIEWS.map((option) => (
             <button
@@ -805,7 +807,6 @@ export function BlocksApp() {
         </div>
 
         <div className="studio-actions">
-          <PageGuide id="blocks" as="bar" />
           <button
             type="button"
             className="button button-small button-file"

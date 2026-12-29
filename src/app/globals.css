@@ -2696,6 +2696,18 @@ code {
   }
 }
 
+/* A tablet on its side: the bar's buttons keep to one row less without the status, as on a phone.
+   The pages without them (home, Docs) keep it. */
+@media (max-width: 70rem) {
+  main > .studio-bar .status-pill {
+    display: none;
+  }
+
+  main > .studio-bar {
+    column-gap: 0.4rem;
+  }
+}
+
 /* Phones and narrow windows: the Python panel becomes a sheet over the blocks, panes stack. */
 @media (max-width: 48rem) {
   /* Two rows: home and hub; then the view switch, Start over and Run. */
@@ -2736,7 +2748,8 @@ code {
     max-width: 14rem;
   }
 
-  .segmented {
+  .segmented,
+  .studio-bar > .page-guide {
     order: 3;
   }
 

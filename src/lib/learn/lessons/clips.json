@@ -469,6 +469,96 @@
       "bytes": 25294875,
       "sha256": "e420e05f1fd6b32b3ef0c5ca761ad2ccea2fb755fb952b9d77668191fddc9194",
       "release": "install-pybricks-2026-12-23"
+    },
+    {
+      "name": "guide-blocks.en.mp4",
+      "bytes": 20403993,
+      "sha256": "1fbb22ac243c4f1824014a11cabf2e3387fd77908c6ddf7d0fff1a731cb338fc",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-blocks.jpg",
+      "bytes": 105324,
+      "sha256": "3f044f24177941bc01804242339c82886719ae10b8307d615208d4955b4cc973",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-blocks.th.mp4",
+      "bytes": 20329323,
+      "sha256": "bce7f72c7a34b200903acd65669188abec152a2ff2390dc09832637aa06e1461",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-learn.en.mp4",
+      "bytes": 17550056,
+      "sha256": "af1bb30bd55461789c74d138fa75ad0cecc05c07d6c5a32296ad93e762eac63e",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-learn.jpg",
+      "bytes": 78461,
+      "sha256": "4cfcecbbf6ab4766700a8ab61780ef6907b55fd346af30254eaf2d021d405698",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-learn.th.mp4",
+      "bytes": 17183098,
+      "sha256": "88eb2f6b54f651c6df6ee78dcd34a6b5efd486913d682ea81f36ca389e45853b",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-mats.en.mp4",
+      "bytes": 22161890,
+      "sha256": "79ee4f5eeb2d4ed768b4d3cd84440287e4790b6dca423b89416441fd0d4d7f33",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-mats.jpg",
+      "bytes": 124222,
+      "sha256": "7c33c6632f1eea57dcb6b2df960d98a147146a8e1b1947b363fac8b7187cd384",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-mats.th.mp4",
+      "bytes": 21843738,
+      "sha256": "0e2d6c7ba308ae499a4dbcc92c7cf61e5fdd852a304543562761996214931a2f",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-robots-model.en.mp4",
+      "bytes": 17066101,
+      "sha256": "3cab07add156b5b298579bb3bf25c9697a83e9f852a6cc39bf2d7b0036a84529",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-robots-model.jpg",
+      "bytes": 99987,
+      "sha256": "2e5a7f13f403f24e59eb3f6e1db3821c7a168004eda23d2deac3bce95bad83ba",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-robots-model.th.mp4",
+      "bytes": 16554657,
+      "sha256": "c0b884457a6e73bcb3c41fa3359b892fd4d5556ea2e94c8c8a07c68cb4641a91",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-robots.en.mp4",
+      "bytes": 21102083,
+      "sha256": "f3311f578d7c6e47e575cd68c56e0fc011bab8ed452491c548e40405225b9386",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-robots.jpg",
+      "bytes": 61071,
+      "sha256": "b1964322825e1d98595688d4cb64ca44348e5c40e1af94685a0a4d0bbfadae50",
+      "release": "page-guides-2026-12-29"
+    },
+    {
+      "name": "guide-robots.th.mp4",
+      "bytes": 20903395,
+      "sha256": "8bb0b39517e7d53e20b16882e53c73fc10940a05d18596cb042db579e3a83c4b",
+      "release": "page-guides-2026-12-29"
     }
   ]
 }

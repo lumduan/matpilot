@@ -47,7 +47,7 @@ export function PageGuide({ id, as }: { id: PageGuideId; as: 'bar' | 'card' | 'l
           title={`${title} (${time})`}
           data-testid={`page-guide-${id}`}
         >
-          <Icon name="play" /> {words(as === 'bar' ? 'guide.bar' : 'guide.line')}
+          <Icon name="clip" /> {words(as === 'bar' ? 'guide.bar' : 'guide.line')}
         </button>
       )}
       {open && <ClipDialog lesson={clip} title={title} onClose={() => setOpen(false)} />}

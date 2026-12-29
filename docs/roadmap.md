@@ -1197,6 +1197,9 @@ dev together as #417.
 - **Learn:** how near the robot came, said and shown; names on the mat in Thai; sentences to press for
   a child who has no words for what went wrong.
 - **Docs and links:** Teaching with MatPilot; a shared link shows its own page's picture.
+- **A how-to clip on every page:** “How to” in the top bar of Learn, Blocks, Robots and Mats plays a clip
+  about that page, in English or Thai ([ADR 0030](adr/0030-lesson-videos.md), “The clips about using a
+  page”). Next: a clip about making your own level.
 
 ## Keeping this roadmap current
 

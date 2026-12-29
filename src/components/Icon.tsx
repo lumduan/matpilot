@@ -87,6 +87,14 @@ const PICTURES = {
   plus: <path d="M8 3v10M3 8h10" strokeWidth="1.75" />,
   /** ▶: the same triangle as the Blocks page's Run. */
   play: <path d="M5 3.5v9l7.5-4.5z" {...FILLED} />,
+  /** 🎬: a screen with a film to play on it, for a clip: not the ▶ of Run. */
+  clip: (
+    <>
+      <rect x="1.25" y="2.5" width="13.5" height="9" rx="1.5" />
+      <path d="M5 14.25h6" />
+      <path d="M6.5 4.75v4.5L10.25 7z" {...FILLED} />
+    </>
+  ),
   /** ◀: Back a step, Play's triangle turned round. */
   back: <path d="M11 3.5v9L3.5 8z" {...FILLED} />,
   /** A box with an arrow out of its corner: the link opens a new tab (ADR 0034 D2). */
