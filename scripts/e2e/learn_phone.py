@@ -426,12 +426,18 @@ def column(page):
 
 
 def loading(page):
-    """Run is right under the robot: it stays where it is while the robot is still on its way."""
+    """Run is right under the robot: it stays where it is while the robot is still on its way. The
+    robot's file is held back until the page has been seen waiting for it: a quick computer had the
+    robot before the first frame, and there was nothing to compare (2026-12-30)."""
     note = """(() => { window.__run = []; const look = () => {
       const run = document.querySelector('[data-testid=learn-run]');
       if (run && document.querySelector(".learn-body[data-columns='1']") && !document.documentElement.hasAttribute('data-words-wait'))
         window.__run.push([!!document.querySelector('.learn-stage > .learn-loading'), Math.round(run.getBoundingClientRect().top)]);
-      requestAnimationFrame(look); }; look(); })()"""
+      requestAnimationFrame(look); }; look();
+      const real = window.fetch.bind(window), start = performance.now();
+      const seen = () => window.__run.filter((r) => r[0]).length >= 3 || performance.now() - start > 10000;
+      const waited = () => new Promise((go) => { const ask = () => (seen() ? go() : setTimeout(ask, 50)); ask(); });
+      window.fetch = (what, how) => (String(what).endsWith('.pack.json') ? waited().then(() => real(what, how)) : real(what, how)); })()"""
     kept = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": note})
     page.go(BASE + "/learn/moves-1")
     page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", 120)
