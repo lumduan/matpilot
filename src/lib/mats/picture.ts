@@ -50,6 +50,11 @@ export async function openPdf(bytes: ArrayBuffer): Promise<PdfMat> {
     // served: scripts/vendor-assets.mjs).
     useSystemFonts: true,
     enableXfa: false,
+    // The pictures in the PDF come from the worker as plain pixels, not as bitmaps on the graphics
+    // card. With those the whole mat came out black, every time, in Chrome with an Intel Arc A380 on
+    // Linux (found 2026-12-29); as pixels it is the same picture, to the last one, as without a
+    // graphics card, and as quick.
+    isOffscreenCanvasSupported: false,
   });
   const doc = await task.promise;
   const trimFor = (page: number): Box | null =>

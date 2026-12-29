@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
-"""End-to-end check of the note that says why a name typed on a block is not what was typed
-(src/lib/blocks/name-note.ts, 2026-12-27), on the built site, in headless Chromium:
+"""End-to-end check of naming a block of your own in any language, and of the note that says why a
+name typed on a block is not what was typed (src/lib/blocks/name-note.ts, 2026-12-27), on the built site, in headless Chromium:
 
 - on a laptop (1366x768), on the Blocks page, in English, in Thai with English blocks (dark) and in
-  Thai with Thai blocks: a name in Thai brings a note beside the block, in the site's language,
-  with the child's own text still in the box; Enter leaves the box open; going on to something else
-  keeps the old name and says so; Python's own word ("long") offers "my_long", which a press takes; a
-  name that is taken says which one the block gets; "Dance!" says what is left of it; a good name
-  brings nothing; Escape is quiet;
+  Thai with Thai blocks: a name in Thai is the block's, with nothing to say about it, and the Python
+  has a name of its own in plain letters (docs/adr/0046-names-in-any-language.md); so are "long",
+  which Python keeps, and "Dance!"; a name with nothing to read in it brings a note beside the
+  block, in the site's language; Enter leaves the box open; going on to something else keeps the old
+  name; a name that is taken says which one the block gets, one that is too long what is left of it;
+  Escape is quiet;
 - the note covers neither the block nor Run, stays inside the blocks' part of the page wherever the
   block is, and a screen reader's status has its words;
-- an input of the block says the same, and the Python has the name the block shows;
+- an input of the block takes a name in Thai too; one the block already has is refused with one that
+  is free, which a press takes; going on instead keeps the old name and says so; the Python has the
+  names the block shows, or its own for them, and then a line above it says which is which;
 - in a Learn level (laptop) the note covers neither the goal nor Run;
 - on a phone (390x844, touch, Chrome on Android), on the Blocks page and in a Learn level: the
-  window that asks for the name says what a name is made of from the start, OK on a name in Thai
-  leaves it open and says why, no button moves under the finger, and once it closes nothing is left
-  over the goal or Run;
+  window that asks for the name shows one from the start, OK on an empty name leaves it open, OK on a
+  name in Thai gives it to the block, no button moves under the finger, and once it closes nothing is
+  left over the goal or Run;
 - nothing asks another site, and no errors on the page.
 
 Usage: names_say_why.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS a folder)
@@ -41,26 +44,30 @@ NOTE = T("name-note")
 BOX = "document.querySelector('.blocklyWidgetDiv input.blocklyHtmlInput')"
 WINDOW = "document.querySelector('dialog.blocklyDialog')"
 NAMES = "[...document.querySelectorAll('.blocklyMainBackground ~ .blocklyBlockCanvas .blocklyInputField')]"
+# Blockly draws a name's spaces as ones that do not break.
+SHOWN = "e.textContent.replaceAll('\\u00a0', ' ').trim()"
 THAI_NAME = "เดินหน้า"
+THAI_INPUT = "ความเร็ว"
+LONG_NAME = "go round and round and round once more"
 # What the note says in each language (src/lib/i18n/en.ts and th.ts, `names.*`).
 SAYS = {
     "en": {
-        "letters": "English letters, like go_forward",
-        "input": "English letters, like speed",
-        "long": "Python or the hub already uses long.",
-        "use": "Use my_long",
+        "any": "Any name you like, such as go forward",
+        "input": "Any name you like, such as speed",
+        "has": "This block already has y.",
+        "use": "Use y2",
         "taken": "go is taken, so this one is go2.",
-        "cut": "The name becomes Dance. English letters only.",
-        "still": "The name is still my_function.",
+        "long": "The name becomes {name}. 30 letters at most.",
+        "still": "The name is still {name}.",
     },
     "th": {
-        "letters": "ใช้ตัวอักษรภาษาอังกฤษ เช่น go_forward",
-        "input": "ใช้ตัวอักษรภาษาอังกฤษ เช่น speed",
-        "long": "Python หรือฮับใช้ชื่อ long อยู่แล้ว",
-        "use": "ใช้ my_long",
+        "any": "ตั้งชื่อได้ตามใจคุณ เช่น เดินหน้า",
+        "input": "ตั้งชื่อได้ตามใจคุณ เช่น ความเร็ว",
+        "has": "บล็อกนี้มี y อยู่แล้ว",
+        "use": "ใช้ y2",
         "taken": "มีชื่อ go อยู่แล้ว อันนี้จึงชื่อ go2",
-        "cut": "ได้ชื่อ Dance เพราะใช้ได้แค่ตัวอักษรภาษาอังกฤษ",
-        "still": "ชื่อยังเป็น my_function เหมือนเดิม",
+        "long": "ได้ชื่อ {name} เพราะยาวได้ไม่เกิน 30 ตัว",
+        "still": "ชื่อยังเป็น {name} เหมือนเดิม",
     },
 }
 results = []
@@ -75,12 +82,13 @@ def shot(page, name):
     page.shot().save(os.path.join(SHOTS, f"{name}.png"))
 
 
-def program(x=60, y=170, start=(60, 40)):
+def program(x=60, y=170, start=(60, 40), name="my_function", inputs=("x",)):
     """Two blocks of the child's own: "my_function" with the input "x", and "go"."""
+    mine = [{"id": f"i{n}", "name": each} for n, each in enumerate(inputs, 1)]
     return {"tabs": [{"name": "main", "workspace": {"blocks": {"languageVersion": 0, "blocks": [
         {"type": "mp_program", "x": start[0], "y": start[1]},
-        {"type": "mp_func_define", "id": "mine", "x": x, "y": y, "fields": {"NAME": "my_function", "INPUT_i1": "x"},
-         "extraState": {"inputs": [{"id": "i1", "name": "x"}]}},
+        {"type": "mp_func_define", "id": "mine", "x": x, "y": y, "fields": {"NAME": name, **{f"INPUT_{each['id']}": each["name"] for each in mine}},
+         "extraState": {"inputs": mine}},
         {"type": "mp_func_define", "id": "other", "x": 60, "y": 420, "fields": {"NAME": "go"}}]}}}], "active": "main"}
 
 
@@ -157,11 +165,11 @@ def key(page, name, code):
 
 def field(name):
     """The name's box on its block."""
-    return f"{NAMES}.find(e => e.textContent.trim() === {json.dumps(name)})"
+    return f"{NAMES}.find(e => {SHOWN} === {json.dumps(name)})"
 
 
 def names(page):
-    return page.eval(f"{NAMES}.map(e => e.textContent.trim())")
+    return page.eval(f"{NAMES}.map(e => {SHOWN})")
 
 
 def write(page, text):
@@ -193,6 +201,20 @@ def python(page):
     return page.eval("document.body.innerText.match(/def [^\\n]*:/g)") or []
 
 
+def above_python(page):
+    """The line above the Python that says which of its names is which of the child's, or None."""
+    return page.eval(f"{T('code-names')} ? [...{T('code-names')}.querySelectorAll('li')].map((li) => li.innerText.replace(/\\s+/g, ' ').trim()) : null")
+
+
+def calls_it(page, start):
+    """Whether the Python has a `def` that starts so; it is made a moment after the blocks change."""
+    for _ in range(20):
+        if any(line.startswith(start) for line in python(page)):
+            return True
+        page.wait(0.2)
+    return False
+
+
 def apart(a, b):
     """Whether two boxes share nothing."""
     return a[0] + a[2] <= b[0] or b[0] + b[2] <= a[0] or a[1] + a[3] <= b[1] or b[1] + b[3] <= a[1]
@@ -220,48 +242,44 @@ def check_place(page, name, shown, keep_clear, whole=True):
 def laptop(page, language, blocks, theme):
     says = SAYS[language]
     look = f"laptop, site {language}, blocks {blocks}, {theme}"
-    open_blocks(page, program(), choices(language, blocks, theme))
+    open_blocks(page, program(inputs=("x", "y")), choices(language, blocks, theme))
     run = {"Run": T("run")}
+    beside = T("blocks-workspace") + ".querySelector('.blocklyMainBackground')"
 
-    page.click(field("my_function"))
-    write(page, THAI_NAME)
+    def names_it(old, new, start):
+        """A name the block takes as it is typed, with nothing to say; the Python's `def` starts so."""
+        page.click(field(old))
+        write(page, new)
+        page.wait(0.9)
+        check(f"{look}: “{new}” is a name, and brings no note", note(page) is None, note(page))
+        key(page, "Enter", 13)
+        check(f"{look}: “{new}” is on the block and in the program",
+              new in names(page) and page.eval(BOX) is None and saved(page)["name"] == new, [names(page), saved(page)])
+        check(f"{look}: the Python calls it {start}", calls_it(page, f"def {start}"), python(page))
+
+    names_it("my_function", THAI_NAME, "block1(x, y):")
+    check(f"{look}: above the Python, block1 is said to be “{THAI_NAME}”", above_python(page) == [f"block1 = {THAI_NAME}"], above_python(page))
+    shot(page, f"laptop-{language}-{blocks}-{theme}-thai")
+
+    page.click(field(THAI_NAME))
+    write(page, " ")
     shown = wait_note(page)
-    shot(page, f"laptop-{language}-{blocks}-{theme}-letters")
-    check(f"{look}: a name in Thai says why", shown["words"] == [says["letters"]] and shown["tone"] == "bad", shown)
+    shot(page, f"laptop-{language}-{blocks}-{theme}-empty")
+    check(f"{look}: a name with nothing in it says so", shown["words"] == [says["any"]] and shown["tone"] == "bad", shown)
     check(f"{look}: in the site's language", shown["lang"] == language, shown["lang"])
-    check(f"{look}: the child's own text is still in the box",
-          page.eval(f"[{BOX}.value, {BOX}.getAttribute('aria-invalid')]") == [THAI_NAME, "true"])
+    check(f"{look}: the box is marked", page.eval(f"[{BOX}.value, {BOX}.getAttribute('aria-invalid')]") == [" ", "true"])
     check_place(page, look, shown, run)
     page.wait(1.0)
     heard = page.eval("document.querySelector('.name-note [role=status]').textContent")
-    check(f"{look}: a screen reader hears it", heard == says["letters"], heard)
+    check(f"{look}: a screen reader hears it", heard == says["any"], heard)
 
     key(page, "Enter", 13)
-    check(f"{look}: Enter leaves the box open with that text", page.eval(f"{BOX}?.value") == THAI_NAME)
-    page.click(T("blocks-workspace") + ".querySelector('.blocklyMainBackground')")
-    left = note(page)
-    shot(page, f"laptop-{language}-{blocks}-{theme}-still")
-    check(f"{look}: going on keeps the old name, and says so",
-          "my_function" in names(page) and left and left["words"] == [says["still"], says["letters"]], [names(page), left])
-    page.click(T("blocks-workspace") + ".querySelector('.blocklyMainBackground')")
-    check(f"{look}: the next press puts the note away", note(page) is None)
+    check(f"{look}: Enter leaves the box open", page.eval(f"{BOX}?.value") == " ")
+    page.click(beside)
+    check(f"{look}: going on keeps the old name, quietly",
+          THAI_NAME in names(page) and page.eval(BOX) is None and note(page) is None, [names(page), note(page)])
 
-    page.click(field("my_function"))
-    write(page, "long")
-    shown = wait_note(page)
-    shot(page, f"laptop-{language}-{blocks}-{theme}-long")
-    check(f"{look}: Python's own word says so, and offers another",
-          shown["words"] == [says["long"]] and shown["use"] == says["use"], shown)
-    check_place(page, f"{look}, long", shown, run)
-    page.click(T("name-note-use"))
-    check(f"{look}: a press puts the offered name in the box",
-          page.eval(f"{BOX}?.value") == "my_long" and note(page) is None, [page.eval(f"{BOX}?.value"), note(page)])
-    key(page, "Enter", 13)
-    page.wait(0.4)
-    check(f"{look}: Enter gives it to the block", saved(page)["name"] == "my_long" and page.eval(BOX) is None, saved(page))
-    check(f"{look}: and to the Python", any(line.startswith("def my_long(") for line in python(page)), python(page))
-
-    page.click(field("my_long"))
+    page.click(field(THAI_NAME))
     write(page, "go")
     shown = wait_note(page)
     shot(page, f"laptop-{language}-{blocks}-{theme}-taken")
@@ -279,40 +297,64 @@ def laptop(page, language, blocks, theme):
           left and left["words"] == [says["taken"]] and page.eval(BOX) is None and "go2" in names(page), [left, names(page)])
 
     page.click(field("go2"))
-    write(page, "Dance!")
+    write(page, LONG_NAME)
     shown = wait_note(page)
-    shot(page, f"laptop-{language}-{blocks}-{theme}-cut")
-    check(f"{look}: “Dance!” says what is left of it", shown["words"] == [says["cut"]], shown)
+    shot(page, f"laptop-{language}-{blocks}-{theme}-long")
+    cut = LONG_NAME[:30].strip()
+    check(f"{look}: a long name says what is left of it", shown["words"] == [says["long"].format(name=cut)], shown)
     key(page, "Enter", 13)
-    check(f"{look}: and that is the name", "Dance" in names(page), names(page))
+    check(f"{look}: and that is the name", cut in names(page), names(page))
 
-    page.click(field("Dance"))
-    write(page, "go_forward")
-    page.wait(0.9)
-    check(f"{look}: a good name brings no note", note(page) is None, note(page))
-    key(page, "Enter", 13)
-    check(f"{look}: and is the name", "go_forward" in names(page) and page.eval(BOX) is None, names(page))
+    names_it(cut, "long", "long2(x, y):")
+    names_it("long", "Dance!", "Dance(x, y):")
+    names_it("Dance!", "go_forward", "go_forward(x, y):")
 
     page.click(field("go_forward"))
-    write(page, THAI_NAME)
+    write(page, " ")
     wait_note(page)
     key(page, "Escape", 27)
     check(f"{look}: Escape gives the old name back, quietly", "go_forward" in names(page) and note(page) is None, [names(page), note(page)])
 
-    # The block's input: "lon" was a name on the way to "long", which is not.
+    # The block's inputs: any name, but not one the block already has.
     page.click(field("x"))
-    write(page, "ความเร็ว")
+    write(page, "y")
+    wait_note(page)
+    page.click(beside)
+    left = note(page)
+    shot(page, f"laptop-{language}-{blocks}-{theme}-still")
+    check(f"{look}: going on keeps the input's old name, and says so",
+          "x" in names(page) and left and left["words"] == [says["still"].format(name="x"), says["has"]], [names(page), left])
+    page.click(beside)
+    check(f"{look}: the next press puts the note away", note(page) is None)
+    page.click(field("x"))
+    write(page, " ")
     shown = wait_note(page)
     check(f"{look}: an input's name says the same, with its own example", shown["words"] == [says["input"]], shown)
     page.eval(f"{BOX}.select()")
-    write(page, "long")
-    shown = wait_note(page)
-    check(f"{look}: an input's name offers another too", shown["use"] == says["use"], shown)
-    page.click(T("blocks-workspace") + ".querySelector('.blocklyMainBackground')")
-    page.wait(0.5)
-    check(f"{look}: the input keeps its name, on the block and in the Python",
-          "x" in names(page) and saved(page)["inputs"] == ["x"] and "def go_forward(x):" in python(page),
+    write(page, "y")
+    page.until(f"!!{T('name-note-use')}", 5)
+    page.wait(0.3)
+    shown = note(page)
+    shot(page, f"laptop-{language}-{blocks}-{theme}-input")
+    check(f"{look}: a name the block already has offers another", shown["words"] == [says["has"]] and shown["use"] == says["use"], shown)
+    check_place(page, f"{look}, an input", shown, run)
+    page.click(T("name-note-use"))
+    check(f"{look}: a press puts the offered name in the box",
+          page.eval(f"{BOX}?.value") == "y2" and note(page) is None, [page.eval(f"{BOX}?.value"), note(page)])
+    key(page, "Enter", 13)
+    check(f"{look}: Enter gives it to the input, and to the Python",
+          saved(page)["inputs"] == ["y2", "y"] and calls_it(page, "def go_forward(y2, y):"), [saved(page), python(page)])
+    page.click(field("y2"))
+    write(page, THAI_INPUT)
+    page.wait(0.9)
+    check(f"{look}: an input's name in Thai brings no note", note(page) is None, note(page))
+    key(page, "Enter", 13)
+    check(f"{look}: it is on the block, and the Python has one of its own",
+          THAI_INPUT in names(page) and saved(page)["inputs"] == [THAI_INPUT, "y"] and calls_it(page, "def go_forward(x, y):"),
           [names(page), saved(page), python(page)])
+    told = f"x {'ใน' if language == 'th' else 'in'} go_forward = {THAI_INPUT}"
+    check(f"{look}: and the line above the Python says so", above_python(page) == [told], above_python(page))
+    shot(page, f"laptop-{language}-{blocks}-{theme}-input-thai")
 
 
 def corners(page):
@@ -323,7 +365,7 @@ def corners(page):
             check(f"{where}: the block is there", False)
             continue
         page.click(field("my_function"))
-        write(page, "long")
+        write(page, " ")
         shown = wait_note(page)
         shot(page, f"laptop-{where.replace(' ', '-')}")
         check_place(page, where, shown, {"Run": T("run")})
@@ -346,9 +388,13 @@ def learn_laptop(page):
     into_view(page, field("go_round"))
     page.click(field("go_round"))
     write(page, "เลี้ยว")
+    key(page, "Enter", 13)
+    check("Learn, laptop: a name in Thai is the block's", "เลี้ยว" in names(page) and note(page) is None, [names(page), note(page)])
+    page.click(field("เลี้ยว"))
+    write(page, " ")
     shown = wait_note(page)
     shot(page, "laptop-learn")
-    check("Learn, laptop: a name in Thai says why", shown["words"] == [SAYS["th"]["letters"]], shown)
+    check("Learn, laptop: a name with nothing in it says so", shown["words"] == [SAYS["th"]["any"]], shown)
     check_place(page, "Learn, laptop", shown, {"the goal": T("learn-goal"), "Run": T("learn-run")})
     key(page, "Escape", 27)
 
@@ -358,54 +404,69 @@ def buttons(page):
 
 
 def ask(page, name, says, look):
-    """The window that asks for a block's name on a phone: a Thai name, then a good one."""
+    """The window that asks for a block's name on a phone: an empty name, then one in Thai."""
+    confirm, cancel = (f"{WINDOW}.querySelector('.blocklyDialog{each}Button')" for each in ("Confirm", "Cancel"))
     tap(page, field(name))
     page.until(f"!!{WINDOW}", 10)
     page.wait(0.4)
     first = note(page)
     shot(page, f"{look}-asks")
-    check(f"{look}: the window says what a name is made of, from the start",
-          first and first["words"] == [says["letters"]] and first["tone"] == "hint", first)
+    check(f"{look}: the window shows a name from the start",
+          first and first["words"] == [says["any"]] and first["tone"] == "hint", first)
     at = buttons(page)
-    write(page, THAI_NAME)
+    write(page, " ")
     shown = wait_note(page)
-    shot(page, f"{look}-letters")
+    shot(page, f"{look}-empty")
     window = page.rect(WINDOW)
-    check(f"{look}: what is typed takes the old name's place", page.eval(f"{WINDOW}.querySelector('input').value") == THAI_NAME)
-    check(f"{look}: a name in Thai says why, in the window",
-          shown["words"] == [says["letters"]] and shown["tone"] == "bad" and within(shown["box"], window), [shown, window])
+    check(f"{look}: what is typed takes the old name's place", page.eval(f"{WINDOW}.querySelector('input').value") == " ")
+    check(f"{look}: a name with nothing in it says so, in the window",
+          shown["words"] == [says["any"]] and shown["tone"] == "bad" and within(shown["box"], window), [shown, window])
     check(f"{look}: OK stays where it was", buttons(page) == at, [at, buttons(page)])
     check(f"{look}: the window is all on the screen", within(window, [0, 0, 390, 844]), window)
-    tap(page, f"{WINDOW}.querySelector('.blocklyDialogConfirmButton')")
-    check(f"{look}: OK leaves it open, with the child's own text",
-          page.eval(f"{WINDOW}?.querySelector('input').value") == THAI_NAME)
+    tap(page, confirm)
+    check(f"{look}: OK leaves it open", page.eval(f"{WINDOW}?.querySelector('input').value") == " ")
     page.eval(f"{WINDOW}.querySelector('input').select()")
-    write(page, "long")
-    page.until(f"!!{T('name-note-use')}", 5)
-    page.wait(0.3)
-    shot(page, f"{look}-long")
-    tall = page.rect(T("name-note-use"))
-    check(f"{look}: Python's own word offers another, a finger's size", note(page)["use"] == says["use"] and tall[3] >= 44, [note(page), tall])
-    tap(page, T("name-note-use"))
-    check(f"{look}: a tap puts it in the box", page.eval(f"{WINDOW}.querySelector('input').value") == "my_long")
-    page.eval(f"{WINDOW}.querySelector('input').select()")
-    write(page, "go_forward")
-    tap(page, f"{WINDOW}.querySelector('.blocklyDialogConfirmButton')")
+    write(page, THAI_NAME)
+    page.wait(0.9)
+    check(f"{look}: a name in Thai is fine", note(page) is None or note(page)["tone"] == "hint", note(page))
+    check(f"{look}: OK is still where it was", buttons(page) == at, [at, buttons(page)])
+    tap(page, confirm)
     page.wait(0.5)
     shot(page, f"{look}-named")
-    check(f"{look}: a good name closes it, and is the block's", page.eval(f"!{WINDOW}") and "go_forward" in names(page), names(page))
+    check(f"{look}: OK closes it, and the name is the block's", page.eval(f"!{WINDOW}") and THAI_NAME in names(page), names(page))
     check(f"{look}: nothing of the note is left on the page", page.eval("!document.querySelector('.name-note')"))
-    tap(page, field("go_forward"))
+    tap(page, field(THAI_NAME))
     page.until(f"!!{WINDOW}", 10)
-    write(page, THAI_NAME)
-    tap(page, f"{WINDOW}.querySelector('.blocklyDialogCancelButton')")
-    check(f"{look}: Cancel keeps the name", page.eval(f"!{WINDOW}") and "go_forward" in names(page), names(page))
+    write(page, "other")
+    tap(page, cancel)
+    check(f"{look}: Cancel keeps the name", page.eval(f"!{WINDOW}") and THAI_NAME in names(page), names(page))
+
+
+def ask_input(page, says, look):
+    """An input whose name the block already has: another is offered, a finger's size."""
+    tap(page, field("x"))
+    page.until(f"!!{WINDOW}", 10)
+    write(page, "y")
+    page.until(f"!!{T('name-note-use')}", 5)
+    page.wait(0.3)
+    shot(page, f"{look}-input")
+    tall = page.rect(T("name-note-use"))
+    check(f"{look}: a name the block already has offers another, a finger's size",
+          note(page)["use"] == says["use"] and tall[3] >= 44, [note(page), tall])
+    tap(page, T("name-note-use"))
+    check(f"{look}: a tap puts it in the box", page.eval(f"{WINDOW}.querySelector('input').value") == "y2")
+    tap(page, f"{WINDOW}.querySelector('.blocklyDialogConfirmButton')")
+    page.wait(0.5)
+    check(f"{look}: OK gives it to the input", page.eval(f"!{WINDOW}") and "y2" in names(page), names(page))
 
 
 def phone_blocks(page, language, blocks, theme):
     # The block to name comes first: a phone shows little of the blocks.
     open_blocks(page, program(20, 40, (20, 260)), choices(language, blocks, theme), python=False)
     ask(page, "my_function", SAYS[language], f"phone-{language}-{blocks}-{theme}")
+    # A short name, so that its inputs are on the phone's screen too.
+    open_blocks(page, program(20, 40, (20, 260), "a", ("x", "y")), choices(language, blocks, theme), python=False)
+    ask_input(page, SAYS[language], f"phone-{language}-{blocks}-{theme}")
 
 
 def phone_learn(page):

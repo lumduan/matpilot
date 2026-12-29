@@ -190,6 +190,13 @@ Each with what was built (recommended) and what else was weighed.
   2026-12-18, PR #283) puts the plain program back without starting it. Recommended later (23d):
   the page doing that by itself after a debug run.
 
+➡️ **Names, 2026-12-29:** the hub reports a value by its Python name, and the values card shows the
+name the child gave it: “ระยะ”, not `_E0_B8_A3…`; “my speed”, not `my_speed`. The names never go to
+the hub: the page keeps them with the copy's step table (`StepBlock.names`,
+`src/lib/blocks/names-shown.ts`), and nothing the hub is sent has changed. When two tabs each have a
+variable Python calls the same, the card says whose value it has now: “count (tab arm)”. It stays one
+row, as the helper reports a value only when it differs from the last one of that name.
+
 ## Steps
 
 | Step | What                                                                                                                                                                                                                                                                                                                                  | Status                 |

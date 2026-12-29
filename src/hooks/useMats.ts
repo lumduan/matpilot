@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   MatError,
   matFileName,
@@ -12,6 +12,7 @@ import {
 } from '@/lib/mats/mat';
 import { EXAMPLE_MAT_URL, exampleMat } from '@/lib/mats/example';
 import type { PageSize } from '@/lib/mats/pdf-box';
+import { poseInMiddle } from '@/lib/mats/pose';
 import {
   canvasToPng,
   fromBase64,
@@ -23,6 +24,7 @@ import {
 import { deleteMat, listMats, matFiles, saveMat } from '@/lib/mats/store';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { keepWatch } from '@/lib/storage/keep';
+import { SaveSoon } from '@/lib/storage/save-soon';
 import { downloadTextFile } from './downloadFile';
 
 /**
@@ -56,6 +58,10 @@ export interface MatChoice {
   readonly widthMm?: number;
   readonly heightMm?: number;
   readonly rulesId: string | null;
+  /** On a table with walls round it, or flat on the floor (`Mat.walls`). */
+  readonly walls: boolean;
+  /** The robot that stands on it from the start, in the middle. */
+  readonly robot: RobotProfile | null;
 }
 
 export interface MatsStore {
@@ -122,7 +128,6 @@ export function useMats(): MatsStore {
   const [openId, setOpenId] = useState<string | null>(null);
   const [picture, setPicture] = useState<{ id: string; bitmap: ImageBitmap } | null>(null);
   const [busy, setBusy] = useState(false);
-  const pending = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
   useEffect(() => {
     let current = true;
@@ -169,13 +174,30 @@ export function useMats(): MatsStore {
     };
   }, [openId]);
 
-  // Description saves wait a moment, so dragging the robot saves once at the end.
+  // Description saves: at once, and while the robot is dragged only every now and then. What is
+  // waiting is saved when the page is left, by a link or by closing or putting away the tab.
+  const [soon] = useState(
+    () =>
+      new SaveSoon<Mat>((mat) => {
+        saveMat(mat).then(
+          () => keepWatch.kept('mats'),
+          (reason: unknown) => {
+            keepWatch.notKept('mats');
+            setError(reason instanceof Error ? reason.message : String(reason));
+          },
+        );
+      }, 300),
+  );
   useEffect(() => {
-    const timers = pending.current;
+    const leaving = () => soon.saveNow();
+    window.addEventListener('pagehide', leaving);
+    document.addEventListener('visibilitychange', leaving);
     return () => {
-      for (const timer of timers.values()) clearTimeout(timer);
+      window.removeEventListener('pagehide', leaving);
+      document.removeEventListener('visibilitychange', leaving);
+      leaving();
     };
-  }, []);
+  }, [soon]);
 
   const setOpen = useCallback((id: string) => {
     setOpenId(id);
@@ -234,10 +256,10 @@ export function useMats(): MatsStore {
             },
             rulesId: choice.rulesId,
             areas: [],
-            placement: null,
+            placement: choice.robot && poseInMiddle(choice.robot, size),
             lines: [],
             lineId: null,
-            walls: true,
+            walls: choice.walls,
           };
           const picture = await canvasToPng(await draft.pdf.draw(choice.page));
           draft.pdf.close();
@@ -263,10 +285,11 @@ export function useMats(): MatsStore {
           },
           rulesId: choice.rulesId,
           areas: [],
-          placement: null,
+          placement:
+            choice.robot && poseInMiddle(choice.robot, { widthMm: width, heightMm: height }),
           lines: [],
           lineId: null,
-          walls: true,
+          walls: choice.walls,
         };
         await store(mat, draft.file, draft.file);
         return mat;
@@ -277,28 +300,17 @@ export function useMats(): MatsStore {
     [store],
   );
 
-  const update = useCallback((mat: Mat) => {
-    setMats((list) => list.map((each) => (each.id === mat.id ? mat : each)));
-    const timers = pending.current;
-    clearTimeout(timers.get(mat.id));
-    timers.set(
-      mat.id,
-      setTimeout(() => {
-        timers.delete(mat.id);
-        saveMat(mat).then(
-          () => keepWatch.kept('mats'),
-          (reason: unknown) => {
-            keepWatch.notKept('mats');
-            setError(reason instanceof Error ? reason.message : String(reason));
-          },
-        );
-      }, 300),
-    );
-  }, []);
+  const update = useCallback(
+    (mat: Mat) => {
+      setMats((list) => list.map((each) => (each.id === mat.id ? mat : each)));
+      soon.change(mat.id, mat);
+    },
+    [soon],
+  );
 
   const remove = useCallback(
     async (id: string) => {
-      clearTimeout(pending.current.get(id));
+      soon.forget(id);
       await deleteMat(id);
       const index = mats.findIndex((mat) => mat.id === id);
       const next = mats.filter((mat) => mat.id !== id);
@@ -307,7 +319,7 @@ export function useMats(): MatsStore {
       setOpenId(nextId);
       writeOpen(nextId);
     },
-    [mats],
+    [mats, soon],
   );
 
   const fileText = useCallback(async (mat: Mat) => {

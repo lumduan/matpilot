@@ -179,9 +179,12 @@ entry in [NOTICE](NOTICE).
     this block do?" first, and a tip shows once; a mouse is unchanged.
     A warning's bubble spaces its lines so Thai's marks never meet (`bubble-text.ts`, wrapping
     Blockly's `TextBubble.createTextFragments`; `bubble-text.test.ts` names what it wraps), and
-    is in a normal weight in Thai blocks: the editor puts the blocks' language on their host
-    (`lang`), which `globals.css` reads (ADR 0029, "Thai in the blocks' small text";
-    `scripts/e2e/block_bubble_lines.py`).
+    is in a normal weight on the Thai site (`globals.css`; ADR 0029, "Thai in the blocks' small
+    text"; `scripts/e2e/block_bubble_lines.py`).
+    **What is said about a program goes through `sentenceText`, never `blockText`** (ADR 0029,
+    "What is wrong, in the page's language"): a problem, a warning, the Python editor's messages
+    are in the page's language with the blocks they quote as the blocks read; `blockText` is for
+    the words on a block, in the toolbox and in menus (`sentences.test.ts`).
     Blockly is browser-loaded lazily (`editor.ts`): no page may import it, or a module that
     does, statically (`src/app/page-imports.test.ts`), so a block-type name that code outside
     the editor needs goes in `names.ts`, which imports nothing. The generator also runs headless in tests,
@@ -234,7 +237,9 @@ entry in [NOTICE](NOTICE).
     blocks and a path's program (`line-program.ts`, cited; ADR 0021), the calibration helper's
     two programs and corrections
     (`calibrate.ts`; its dialog runs them through `useHubRunner`), its shape and turning circle
-    (`shape.ts`), competition rules checks with quoted rules (`rules.ts`), and which of a LEGO
+    (`shape.ts`), the numbered arrows that show on the Robots page what each box measures
+    (`measures.ts`, 2026-12-28: a new length there needs its arrow and its number), what a robot that
+    drives the wrong way has the other way round, from what it did (`wrong-way.ts`), competition rules checks with quoted rules (`rules.ts`), and which of a LEGO
     model's motors and sensors is on which of the hub's ports (`hub-ports.ts`,
     [ADR 0037](docs/adr/0037-ports-from-the-hub.md): the classes, the match, the steps as a
     reducer given each live values reading and the time, the result rows and the new choices;
@@ -291,8 +296,9 @@ entry in [NOTICE](NOTICE).
     on a mat, ADR 0020 step 13b, through `useRunView3d`), and where a run's camera may go
     (`run-camera.ts`, the maintainer's ask of 2026-12-11: the middle of the view stays on the mat,
     the camera above it, neither too near nor too far; pressing a Learn level's chosen view
-    again puts it back; `scripts/e2e/learn_camera.py`) and the Robots dialog's (`model-camera.ts`,
-    asked for the same day: the middle of the view stays inside the model's box, neither too near
+    again puts it back; `scripts/e2e/learn_camera.py`), where a sign over that view goes so that it
+    does not cover the robot (`sign-side.ts`; `scripts/e2e/learn_near_miss.py`), and the Robots
+    dialog's camera (`model-camera.ts`, asked for the same day: the middle of the view stays inside the model's box, neither too near
     nor too far, all the way round, the underside too; "Put the view back";
     `scripts/e2e/robots_camera.py`). In a run's 3D view the drive wheels turn as their motors did
     (the maintainer's ask of 2026-12-24, ADR 0020, "The wheels turn as the robot drives"): the
@@ -387,7 +393,8 @@ entry in [NOTICE](NOTICE).
     site connects to nothing. `prompt.ts` makes it from the level's data, the program in the words on
     its blocks (`outline.ts`, which imports Blockly: loaded only then) and a run that did not pass
     (`run.ts`), at most 4,000 characters; its words are `askAi.*` in `en.ts` and `th.ts`, the
-    instructions to the AI `askAi.p.how.*`. **Never the answer:** `prompt.test.ts` makes every
+    instructions to the AI `askAi.p.how.*`. For what went wrong, `say-it.ts` has sentences to press for
+    a child who has no words for it (`askAi.saw.*`): what can be seen on the mat, never why. **Never the answer:** `prompt.test.ts` makes every
     level's texts with the solution and hints made to throw when read. **A new unit or project needs
     its sentence, `askAi.idea.<id>`, in both tables.** `src/components/learn/AskYourOwnAi.tsx`,
     `src/hooks/useAskAi.ts`, `scripts/e2e/learn_ask_ai.py`.
@@ -460,7 +467,10 @@ entry in [NOTICE](NOTICE).
     README's counts, the map's Start and Carry on, the units' certificates); a project has its own
     Start, "x of 5" and certificate. A project is listed only with its levels; a project's address
     and its levels' ids never change once a video's description carries them, and no level is
-    called `make`, `play` or `projects` (`projects.test.ts`).
+    called `make`, `play` or `projects` (`projects.test.ts`). A new project
+    also needs its link picture (`public/share/`, `readme_pictures.py --only share`), which Facebook
+    or LINE shows for a link to it or to one of its levels (`src/app/share.ts`: every page names its
+    own address, `verify-export.mjs` check 12).
   - `src/lib/sim/`: running a program on a mat ([ADR 0016](docs/adr/0016-robots-and-mats.md), 7c
     and 7d): the engine on a virtual clock (`engine.ts`, citing the firmware), the sensors on the
     mat (`sensors.ts`: the colour sensor's firmware steps, each cited, from the picture at
@@ -543,8 +553,8 @@ entry in [NOTICE](NOTICE).
     problems, a run's review) is a `Phrase` (`phrase.ts`: a key and its values), said by the page:
     never a finished English string; tests read it with `english()`. What the simulation's worker
     runs imports `phrase` from `phrase-key.ts`: the word tables stay out of it (`page-imports.test.ts`). What names a block follows the
-    blocks' language: `useWordsAsBlocks()` for the page's words, `blockText()` for the Python
-    editor's messages (`src/lib/blocks/from-python/`).
+    blocks' language: `useWordsAsBlocks()` for the page's words, `sentenceText()` for a sentence of
+    the blocks' code that quotes one (`src/lib/blocks/language.ts`).
     What a run's check says is a `Said` (`src/lib/learn/said.ts`): a new message in `check.ts` is
     a `check.*` key in both tables, and a new thing on a mat needs its Thai name in
     `texts/th-labels.json` (`texts.test.ts` names any that lack one). **The blocks start in
@@ -590,7 +600,8 @@ entry in [NOTICE](NOTICE).
     ([ADR 0031](docs/adr/0031-learners-and-keeping-work.md)): every save of work goes through
     `keepText` (or tells `keepWatch` itself, as IndexedDB's mats do), so one notice
     (`src/components/KeepNotice.tsx`) says when the browser would not keep it (`keep.ts`): a new
-    store of a child's work must too, never an empty `catch`; and asking the browser to keep the
+    store of a child's work must too, never an empty `catch`; what changes many times in a row
+    is saved through `SaveSoon` (`save-soon.ts`), which leaves nothing waiting when the page is left; and asking the browser to keep the
     storage for good, shared with the offline copy (`persist.ts`). Learners on one computer are
     `src/lib/learn/learners.ts` (through `useLearners`): Learn progress is per learner, under
     `progressKey`.

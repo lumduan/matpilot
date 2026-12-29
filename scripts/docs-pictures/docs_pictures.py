@@ -648,9 +648,36 @@ def robots_pictures(page, pictures, base):
         "calibrate": beside(page, by_testid("robot-calibrate"), "right"),
         "save": beside(page, by_testid("robot-save"), "below"),
     })
+    robots_wrong_way_picture(page, pictures, base)
     robots_model_picture(page, pictures, base)
     robots_moving_picture(page, pictures, base)
     robots_hub_ports_picture(page, pictures, base)
+
+
+def robots_wrong_way_picture(page, pictures, base):
+    """It drives the wrong way?… (ADR 0016, 2026-12-28): the robot backed up and turned right, so the
+    two cables are the other way round. In a window tall enough for the whole dialog, closed again."""
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 1150, "deviceScaleFactor": 1, "mobile": False})
+    page.go(f"{base}/robot")
+    page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {robots_store(ROBOT)})")
+    page.go(f"{base}/robot")
+    page.until(f"!!{by_testid('robot-wrong-way')}")
+    page.eval(f"{by_testid('robot-wrong-way')}.scrollIntoView({{block: 'center'}})")
+    page.wait(0.3)
+    page.click(by_testid("robot-wrong-way"))
+    page.until("!!document.querySelector('dialog[open]')")
+    page.click(by_testid("way-went-backward"))
+    page.click(by_testid("way-turned-right"))
+    page.until(f"!!{by_testid('way-apply')}")
+    page.wait(0.5)
+    dialog = page.rect("document.querySelector('dialog[open]')")
+    pictures.save("robots-wrong-way", page, clip=list(dialog), marks={
+        "run": centre(page, by_testid("way-run-start"), 1.0, 0.5),
+        "went": centre(page, by_testid("way-went-round"), 1.0, 0.5),
+        "turned": centre(page, by_testid("way-turned-right"), 1.0, 0.5),
+        "apply": centre(page, by_testid("way-apply"), 1.0, 0.5),
+    })
+    page.eval("document.querySelector('dialog[open] .dialog-header button').click()")
 
 
 def robots_model_picture(page, pictures, base):
@@ -728,7 +755,7 @@ def robots_hub_ports_picture(page, pictures, base):
     try:
         page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 2400, "deviceScaleFactor": 1, "mobile": False})
         page.go(f"{base}/robot")
-        page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {robots_store({**ROBOT, 'sensors': []})})")
+        page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {robots_store({**ROBOT, 'motors': [dict(port='E', name='Motor 1')], 'sensors': []})})")
         page.go(f"{base}/robot")
         page.until(f"!!{by_testid('robot-model')}")
         page.click(by_testid("robot-model"))
@@ -1623,7 +1650,7 @@ def main():
                              "(learn_map_picture, learn_projects_picture, …), keeping the others' index")
     args = parser.parse_args()
     only = [globals().get(name) for name in args.only or []]
-    if not all(callable(function) and function.__name__.endswith("_picture") for function in only):
+    if not all(callable(function) and function.__name__.endswith(("_picture", "_pictures")) for function in only):
         sys.exit(f"--only takes picture functions, such as learn_map_picture: {args.only}")
     if not args.chrome:
         sys.exit("Chromium or Chrome is needed: pass --chrome or set CHROME.")

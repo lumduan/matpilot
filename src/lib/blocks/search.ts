@@ -19,7 +19,7 @@
  * spaces between them, so a Thai word is found anywhere in a word, not only at its start.
  */
 import * as Blockly from 'blockly/core';
-import { blockLocale, blockText, blockTexts, searchOnlyTexts } from './language';
+import { blockLocale, blockText, blockTexts, pageTexts } from './language';
 import { entryId, referenceEntries } from './reference';
 import { TOOLBOX, type FlyoutItem } from './toolbox';
 import { BLOCK_SYNONYMS, normalise } from './words';
@@ -125,7 +125,7 @@ let referenceWords: Map<string, string> | null = null;
  */
 function otherWords(type: string, entry: SearchEntry): string {
   const texts = blockTexts();
-  if (!texts) return searchOnlyWords(type);
+  if (!texts) return pageWords(type);
   if (!referenceWords) {
     referenceWords = new Map();
     for (const { block } of referenceEntries()) {
@@ -145,11 +145,11 @@ const shownWords = new WeakMap<object, Map<string, string>>();
 
 /**
  * A block's words in the site's language while the blocks are English in it (./language.ts,
- * `searchOnlyTexts`): that language's other words for it, and its own words as they read there,
+ * `pageTexts`): that language's other words for it, and its own words as they read there,
  * so "เลี้ยว" still finds "turn".
  */
-function searchOnlyWords(type: string): string {
-  const texts = searchOnlyTexts();
+function pageWords(type: string): string {
+  const texts = pageTexts();
   if (!texts) return '';
   let byType = shownWords.get(texts);
   if (!byType) {

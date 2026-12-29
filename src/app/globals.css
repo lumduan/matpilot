@@ -687,6 +687,39 @@ code {
   background: var(--bg);
 }
 
+/* Which of the Python's names is which of the child's, above it (CodeNames). */
+.code-names {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.6rem;
+  max-height: 5.5rem;
+  overflow-y: auto;
+  padding: 0.4rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.code-names > span {
+  color: var(--muted);
+}
+
+.code-names ul {
+  display: contents;
+  list-style: none;
+}
+
+.code-names code {
+  display: inline-block;
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
 /* The lines the selected block made (ADR 0045), in the block's own colour (--band, set by
    CodeView): a soft band behind the text, a bar at the left edge that stays there when the
    Python is scrolled sideways, and their numbers in bold, so it is not said by colour alone.
@@ -1946,6 +1979,45 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+}
+
+/*
+ * Try on screen: its icon alone where its words would give the bar one more line, and Upload's
+ * beside it where that is still not enough (1024 px in English).
+ */
+@media (max-width: 1199px) {
+  .button-screen .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1099px) {
+  .button-upload .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* On a phone Debug is its icon too: with its word it went to a line of its own, and the blocks
+   lost that much of a small window (2026-12-29). */
+@media (max-width: 640px) {
+  .button-debug .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 /*
@@ -4180,6 +4252,115 @@ dialog.blocklyDialog {
   align-items: start;
 }
 
+.robot-measured {
+  display: grid;
+  gap: 0.75rem 1.1rem;
+  align-items: start;
+}
+
+.measure-pictures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 11.5rem));
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.measure-one {
+  grid-template-columns: minmax(0, 16rem);
+}
+
+.measure-picture {
+  margin: 0;
+  text-align: center;
+}
+
+.measure-picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.measure-picture figcaption {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.measure-arrow line {
+  stroke: var(--text);
+  stroke-width: 1.4;
+}
+
+.measure-arrow .measure-arrow-guide,
+.measure-arrow-ground {
+  stroke: var(--muted);
+  stroke-width: 0.7;
+  stroke-dasharray: 3 3;
+}
+
+.measure-arrow-ground {
+  stroke-width: 1;
+  stroke-dasharray: none;
+}
+
+.measure-arrow circle,
+.measure-mark {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.2;
+}
+
+.measure-arrow text {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* The box being typed in: its arrow, and the number beside its words. */
+.measure-arrow[data-active] line {
+  stroke: var(--warn-border);
+  stroke-width: 2.6;
+}
+
+.measure-arrow[data-active] circle {
+  fill: var(--warn-border);
+  stroke: var(--warn-border);
+}
+
+.measure-arrow[data-active] text {
+  fill: var(--surface);
+}
+
+.measure-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: 0.3rem;
+  border: 1.5px solid var(--text);
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.robot-number:focus-within .measure-mark {
+  color: var(--surface);
+  background: var(--warn-border);
+  border-color: var(--warn-border);
+}
+
+/* Room for the pictures beside the boxes: from here the section is wide enough for both. */
+@media (min-width: 70rem) {
+  .robot-measured {
+    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+  }
+}
+
 .robot-fields > .button {
   justify-self: start;
   margin-top: 0.75rem;
@@ -4188,10 +4369,21 @@ dialog.blocklyDialog {
 .robot-name,
 .robot-notes,
 .robot-mirrored,
+.robot-motor-type,
 .robot-speed-mode,
 .robot-auto-speed,
 .robot-row {
   grid-column: 1 / -1;
+}
+
+/* The arrow has room of its own, so a name need not leave it more. */
+.robot-fields select {
+  padding-right: 0.25rem;
+}
+
+/* Its names are longer than a port's: “SPIKE medium motor” was cut off. */
+.robot-motor-type {
+  max-width: 16rem;
 }
 
 .robot-number-input {
@@ -4528,6 +4720,19 @@ dialog.blocklyDialog {
   font-size: 0.95rem;
 }
 
+.path-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.path-heading > .mats-heading {
+  margin: 0;
+}
+
 .mats-areas {
   margin: 0;
   padding: 0;
@@ -4714,6 +4919,82 @@ dialog.blocklyDialog {
   stroke-width: 2.5;
   vector-effect: non-scaling-stroke;
   cursor: grab;
+}
+
+.mat-robot-turn {
+  fill: none;
+  stroke: #1f5fbf;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Where the mat lies: two pictures, one pressed. */
+.add-mat-place {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.add-mat-place > legend {
+  margin-bottom: 0.3rem;
+  padding: 0;
+}
+
+.add-mat-place-choice {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  justify-items: center;
+  padding: 0.6rem 0.4rem;
+  text-align: center;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.add-mat-place-choice[data-chosen='true'] {
+  border-color: var(--accent);
+}
+
+.add-mat-place-choice input {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+}
+
+.add-mat-place-choice svg {
+  width: 100%;
+  max-width: 7.5rem;
+}
+
+.add-mat-sheet {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.add-mat-line {
+  stroke: var(--text);
+  stroke-width: 4;
+}
+
+.add-mat-wall,
+.add-mat-wall-back {
+  fill: var(--warn-border);
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.add-mat-wall-back {
+  opacity: 0.65;
 }
 
 .mat-ruler line {
@@ -5242,6 +5523,94 @@ dialog.blocklyDialog {
 .calibrate-turn .calibrate-fields {
   flex: 1 1 16rem;
   flex-direction: column;
+}
+
+/* "It drives the wrong way?": a picture to press for what the robot did. */
+.way-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 9rem));
+  gap: 0.6rem;
+}
+
+.robot-fields > .way-open {
+  grid-column: 1 / -1;
+}
+
+.way-foot .calibrate-changes,
+.way-foot p {
+  margin: 0;
+}
+
+.way-foot .button {
+  margin-top: 0.5rem;
+}
+
+.way-choice {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+  padding: 0.5rem 0.4rem 0.6rem;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+@media (max-width: 30rem) {
+  .way-choices {
+    gap: 0.4rem;
+  }
+
+  .way-choice {
+    padding-inline: 0.15rem;
+    font-size: 0.875rem;
+  }
+}
+
+.way-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.way-choice:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.way-picture {
+  width: 100%;
+  max-width: 7rem;
+  height: auto;
+}
+
+.way-body {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.way-wheel {
+  fill: var(--text);
+}
+
+.way-front {
+  fill: var(--accent);
+}
+
+.way-ghost {
+  opacity: 0.3;
+}
+
+.way-arrow {
+  fill: none;
+  stroke: var(--warn-border);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .calibrate-dial {
@@ -5967,9 +6336,67 @@ dialog.blocklyDialog {
   flex-wrap: wrap;
 }
 
+/* The panel scrolls and its list grows with every point: Run it on the mat and Send to Blocks stay
+   at its bottom, where a phone's page has them at the end of the panel. */
+@media (min-width: 48.01rem) {
+  .path-foot {
+    position: sticky;
+    bottom: -0.75rem;
+    z-index: 2;
+    margin: 0 -0.75rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* Room between the last tick and Run. */
+.mats-section > .field-check + .button-row {
+  margin-top: 0.6rem;
+}
+
+.run-how {
+  margin-top: 0.6rem;
+}
+
+.run-how summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.run-how ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
 /* A robot from a LEGO model on the Robots page (ADR 0017). */
 .dialog:has(.model-dialog) {
   width: min(54rem, calc(100vw - 2rem));
+}
+
+/* Use these numbers and Cancel stay at the bottom of the window while its long middle scrolls. */
+/* What keeps "Use these numbers" grey, right over it. */
+.model-foot > .notice {
+  flex-basis: 100%;
+  max-height: 30vh;
+  margin: 0;
+  padding-block: 0.4rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.model-foot {
+  position: sticky;
+  bottom: -1px;
+  z-index: 2;
+  margin: 0 -1.1rem -1.1rem;
+  padding: 0.7rem 1.1rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
 }
 
 .model-file {
@@ -6977,6 +7404,178 @@ dialog.blocklyDialog {
 
 .privacy-arrow {
   color: var(--muted);
+}
+
+/*
+ * The Teaching page (src/components/docs/Teaching.tsx): a meeting as a flow of four pictures, and the
+ * course as a plan.
+ */
+.meeting {
+  display: grid;
+  gap: 1.75rem;
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meeting > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 0.2rem 0.9rem;
+  padding: 0.9rem;
+  line-height: 1.45;
+  background: var(--surface);
+  border: 1px solid var(--neutral-border);
+  border-radius: 0.7rem;
+}
+
+.meeting-picture {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  color: var(--accent);
+  background: var(--bg);
+  border-radius: 50%;
+}
+
+.meeting-picture .doc-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* The arrow to the next step: down on a phone, along on a computer. */
+.meeting > li + li::before {
+  content: '';
+  position: absolute;
+  top: -1.4rem;
+  left: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-left: -0.35rem;
+  border: solid var(--accent);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+@media (min-width: 62rem) {
+  .meeting {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .meeting > li {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .meeting-picture {
+    grid-row: auto;
+  }
+
+  .meeting > li + li::before {
+    top: 50%;
+    left: -1.3rem;
+    margin: -0.35rem 0 0;
+    transform: rotate(-45deg);
+  }
+}
+
+.course-plan {
+  display: grid;
+  gap: 0;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: stretch;
+}
+
+/* A road down the side, with a stop for each stretch. */
+.course-plan > li {
+  position: relative;
+  padding: 0 0 1.4rem 2.6rem;
+  counter-increment: stretch;
+}
+
+.course-plan > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 0.9rem;
+  bottom: -0.9rem;
+  left: 0.8rem;
+  border-left: 3px dashed var(--neutral-border);
+}
+
+.course-plan > li::after {
+  content: counter(stretch);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.course-plan h3 {
+  margin: 0 0 0.4rem;
+}
+
+.course-plan p {
+  margin: 0.35rem 0;
+}
+
+.course-plan-units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.course-plan-units a {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  min-height: 2.2rem;
+  padding: 0.2rem 0.75rem;
+  color: var(--accent);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--neutral-border);
+  border-radius: 1.4rem;
+}
+
+@media (pointer: coarse) {
+  .course-plan-units a {
+    min-height: var(--finger);
+  }
+}
+
+.course-plan-units a:hover {
+  border-color: var(--accent);
+}
+
+.course-plan-units span {
+  font-weight: 700;
+}
+
+.course-plan-robot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.6rem;
+  color: var(--muted);
+}
+
+.course-plan-robot .doc-icon {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 /* The Docs: their menu beside the page, above it on a phone. */
@@ -9030,15 +9629,15 @@ dialog.blocklyDialog {
 }
 
 /*
- * What can be pressed has a colour of its own (ThinkingHelper.tsx says which), and a picture that
- * says it without the colour. The words stay in the page's own colour, so they read on every tint.
+ * What can be pressed has a colour of its own (ThinkingHelper.tsx and AskYourOwnAi.tsx say which),
+ * and a picture that says it without the colour. The words stay in the page's own colour, so they read on every tint.
  */
-.coach-choice[data-tint] {
+.tinted[data-tint] {
   border: 2px solid var(--tint);
   background: var(--tint-bg);
 }
 
-.coach-choice[data-tint] .icon {
+.tinted[data-tint] .icon {
   width: 1.5em;
   height: 1.5em;
   margin-right: 0.15em;
@@ -9046,41 +9645,41 @@ dialog.blocklyDialog {
   color: var(--tint);
 }
 
-.coach-choice[data-tint]:hover:not([aria-disabled='true']) {
+.tinted[data-tint]:hover:not([aria-disabled='true']) {
   border-color: var(--text);
 }
 
-.coach-choice[data-tint='blue'] {
+.tinted[data-tint='blue'] {
   --tint: var(--tint-blue);
   --tint-bg: var(--tint-blue-bg);
 }
 
-.coach-choice[data-tint='purple'] {
+.tinted[data-tint='purple'] {
   --tint: var(--tint-purple);
   --tint-bg: var(--tint-purple-bg);
 }
 
-.coach-choice[data-tint='orange'] {
+.tinted[data-tint='orange'] {
   --tint: var(--tint-orange);
   --tint-bg: var(--tint-orange-bg);
 }
 
-.coach-choice[data-tint='teal'] {
+.tinted[data-tint='teal'] {
   --tint: var(--tint-teal);
   --tint-bg: var(--tint-teal-bg);
 }
 
-.coach-choice[data-tint='grey'] {
+.tinted[data-tint='grey'] {
   --tint: var(--neutral-border);
   --tint-bg: var(--neutral-bg);
 }
 
-.coach-choice[data-tint='pink'] {
+.tinted[data-tint='pink'] {
   --tint: var(--tint-pink);
   --tint-bg: var(--tint-pink-bg);
 }
 
-.coach-choice[data-tint='green'] {
+.tinted[data-tint='green'] {
   --tint: var(--ok-border);
   --tint-bg: var(--ok-bg);
 }
@@ -9297,6 +9896,27 @@ dialog.blocklyDialog {
   min-height: 10rem;
 }
 
+.ask-ai-saw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ask-ai-saw p {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
+}
+
+.ask-ai-saw .button {
+  min-height: 44px;
+}
+
+/* Its sentence is in the box: a second ring says so without the colour. */
+.ask-ai-saw .button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--tint);
+}
+
 .ask-ai-copy {
   display: flex;
   flex-wrap: wrap;
@@ -9387,6 +10007,16 @@ dialog.blocklyDialog {
   box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
   transform: translateX(-50%);
   animation: learn-banner-in 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+/* Where it would cover the robot at the top, it comes at the bottom (src/lib/ldraw/sign-side.ts). */
+.mat-3d-sign {
+  display: contents;
+}
+
+.mat-3d-sign[data-side='bottom'] .learn-banner {
+  top: auto;
+  bottom: 0.75rem;
 }
 
 /* Its words alone: they are said under the goal, and × stays clear of the few there are. */
@@ -10559,13 +11189,13 @@ div.injectionDiv .blocklyTrashLid {
   background-color: #ffd84d;
 }
 
-/* A warning's bubble in Thai blocks, in a normal weight (ADR 0029, "Thai in the blocks' small
+/* A warning's bubble in Thai, in a normal weight (ADR 0029, "Thai in the blocks' small
    text", 2026-12-21). Blockly's Zelos renderer draws every text of the blocks bold; at a bubble's
-   size the Thai letters ran together (ถูก read as ถูภ, the maintainer on a phone). The editor puts
-   the blocks' language on the blocks (`lang`), so English blocks on a Thai page keep Blockly's
-   weight. `:root div.injectionDiv` outweighs the renderer's rule, which names the renderer and
+   size the Thai letters ran together (ถูก read as ถูภ, the maintainer on a phone). A note is in
+   the page's language, whatever the blocks speak (2026-12-29), so the page's language decides.
+   `:root div.injectionDiv` outweighs the renderer's rule, which names the renderer and
    theme. The room between the bubble's lines is src/lib/blocks/bubble-text.ts. */
-:root div.injectionDiv:lang(th) .blocklyText.blocklyBubbleText {
+:root:lang(th) div.injectionDiv .blocklyText.blocklyBubbleText {
   font-weight: normal;
 }
 

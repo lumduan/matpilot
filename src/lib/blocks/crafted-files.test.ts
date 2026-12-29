@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { programPython } from '@/lib/learn/own-proof';
 import { compilePython } from '@/lib/pybricks/compiler';
 import { newRobot } from '@/lib/robots/profile';
-import { cleanInputs, safeInputName } from './functions';
+import { cleanInputs } from './functions';
 import { cleanComment } from './generator';
 
 const workspace = (blocks: object[]) => ({ blocks: { languageVersion: 0, blocks } });
@@ -55,8 +55,75 @@ describe('an input name from a file', () => {
     ]);
     expect(inputs).toHaveLength(5);
     expect(new Set(inputs.map((input) => input.name)).size).toBe(5);
-    expect(inputs.every((input) => safeInputName(input.name))).toBe(true);
-    expect(inputs[0]?.name).toBe('speed');
+    expect(inputs.map((input) => input.name)).toEqual([
+      'speed',
+      'speed2',
+      'print',
+      'x4',
+      'x'.repeat(20),
+    ]);
+  });
+
+  it('is one line, with nothing in it that cannot be seen or that turns the text round', () => {
+    const [name] = cleanInputs([{ id: 'a', name: 'ระยะ\n\u202e\u200b ทาง\u0000 ' }]);
+    expect(name?.name).toBe('ระยะ ทาง');
+  });
+
+  it('is a name and nothing else, on the block and in the Python, whatever it holds', async () => {
+    for (const name of [
+      PAYLOAD,
+      'ระยะ"); import os',
+      "'''",
+      '# x',
+      '\\',
+      '__import__',
+      'ก'.repeat(99),
+    ]) {
+      const program = programPython(
+        workspace([
+          {
+            type: 'mp_program',
+            x: 0,
+            y: 0,
+            next: {
+              block: {
+                type: 'mp_func_call',
+                fields: { FUNC: 'def' },
+                extraState: { name, inputs: [{ id: 'q', name }] },
+              },
+            },
+          },
+          {
+            type: 'mp_func_define',
+            id: 'def',
+            x: 4000,
+            y: 0,
+            fields: { NAME: name },
+            extraState: { inputs: [{ id: 'q', name }] },
+            inputs: {
+              DO: {
+                block: {
+                  type: 'mp_print',
+                  inputs: {
+                    VALUE: {
+                      block: { type: 'mp_func_input', extraState: { input: 'q', name } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        ]) as never,
+        newRobot(),
+      );
+      expect(program.problems, name).toEqual([]);
+      expect(program.code, name).toMatch(
+        /^def [A-Za-z]\w*\([A-Za-z]\w*\):\n {4}print\([A-Za-z]\w*\)$/m,
+      );
+      expect(program.code, name).toMatch(/^[\n\x20-\x7e]*$/);
+      expect(runsMotor(program.code)).toBe(false);
+      expect((await compilePython(program.code, { sourceName: 'main.py' })).ok, name).toBe(true);
+    }
   });
 
   it('in an input block outside its define, gives no Python of its own', () => {

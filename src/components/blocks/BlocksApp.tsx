@@ -11,6 +11,7 @@ import { MonitorPanel } from '@/components/hub/MonitorPanel';
 import { PlotterCard } from '@/components/hub/PlotterCard';
 import { linkSummary, programSummary } from '@/components/hub/status';
 import { useBlocksEditor } from '@/hooks/useBlocksEditor';
+import { leaveTryNote } from '@/hooks/useTryOnScreen';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useHubRunner } from '@/hooks/useHubRunner';
 import { useFromLearn, useIncomingBlocks } from '@/hooks/useIncomingBlocks';
@@ -110,7 +111,8 @@ type DialogName = 'save' | 'load' | 'github' | 'share';
  * Run sends the program and starts it; Upload only sends it (the hub's centre button starts it);
  * Debug sends its debug copy and starts it, paused before the first block (ADR 0036).
  */
-type SendMode = 'run' | 'upload' | 'debug';
+/** `screen`: to the Mats page, where it runs in 3D with no hub (Try on screen). */
+type SendMode = 'run' | 'upload' | 'debug' | 'screen';
 
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -600,7 +602,17 @@ export function BlocksApp() {
     problems.length > 0 ||
     portWarnings.length > 0 ||
     editing;
-  const sendToHub = (program: GeneratedProgram, mode: SendMode) => {
+  /** What the hub lacks does not matter on the screen; a program with problems runs nowhere. */
+  const screenBlocked = !editor.program || problems.length > 0 || editing || running;
+  const blockedFor = (mode: SendMode) => (mode === 'screen' ? screenBlocked : runBlocked);
+  const sendProgram = (program: GeneratedProgram, mode: SendMode) => {
+    if (mode === 'screen') {
+      // The Mats page reads the program the blocks last made (src/lib/sim/handoff.ts).
+      // Without its note (a browser that keeps nothing) that page opens, and Run is there.
+      leaveTryNote(editor.meta.robot?.id ?? null);
+      router.push('/mats');
+      return;
+    }
     if (mode === 'debug') {
       // The debug copy is made from the blocks as they are, and checked to be `program` (ADR 0036).
       startDebug();
@@ -627,7 +639,25 @@ export function BlocksApp() {
       setAskingRobot(mode);
       return;
     }
-    sendToHub(editor.program, mode);
+    sendProgram(editor.program, mode);
+  };
+  // With no robot on the Robots page, the screen has nothing to drive: MatPilot's claw robot is
+  // added there first, and the question asks whether the program is for it.
+  const [gettingRobot, setGettingRobot] = useState(false);
+  const tryOnScreen = async () => {
+    if (editor.meta.robot === null && robotOffers.length === 0) {
+      setGettingRobot(true);
+      try {
+        await robotLibrary.addExample();
+      } catch {
+        // The Mats page then says it has no robot to put on the mat.
+      } finally {
+        setGettingRobot(false);
+      }
+      setAskingRobot('screen');
+      return;
+    }
+    send('screen');
   };
   // A robot chosen in the question: send once the blocks have made the Python for it, if it can
   // still be sent (its ports may clash with a block's; the page then says so instead).
@@ -636,10 +666,10 @@ export function BlocksApp() {
     if (!pending || !editor.program || editor.program === pending.program) return;
     if (editor.meta.robot?.id !== pending.robotId) return;
     pendingRun.current = null;
-    if (runBlocked) return;
+    if (blockedFor(pending.mode)) return;
     // Debug's copy is made from the blocks as they are now, after this render (ADR 0036).
     if (pending.mode === 'debug') queueMicrotask(startDebug);
-    else sendToHub(editor.program, pending.mode);
+    else sendProgram(editor.program, pending.mode);
   });
 
   const { link } = connection;
@@ -846,6 +876,18 @@ export function BlocksApp() {
               {words('level.run')}
             </button>
           )}
+          {/* The same blocks in 3D on the Mats page: a program is tried before a hub is found. */}
+          <button
+            type="button"
+            className="button button-small button-file button-screen"
+            onClick={() => void tryOnScreen()}
+            disabled={screenBlocked || gettingRobot}
+            title={words('blocks.tryScreenTitle')}
+            data-testid="try-on-screen"
+          >
+            <Icon name="eye" />
+            <span className="button-text">{words('blocks.tryScreen')}</span>
+          </button>
           {/* Upload only (the maintainer's ask of 2026-12-18): sent, not started. */}
           <button
             type="button"
@@ -869,7 +911,7 @@ export function BlocksApp() {
             data-testid="debug"
           >
             <Icon name="bug" />
-            {words('debug.button')}
+            <span className="button-text">{words('debug.button')}</span>
           </button>
           <ConnectButton
             connection={connection}
@@ -1056,8 +1098,7 @@ export function BlocksApp() {
                     incoming.incoming.steps.length === 1
                       ? words('blocks.count.one')
                       : words('blocks.count.many', { n: incoming.incoming.steps.length }),
-                  // The moves in the blocks' own words, which stay English (ADR 0029 D5 step 3).
-                  steps: describeSteps(incoming.incoming.steps),
+                  steps: describeSteps(incoming.incoming.steps, words),
                 })}
               </span>
               <button
@@ -1070,7 +1111,10 @@ export function BlocksApp() {
                 }}
                 data-testid="incoming-add"
               >
-                {words('blocks.addAtEnd', { tab: activeTabName })}
+                {/* The example is one tab, main: with it untouched, the path takes its place. */}
+                {editor.contents === 'starter'
+                  ? words('blocks.addInstead')
+                  : words('blocks.addAtEnd', { tab: activeTabName })}
               </button>
               <button
                 type="button"
@@ -1299,6 +1343,7 @@ export function BlocksApp() {
         {aiOpen && (
           <AiPanel
             files={files}
+            names={editor.program?.names}
             openFile={activeFile ?? 'main.py'}
             tab={tabName(editor.activeTab) || 'main'}
             onShowLine={showLine}
@@ -1505,7 +1550,8 @@ export function BlocksApp() {
           onNoRobot={() => {
             setAskingRobot(null);
             setNoRobotFor(editor.meta);
-            if (editor.program && !runBlocked) sendToHub(editor.program, askingRobot);
+            if (editor.program && !blockedFor(askingRobot))
+              sendProgram(editor.program, askingRobot);
           }}
           onCancel={() => setAskingRobot(null)}
         />

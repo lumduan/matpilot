@@ -45,8 +45,9 @@ CLAW = os.path.join(FIXTURES, "claw-bot.ldr")
 PARKING = os.path.join(FIXTURES, "claw-bot-parking.ldr")
 FAKE = open(os.path.join(HERE, "fake_ports_hub.js"), encoding="utf-8").read()
 FAKE_USB = open(os.path.join(HERE, "fake_usb_hub.js"), encoding="utf-8").read()
-# A robot with no sensors: the dialog starts the claw robot on L A, R B, M1 E, S1 C, S2 D (ADR 0037).
-ROBOT = {**dp.ROBOT, "sensors": []}
+# A robot with a motor on E and no sensors: the dialog starts the claw robot on L A, R B, M1 E, S1 C,
+# S2 D (ADR 0037). On a robot with no ports of its own it starts at the course's (robots_measure.py).
+ROBOT = {**dp.ROBOT, "motors": [{"port": "E", "name": "Motor 1"}], "sensors": []}
 results = []
 PAGE = None
 

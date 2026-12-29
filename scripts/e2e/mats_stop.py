@@ -9,6 +9,8 @@ site, in headless Chromium, with the example robot on the example mat:
 - Run and Stop never move nor change size, at 1366x768, 1280x800 and 390x844, in English and Thai;
 - no press starts a run by accident: Stop pressed again and again, and a double click on Run;
 - the Path tab's own Run and Stop do the same for a drawn path;
+- Run is in the window without scrolling the panel, on the Run tab and on the Path tab with a long
+  path, in English and Thai, and "What is real in this run?" opens to its five lines;
 - leaving the page ends a run still being worked out.
 
 Usage: mats_stop.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS a folder)
@@ -227,6 +229,31 @@ def path(page):
     check("then the path runs", page.eval(f"!!{T('playback')}"))
 
 
+IN_WINDOW = """(() => {{ const e = {e}, b = e.getBoundingClientRect();
+  return b.bottom <= innerHeight && e.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)); }})()"""
+
+
+def in_reach(page, name):
+    """Run without scrolling: small print stood in the way until 2026-12-28, and a long path."""
+    for tab, button in (("run", "run-start"), ("path", "path-run"), ("path", "path-send")):
+        page.go(f"{BASE}/mats")
+        page.until(f"!!{T('mats-tab-' + tab)}", timeout=60)
+        page.click(T("mats-tab-" + tab))
+        page.until(f"!!{T(button)}", timeout=60)
+        page.wait(0.5)
+        check(f"{name}: {button} is in the window without scrolling", page.eval(IN_WINDOW.format(e=T(button))))
+        page.shot().save(os.path.join(SHOTS, f"reach-{name.replace(' ', '-')}-{button}.png"))
+    page.click(T("mats-tab-run"))
+    page.wait(0.3)
+    # The whole fold's height: Chrome gives what is folded away a size of its own.
+    shown = f"{T('run-how')}.getBoundingClientRect().height"
+    closed = page.eval(shown)
+    page.eval(f"{T('run-how')}.querySelector('summary').click()")
+    page.wait(0.3)
+    check(f"{name}: what is real in the run is one press away, in five lines",
+          closed < 40 and page.eval(shown) > 100 and page.eval(f"{T('run-hint')}.children.length") == 5, closed)
+
+
 def leaving(page):
     open_mats(page, "run")
     count = runs(page)["made"]
@@ -263,6 +290,11 @@ def main():
             page.eval("localStorage.setItem('matpilot.locale.v1', 'en')")
             presses(page)
             path(page)
+            in_reach(page, "1366x768")
+            page.eval("localStorage.setItem('matpilot.locale.v1', 'th')")
+            size(page, 1280, 800)
+            in_reach(page, "1280x800 Thai")
+            page.eval("localStorage.setItem('matpilot.locale.v1', 'en')")
             leaving(page)
         errors = page.errors()
         check("no console errors", not errors, "; ".join(errors[:5]))

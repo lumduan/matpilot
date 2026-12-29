@@ -55,14 +55,14 @@ describe('a name typed on a block', () => {
     const block = defineBlock();
     const field = block.getField('INPUT_i1') as unknown as FieldInside & Blockly.Field;
     expect(field).toBeInstanceOf(FieldName);
-    // As Blockly does it, letter by letter: each is a name until the word is Python's.
+    // As Blockly does it, letter by letter: each is a name until the box is empty.
     field.isBeingEdited_ = true;
     field.valueWhenEditorWasOpened_ = 'x';
-    for (const typed of ['l', 'lo', 'lon']) {
+    for (const typed of ['ร', 'ระ', 'ระยะ', 'long']) {
       field.setValue(typed);
       expect(inputsOf(block)).toEqual([typed, 'y']);
     }
-    field.setValue('long');
+    field.setValue(' ');
     expect(field.getValue()).toBe('x');
     expect(inputsOf(block)).toEqual(['x', 'y']);
     field.setValue('y');
@@ -76,10 +76,10 @@ describe('a name typed on a block', () => {
       type: FUNCTION_BLOCKS.define,
       fields: { NAME: 'step', INPUT_i1: 'x', INPUT_i2: 'y' },
     });
-    block.setFieldValue('หมุน', 'NAME');
+    block.setFieldValue('', 'NAME');
     expect(block.getFieldValue('NAME')).toBe('step');
-    block.setFieldValue('Dance!', 'NAME');
-    expect(block.getFieldValue('NAME')).toBe('Dance');
+    block.setFieldValue(' หมุน  ตัว ', 'NAME');
+    expect(block.getFieldValue('NAME')).toBe('หมุน ตัว');
   });
 });
 
@@ -119,29 +119,27 @@ describe('a name asked for in a window (a phone)', () => {
   it('has the note under the box, and the old name selected', () => {
     const { input, note } = ask();
     expect(input.nextElementSibling?.contains(note())).toBe(true);
-    expect(note().textContent).toBe('English letters, like go_forward');
+    expect(note().textContent).toBe('Any name you like, such as go forward');
     expect([input.selectionStart, input.selectionEnd]).toEqual([0, 4]);
   });
 
-  it('stays open on OK with a name that cannot be, and says why', () => {
+  it('stays open on OK with nothing in it, and says so', () => {
     const { input, note, press } = ask();
-    input.value = 'เดินหน้า';
-    expect(press('Confirm')).toBe(false);
-    expect(note().dataset.tone).toBe('bad');
     input.value = '';
     expect(press('Confirm')).toBe(false);
-    input.value = 'go_forward';
-    expect(press('Confirm')).toBe(true);
+    expect(note().dataset.tone).toBe('bad');
     input.value = 'เดินหน้า';
+    expect(press('Confirm')).toBe(true);
+    input.value = '';
     expect(press('Cancel')).toBe(true);
   });
 
   it('gives the block the name, and takes the note away', () => {
     const { dialog, input, field } = ask();
-    input.value = 'go_forward';
+    input.value = 'เดินหน้า';
     dialog.returnValue = 'ok';
     dialog.dispatchEvent(new Event('close'));
-    expect(field.getValue()).toBe('go_forward');
+    expect(field.getValue()).toBe('เดินหน้า');
     expect(document.querySelector('.name-note')).toBeNull();
   });
 });

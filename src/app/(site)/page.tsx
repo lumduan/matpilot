@@ -1,4 +1,6 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { shareCard } from '@/app/share';
 import { MatPilotApp } from '@/components/MatPilotApp';
 import { BlocksBasics } from '@/components/docs/BlocksBasics';
 import { PybricksCredit } from '@/components/docs/PybricksCredit';
@@ -7,6 +9,7 @@ import { Icon } from '@/components/Icon';
 import { LanguageNote } from '@/components/LanguageNote';
 import { Say } from '@/components/Say';
 import { Shot } from '@/components/docs/Shot';
+import { PROJECT_NAME } from '@/lib/project';
 import { VIDEOS_OUT } from '@/lib/video-programs/out';
 import {
   BlocksIcon,
@@ -17,6 +20,12 @@ import {
   MatIcon,
   RobotIcon,
 } from '@/components/docs/icons';
+
+export const metadata: Metadata = shareCard({
+  title: `${PROJECT_NAME}: code your robot, test it in 3D`,
+  description:
+    'Code your LEGO® SPIKE Prime robot with blocks, test it on a mat in 3D, and learn one level at a time. Free, in your browser, with Pybricks on the hub.',
+});
 
 export default function HomePage() {
   return (

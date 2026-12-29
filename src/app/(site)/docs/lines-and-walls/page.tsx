@@ -233,10 +233,10 @@ export default function LinesAndWallsDocs() {
         <h2 id="walls-title">Walls round the mat</h2>
         <p>
           Also on the Mat tab, <strong>Walls round the mat</strong> says whether the mat lies
-          against walls, as on a competition table. It starts on. Then, in a run on the mat, the
-          walls stop the robot, the distance sensor sees them, and <strong>Wall</strong> squares up
-          on them. Turn it off for a practice mat on the floor: a run then drives off the edge, and
-          Wall is greyed out.
+          against walls, as on a competition table: what you pressed when you added it. With it on,
+          in a run on the mat, the walls stop the robot, the distance sensor sees them, and{' '}
+          <strong>Wall</strong> squares up on them. Turn it off for a practice mat on the floor: a
+          run then drives off the edge, and Wall is greyed out.
         </p>
       </section>
 
@@ -561,10 +561,10 @@ export default function LinesAndWallsDocs() {
       <section className="doc-section" aria-labelledby="blocks-title">
         <h2 id="blocks-title">Send to Blocks</h2>
         <p>
-          <strong>Send to Blocks</strong> makes the moves into blocks: on the Blocks page, open the
-          tab they go in and press <strong>Add at the end of …</strong>. When the moves look for the
-          line, “set the line” comes first, with the readings they used: measured, or the estimate.
-          These are the blocks:
+          <strong>Send to Blocks</strong> makes the moves into blocks and opens the Blocks page:
+          open the tab they go in and press <strong>Add at the end of …</strong>. When the moves
+          look for the line, “set the line” comes first, with the readings they used: measured, or
+          the estimate. These are the blocks:
         </p>
         <PathBlocks />
         <p>

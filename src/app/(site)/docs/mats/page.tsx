@@ -29,8 +29,13 @@ export default function MatsDocs() {
             Choose the mat’s PDF, the printing file a competition gives out: MatPilot reads its real
             size from it. A photo or a picture works too; then you type its size.
           </li>
+          <li>
+            Press the picture of where it lies: <strong>On a table with walls</strong>, as at a
+            competition, or <strong>On the floor</strong>.
+          </li>
           <li>Choose the competition’s rules, if there are any, to check your robot’s size.</li>
         </ol>
+        <p>The robot open on the Robots page stands in the middle of the new mat.</p>
         <p>
           No mat file? While the page has no mats, press <strong>Try an example</strong>: MatPilot
           adds its own mat, <strong>Example – Harbour Town</strong>, as big as a competition table.
@@ -63,7 +68,7 @@ export default function MatsDocs() {
             <strong>Ruler</strong>: measure from one point to another, in millimetres.
           </li>
           <li>
-            <strong>Area</strong>: mark the start area and the targets.
+            <strong>Area</strong>: mark the start area and the targets, one rectangle at a time.
           </li>
           <li>
             <strong>Lines on this mat</strong>: the line the colour sensor looks for, picked on the
@@ -118,8 +123,9 @@ export default function MatsDocs() {
           </li>
           <li>
             <strong>Run it on the mat</strong> to watch it. <strong>Send to Blocks</strong> makes it
-            blocks: on the Blocks page, open the tab it goes in and press{' '}
-            <strong>Add at the end of …</strong>.
+            blocks and opens the Blocks page: open the tab it goes in and press{' '}
+            <strong>Add at the end of …</strong>. If only our example program is there, the button
+            says <strong>Use this path in place of the example</strong>.
           </li>
         </ol>
         <Shot
@@ -173,7 +179,9 @@ export default function MatsDocs() {
           On the <strong>Run</strong> tab, choose the program from the Blocks page and press Run.
           MatPilot runs it on the screen, without a hub: the robot drives, its colour sensor reads
           the mat, and you can play it back, faster or slower. A long run takes a moment to work
-          out: <strong>Stop</strong>, beside Run, ends it at once.
+          out: <strong>Stop</strong>, beside Run, ends it at once. Under them,{' '}
+          <strong>What is real in this run?</strong> opens to say what the run copies from a real
+          robot and what it leaves out.
         </p>
         <Shot
           name="mats-run"

@@ -19,6 +19,8 @@ check = base.check
 store = base.store
 SHOTS = base.SHOTS
 DOWNLOADS = base.DOWNLOADS
+# A block of the child's own: "drive to the house".
+OWN_NAME = "ขับไปบ้าน"
 
 # A pad that shows up when first asked for, waits out the countdown, holds the left stick up for
 # 2.3 s, then presses Menu (standard mapping: button 9), which ends the recording.
@@ -100,26 +102,28 @@ def run(page):
     page.click(T("maker-block-functions"))
     page.wait(0.3)
     check("blocks of your own ask for a name", page.eval(f"{T('maker-problems')}?.textContent.includes('Name a block of your own')"))
-    page.set_value("maker-function-name", "line_up")
+    page.set_value("maker-function-name", "  ")
     page.wait(0.2)
-    check("a name Python keeps is refused", page.eval(f"{T('maker-function-add')}.disabled"))
-    page.set_value("maker-function-name", "go")
+    check("a name with nothing to read is refused", page.eval(f"{T('maker-function-add')}.disabled"))
+    # A name in any language (docs/adr/0046-names-in-any-language.md).
+    page.set_value("maker-function-name", OWN_NAME)
     page.click(T("maker-function-add"))
     page.wait(0.5)
     level = two.level_of(page, own)
-    check("the name is kept", level["functions"] == ["go"], json.dumps(level.get("functions")))
+    check("a name in Thai is kept", level["functions"] == [OWN_NAME], json.dumps(level.get("functions")))
     zone = level["scene"]["zones"][0]
     drive = zone["xMm"] + zone["widthMm"] / 2 - level["start"]["xMm"]
     move = two.program_of(drive)["blocks"]["blocks"][0]["next"]["block"]
     program = {"blocks": {"languageVersion": 0, "blocks": [
         {"type": "mp_program", "x": 40, "y": 40, "next": {"block": {
-            "type": "mp_func_call", "fields": {"FUNC": "define-go"}, "extraState": {"name": "go", "inputs": []}}}},
-        {"type": "mp_func_define", "id": "define-go", "x": 40, "y": 200, "fields": {"NAME": "go"}, "inputs": {"DO": {"block": move}}}]}}
+            "type": "mp_func_call", "fields": {"FUNC": "define-go"}, "extraState": {"name": OWN_NAME, "inputs": []}}}},
+        {"type": "mp_func_define", "id": "define-go", "x": 40, "y": 200, "fields": {"NAME": OWN_NAME}, "inputs": {"DO": {"block": move}}}]}}
     two.set_progress(page, own, program)
     page.click(T("maker-try"))
     page.until("location.pathname.startsWith('/learn/play')")
     page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", timeout=120)
     toolbox = page.eval("[...document.querySelectorAll('.blocklyFlyout .blocklyText, .blocklyFlyout text')].map(t => t.textContent).join(' ')")
+    on_blocks = page.eval("[...document.querySelectorAll('.blocklyBlockCanvas .blocklyInputField')].map(e => e.textContent).join(' ')")
     result = two.run_level(page)
     page.wait(1.2)
     check("a program with a block of your own passes and proves it, its define and the block in it counted",
@@ -128,6 +132,7 @@ def run(page):
     page.click(T("learn-use-as-start"))
     page.wait(0.5)
     level = two.level_of(page, own)
+    check("the block has its name on the level's page", OWN_NAME in toolbox or OWN_NAME in on_blocks, [toolbox[:200], on_blocks[:200]])
     check("kept as the starting program, it stays a Build it level", level["kind"] == "build" and level["program"] is not None)
     page.shot().save(os.path.join(SHOTS, "f-1-tried.png"))
 

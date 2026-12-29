@@ -74,11 +74,13 @@ export const isCopyCache = (name: string): boolean => name.startsWith(COPY_CACHE
 
 /**
  * Whether a file of the export belongs in the offline copy: all of them, except the list, the
- * service worker, the host's headers file, the lesson clips, source maps and hidden files.
+ * service worker, the host's headers file, the lesson clips, the pictures only another site asks for
+ * (a shared link's), source maps and hidden files.
  */
 export function keepsOffline(path: string): boolean {
   if (path === LIST_PATH || path === WORKER_PATH || path === HEADERS_PATH) return false;
   if (isLessonFile(path)) return false;
+  if (path === '/og-image.png' || path.startsWith('/share/')) return false;
   if (path.endsWith('.map')) return false;
   return !path.split('/').some((part) => part.startsWith('.'));
 }

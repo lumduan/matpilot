@@ -10,6 +10,7 @@ import { buildRequest, requestText } from '@/lib/ai/prompt';
 import { providerById } from '@/lib/ai/providers';
 import type { AiMode } from '@/lib/ai/usage';
 import type { PythonFile } from '@/lib/blocks/generator';
+import type { ProgramNamesShown } from '@/lib/blocks/names-shown';
 import type { WordKey } from '@/lib/i18n/words';
 import { AiSettingsDialog } from './AiSettingsDialog';
 import { sayIn } from './describe';
@@ -43,12 +44,15 @@ const number = (value: number) => value.toLocaleString('en');
  */
 export function AiPanel({
   files,
+  names,
   openFile,
   tab,
   onShowLine,
   onClose,
 }: {
   files: readonly PythonFile[];
+  /** The child's own names for the Python's. */
+  names: ProgramNamesShown | undefined;
   /** The open tab's file, whose lines "Line N" in an answer means. */
   openFile: string;
   tab: string;
@@ -70,13 +74,14 @@ export function AiPanel({
       buildRequest({
         mode,
         files: files.map((file) => ({ name: file.name, code: file.code })),
+        ...(names ? { names } : {}),
         openFile,
         tab,
         question,
         language: ai.settings.language,
         fallbackLanguage,
       }),
-    [mode, files, openFile, tab, question, ai.settings.language, fallbackLanguage],
+    [mode, files, names, openFile, tab, question, ai.settings.language, fallbackLanguage],
   );
   const checklist = useMemo(() => promptChecklist(question, mode, code), [question, mode, code]);
   const asking = ai.state.kind === 'asking';

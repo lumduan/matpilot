@@ -1,238 +1,28 @@
 /**
- * The names of a made level's blocks of your own (ADR 0023 D15). Each becomes a Python function
- * in the program the level's blocks make, so it follows Python's rule (a small letter, then small
- * letters, digits or _) and is none of the names Python or the generated program already use.
- *
- * Those names are the Blocks page's Python generator's reserved words (../blocks/tabs.ts
- * isReservedName). That list comes with Blockly, which the maker does not load, so the ones a
- * name here could be are kept below; `own-names.test.ts` fails when the generator gains another.
+ * The names of a made level's blocks of your own (ADR 0023 D15) and of its variables: any text, in
+ * any language, as on the Blocks page (docs/adr/0046-names-in-any-language.md). What Python calls
+ * them is worked out when the Python is made, so a name here is never code, and Python's own words
+ * are names like any other.
  */
+import { isOwnName } from '../blocks/own-name';
 import { say, type Said } from './said';
 
-/** A name for a block of your own: as a variable's, a small letter first. */
-export const FUNCTION_NAME = /^[a-z][a-z0-9_]{0,19}$/;
+export const LEVEL_NAME_MAX = { function: 20, variable: 16 } as const;
 
-/** The generator's reserved words that `FUNCTION_NAME` allows (checked by a test). */
-export const RESERVED_NAMES: ReadonlySet<string> = new Set([
-  'and',
-  'as',
-  'assert',
-  'break',
-  'class',
-  'continue',
-  'def',
-  'del',
-  'elif',
-  'else',
-  'except',
-  'exec',
-  'finally',
-  'for',
-  'from',
-  'global',
-  'if',
-  'import',
-  'in',
-  'is',
-  'lambda',
-  'nonlocal',
-  'not',
-  'or',
-  'pass',
-  'print',
-  'raise',
-  'return',
-  'try',
-  'while',
-  'with',
-  'yield',
-  'quit',
-  'exit',
-  'copyright',
-  'license',
-  'credits',
-  'abs',
-  'all',
-  'any',
-  'apply',
-  'ascii',
-  'basestring',
-  'bin',
-  'bool',
-  'buffer',
-  'bytearray',
-  'bytes',
-  'callable',
-  'chr',
-  'classmethod',
-  'cmp',
-  'coerce',
-  'compile',
-  'complex',
-  'delattr',
-  'dict',
-  'dir',
-  'divmod',
-  'enumerate',
-  'eval',
-  'execfile',
-  'file',
-  'filter',
-  'float',
-  'format',
-  'frozenset',
-  'getattr',
-  'globals',
-  'hasattr',
-  'hash',
-  'help',
-  'hex',
-  'id',
-  'input',
-  'int',
-  'intern',
-  'isinstance',
-  'issubclass',
-  'iter',
-  'len',
-  'list',
-  'locals',
-  'long',
-  'map',
-  'max',
-  'memoryview',
-  'min',
-  'next',
-  'object',
-  'oct',
-  'open',
-  'ord',
-  'pow',
-  'property',
-  'range',
-  'raw_input',
-  'reduce',
-  'reload',
-  'repr',
-  'reversed',
-  'round',
-  'set',
-  'setattr',
-  'slice',
-  'sorted',
-  'staticmethod',
-  'str',
-  'sum',
-  'super',
-  'tuple',
-  'type',
-  'unichr',
-  'unicode',
-  'vars',
-  'xrange',
-  'zip',
-  'math',
-  'random',
-  'hub',
-  'timer',
-  'wait',
-  'setup',
-  'main',
-  'multitask',
-  'run_task',
-  'robot',
-  'left_wheel',
-  'right_wheel',
-  'motor_a',
-  'colour_sensor_a',
-  'distance_sensor_a',
-  'touch_sensor_a',
-  'motor_a_speed',
-  'motor_b',
-  'colour_sensor_b',
-  'distance_sensor_b',
-  'touch_sensor_b',
-  'motor_b_speed',
-  'motor_c',
-  'colour_sensor_c',
-  'distance_sensor_c',
-  'touch_sensor_c',
-  'motor_c_speed',
-  'motor_d',
-  'colour_sensor_d',
-  'distance_sensor_d',
-  'touch_sensor_d',
-  'motor_d_speed',
-  'motor_e',
-  'colour_sensor_e',
-  'distance_sensor_e',
-  'touch_sensor_e',
-  'motor_e_speed',
-  'motor_f',
-  'colour_sensor_f',
-  'distance_sensor_f',
-  'touch_sensor_f',
-  'motor_f_speed',
-  'set_movement_speed',
-  'drive_with_steering',
-  'wait_for_motors',
-  'motors_amount',
-  'light_at',
-  'controller',
-  'controller_memory',
-  'controller_report',
-  'read_controller',
-  'controller_lost',
-  'controller_error',
-  'controller_pair',
-  'controller_value',
-  'controller_pressed',
-  'controller_rumble',
-  'controller_power',
-  // The Messages blocks' radio (../blocks/messages.ts, ADR 0026).
-  'radio',
-  // The "Where am I" blocks' navigator (../blocks/navigator.ts, ADR 0027).
-  'navigator',
-  'nav',
-  'nav_lines',
-  'nav_start',
-  'nav_line',
-  'nav_fix',
-  'nav_face',
-  'nav_drive_to',
-  'nav_x',
-  'nav_y',
-  'nav_facing',
-  // The list blocks (../blocks/lists.ts, ADR 0041).
-  'list_stop',
-  'list_place',
-  'list_add',
-  'list_item',
-  'list_set',
-  'list_take_first',
-  'list_take_last',
-  'NAV_SENSORS',
-  'NAV_GATE_MM',
-  'NAV_LINE_WIDTH_MM',
-  'NAV_REPORT_MS',
-  'NAV_ACROSS',
-  'switch_value',
-  'set_line',
-  'sees_line',
-  'drive_until_line',
-  'drive_until_color',
-  'line_threshold',
-  'line_is_dark',
-  'follow_line',
-  'follow_line_until',
-  'steer_on_line',
-  'line_up',
-  'line_error',
-  'follow_between',
-  'follow_between_until',
-  'steer_between',
-  'square_on_wall',
-]);
+/** The names a page from before 2026-12-29 knows: a small letter, then small letters, digits or _. */
+export const EARLIER_NAME = /^[a-z][a-z0-9_]*$/;
+
+/** A name for a block of your own. */
+export const isFunctionName = (name: string): boolean => isOwnName(name, LEVEL_NAME_MAX.function);
+
+/** A variable's name. */
+export const isVariableName = (name: string): boolean => isOwnName(name, LEVEL_NAME_MAX.variable);
+
+/** Whether two names are the same to a child, and to Blockly's variables: “Go” is “go”. */
+export const sameName = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+
+const isAmong = (name: string, taken: readonly string[]) =>
+  taken.some((each) => sameName(each, name));
 
 /**
  * Why a name cannot be a block of your own, or `null` when it can: `taken` are the level's
@@ -244,9 +34,19 @@ export function functionNameProblem(name: string, taken: readonly string[]): str
 }
 
 /** `functionNameProblem`, to say in the language shown (ADR 0029 step 2d). */
-export function functionNameProblemSaid(name: string, taken: readonly string[]): Said | null {
-  if (!FUNCTION_NAME.test(name)) return { key: 'own.name.form', values: { name } };
-  if (RESERVED_NAMES.has(name)) return { key: 'own.name.reserved', values: { name } };
-  if (taken.includes(name)) return { key: 'own.name.taken', values: { name } };
-  return null;
+export const functionNameProblemSaid = (name: string, taken: readonly string[]): Said | null =>
+  problemSaid(name, taken, isFunctionName(name), LEVEL_NAME_MAX.function);
+
+/** The same of a variable's name. */
+export const variableNameProblemSaid = (name: string, taken: readonly string[]): Said | null =>
+  problemSaid(name, taken, isVariableName(name), LEVEL_NAME_MAX.variable);
+
+function problemSaid(
+  name: string,
+  taken: readonly string[],
+  fine: boolean,
+  max: number,
+): Said | null {
+  if (!fine) return { key: 'own.name.form', values: { name, n: max } };
+  return isAmong(name, taken) ? { key: 'own.name.taken', values: { name } } : null;
 }

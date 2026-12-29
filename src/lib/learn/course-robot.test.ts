@@ -13,6 +13,7 @@ import {
   COURSE_ROBOT_FILE,
   CRUISE_ROBOT_FILE,
   PARKING_ROBOT_FILE,
+  courseChoices,
   courseClawMoving,
 } from './course-robot';
 
@@ -56,6 +57,30 @@ describe('the claw’s moving parts, filled in for MatPilot’s claw robot (2026
       moving: moving!,
     });
     expect(robot.model?.moving).toEqual(moving);
+  });
+
+  it('start with the course’s ports on a robot with none of its own', () => {
+    const read = (file: string) => opened(fixture(file), file);
+    const claw = read(COURSE_ROBOT_FILE);
+    const given = courseChoices(claw.model, claw.found, newRobot());
+    expect(given).toMatchObject({ left: 'B', right: 'A', motors: [{ port: 'E', name: 'claw' }] });
+    // The left sensor D, the right one C, whichever the model names first.
+    claw.found.sensors.forEach((sensor, index) => {
+      expect(given!.sensors[index]).toBe(sensor.yMm > 0 ? 'D' : 'C');
+    });
+    for (const file of [PARKING_ROBOT_FILE, CRUISE_ROBOT_FILE, BUMPER_ROBOT_FILE]) {
+      const { model, found } = read(file);
+      expect([...courseChoices(model, found, newRobot())!.sensors].sort()).toEqual(['C', 'D', 'F']);
+    }
+    // The child's own ports stay, and another model gets free ones.
+    for (const own of [
+      { motors: [{ port: 'D' as const, name: 'Arm' }] },
+      { drive: { ...newRobot().drive, left: 'C' as const } },
+    ]) {
+      expect(courseChoices(claw.model, claw.found, { ...newRobot(), ...own })).toBeNull();
+    }
+    const base = opened(DRIVING_BASE_MPD, 'base.mpd');
+    expect(courseChoices(base.model, base.found, newRobot())).toBeNull();
   });
 
   it('are filled in for the parking, cruise and bumper robots, the claw robot with one more sensor', () => {

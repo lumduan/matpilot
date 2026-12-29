@@ -214,6 +214,10 @@ for a page that is not there. The e2e checks run against the preview link before
   clip on the device on request, one language at a time.
   ➡️ Since that night, `lessons-2026-12-18c`: the same files with the Thai voice saying MatPilot
   and Pybricks right (ADR 0030, "The Thai names").
+  ➡️ Since 2026-12-28 the deploy job keeps a copy of the clips in the workflow's cache (dev and main
+  write it, pull requests only read it) and waits up to three minutes when GitHub refuses the
+  downloads: that day it refused all 93 files to one machine, and a preview was not deployed. Every
+  file is still checked against the list, wherever it came from.
 - **Videos over 25 MiB** (the maintainer plans clips of about 10 minutes on technology that fits
   the lessons, such as how a self-driving car works) **go on YouTube**, MatPilot's channel. A
   link opens them there: no embedded player, so nothing from another origin is loaded.

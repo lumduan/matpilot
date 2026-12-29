@@ -7,16 +7,9 @@
  */
 import { DEFAULT_LEVEL_SECONDS, startWorkspace, type Goal, type Level } from './level';
 import { OWN_BLOCKS, allowedTypes, notOffered } from './own-blocks';
-import {
-  OWN_LIMITS,
-  VARIABLE_NAME,
-  fitScene,
-  type OwnKind,
-  type OwnLevel,
-  type OwnVersion,
-} from './own-level';
+import { OWN_LIMITS, fitScene, type OwnKind, type OwnLevel, type OwnVersion } from './own-level';
 import { guidePage } from './own-guide';
-import { functionNameProblem } from './own-names';
+import { functionNameProblem, isVariableName } from './own-names';
 import { inAProject } from './cards';
 import { DEFINE_BLOCK, programShape, type BlockState } from './program';
 import type { Scene } from './scene';
@@ -118,7 +111,7 @@ function goalsOn(scene: Scene, goals: readonly Goal[]): Goal[] {
 
 export function remixOf(course: Level, id: string, now: string): OwnLevel {
   const scene = sceneOf(course.scene);
-  const variables = (course.variables ?? []).filter((name) => VARIABLE_NAME.test(name));
+  const variables = (course.variables ?? []).filter(isVariableName);
   const functions = functionsOf(course, variables);
   // A level with blocks of your own offers them, though its calls may be in its program only
   // (unit 5's first levels give no call block to add).

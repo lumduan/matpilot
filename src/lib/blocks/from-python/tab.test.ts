@@ -7,6 +7,7 @@ import { generateTabs } from '../generator';
 import { DEVICES, type DeviceType, type PortName } from '../pybricks';
 import { motorsState } from '../more-motors';
 import { loadWorkspace, registerBlocks } from '../register';
+import { LIST_VARIABLE_TYPE } from '../names';
 import { SHARED_BLOCKS, SHARED_VARIABLE_TYPE } from '../shared';
 import {
   CONTROL_CONTENTS,
@@ -1302,8 +1303,16 @@ describe('the editor’s suggestions and help', () => {
         { name: 'sonar', type: 'UltrasonicSensor' },
         { name: 'button', type: 'ForceSensor' },
       ],
-      functions: [{ name: 'square', inputs: ['side'], tab: 'shapes' }],
+      functions: [
+        {
+          name: 'square',
+          own: 'square',
+          inputs: [{ name: 'side', own: 'side' }],
+          tab: 'shapes',
+        },
+      ],
       tabs: ['shapes'],
+      own: new Map(['laps', 'arm', 'eye', 'sonar', 'button', 'count'].map((name) => [name, name])),
     });
     expect(
       wordsAfter('shapes', programNames(program, program[0]!)).map((word) => word.insert),
@@ -1343,6 +1352,7 @@ describe('the editor’s suggestions and help', () => {
       devices: [{ name: 'arm', type: 'Motor' as const }],
       functions: [],
       tabs: [],
+      own: new Map<string, string>(),
     };
     expect(wordFor(['robot', 'straight'])?.blockType).toBe('mp_move');
     expect(wordFor(['hub', 'display', 'icon'])?.blockType).toBe('mp_hub_display_icon');
@@ -1351,5 +1361,79 @@ describe('the editor’s suggestions and help', () => {
     expect(wordFor(['print'])?.blockType).toBe('mp_print');
     expect(wordFor(['Color', 'RED'])?.info).toMatch(/hub light.*colour sensor/);
     expect(wordFor(['robot', 'nothing'])).toBeNull();
+  });
+});
+
+describe('names in the child’s own language (../names-shown.ts)', () => {
+  const NAMES: State[] = [
+    { id: 'v', name: 'ระยะ' },
+    { id: 'l', name: 'เส้นทาง', type: LIST_VARIABLE_TYPE },
+    { id: 's', name: 'คะแนน', type: SHARED_VARIABLE_TYPE },
+    { id: 'e', name: 'ตาขวา', type: 'ColorSensor' },
+  ];
+  const open = () =>
+    openProgram([
+      {
+        name: 'main',
+        bare: true,
+        program: [
+          {
+            type: 'variables_set',
+            fields: { VAR: { id: 'v' } },
+            inputs: { VALUE: num(1) },
+          },
+        ],
+        variables: NAMES,
+      },
+    ]);
+
+  it('are in the suggestions, beside Python’s and in the block’s words', () => {
+    const program = open();
+    const names = programNames(program, program[0]!);
+    const [variable] = names.variables;
+    const [list] = names.lists;
+    const [shared] = names.shared;
+    expect(variable).toMatch(/^_E0_/);
+    expect(wordFor([variable!], names)).toMatchObject({
+      label: variable,
+      detail: '“ระยะ”',
+      block: 'set ระยะ to …',
+      example: `${variable} = 0`,
+    });
+    expect(wordFor([list!], names)).toMatchObject({
+      detail: '“เส้นทาง”',
+      block: 'add … to เส้นทาง',
+    });
+    expect(wordFor([shared!], names)).toMatchObject({
+      detail: '“คะแนน”',
+      block: 'set shared คะแนน to …',
+    });
+    expect(wordFor(['setup', shared!], names)?.detail).toBe('“คะแนน”');
+    const device = names.devices.find((each) => each.name.startsWith('_E0_'))!;
+    expect(wordFor([device.name], names)?.info).toContain('set up as “ตาขวา”');
+    // A name that reads the same is said once.
+    expect(wordFor(['arm'], names)?.info).toContain('set up as “arm”');
+  });
+
+  it('are in what is said of a mistake, with Python’s in the code to type', () => {
+    const program = open();
+    const names = programNames(program, program[0]!);
+    const [list] = names.lists;
+    const eye = names.devices.find((each) => each.name.startsWith('_E0_'))!.name;
+    const { text } = pythonForEditing(program, program[0]!.id);
+    const say = (line: string) =>
+      readTabPython(program, program[0]!.id, `${text.trimEnd()}\n${line}\n`).problems.map(
+        (problem) => problem.message,
+      );
+    expect(say(`${list} = 3`)[0]).toMatch(
+      new RegExp(`^“เส้นทาง” is a list\\. list_add\\(${list}, 90\\) adds to it`),
+    );
+    expect(say(`${eye} = 3`)).toEqual([
+      '“ตาขวา” is a device. Blocks use it, but cannot change it.',
+    ]);
+    expect(say(`${eye}.run(100)`)).toEqual(['“ตาขวา” is a colour sensor, not a motor.']);
+    expect(say(`list_add(${names.variables[0]!}, 90)`)).toEqual([
+      '“ระยะ” holds one thing: it is not a list. Use a list’s name here.',
+    ]);
   });
 });

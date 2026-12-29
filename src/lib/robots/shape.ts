@@ -49,6 +49,15 @@ export function footprint(robot: RobotProfile): Box {
   };
 }
 
+/**
+ * How wide a ruler finds the robot: over the wheels, where they stand out past the body. A LEGO
+ * model's width is the body's alone (../ldraw/robot-from-model.ts), so the page says both.
+ */
+export const widthWithWheels = (
+  bodyMm: number,
+  wheels: { readonly trackMm: number; readonly widthMm: number },
+) => Math.max(bodyMm, Math.round((wheels.trackMm + wheels.widthMm) * 10) / 10);
+
 /** The robot's whole height: the body, or the wheels when they are taller. */
 export const overallHeight = (robot: RobotProfile) =>
   Math.max(robot.body.heightMm, robot.wheels.diameterMm);

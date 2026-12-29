@@ -25,7 +25,9 @@ function valueText(value: DebugValue, words: Words): string {
 }
 
 function rowLabel(row: DebugRow, words: Words): string {
-  if (row.kind === 'variable') return row.name;
+  if (row.kind === 'variable') {
+    return row.tab ? words('debug.nameInTab', { name: row.name, tab: row.tab }) : row.name;
+  }
   return words(`debug.sensor.${row.sensor.reading}`, { port: row.sensor.port });
 }
 
@@ -73,9 +75,13 @@ export function DebugBar({
     state =
       debug.end === 'finished' && error ? error : words(`debug.ended.${debug.end ?? 'finished'}`);
   } else state = sending ? words('debug.sending') : words('debug.waiting');
-  const rows = debugRows(debug, copy.sensors);
+  const rows = debugRows(debug, copy);
+  // By the name the child gave it in “set up”; one known by its port alone, by what it is.
   const skipped = copy.skipped.map((sensor) =>
-    words('debug.sensorName', { port: sensor.port, name: sensor.name }),
+    words('debug.sensorName', {
+      port: sensor.port,
+      name: sensor.own ?? words(`debug.sensorKind.${sensor.kind}`),
+    }),
   );
   const hint = [
     words('debug.slower'),

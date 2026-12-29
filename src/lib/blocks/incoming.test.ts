@@ -11,10 +11,14 @@ import {
   readIncoming,
   stepsToBlocks,
 } from './incoming';
+import { wordsFor } from '../i18n/words';
 import { loadWorkspace, registerBlocks } from './register';
 import { SHADOW } from './simple-definitions';
 
 beforeAll(() => registerBlocks());
+
+const english = wordsFor('en');
+const thai = wordsFor('th');
 
 const steps = planPath({ xMm: 200, yMm: 200, headingDeg: 0 }, [
   { kind: 'point', xMm: 800, yMm: 200 },
@@ -151,7 +155,7 @@ describe('blocks handed over from the Mats page', () => {
     expect(code).toMatch(
       /set_line\(8\.5, 92\)\n\s*drive_until_line\(colour_sensor_c, 1\)\n\s*drive_until_color\(colour_sensor_d, -1, Color\.RED\)/,
     );
-    expect(describeSteps(finding)).toBe('searches for the line');
+    expect(describeSteps(finding, english)).toBe('searches for the line');
   });
 
   it('take “follow the line” (ADR 0021, 14d), as its two blocks', async () => {
@@ -184,7 +188,7 @@ describe('blocks handed over from the Mats page', () => {
     expect(code).toMatch(
       /set_line\(9, 91\)\n\s*follow_line\(colour_sensor_c, 1, 400\)\n\s*follow_line_until\(colour_sensor_c, -1, colour_sensor_d\)/,
     );
-    expect(describeSteps(following)).toBe('line following');
+    expect(describeSteps(following, english)).toBe('line following');
   });
 
   it('take “follow the line between …” (ADR 0021, amendment), as its two blocks', async () => {
@@ -215,7 +219,7 @@ describe('blocks handed over from the Mats page', () => {
     expect(code).toMatch(
       /follow_between\(colour_sensor_c, colour_sensor_d, 400\)\n\s*follow_between_until\(colour_sensor_c, colour_sensor_d\)/,
     );
-    expect(describeSteps(between)).toBe('line following');
+    expect(describeSteps(between, english)).toBe('line following');
   });
 
   it('take “line up on the line” (ADR 0021, 14c), as its block', async () => {
@@ -241,7 +245,7 @@ describe('blocks handed over from the Mats page', () => {
       'mp_line_up',
     ]);
     expect(code).toMatch(/set_line\(9, 91\)\n\s*line_up\(colour_sensor_c, colour_sensor_d, 1\)/);
-    expect(describeSteps(lining)).toBe('lining up on the line');
+    expect(describeSteps(lining, english)).toBe('lining up on the line');
   });
 
   it('take “square up on the wall” (ADR 0021, 14a), as its block', async () => {
@@ -274,19 +278,23 @@ describe('blocks handed over from the Mats page', () => {
     expect(code).toMatch(
       /robot\.straight\(-320\)\n\s*square_on_wall\(-1, 1000\)\n\s*square_on_wall\(1, 1500\)/,
     );
-    expect(describeSteps(squaring)).toBe('a move and squaring up on a wall');
+    expect(describeSteps(squaring, english)).toBe('a move and squaring up on a wall');
   });
 
   it('say what they are on the Blocks page', () => {
-    expect(describeSteps(steps)).toBe('moves and a turn');
+    expect(describeSteps(steps, english)).toBe('moves and a turn');
     expect(
-      describeSteps([
-        { kind: 'straight', mm: 10 },
-        { kind: 'wait', seconds: 1 },
-        { kind: 'wait', seconds: 1 },
-        { kind: 'speed', percent: 50 },
-      ]),
+      describeSteps(
+        [
+          { kind: 'straight', mm: 10 },
+          { kind: 'wait', seconds: 1 },
+          { kind: 'wait', seconds: 1 },
+          { kind: 'speed', percent: 50 },
+        ],
+        english,
+      ),
     ).toBe('a move, waits and a speed');
-    expect(describeSteps([{ kind: 'turn', degrees: 90 }])).toBe('a turn');
+    expect(describeSteps(steps, thai)).toBe('การเดิน และการเลี้ยว');
+    expect(describeSteps([{ kind: 'turn', degrees: 90 }], english)).toBe('a turn');
   });
 });

@@ -276,6 +276,22 @@ const PICTURES = {
       <path d="M5 2.5v11" />
     </>
   ),
+  /** The robot turned away from where the place is. */
+  wrongWay: (
+    <>
+      <path d="M8 14V9.5C8 6 5.5 4.5 2.5 4.5" />
+      <path d="M5 2 2.5 4.5 5 7" />
+      <circle cx="12.75" cy="4.5" r="2" />
+      <circle cx="12.75" cy="4.5" r="0.5" />
+    </>
+  ),
+  /** The robot stands still, and nothing comes. */
+  nothing: (
+    <>
+      <path d="M1.5 12V7h2l1-1.5 1 1.5h2v5z" {...FILLED} />
+      <path d="M10.25 9.5h.01M12.5 9.5h.01M14.75 9.5h.01" strokeWidth="1.75" />
+    </>
+  ),
   /** A speech bubble with a question mark: a question to take to an AI app of one's own. */
   ask: (
     <>

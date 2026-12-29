@@ -6,6 +6,7 @@ import { DOC_PAGES, type DocHref } from '@/components/docs/pages';
 import { Shot } from '@/components/docs/Shot';
 import {
   BlocksIcon,
+  BookIcon,
   GrownUpIcon,
   HeartIcon,
   HubIcon,
@@ -33,6 +34,7 @@ const ICONS: Readonly<Record<DocHref, ReactNode>> = {
   '/docs/robots': <RobotIcon />,
   '/docs/mats': <MatIcon />,
   '/docs/lines-and-walls': <LineUpIcon />,
+  '/docs/teaching': <BookIcon />,
   '/docs/grown-ups': <GrownUpIcon />,
   '/docs/privacy': <LockIcon />,
   '/docs/credits': <HeartIcon />,
