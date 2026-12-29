@@ -4190,6 +4190,30 @@ export const EN = {
   'share.oldBrowserOpen':
     'This browser is too old to open a program from a link. Update it, or ask for the program as a file.',
   // --- end of Share ---
+
+  // --- Opened inside another app (ADR 0049; InAppNotice.tsx, RefusedFile.tsx) ---
+  'inApp.label': 'MatPilot is open inside another app',
+  'inApp.stars': 'Stars you get here stay in this app.',
+  'inApp.stars.link': 'Use your browser to keep them.',
+  'inApp.stars.menu': 'To keep them, press ⋯ and open in browser.',
+  'inApp.work': 'What you make here stays in this app.',
+  'inApp.work.link': 'Use your browser to keep it.',
+  'inApp.work.menu': 'To keep it, press ⋯ and open in browser.',
+  'inApp.open': 'Open in my browser',
+  'inApp.menu': 'Press ⋯ at the edge of the screen and open in browser.',
+  'inApp.copied': 'Copied. Paste it in your browser.',
+  'inApp.refused.title': 'This app cannot save files',
+  'inApp.refused.text': '{file} was not saved. What you made is still here, in this app.',
+  'inApp.refused.share': 'Send the file',
+  'inApp.refused.shareHint': 'Your device then asks where to keep it.',
+  'inApp.refused.shareFailed': 'The file could not be sent from here.',
+  'inApp.refused.browser':
+    'In your browser MatPilot can save files, but it starts empty there: what you made here does not come along.',
+  'inApp.refused.blocks':
+    'To take this program along, press Share and then Copy link, and open the link in your browser.',
+  'compat.reason.inApp':
+    'This page is open inside another app, whose own browser has no Web Bluetooth. Open MatPilot in Chrome to connect a hub.',
+  // --- end of Opened inside another app ---
 } as const;
 
 /** A key of the words' tables. */

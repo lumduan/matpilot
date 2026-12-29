@@ -250,16 +250,16 @@ export const handToBlocks = (file: ProgramFile): boolean => {
   return data !== null && sendFromLearn(data);
 };
 
-/** Downloads a backup's program as its own file, for Load on the Blocks page; gives its name. */
-export function saveAsProgramFile(file: ProgramFile): string {
+/** Downloads a backup's program as its own file, for Load on the Blocks page; gives its name, or null. */
+export function saveAsProgramFile(file: ProgramFile): string | null {
   const fileName = programFileName(file.name);
-  downloadTextFile(fileName, serializeProgramFile({ ...file, python: [] }));
-  return fileName;
+  return downloadTextFile(fileName, serializeProgramFile({ ...file, python: [] }))
+    ? fileName
+    : null;
 }
 
-/** Downloads a backup's Python as a file; gives its name. */
-export function saveAsPythonFile(source: string): string {
+/** Downloads a backup's Python as a file; gives its name, or null. */
+export function saveAsPythonFile(source: string): string | null {
   const fileName = 'matpilot-program.py';
-  downloadTextFile(fileName, source);
-  return fileName;
+  return downloadTextFile(fileName, source) ? fileName : null;
 }

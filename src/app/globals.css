@@ -12524,6 +12524,158 @@ a.video-link:focus-visible {
   padding-left: 1.2rem;
 }
 
+/* The page is open inside another app (ADR 0049): a line above the page, in its flow, so it covers
+   nothing. Colours are tokens only, so dark needs no rule of its own. */
+.in-app-notice {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.in-app-picture {
+  display: block;
+  width: 6rem;
+  height: 3.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.in-app-star {
+  fill: var(--series-4);
+  stroke: none;
+}
+
+.in-app-faint {
+  stroke: var(--border);
+  stroke-width: 2.5;
+}
+
+.in-app-arrow,
+.in-app-ring,
+.in-app-globe {
+  stroke: var(--accent);
+}
+
+.in-app-arrow {
+  stroke-width: 2.25;
+}
+
+.in-app-dots {
+  stroke-width: 2;
+}
+
+.in-app-chosen {
+  fill: var(--tint-blue-bg);
+  stroke: var(--accent);
+}
+
+.in-app-globe {
+  stroke-width: 1.25;
+}
+
+.in-app-says {
+  margin: 0;
+  max-width: 44rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.in-app-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  font-size: 0.875rem;
+}
+
+.in-app-address {
+  flex: 1 1 100%;
+}
+
+/* The Blocks page is exactly the window's height: it gives the notice its room. In a short window
+   the blocks need all of it, and the page scrolls past the notice instead. `clip`: the workspace's
+   height is a whole number, up to a pixel more than what is left. */
+.in-app-notice + .studio {
+  flex: 1 1 0;
+  height: auto;
+  min-height: min(100dvh, 38rem);
+  overflow: clip;
+}
+
+/* So is a level where the brief is beside the stage. */
+@media (min-width: 900px) {
+  .in-app-notice + .learn-level {
+    flex: 1 1 0;
+    height: auto;
+    min-height: min(100dvh, 38rem);
+  }
+}
+
+body:has(> .in-app-notice) {
+  min-height: 100dvh;
+}
+
+@media (max-width: 40rem) {
+  .in-app-notice {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .in-app-picture {
+    width: 4.75rem;
+    height: 2.8rem;
+  }
+
+  /* Under the words, so the words keep their width. */
+  .in-app-way {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .in-app-notice > .in-app-picture {
+    grid-row: 1 / span 2;
+  }
+
+  .in-app-says {
+    font-size: 0.9375rem;
+  }
+}
+
+.refused-file > p {
+  margin: 0 0 0.75rem;
+}
+
+.refused-file-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 0.75rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.refused-file-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+
+  > span:not(.in-app-copy) {
+    flex: 1 1 12rem;
+  }
+}
+
 /* The robot's ports from the hub (ADR 0037): the LEGO model dialog's panel, and the Ports list's
    marks after Use these ports. Colours are tokens only, so dark needs no rule of its own. */
 .model-ports-head {

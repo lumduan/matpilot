@@ -129,8 +129,8 @@ export interface OwnLevelsStore {
   /** A new level's id, not taken here. */
   readonly newId: () => string;
   readonly full: boolean;
-  /** Downloads the level's file; gives its name. */
-  readonly exportFile: (level: OwnLevel) => string;
+  /** Downloads the level's file; gives its name, or null where no file can be saved. */
+  readonly exportFile: (level: OwnLevel) => string | null;
   readonly fileText: (level: OwnLevel) => string;
   /** Opens a file's text, its proof checked: the level here it is, or why not. */
   readonly importText: (text: string) => Promise<Imported>;
@@ -157,8 +157,7 @@ export function useOwnLevels(): OwnLevelsStore {
   const exportFile = useCallback(
     (level: OwnLevel) => {
       const name = levelFileName(level.title);
-      downloadTextFile(name, fileText(level));
-      return name;
+      return downloadTextFile(name, fileText(level)) ? name : null;
     },
     [fileText],
   );

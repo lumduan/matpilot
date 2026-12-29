@@ -60,7 +60,8 @@ export function SaveDialog({
   const saveToComputer = () => {
     const fileName = editor.saveToComputer(programName, author);
     editor.setMeta({ ...editor.meta, name: programName });
-    setState({ kind: 'downloaded', fileName });
+    // Null: the page is inside another app, and the window over this one says so.
+    setState(fileName === null ? { kind: 'idle' } : { kind: 'downloaded', fileName });
   };
 
   const saveToGitHub = async (

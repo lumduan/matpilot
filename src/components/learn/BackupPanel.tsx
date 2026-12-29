@@ -46,7 +46,9 @@ export function BackupPanel() {
   const save = async (scope: 'current' | 'all') => {
     setState({ kind: 'busy', text: words('backup.saving') });
     try {
-      setState({ kind: 'saved', file: await backup.save(scope) });
+      const file = await backup.save(scope);
+      // Null: the page is inside another app, and a window says so.
+      setState(file === null ? { kind: 'idle' } : { kind: 'saved', file });
     } catch (error) {
       setState({ kind: 'failed', why: error instanceof Error ? error.message : String(error) });
     }
@@ -279,7 +281,7 @@ function WaitingProgram({
   id: string;
   text: string;
   onOpen?: () => Promise<boolean>;
-  onSave: () => Promise<string>;
+  onSave: () => Promise<string | null>;
 }) {
   const words = useWords();
   const router = useRouter();
@@ -288,7 +290,10 @@ function WaitingProgram({
     if (await onOpen?.()) router.push('/blocks');
     else setNote(words('backup.notHanded'));
   };
-  const save = async () => setNote(words('backup.savedPart', { file: await onSave() }));
+  const save = async () => {
+    const file = await onSave();
+    setNote(file === null ? null : words('backup.savedPart', { file }));
+  };
   return (
     <div className="notice learn-backup-choice" data-testid={id}>
       <p>{text}</p>

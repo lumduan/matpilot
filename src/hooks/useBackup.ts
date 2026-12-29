@@ -12,12 +12,11 @@ import { downloadTextFile } from './downloadFile';
  * load only when a button is pressed, so the Learn map carries neither.
  */
 export function useBackup() {
-  /** Downloads the backup; gives the file's name. */
-  const save = useCallback(async (scope: 'current' | 'all'): Promise<string> => {
+  /** Downloads the backup; gives the file's name, or null when no file can be saved here. */
+  const save = useCallback(async (scope: 'current' | 'all'): Promise<string | null> => {
     const { makeBackup } = await import('./backupWork');
     const { fileName, text } = await makeBackup(scope);
-    downloadTextFile(fileName, text);
-    return fileName;
+    return downloadTextFile(fileName, text) ? fileName : null;
   }, []);
 
   /** Reads a chosen file as a backup, checked part by part; refused when it is not one. */
