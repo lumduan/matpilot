@@ -1201,6 +1201,13 @@ dev together as #417.
   about that page, in English or Thai ([ADR 0030](adr/0030-lesson-videos.md), “The clips about using a
   page”). Next: a clip about making your own level.
 
+The same day, the maintainer on the home page: too many words for children, who would rather press a
+picture. **Five picture cards** open the pages from there now, Learn first and widest: a big drawn
+picture, one word and one short line each. Drawn pictures were chosen over screenshots from a mockup,
+because they move when pointed at. Everything below the cards is as wide as they are, and the words for
+grown-ups come at the very end. The top bar keeps the pages in words, as the clips and the Docs'
+pictures show it (`src/components/home/`).
+
 ## Keeping this roadmap current
 
 Any change that completes or materially advances a milestone must update this file in the same pull

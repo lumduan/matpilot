@@ -6816,25 +6816,282 @@ dialog.blocklyDialog {
 /* --- Home page and Docs ---------------------------------------------------------------------- */
 
 .home-hero {
-  padding: 2rem 0 0.5rem;
+  padding-top: 2rem;
+  padding-bottom: 0.5rem;
 }
 
 .home-hero h1 {
-  font-size: 1.9rem;
-  line-height: 1.2;
+  margin-bottom: 0.25rem;
+  font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.1rem);
+  line-height: 1.25;
+}
+
+.home-hero .home-lead {
+  margin-top: 0;
+  color: var(--muted);
+}
+
+/* The five pages as cards with a big drawn picture (src/components/home/). Six columns: Learn is
+   two cards wide on a computer and the whole width on a phone, where the others are in pairs. */
+.picture-cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picture-cards > li {
+  grid-column: span 2;
+}
+
+.picture-cards > .picture-card-learn {
+  --card: #ffc531;
+  --card-ink: #402b00;
+  grid-column: span 4;
+}
+
+.picture-card-blocks {
+  --card: #8b3ddb;
+}
+
+.picture-card-robots {
+  --card: #ff7a3d;
+}
+
+.picture-card-mats {
+  --card: #35b5e8;
+}
+
+.picture-card-docs {
+  --card: #ec5a8d;
+}
+
+.picture-card {
+  --play: paused;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: 3px solid var(--card);
+  border-radius: 1.2rem;
+}
+
+.picture-card:is(:hover, :focus-visible, [data-moving]) {
+  --play: running;
+}
+
+.picture-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.picture-card-picture {
+  position: relative;
+  height: 11rem;
+  overflow: hidden;
+  background: var(--card);
+  border-bottom: 3px solid var(--card);
+}
+
+.picture-card-picture svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.picture-card-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  padding: 0.7rem 1rem 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* The round arrow at the end of the word's line: this is something to press. */
+.picture-card-word::after {
+  content: '›';
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-left: auto;
+  padding-bottom: 0.2rem;
+  color: var(--card-ink, #fff);
+  font-size: 1.6rem;
+  line-height: 1;
+  background: var(--card);
+  border-radius: 50%;
+}
+
+.picture-card-first {
+  padding: 0.15rem 0.7rem;
+  color: #2b1d00;
+  font-size: 0.875rem;
+  font-weight: 700;
+  background: #ffc531;
+  border-radius: 1rem;
+}
+
+.picture-card-line {
+  padding: 0.1rem 1rem 0.9rem;
+  color: var(--muted);
+  font-size: 1.03rem;
+  line-height: 1.45;
+}
+
+.home-about h3 {
+  margin-top: 0;
+}
+
+.home-about h3 svg {
+  vertical-align: -0.15em;
+}
+
+@media (max-width: 45rem) {
+  .picture-cards {
+    gap: 0.75rem;
+  }
+
+  .picture-cards > li {
+    grid-column: span 3;
+  }
+
+  .picture-cards > .picture-card-learn {
+    grid-column: 1 / -1;
+  }
+
+  .picture-card-picture {
+    height: 6rem;
+  }
+
+  .picture-card-learn .picture-card-picture {
+    height: 9.8rem;
+  }
+
+  .picture-card-word {
+    padding: 0.55rem 0.7rem 0;
+    font-size: 1.25rem;
+  }
+
+  .picture-card-word::after {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 1.35rem;
+  }
+
+  .picture-card-line {
+    padding: 0.05rem 0.7rem 0.7rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* The drawn pictures move while pointed at, or for a moment on a touch screen (useMovesInView).
+   Every movement begins and ends at rest, and pauses where it is. None with less motion asked for. */
+@media (prefers-reduced-motion: no-preference) {
+  .picture-card {
+    transition:
+      transform 0.18s,
+      box-shadow 0.18s;
+  }
+
+  .picture-card:hover {
+    transform: translateY(-0.3rem);
+    box-shadow: 0 0.9rem 1.7rem -0.8rem rgb(0 0 0 / 45%);
+  }
+
+  .picture-card:active {
+    transform: scale(0.985);
+  }
+
+  .picture-card [class^='move-'] {
+    transform-box: fill-box;
+  }
+
+  .picture-card .move-go {
+    animation: picture-go 1.3s ease-in-out infinite alternate var(--play);
+  }
+
+  .picture-card .move-bob {
+    animation: picture-bob 0.8s ease-in-out infinite alternate var(--play);
+  }
+
+  .picture-card .move-wave {
+    transform-origin: 0 50%;
+    animation: picture-wave 1s ease-in-out infinite var(--play);
+  }
+
+  .picture-card .move-dash {
+    animation: picture-dash 0.8s linear infinite var(--play);
+  }
+
+  .picture-card-mats .move-dash {
+    animation-name: picture-dash-wide;
+  }
+
+  .picture-card .move-snap {
+    animation: picture-snap 2.4s ease-in-out infinite var(--play);
+  }
+}
+
+@keyframes picture-go {
+  to {
+    transform: translateX(26px);
+  }
+}
+
+@keyframes picture-bob {
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes picture-wave {
+  25% {
+    transform: rotate(-7deg);
+  }
+
+  75% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes picture-dash {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+@keyframes picture-dash-wide {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+@keyframes picture-snap {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+
+  15% {
+    transform: translate(42px, 10px);
+  }
 }
 
 .home-lead {
   font-size: 1.1rem;
   line-height: 1.55;
   max-width: 42rem;
-}
-
-/* The line for the grown-up beside the child: there to be read, never pressing. */
-.home-parents {
-  max-width: 42rem;
-  color: var(--muted);
-  font-size: 0.95rem;
 }
 
 .doc-actions {

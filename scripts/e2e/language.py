@@ -187,7 +187,7 @@ def main():
         # --- English by itself, on a device that keeps UTC -------------------------------------
         visit(page, "/", "UTC", clear=True)
         check("UTC: the home page is in English", text(page, "document.querySelector('.home-hero h1')") ==
-              "Program your LEGO® SPIKE Prime robot with blocks")
+              "Build a robot, code it, watch it go")
         check("UTC: <html lang> is en, and the button says EN",
               page.eval("document.documentElement.lang") == "en" and text(page, T("language-button")) == "EN")
         check("UTC: no note that parts are still in English", not page.eval(f"!!{T('language-note')}"))
@@ -198,7 +198,7 @@ def main():
         # --- Thai by itself, on a device that keeps Thailand's time ----------------------------
         visit(page, "/", "Asia/Bangkok", clear=True)
         check("Bangkok: the home page is in Thai",
-              text(page, "document.querySelector('.home-hero h1')") == "เขียนโปรแกรมหุ่นยนต์ LEGO® SPIKE Prime ด้วยบล็อก",
+              text(page, "document.querySelector('.home-hero h1')") == "สร้างหุ่น เขียนโค้ด แล้วดูมันวิ่ง",
               text(page, "document.querySelector('.home-hero h1')"))
         check("Bangkok: <html lang> is th, and the button says ไทย",
               page.eval("document.documentElement.lang") == "th" and text(page, T("language-button")) == "ไทย")
@@ -299,7 +299,7 @@ def main():
               text(page, T("learn-camera-whole")) == "Whole mat" and page.eval("document.documentElement.lang") == "en")
         visit(page, "/", "Asia/Bangkok")
         check("the choice is kept after a reload, over Thailand's time",
-              text(page, "document.querySelector('.home-hero h1')") == "Program your LEGO® SPIKE Prime robot with blocks")
+              text(page, "document.querySelector('.home-hero h1')") == "Build a robot, code it, watch it go")
         visit(page, "/", "UTC")
         page.click(T("language-button"))
         page.wait(0.3)
