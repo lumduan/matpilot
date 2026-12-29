@@ -8507,7 +8507,11 @@ dialog.blocklyDialog {
 
 .learn-card:disabled {
   cursor: default;
-  opacity: 0.75;
+}
+
+/* As many made levels as this browser keeps: its title says so. Not while the page wakes up. */
+.learn-card:disabled[title] {
+  opacity: 0.6;
 }
 
 .learn-card-picture {

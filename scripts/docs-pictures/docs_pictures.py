@@ -871,7 +871,7 @@ def learn_map_picture(page, pictures, base):
     page.wait(0.4)
     pictures.save("learn-map", page, clip=union(intro, unit, pad=12), marks={
         "learners": beside(page, by_testid("learners-add"), "right"),
-        "continue": centre(page, by_testid("learn-continue"), 0.0, 0.3),
+        "continue": centre(page, by_testid("learn-continue"), 0.08, 0.36),
         "lesson": centre(page, by_testid("learn-lesson-moves"), 0.5, 0.0),
         "bubble": centre(page, by_testid("learn-bubble-moves-1"), 0.5, 0.0),
     }, beyond=True)

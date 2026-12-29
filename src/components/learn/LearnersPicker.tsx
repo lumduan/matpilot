@@ -66,6 +66,13 @@ export function LearnersPicker({
     setMenu(false);
     what();
   };
+  // The menu it was opened from is gone: the keyboard goes back to the learner's own button.
+  const closed = () => {
+    setAsking(null);
+    requestAnimationFrame(() =>
+      box.current?.querySelector<HTMLElement>('.learner-chip')?.focus({ preventScroll: true }),
+    );
+  };
   const remove = () => {
     if (only) return;
     if (!window.confirm(words('learners.removeConfirm', { name: label(current, index) }))) return;
@@ -177,9 +184,9 @@ export function LearnersPicker({
           onDone={(name, face) => {
             if (asking === 'add') learners.add(name, face);
             else learners.change(current.id, name, face);
-            setAsking(null);
+            closed();
           }}
-          onClose={() => setAsking(null)}
+          onClose={closed}
         />
       )}
     </div>
