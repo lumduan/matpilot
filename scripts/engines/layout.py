@@ -10,7 +10,9 @@ Chromium, at an iPad's and a phone's size, and fails when in WebKit alone
 - a part's words are cut off,
 - a box's label stands somewhere else (a <legend>: Safari keeps it on the box's top edge),
 - the page throws an error, or
-- the first Learn level does not run to its result.
+- the first Learn level does not run to its result;
+
+and when a page could not be looked at to its end.
 
 Lines that wrap a little earlier or later in one engine are no fault and are not told. WebKit here is
 Safari's engine on Linux, not Safari: a real iPad is still looked at by hand (docs/compatibility.md).
@@ -23,6 +25,7 @@ import os
 import sys
 import tempfile
 import time
+from concurrent.futures import ProcessPoolExecutor
 
 from playwright.sync_api import Error, sync_playwright
 
@@ -38,7 +41,9 @@ PAGES = [
 ]
 # Pixels a part may stand out further in WebKit than in Chromium: a letter's rounding, a border.
 SLACK = 5
-SECONDS_A_PAGE = 60
+# More than any page needs, even on a slow machine. A page not finished by then is told, as a failure: a
+# look that quietly skips buttons passes for the wrong reason.
+SECONDS_A_PAGE = 300
 
 # Every part of the page or of the open dialog: how far it stands out of its parent, whether its words
 # are cut, and how far below its box's top a label stands. Blockly's, CodeMirror's and three.js's own
@@ -100,9 +105,11 @@ def file_name(*parts):
 class Walk:
     """One engine at one size: what every page and dialog looks like, and what went wrong on them."""
 
+    ran = False
+
     def __init__(self, browser, engine, size):
         self.engine, (self.size, width, height) = engine, size
-        self.found, self.errors = {}, []
+        self.found, self.errors, self.short = {}, [], []
         context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
         self.page = context.new_page()
         self.page.on("pageerror", self.an_error)
@@ -139,14 +146,17 @@ class Walk:
         page, name, start = self.page, " + ".join([path, *first]), time.monotonic()
         self.open(path, first)
         self.keep(name)
-        for i in range(page.evaluate("document.querySelectorAll('button').length")):
+        buttons = page.evaluate("document.querySelectorAll('button').length")
+        for i in range(buttons):
             if time.monotonic() - start > SECONDS_A_PAGE:
+                self.short.append(f"{name}, at button {i} of {buttons}")
                 break
             button = page.evaluate(BUTTON, i)
             if not button or f"{name}: {button}" in self.found:
                 continue
             page.evaluate("(i) => document.querySelectorAll('button')[i].click()", i)
-            page.wait_for_timeout(300)
+            # A dialog whose code is fetched at the first press takes a moment.
+            until(page, DIALOG, 0.8)
             if page.url.split("#")[0].split("?")[0].rstrip("/") != (BASE + path).rstrip("/"):
                 self.open(path, first)
             elif page.evaluate(DIALOG):
@@ -168,8 +178,8 @@ class Walk:
 def faults(chrome, safari):
     """What only Safari's engine does, by the kind of part: [(what, where, the words)]."""
     told = {}
-    for where, parts in chrome.found.items():
-        for part, here in safari.found.get(where, {}).items():
+    for where, parts in chrome.items():
+        for part, here in safari.get(where, {}).items():
             there = parts.get(part)
             if there is None:
                 continue
@@ -185,30 +195,41 @@ def faults(chrome, safari):
     return told
 
 
+def look(engine, size):
+    """One walk, in a process of its own: what it saw, for main() to compare."""
+    with sync_playwright() as play:
+        browser = (play.webkit if engine == "safari" else play.chromium).launch()
+        walk = Walk(browser, engine, size)
+        browser.close()
+    return {"found": walk.found, "errors": walk.errors, "short": walk.short, "ran": walk.ran}
+
+
 def main():
     os.makedirs(SHOTS, exist_ok=True)
     bad = 0
-    with sync_playwright() as play:
-        engines = {"chrome": play.chromium.launch(), "safari": play.webkit.launch()}
+    with ProcessPoolExecutor(max_workers=2) as pool:
         for size in SIZES:
-            chrome, safari = (Walk(browser, engine, size) for engine, browser in engines.items())
-            both = [name for name in chrome.found if name in safari.found]
-            told = faults(chrome, safari)
+            chrome, safari = pool.map(look, ("chrome", "safari"), (size, size))
+            both = [name for name in chrome["found"] if name in safari["found"]]
+            alone = sorted(set(chrome["found"]) ^ set(safari["found"]))
             print(f"{size[0]} {size[1]}x{size[2]}: {len(both)} pages and dialogs seen in both engines", flush=True)
-            for part, seen in sorted(told.items()):
-                kind, where, words = seen[0]
-                print(f"FAIL {part}: {kind} on {where} ({len(seen)} in all) — {words}", flush=True)
-            for error in dict.fromkeys(safari.errors):
-                print(f"FAIL an error in Safari's engine — {error[:300]}", flush=True)
-            if not safari.ran:
-                print("FAIL level 1-1 gave no result in Safari's engine", flush=True)
+            if alone:
+                print(f"  seen in one engine only, so not compared: {'; '.join(alone)}", flush=True)
+            told = [
+                f"{part}: {seen[0][0]} on {seen[0][1]} ({len(seen)} in all) — {seen[0][2]}"
+                for part, seen in sorted(faults(chrome["found"], safari["found"]).items())
+            ]
+            told += [f"an error in Safari's engine — {error[:300]}" for error in dict.fromkeys(safari["errors"])]
+            told += [f"not finished in {SECONDS_A_PAGE} s — {page}" for page in chrome["short"] + safari["short"]]
+            if not safari["ran"]:
+                told.append("level 1-1 gave no result in Safari's engine")
             # Half of the dialogs missing would mean the walk itself broke, and its silence nothing.
-            if len(both) < len(PAGES) * 2:
-                print("FAIL too few pages and dialogs were seen for this to say anything", flush=True)
-            bad += len(told) + len(set(safari.errors)) + (not safari.ran) + (len(both) < len(PAGES) * 2)
-        for browser in engines.values():
-            browser.close()
-    print(f"{bad} faults only Safari's engine shows; pictures of both in {SHOTS}")
+            if len(both) < len(PAGES) * 3:
+                told.append("too few pages and dialogs were seen for this to say anything")
+            for fault in told:
+                print(f"FAIL {fault}", flush=True)
+            bad += len(told)
+    print(f"{bad} faults; pictures of both engines in {SHOTS}")
     sys.exit(1 if bad else 0)
 
 
