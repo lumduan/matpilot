@@ -12238,6 +12238,34 @@ div.injectionDiv {
   gap: 0.75rem;
 }
 
+/* A page that broke down (src/app/error.tsx). */
+.page-stopped {
+  align-items: center;
+  text-align: center;
+}
+
+.page-stopped-robot {
+  width: 6rem;
+  height: 6rem;
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.page-stopped-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.page-stopped-line {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 /* --- Where a child starts, and keeping their work (ADR 0031) ------------------------------- */
 
 /* Unit 0, Build your robot: for children with the real robot, so it reads as an extra. */

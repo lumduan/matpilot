@@ -1052,6 +1052,14 @@ export const EN = {
   'notFound.try': 'Try {home}, {learn} or {docs}.',
   'notFound.home': 'the home page',
   'notFound.docs': 'the Docs',
+  'stopped.title': 'This page stopped working',
+  'stopped.kept': 'What you made is still on this device. Open the page again to go on.',
+  'stopped.again': 'Open it again',
+  'stopped.home': 'Home page',
+  'stopped.backup': 'Save my work as a file',
+  'stopped.saved': 'Saved “{file}”.',
+  'stopped.failed': 'The file could not be made. Your work is still on this device.',
+  'stopped.line': 'If it stops again, show a grown-up this line:',
 
   // --- The home page -------------------------------------------------------------------------
   'home.title': 'Build a robot, code it, watch it go',

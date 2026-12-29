@@ -952,6 +952,14 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'notFound.try': 'ลองไปที่{home} หน้า{learn} หรือ{docs}',
   'notFound.home': 'หน้าแรก',
   'notFound.docs': 'คู่มือ',
+  'stopped.title': 'หน้านี้หยุดทำงาน',
+  'stopped.kept': 'งานที่คุณทำไว้ยังอยู่ในเครื่องนี้ เปิดหน้านี้อีกครั้งเพื่อทำต่อ',
+  'stopped.again': 'เปิดอีกครั้ง',
+  'stopped.home': 'หน้าแรก',
+  'stopped.backup': 'เก็บงานของฉันเป็นไฟล์',
+  'stopped.saved': 'บันทึก “{file}” แล้ว',
+  'stopped.failed': 'ทำไฟล์ไม่สำเร็จ งานของคุณยังอยู่ในเครื่องนี้',
+  'stopped.line': 'ถ้ายังหยุดอีก ให้ผู้ใหญ่ดูบรรทัดนี้',
 
   // --- The home page -------------------------------------------------------------------------
   'home.title': 'สร้างหุ่น เขียนโค้ด แล้วดูมันวิ่ง',

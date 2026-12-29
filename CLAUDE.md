@@ -671,6 +671,9 @@ entry in [NOTICE](NOTICE).
 - `src/components/`, `src/app/`: UI only. A button's picture comes from `src/components/Icon.tsx` (SVG
   in `currentColor`), never an emoji: a system without an emoji font shows a box instead. They must not touch `navigator.bluetooth` (ESLint
   enforces this).
+- `src/app/error.tsx`: what a page that broke down shows, in the site's language, with the way back and a
+  backup of everything. It is in every page's scripts: import nothing big there.
+  `scripts/e2e/page_stopped.py`.
 - Pure logic goes behind functions with Vitest unit tests next to the source (`*.test.ts`). Mock
   `navigator` and GATT objects; never use real devices in unit tests.
 - The hub probe is **read-only**. Do not add GATT writes or `startNotifications()` to it. Only
