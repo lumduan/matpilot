@@ -86,7 +86,8 @@ and the sitemap over every level) is under "As built (20a and 20b)"; the third c
   page for each of `LEVELS` (`generateStaticParams`, `dynamicParams = false`). Beside it are
   `/learn/make` and `/learn/play`. The sitemap (`src/app/sitemap.ts`) lists `/learn/<id>` for
   each of `LEVELS`.
-- **The map** (`src/components/learn/LearnMap.tsx`): the intro, Who is learning, "N of 180
+- **The map** (`src/components/learn/LearnMap.tsx`; ➡️ its top is two pictures and the learners'
+  faces since 2026-12-29, [ADR 0031](0031-learners-and-keeping-work.md)): the intro, Who is learning, "N of 180
   levels passed" (`LEVELS.length`), Start or Carry on (`nextToDo` over `LEVELS`, with unit 0's
   levels optional), the progress file and Back up everything. Then one `section.learn-unit-row`
   per unit, its levels as bubbles (`learn-bubble-<id>`, each with its picture and stars), a

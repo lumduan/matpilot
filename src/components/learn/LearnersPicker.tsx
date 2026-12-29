@@ -1,11 +1,13 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '@/components/Icon';
 import { useLearners } from '@/hooks/useLearners';
 import { useWords } from '@/hooks/useLocale';
-import { MAX_LEARNERS, type Learner } from '@/lib/learn/learners';
-import { MAX_NAME_LENGTH } from '@/lib/learn/progress';
+import { freeFace } from '@/lib/learn/faces';
+import { MAX_LEARNERS, faceOf, type Learner } from '@/lib/learn/learners';
+import { LearnerDialog } from './LearnerDialog';
+import { LearnerFace } from './LearnerFace';
 
 /** A learner's name as shown: theirs, or "Learner 2" until they have one. */
 export function useLearnerLabel(): (learner: Learner, index: number) => string {
@@ -13,134 +15,180 @@ export function useLearnerLabel(): (learner: Learner, index: number) => string {
   return (learner, index) => learner.name.trim() || words('learners.unnamed', { n: index + 1 });
 }
 
+/** How many learners the map shows at once: a class's others are behind "+12". */
+const SHOWN = 8;
+
 /**
- * "Who is learning?" on the Learn map (ADR 0031, D4): one button per learner on this computer,
- * the one learning pressed; adding a learner, renaming the one learning, and removing them (asked
- * first). Each learner has their own stars and the programs they left in the levels.
+ * Who is learning, on the Learn map (ADR 0031, D4): a button per learner on this computer, with
+ * their drawn face and name, the one learning pressed, and + for another. The one learning opens a
+ * menu of what is theirs alone: their face and name, their stars as a file, and removing them
+ * (asked first). Each learner has their own stars and the programs they left in the levels.
  */
-export function LearnersPicker() {
+export function LearnersPicker({
+  onSave,
+  onLoad,
+}: {
+  /** Their progress as a file, and from one. */
+  readonly onSave: () => void;
+  readonly onLoad: () => void;
+}) {
   const learners = useLearners();
   const words = useWords();
   const label = useLearnerLabel();
-  /** Typing a new learner's name, or the one learning's new name. */
-  const [editing, setEditing] = useState<'add' | 'rename' | null>(null);
-  const [draft, setDraft] = useState('');
+  /** The dialog open: a new learner, or the one learning's face and name. */
+  const [asking, setAsking] = useState<'add' | 'change' | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [all, setAll] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const current = learners.current;
   const index = Math.max(
     0,
     learners.list.findIndex((each) => each.id === current.id),
   );
-  const full = learners.list.length >= MAX_LEARNERS;
-  const only = learners.list.length === 1;
-  const start = (kind: 'add' | 'rename') => {
-    setEditing(kind);
-    setDraft(kind === 'rename' ? current.name : '');
+  const count = learners.list.length;
+  const full = count >= MAX_LEARNERS;
+  const only = count === 1;
+  // The menu closes when a press lands outside it, as the top bar's menus do.
+  useEffect(() => {
+    if (!menu) return;
+    const close = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) setMenu(false);
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [menu]);
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !menu) return;
+    setMenu(false);
+    box.current?.querySelector<HTMLElement>('.learner-chip')?.focus();
   };
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const name = draft.trim();
-    if (!name) return;
-    if (editing === 'add') learners.add(name);
-    else if (editing === 'rename') learners.rename(current.id, name);
-    setEditing(null);
+  const pick = (what: () => void) => () => {
+    setMenu(false);
+    what();
+  };
+  // The menu it was opened from is gone: the keyboard goes back to the learner's own button.
+  const closed = () => {
+    setAsking(null);
+    requestAnimationFrame(() =>
+      box.current?.querySelector<HTMLElement>('.learner-chip')?.focus({ preventScroll: true }),
+    );
   };
   const remove = () => {
     if (only) return;
     if (!window.confirm(words('learners.removeConfirm', { name: label(current, index) }))) return;
     learners.remove(current.id);
   };
+  // The one learning is always among those shown.
+  const few = learners.list
+    .map((learner, k) => ({ learner, k }))
+    .filter(({ k }) =>
+      all || count <= SHOWN ? true : k < (index < SHOWN ? SHOWN : SHOWN - 1) || k === index,
+    );
   return (
-    <section className="learners" aria-labelledby="learners-title" data-testid="learners">
-      <h3 id="learners-title" className="learners-title">
-        <Icon name="person" /> {words('learners.title')}
-      </h3>
-      <div className="learners-list" role="group" aria-labelledby="learners-title">
-        {learners.list.map((learner, k) => (
+    <div
+      className="learners"
+      role="group"
+      aria-label={words('learners.title')}
+      data-testid="learners"
+    >
+      {few.map(({ learner, k }) => {
+        const here = learner.id === current.id;
+        const chip = (
           <button
-            key={learner.id}
             type="button"
             className="learner-chip"
-            aria-pressed={learner.id === current.id}
+            aria-pressed={here}
+            aria-expanded={here ? menu : undefined}
+            title={here ? words('learners.menu', { name: label(learner, k) }) : undefined}
             onClick={() => {
-              learners.switchTo(learner.id);
-              setEditing(null);
+              if (here) setMenu(!menu);
+              else {
+                setMenu(false);
+                learners.switchTo(learner.id);
+              }
             }}
             disabled={!learners.loaded}
             data-testid={`learner-${k}`}
             data-learner={learner.id}
           >
-            <span className="learner-initial" aria-hidden="true">
-              {Array.from(label(learner, k))[0]?.toLocaleUpperCase()}
-            </span>
-            <span className={learner.name.trim() ? undefined : 'learner-unnamed'}>
-              {label(learner, k)}
-            </span>
+            <LearnerFace face={faceOf(learner)} />
+            <span className="learner-name">{label(learner, k)}</span>
+            {here && <Icon name="dots" />}
           </button>
-        ))}
+        );
+        return here ? (
+          <div key={learner.id} className="learner-here" ref={box} onKeyDown={onKeyDown}>
+            {chip}
+            {menu && (
+              <div className="learner-menu" data-testid="learner-menu">
+                <button
+                  type="button"
+                  onClick={pick(() => setAsking('change'))}
+                  data-testid="learners-change"
+                >
+                  <Icon name="smile" /> {words('learners.change')}
+                </button>
+                <button type="button" onClick={pick(onSave)} data-testid="learn-save-progress">
+                  <Icon name="backup" /> {words('learn.save')}
+                </button>
+                <button type="button" onClick={pick(onLoad)} data-testid="learn-load-progress">
+                  <Icon name="folder" /> {words('learn.load')}
+                </button>
+                <button
+                  type="button"
+                  onClick={pick(remove)}
+                  disabled={only}
+                  title={only ? words('learners.onlyOne') : undefined}
+                  data-testid="learners-remove"
+                >
+                  <Icon name="bin" /> {words('learners.remove')}
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div key={learner.id}>{chip}</div>
+        );
+      })}
+      {few.length < count && (
         <button
           type="button"
-          className="button button-small"
-          onClick={() => start('add')}
-          disabled={!learners.loaded || full}
-          title={full ? words('learners.full', { n: MAX_LEARNERS }) : undefined}
-          data-testid="learners-add"
+          className="learner-chip learner-more"
+          aria-label={words('learners.more', { n: count - few.length })}
+          onClick={() => setAll(true)}
+          data-testid="learners-more"
         >
-          <Icon name="plus" /> {words('learners.add')}
+          +{count - few.length}
         </button>
-      </div>
-      {editing ? (
-        <form className="learners-form" onSubmit={submit} data-testid="learners-form">
-          <label>
-            <span>
-              {editing === 'add'
-                ? words('learners.newName')
-                : words('learners.renameTo', { name: label(current, index) })}
-            </span>
-            <input
-              value={draft}
-              maxLength={MAX_NAME_LENGTH}
-              onChange={(event) => setDraft(event.target.value)}
-              autoFocus
-              autoComplete="off"
-              data-testid="learners-name"
-            />
-          </label>
-          <button
-            type="submit"
-            className="button button-small button-primary"
-            disabled={!draft.trim()}
-            data-testid="learners-ok"
-          >
-            {editing === 'add' ? words('learners.addOk') : words('learners.renameOk')}
-          </button>
-          <button type="button" className="button button-small" onClick={() => setEditing(null)}>
-            {words('learners.cancel')}
-          </button>
-        </form>
-      ) : (
-        <div className="learners-actions">
-          <button
-            type="button"
-            className="button button-small"
-            onClick={() => start('rename')}
-            disabled={!learners.loaded}
-            data-testid="learners-rename"
-          >
-            <Icon name="pencil" /> {words('learners.rename', { name: label(current, index) })}
-          </button>
-          <button
-            type="button"
-            className="button button-small"
-            onClick={remove}
-            disabled={!learners.loaded || only}
-            title={only ? words('learners.onlyOne') : undefined}
-            data-testid="learners-remove"
-          >
-            {words('learners.remove', { name: label(current, index) })}
-          </button>
-        </div>
       )}
-      <p className="field-hint">{words('learners.about')}</p>
-    </section>
+      <button
+        type="button"
+        className="learner-add"
+        onClick={() => {
+          setMenu(false);
+          setAsking('add');
+        }}
+        disabled={!learners.loaded || full}
+        title={full ? words('learners.full', { n: MAX_LEARNERS }) : words('learners.add')}
+        aria-label={words('learners.add')}
+        data-testid="learners-add"
+      >
+        <Icon name="plus" />
+      </button>
+      {asking && (
+        <LearnerDialog
+          title={words(asking === 'add' ? 'learners.new' : 'learners.change')}
+          name={asking === 'add' ? '' : current.name}
+          face={asking === 'add' ? freeFace(learners.list.map(faceOf)) : faceOf(current)}
+          unnamed={words('learners.unnamed', { n: (asking === 'add' ? count : index) + 1 })}
+          onDone={(name, face) => {
+            if (asking === 'add') learners.add(name, face);
+            else learners.change(current.id, name, face);
+            closed();
+          }}
+          onClose={closed}
+        />
+      )}
+    </div>
   );
 }

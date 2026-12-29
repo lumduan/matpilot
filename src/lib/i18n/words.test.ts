@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { UNITS } from '../learn/course';
-import { ALL_LEVELS } from '../learn/projects';
+import { ALL_LEVELS, PROJECTS } from '../learn/projects';
 import { levelIdea } from '../learn/idea';
 import { EN } from './en';
 import { LOCALES } from './locales';
@@ -45,6 +45,20 @@ describe('the words’ tables (ADR 0029)', () => {
       // English is the course's own words.
       expect(EN[`unit.${unit.id}.title` as keyof typeof EN]).toBe(unit.title);
       expect(EN[`unit.${unit.id}.about` as keyof typeof EN]).toBe(unit.about);
+    }
+  });
+
+  it('has one short line for every unit and project on the map, in both languages', () => {
+    const keys = [
+      ...UNITS.map((unit) => `unit.${unit.id}.line`),
+      ...PROJECTS.map((project) => `project.${project.id}.line`),
+    ];
+    for (const key of keys) {
+      const line = EN[key as keyof typeof EN];
+      expect(line, key).toBeDefined();
+      expect(TH[key as keyof typeof TH], key).toBeDefined();
+      // One line on a phone or two: what a child reads at a glance (2026-12-29).
+      expect(line.length, key).toBeLessThanOrEqual(48);
     }
   });
 
