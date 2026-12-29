@@ -107,8 +107,18 @@ def run_and_wait(page):
 
 
 def into_view(page, selector_js):
-    page.eval(f"{selector_js}.scrollIntoView({{ block: 'center' }})")
-    page.wait(0.3)
+    """In view, standing still, and nothing over it: after a run a phone's page is still gliding to
+    the result, for longer on a slow machine, and a press then would miss."""
+    was = None
+    for _ in range(60):
+        page.eval(f"{selector_js}.scrollIntoView({{ block: 'center', behavior: 'instant' }})")
+        page.wait(0.15)
+        now = page.eval(f"""(() => {{ const el = {selector_js}, r = el.getBoundingClientRect();
+          const over = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return [Math.round(r.top), !!over && (el.contains(over) || over.contains(el))]; }})()""")
+        if now == was and now[1]:
+            return
+        was = now
 
 
 def open_dialog(page, button=OPEN):
