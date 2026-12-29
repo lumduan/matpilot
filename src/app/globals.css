@@ -13026,6 +13026,7 @@ a.video-link:focus-visible {
 .in-app-notice + .studio {
   flex: 1 1 0;
   height: auto;
+  min-height: min(100vh, 38rem);
   min-height: min(100dvh, 38rem);
   overflow: clip;
 }
@@ -13035,6 +13036,7 @@ a.video-link:focus-visible {
   .in-app-notice + .learn-level {
     flex: 1 1 0;
     height: auto;
+    min-height: min(100vh, 38rem);
     min-height: min(100dvh, 38rem);
   }
 }
