@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""The built site in Safari's engine, looked at beside Chrome's.
+
+The checks of scripts/e2e/ all use Chrome, so a fault only an iPad or an iPhone shows passes them all:
+on 2026-12-30 the new face chooser was cut and its heads cropped in WebKit, with every check green.
+This one opens the pages, and every dialog their buttons open, in Playwright's WebKit and its
+Chromium, at an iPad's and a phone's size, and fails when in WebKit alone
+
+- a part sticks out of what holds it,
+- a part's words are cut off,
+- a box's label stands somewhere else (a <legend>: Safari keeps it on the box's top edge),
+- the page throws an error, or
+- the first Learn level does not run to its result.
+
+Lines that wrap a little earlier or later in one engine are no fault and are not told. WebKit here is
+Safari's engine on Linux, not Safari: a real iPad is still looked at by hand (docs/compatibility.md).
+
+    python3 scripts/engines/layout.py http://127.0.0.1:3399 [FOLDER FOR THE PICTURES]
+
+It needs Playwright and its browsers: scripts/engines/README.md says how it is run in their image.
+"""
+import os
+import sys
+import tempfile
+import time
+
+from playwright.sync_api import Error, sync_playwright
+
+BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://127.0.0.1:3399"
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="engines-")
+SIZES = [("tablet", 1180, 820), ("phone", 390, 844)]
+# A page, and what is pressed first on it so that it has something to show.
+PAGES = [
+    ("/", []), ("/learn", []), ("/learn/moves-1", []), ("/learn/projects/lane-keeping", []),
+    ("/blocks", []), ("/robot", []), ("/robot", ["robot-example"]), ("/mats", []), ("/mats", ["mat-example"]),
+    ("/program", []), ("/videos", []), ("/docs", []), ("/docs/learn", []), ("/docs/blocks", []),
+    ("/docs/teaching", []), ("/docs/grown-ups", []),
+]
+# Pixels a part may stand out further in WebKit than in Chromium: a letter's rounding, a border.
+SLACK = 5
+SECONDS_A_PAGE = 60
+
+# Every part of the page or of the open dialog: how far it stands out of its parent, whether its words
+# are cut, and how far below its box's top a label stands. Blockly's, CodeMirror's and three.js's own
+# insides are left out, and what is placed by hand.
+LOOK = """(root) => {
+  const top = root ? document.querySelector(root) : document.body;
+  const parts = {}, seen = {};
+  const name = (e) => `${e.tagName.toLowerCase()}.${(e.getAttribute('class') ?? '').split(' ')[0]}`;
+  for (const e of top ? top.querySelectorAll('*') : []) {
+    if (e.closest('svg, canvas, .injectionDiv, .cm-editor, .blocklyWidgetDiv, .visually-hidden')) continue;
+    const parent = e.parentElement;
+    const r = e.getBoundingClientRect(), q = parent.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || q.width < 2 || q.height < 2) continue;
+    const style = getComputedStyle(e), around = getComputedStyle(parent);
+    if (/fixed|absolute/.test(style.position) || style.visibility === 'hidden') continue;
+    if (around.display === 'contents') continue;
+    const words = [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+    const at = `${name(parent)} > ${name(e)}`;
+    seen[at] = (seen[at] ?? 0) + 1;
+    const free = !/auto|scroll|hidden|clip/.test(around.overflowX + around.overflowY);
+    parts[`${at} #${seen[at]}`] = {
+      out: free ? Math.max(q.top - r.top, r.bottom - q.bottom, q.left - r.left, r.right - q.right, 0) : 0,
+      cut: words && style.display !== 'inline' && e.scrollWidth > e.clientWidth + 2,
+      label: e.tagName === 'LEGEND' && parent.children.length > 1
+        ? r.top - parent.children[1].getBoundingClientRect().top : null,
+      words: e.textContent.trim().slice(0, 40),
+    };
+  }
+  return parts;
+}"""
+# The i-th button, when pressing it is safe and can open something: its name, or nothing.
+BUTTON = """(i) => {
+  const b = document.querySelectorAll('button')[i];
+  if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true' || !b.offsetParent) return '';
+  if (b.closest('.injectionDiv') || /run$/.test(b.dataset.testid ?? '')) return '';
+  return b.dataset.testid ?? b.textContent.trim().slice(0, 30);
+}"""
+DIALOG = "!!document.querySelector('dialog[open]')"
+READY = "document.readyState === 'complete' && !document.documentElement.hasAttribute('data-words-wait')"
+
+
+def until(page, js, seconds=30):
+    """Whether js becomes true. Not wait_for_function, whose eval() the site's CSP refuses in WebKit."""
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        try:
+            if page.evaluate(js):
+                return True
+        except Error:
+            pass  # the page is on its way to another address
+        page.wait_for_timeout(100)
+    return False
+
+
+def file_name(*parts):
+    return "-".join("".join(c if c.isascii() and c.isalnum() else "-" for c in p).strip("-") or "home" for p in parts)
+
+
+class Walk:
+    """One engine at one size: what every page and dialog looks like, and what went wrong on them."""
+
+    def __init__(self, browser, engine, size):
+        self.engine, (self.size, width, height) = engine, size
+        self.found, self.errors = {}, []
+        context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
+        self.page = context.new_page()
+        self.page.on("pageerror", self.an_error)
+        self.page.goto(f"{BASE}/404")
+        self.page.evaluate("localStorage.setItem('matpilot.locale.v1', 'th')")
+        self.page.evaluate("localStorage.setItem('matpilot.blockWords.v1', 'translated')")
+        for path, first in PAGES:
+            self.walk(path, first)
+        self.a_level()
+        context.close()
+
+    def an_error(self, error):
+        # What WebKit says of a page fetched ahead and dropped as the next one opens: no fault.
+        if "due to access control checks" not in str(error):
+            self.errors.append(f"{self.page.url}: {error}")
+
+    def open(self, path, first=()):
+        answer = self.page.goto(BASE + path)
+        if answer and answer.status >= 400:
+            sys.exit(f"{path} answers {answer.status}: is that the built site at {BASE}?")
+        until(self.page, READY)
+        self.page.wait_for_timeout(1200)
+        for test_id in first:
+            button = self.page.locator(f'[data-testid="{test_id}"]').first
+            if button.count() and button.is_visible():
+                button.click()
+                self.page.wait_for_timeout(1500)
+
+    def keep(self, name, root=None):
+        self.found[name] = self.page.evaluate(LOOK, root)
+        self.page.screenshot(path=os.path.join(SHOTS, f"{self.size}-{file_name(name)}-{self.engine}.png"))
+
+    def walk(self, path, first):
+        page, name, start = self.page, " + ".join([path, *first]), time.monotonic()
+        self.open(path, first)
+        self.keep(name)
+        for i in range(page.evaluate("document.querySelectorAll('button').length")):
+            if time.monotonic() - start > SECONDS_A_PAGE:
+                break
+            button = page.evaluate(BUTTON, i)
+            if not button or f"{name}: {button}" in self.found:
+                continue
+            page.evaluate("(i) => document.querySelectorAll('button')[i].click()", i)
+            page.wait_for_timeout(300)
+            if page.url.split("#")[0].split("?")[0].rstrip("/") != (BASE + path).rstrip("/"):
+                self.open(path, first)
+            elif page.evaluate(DIALOG):
+                page.wait_for_timeout(200)
+                self.keep(f"{name}: {button}", "dialog[open]")
+                page.keyboard.press("Escape")
+                if not until(page, f"!({DIALOG})", 2):
+                    self.open(path, first)
+
+    def a_level(self):
+        """The first level's run, as the page opens it: the engine, the worker and the result."""
+        self.open("/learn/moves-1")
+        run = "document.querySelector('[data-testid=\"learn-run\"]')"
+        until(self.page, f"{run} && !{run}.disabled && {run}.getAttribute('aria-disabled') !== 'true'", 60)
+        self.page.locator('[data-testid="learn-run"]').click()
+        self.ran = until(self.page, "!!document.querySelector('[data-testid=\"learn-result\"]')", 90)
+
+
+def faults(chrome, safari):
+    """What only Safari's engine does, by the kind of part: [(what, where, the words)]."""
+    told = {}
+    for where, parts in chrome.found.items():
+        for part, here in safari.found.get(where, {}).items():
+            there = parts.get(part)
+            if there is None:
+                continue
+            kind = None
+            if here["out"] > there["out"] + SLACK:
+                kind = f"sticks out by {here['out']:.0f} px"
+            elif here["cut"] and not there["cut"]:
+                kind = "its words are cut"
+            elif here["label"] is not None and there["label"] is not None and abs(here["label"] - there["label"]) > SLACK:
+                kind = f"the label stands {here['label'] - there['label']:+.0f} px off"
+            if kind:
+                told.setdefault(part.split(" #")[0], []).append((kind, where, here["words"]))
+    return told
+
+
+def main():
+    os.makedirs(SHOTS, exist_ok=True)
+    bad = 0
+    with sync_playwright() as play:
+        engines = {"chrome": play.chromium.launch(), "safari": play.webkit.launch()}
+        for size in SIZES:
+            chrome, safari = (Walk(browser, engine, size) for engine, browser in engines.items())
+            both = [name for name in chrome.found if name in safari.found]
+            told = faults(chrome, safari)
+            print(f"{size[0]} {size[1]}x{size[2]}: {len(both)} pages and dialogs seen in both engines", flush=True)
+            for part, seen in sorted(told.items()):
+                kind, where, words = seen[0]
+                print(f"FAIL {part}: {kind} on {where} ({len(seen)} in all) — {words}", flush=True)
+            for error in dict.fromkeys(safari.errors):
+                print(f"FAIL an error in Safari's engine — {error[:300]}", flush=True)
+            if not safari.ran:
+                print("FAIL level 1-1 gave no result in Safari's engine", flush=True)
+            # Half of the dialogs missing would mean the walk itself broke, and its silence nothing.
+            if len(both) < len(PAGES) * 2:
+                print("FAIL too few pages and dialogs were seen for this to say anything", flush=True)
+            bad += len(told) + len(set(safari.errors)) + (not safari.ran) + (len(both) < len(PAGES) * 2)
+        for browser in engines.values():
+            browser.close()
+    print(f"{bad} faults only Safari's engine shows; pictures of both in {SHOTS}")
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()
