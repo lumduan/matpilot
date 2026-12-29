@@ -5,13 +5,11 @@ import { MatPilotApp } from '@/components/MatPilotApp';
 import { BlocksBasics } from '@/components/docs/BlocksBasics';
 import { PybricksCredit } from '@/components/docs/PybricksCredit';
 import { PybricksInstall } from '@/components/docs/PybricksInstall';
+import { HomeAbout } from '@/components/home/HomeAbout';
 import { HomeCards } from '@/components/home/HomeCards';
-import { Icon } from '@/components/Icon';
-import { LanguageNote } from '@/components/LanguageNote';
 import { Say } from '@/components/Say';
 import { Shot } from '@/components/docs/Shot';
 import { PROJECT_NAME } from '@/lib/project';
-import { VIDEOS_OUT } from '@/lib/video-programs/out';
 import {
   BlocksIcon,
   BluetoothIcon,
@@ -42,35 +40,8 @@ export default function HomePage() {
         <HomeCards />
       </section>
 
-      <div className="container">
-        <section className="home-about">
-          <p>
-            <Say k="home.about" />
-          </p>
-          <p className="home-parents" data-testid="home-parents">
-            <Icon name="person" />{' '}
-            <Say
-              k="home.parents"
-              slots={{
-                link: (
-                  <Link href="/docs/grown-ups">
-                    <Say k="docs.page.grownUps.title" />
-                  </Link>
-                ),
-              }}
-            />
-          </p>
-          {/* Once an episode of the series is out (ADR 0044 D6). */}
-          {VIDEOS_OUT && (
-            <p>
-              <Link href="/videos" data-testid="home-videos">
-                <Say k="home.videos" />
-              </Link>
-            </p>
-          )}
-          <LanguageNote />
-        </section>
-
+      {/* As wide as the cards above, so the page has one left and one right edge. */}
+      <div className="container container-wide">
         <section className="doc-section" aria-labelledby="start-title">
           <h2 id="start-title">
             <Say k="home.steps" />
@@ -229,6 +200,8 @@ export default function HomePage() {
           </noscript>
           <MatPilotApp />
         </section>
+
+        <HomeAbout />
       </div>
     </main>
   );

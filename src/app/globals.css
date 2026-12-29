@@ -6935,9 +6935,12 @@ dialog.blocklyDialog {
   line-height: 1.45;
 }
 
-.home-about {
-  margin-top: 1.5rem;
-  line-height: 1.55;
+.home-about h3 {
+  margin-top: 0;
+}
+
+.home-about h3 svg {
+  vertical-align: -0.15em;
 }
 
 @media (max-width: 45rem) {
@@ -7076,13 +7079,6 @@ dialog.blocklyDialog {
   font-size: 1.1rem;
   line-height: 1.55;
   max-width: 42rem;
-}
-
-/* The line for the grown-up beside the child: there to be read, never pressing. */
-.home-parents {
-  max-width: 42rem;
-  color: var(--muted);
-  font-size: 0.95rem;
 }
 
 .doc-actions {

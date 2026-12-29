@@ -1062,11 +1062,15 @@ export const EN = {
   'home.card.robots': 'Tell MatPilot your robot’s size',
   'home.card.mats': 'Draw your robot’s way',
   'home.card.docs': 'Every page, with pictures',
+  'home.about.title': 'About MatPilot',
+  'home.about.what': 'What it is',
+  'home.about.parents': 'For parents',
+  'home.about.language': 'The site in your language',
   'home.about':
     'MatPilot programs LEGO® SPIKE Prime robots with blocks: snap them together, see the Python they make, and run it on your hub. It runs in your browser, and is made for classrooms and robot competitions.',
   // For the grown-up beside the child (ADR 0035, D13: never to the child, and nothing that presses).
   'home.parents':
-    'For parents: it is free, with no account and no adverts on this site, and there is nothing to buy to try it in 3D. More in {link}.',
+    'It is free, with no account and no adverts on this site, and there is nothing to buy to try it in 3D. More in {link}.',
   'home.steps': 'Get started in four steps',
   'home.step1.title': 'A computer',
   'home.step1.text':

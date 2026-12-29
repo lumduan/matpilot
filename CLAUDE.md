@@ -650,7 +650,8 @@ entry in [NOTICE](NOTICE).
   looks at pictures, not at a page of words). One word and one short line each, no words in a picture,
   the whole card a link; the drawings (`pictures.tsx`) begin and end at rest and move only while pointed
   at, or for a moment on a touch screen (`useMovesInView`), never when the device asks for less motion.
-  Words for grown-ups go below the cards. `scripts/e2e/home_cards.py`.
+  Words for grown-ups go at the end of the page (`HomeAbout.tsx`), and all below the cards keeps their
+  width. `scripts/e2e/home_cards.py`.
 - `src/components/`, `src/app/`: UI only. A button's picture comes from `src/components/Icon.tsx` (SVG
   in `currentColor`), never an emoji: a system without an emoji font shows a box instead. They must not touch `navigator.bluetooth` (ESLint
   enforces this).
