@@ -982,3 +982,24 @@ at their size the grid is not seen.
   at the side (`toolbox`), and how big the blocks start (`startScale`). The Blocks page is
   unchanged.
 - No new origin, no server, no tracking. The course robot's file is served from this site.
+
+## Amendment (proposed, 2026-12-30): a quick way to any unit on the map
+
+The map of the levels is some fifteen windows long on a computer and more on a phone. A child told
+"unit 9" by a clip, by a teacher or by the end of the last lesson had only the wheel.
+
+- **Every unit and every project has a little picture of its own** (`UnitPicture.tsx`): one thing
+  drawn in one of the home page's six colours, clear at 24 px. The levels' own pictures could not
+  serve: they are all a white mat with a robot, and look alike when small. The picture stands before
+  the unit's name on the map, with its number on it. `UnitPicture.test.ts` fails for a unit or
+  project without one.
+- **Beside the map**, where the window has room for it, a column of the units' pictures
+  (`UnitFinder.tsx`). A ring round each fills with the levels passed, green when all are; the unit
+  being read is marked. A button under the column shows every unit and project by name.
+- **On a phone, a tablet or a low window** one round button instead, at the lower right: it shows
+  the picture and number of the unit being read, and opens the same choice.
+- They are plain links to the headings: Back comes back, nothing is locked, and nothing says that a
+  child ought to be elsewhere.
+
+`scripts/e2e/learn_find_unit.py` checks both. The Learn how-to clip and the Docs' pictures of the map
+show it without the pictures and are made again if this is accepted.

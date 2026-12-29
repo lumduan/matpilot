@@ -9009,6 +9009,308 @@ dialog.blocklyDialog {
   font-size: 0.95rem;
 }
 
+/*
+ * A unit's little picture (UnitPicture, proposed 2026-12-30), with its number on its corner; and the
+ * quick way to any unit (UnitFinder): a column beside the map, or a round button on a smaller screen.
+ */
+.unit-picture {
+  --ink: #fff;
+
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.7rem;
+  background: var(--unit);
+}
+
+.unit-picture svg {
+  display: block;
+  width: 78%;
+  height: 78%;
+}
+
+.unit-picture-purple {
+  --unit: #8b3ddb;
+}
+
+.unit-picture-orange {
+  --unit: #ff7a3d;
+}
+
+.unit-picture-blue {
+  --unit: #35b5e8;
+}
+
+.unit-picture-yellow {
+  --unit: #ffc531;
+  --ink: #402b00;
+}
+
+.unit-picture-pink {
+  --unit: #ec5a8d;
+}
+
+.unit-picture-green {
+  --unit: #1f9d63;
+}
+
+.learn-unit-mark {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  margin: 0 0.35rem 0.2rem 0;
+}
+
+.learn-unit-mark .learn-unit-number {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -0.4rem;
+  width: auto;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.25rem;
+  border: 2px solid var(--surface);
+  border-radius: 0.8rem;
+  box-sizing: content-box;
+  font-size: 0.85rem;
+}
+
+/* The one a link of the finder went to: its picture nods once. */
+.learn-unit-row :target .unit-picture {
+  animation: unit-found 0.7s ease-out;
+}
+
+@keyframes unit-found {
+  30% {
+    transform: scale(1.35) rotate(-6deg);
+  }
+
+  60% {
+    transform: scale(0.95) rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn-unit-row :target .unit-picture {
+    animation: none;
+  }
+}
+
+.learn-unit-row :is(h2, h3) {
+  scroll-margin-top: 1.6rem;
+}
+
+.unit-rail {
+  position: fixed;
+  z-index: 5;
+  top: 50%;
+  left: max(0.5rem, calc(50vw - 30rem - 5.2rem));
+  transform: translateY(-50%);
+  max-height: calc(100vh - 1rem);
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.unit-rail ol,
+.unit-finder-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unit-rail ol {
+  display: flex;
+  flex-direction: column;
+}
+
+.unit-find {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.unit-rail .unit-find {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  width: 3.9rem;
+  padding: 0.05rem 0.2rem;
+  border-radius: 0.6rem;
+}
+
+/* Under the column's pictures, in line with them: every unit and project by name. */
+.unit-rail-all {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin: 0.25rem 0.1rem 0 auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.unit-find-number {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.unit-find:hover,
+.unit-find[aria-current] {
+  color: var(--text);
+}
+
+.unit-rail .unit-find[aria-current] {
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* How much of it is passed: a ring that fills, green when all of it is. */
+.unit-find-ring {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  padding: 0.24rem;
+  border-radius: 0.6rem;
+  background: conic-gradient(#e0a100 var(--share), var(--border) 0);
+}
+
+.unit-find-ring[data-passed='all'] {
+  background: var(--ok-border);
+}
+
+/* A line of the page's colour keeps the ring apart from a picture of its own colour. */
+.unit-find-ring .unit-picture {
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.unit-find-ring[data-passed='none'] {
+  background: none;
+}
+
+.unit-rail .unit-picture {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 0.4rem;
+}
+
+.unit-finder {
+  position: fixed;
+  z-index: 5;
+  right: calc(0.8rem + env(safe-area-inset-right, 0px));
+  bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px));
+  display: none;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.unit-finder > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.unit-finder .unit-picture {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+.unit-finder .unit-find-number {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.1rem;
+  min-width: 1.3rem;
+  padding: 0 0.25rem;
+  border-radius: 0.8rem;
+  background: var(--accent);
+  color: var(--surface);
+  line-height: 1.5;
+}
+
+.unit-finder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+  gap: 0.9rem 0.5rem;
+}
+
+.unit-finder-grid .unit-find {
+  position: relative;
+  flex-direction: column;
+  gap: 0.3rem;
+  height: 100%;
+  text-align: center;
+  color: var(--text);
+}
+
+.unit-finder-grid .unit-picture {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 1rem;
+}
+
+.unit-finder-grid .unit-find-ring {
+  padding: 0.35rem;
+  border-radius: 1.2rem;
+}
+
+.unit-finder-grid .unit-find-number {
+  position: absolute;
+  top: 3rem;
+  left: calc(50% + 0.9rem);
+  min-width: 1.35rem;
+  padding: 0 0.25rem;
+  border: 2px solid var(--surface);
+  border-radius: 0.8rem;
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.unit-finder-grid .unit-find[aria-current] .unit-find-title {
+  font-weight: 700;
+}
+
+.unit-find-title {
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+
+.unit-finder-projects {
+  margin: 1.2rem 0 0.7rem;
+  font-size: 1rem;
+}
+
+/* The column needs its own room beside the map (60rem) and the height of its 18 pictures and button. */
+@media (max-width: 71rem), (max-height: 41rem) {
+  .unit-rail {
+    display: none;
+  }
+
+  .unit-finder {
+    display: grid;
+  }
+}
+
+@media print {
+  .unit-rail,
+  .unit-finder {
+    display: none;
+  }
+}
+
 .learn-unit-about,
 .learn-coming {
   margin: 0.3rem 0 0.6rem;

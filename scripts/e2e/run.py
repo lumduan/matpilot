@@ -61,6 +61,7 @@ CHECKS = {
     "learn_camera": 190,
     "learn_coach": 200,
     "learn_colour_sensors": 90,
+    "learn_find_unit": 40,
     "learn_level_tools": 33,
     "learn_near_miss": 60,
     "learn_own_level": 69,

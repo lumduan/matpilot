@@ -2182,6 +2182,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'learn.allPassed': 'ผ่านครบทุกด่านแล้ว!',
   'learn.tryProjects': 'ลองโปรเจกต์ต่อเลย',
   'learn.grownUps': 'สำหรับผู้ใหญ่',
+  'learn.find': 'ทุกบท',
+  'learn.findAll': 'ทุกบทและโปรเจกต์',
   'learn.kept': 'ดาวและโปรแกรมของผู้เรียนแต่ละคนเก็บอยู่ในเบราว์เซอร์ของเครื่องนี้',
   'learn.save': 'บันทึกดาวเป็นไฟล์',
   'learn.load': 'เปิดดาวจากไฟล์',
