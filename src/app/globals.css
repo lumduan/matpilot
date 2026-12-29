@@ -10505,7 +10505,6 @@ dialog.blocklyDialog {
 .learn-help .coach-what-button {
   grid-column: 1 / -1;
   order: 2;
-  min-height: 1.7rem;
   justify-self: start;
 }
 

@@ -39,7 +39,7 @@ export function HelpTile({
       aria-label={name}
       title={name}
       aria-expanded={expanded}
-      aria-disabled={off || undefined}
+      aria-disabled={off}
       aria-describedby={describedBy}
       onClick={onPress}
       data-testid={testId}
