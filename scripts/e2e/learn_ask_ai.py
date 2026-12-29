@@ -185,7 +185,7 @@ def no_names(page, name):
 def before_a_run(page):
     size(page, 1280, 900)
     open_level(page, "moves-2", blocks=program(move(100)))
-    check("1-2: the button is with the hints", page.eval(f"!!{OPEN}.closest('.learn-hints')"))
+    check("1-2: the button is with the other ways out, the help tiles", page.eval(f"!!{OPEN}.closest('.learn-help')"))
     check("1-2: it says Ask your own AI", page.eval(f"{OPEN}.getAttribute('aria-label') ?? {OPEN}.innerText.trim()") == "Ask your own AI")
     check("1-2: it is 44 px high", page.rect(OPEN)[3] >= 44)
     into_view(page, OPEN)
