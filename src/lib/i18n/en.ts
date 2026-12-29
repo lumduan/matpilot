@@ -3422,6 +3422,7 @@ export const EN = {
   'guide.mats.title': 'How to use the Mats page',
   'guide.learn.title': 'How to play a Learn level',
   'guide.blocks.title': 'How to use the Blocks page',
+  'guide.level-maker.title': 'Make your own level',
   'lesson.tile': 'Watch the lesson',
   'lesson.tileLabel': 'Watch the lesson clip of unit {n}, {title} ({time})',
   'lesson.title': 'Lesson clip: unit {n}, {title}',

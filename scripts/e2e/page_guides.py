@@ -32,8 +32,9 @@ import docs_pictures as dp  # noqa: E402
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399").rstrip("/")
 SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
 T = dp.by_testid
-PAGES = {"blocks": "/blocks", "robots": "/robot", "mats": "/mats", "learn": "/learn", "level": "/learn/moves-1"}
-CLIP_OF = {"blocks": "blocks", "robots": "robots", "mats": "mats", "learn": "learn", "level": "learn"}
+PAGES = {"blocks": "/blocks", "robots": "/robot", "mats": "/mats", "learn": "/learn", "level": "/learn/moves-1",
+         "maker": "/learn/make"}
+CLIP_OF = {"blocks": "blocks", "robots": "robots", "mats": "mats", "learn": "learn", "level": "learn", "maker": "level-maker"}
 WIDTHS = {360: 740, 390: 844, 768: 1024, 1024: 768, 1280: 800}
 results = []
 
@@ -84,7 +85,13 @@ def shot(page, name):
 
 
 def open_page(page, name, locale):
-    page.go(BASE + PAGES[name])
+    if name == "maker":  # a made level's own page: its bar holds the most buttons
+        page.go(BASE + "/learn")
+        page.until(f"!!{T('learn-make-level')} && !{T('learn-make-level')}.disabled", 60)
+        page.click(T("learn-make-level"))
+        page.until(f"location.pathname.startsWith('/learn/make') && !!{T('maker-mat')}", 60)
+    else:
+        page.go(BASE + PAGES[name])
     page.until("!document.documentElement.hasAttribute('data-words-wait')", 30)
     page.until(f"!!document.querySelector('[data-testid=\"page-guide-{CLIP_OF[name]}\"]')", 60)
     page.wait(0.6)
@@ -124,7 +131,7 @@ def cards(page, locale):
 
 def player(page, locale):
     motion(page, False)
-    for each, name in {"blocks": "blocks", "robots": "robots", "robots-model": "robots", "mats": "mats", "learn": "learn"}.items():
+    for each, name in {"blocks": "blocks", "robots": "robots", "robots-model": "robots", "mats": "mats", "learn": "learn", "level-maker": "maker"}.items():
         window(page, 1280, 800)
         open_page(page, name, locale)
         button = f"page-guide-card-{each}" if each == "robots-model" else f"page-guide-{each}"
