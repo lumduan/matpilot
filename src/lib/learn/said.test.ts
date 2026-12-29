@@ -59,7 +59,7 @@ describe('what a run’s check says, in each language (ADR 0029 step 2b)', () =>
 
   it('keeps a thing’s English name when the language has none (a made level)', () => {
     expect(say({ key: 'check.robotIn', values: { zone: { label: 'My garden' } } }, THAI)).toBe(
-      'หุ่นหยุดในMy garden',
+      'หุ่นหยุดใน My garden',
     );
   });
 });
