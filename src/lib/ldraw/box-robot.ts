@@ -2,6 +2,7 @@
  * The shape of a robot with no LEGO model in a run's 3D view (./view3d.ts): a box round its outline,
  * with a wheel well on each side. The outline goes round the wheels, so a plain box hides them; the
  * wells leave them open to the side, where they are seen to turn (ADR 0020, amendment of 2026-12-24).
+ * A robot on tracks has the same wells, as long as its belts (ADR 0047; ./belts.ts).
  */
 import type { Vec3 } from './model';
 
@@ -31,15 +32,17 @@ export function bodyBoxes(robot: {
     readonly diameterMm: number;
     readonly widthMm: number;
     readonly trackMm: number;
+    /** How long a belt lies on the floor; absent or 0: wheels. */
+    readonly onFloorMm?: number;
   };
 }): BodyBox[] {
   const { minX, maxX, minY, maxY } = robot.outline;
-  const { diameterMm, widthMm, trackMm } = robot.wheels;
+  const { diameterMm, widthMm, trackMm, onFloorMm = 0 } = robot.wheels;
   const bottom = diameterMm / 4;
   const top = bottom + robot.heightMm * 0.8;
   /** The wheels' inner faces, and the wells' ends and roof. */
   const inner = Math.max(0, (trackMm - widthMm) / 2 - ROOM_MM);
-  const reach = diameterMm / 2 + ROOM_MM;
+  const reach = (onFloorMm + diameterMm) / 2 + ROOM_MM;
   const roof = Math.max(bottom, diameterMm + ROOM_MM);
   const box = (
     x0: number,

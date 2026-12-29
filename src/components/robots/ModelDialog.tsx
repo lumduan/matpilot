@@ -85,6 +85,7 @@ const named = (words: Words, table: Readonly<Record<string, WordKey>>, english: 
 
 /** A row of "What changes", by its English label (src/lib/ldraw/apply-model.ts). */
 const CHANGE_LABELS: Readonly<Record<string, WordKey>> = {
+  'Runs on': 'tracks.runsOn',
   Width: 'model.change.width',
   Length: 'model.change.length',
   Height: 'model.change.height',
@@ -109,6 +110,7 @@ function changeValue(words: Words, value: string): string {
   if (grams) return words('model.grams', { g: grams[1]! });
   if (value === 'not set') return words('model.notSet');
   if (value === 'left' || value === 'right') return words(`robots.facing.${value}`);
+  if (value === 'wheels' || value === 'tracks') return words(`tracks.${value}`);
   if (value === 'spike-large' || value === 'spike-medium' || value === 'spike-small') {
     return words(`robots.motor.${value}`);
   }

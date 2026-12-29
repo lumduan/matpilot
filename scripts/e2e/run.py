@@ -87,6 +87,7 @@ CHECKS = {
     "robots_camera": 172,
     "robots_hub_ports": 193,
     "robots_measure": 70,
+    "robots_tracks": 110,
     "robots_wrong_way": 40,
     "run_hub_lights": 231,
     "run_wheels": 164,

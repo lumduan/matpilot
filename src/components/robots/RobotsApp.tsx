@@ -37,6 +37,7 @@ import {
   footprint,
   overallHeight,
   turningRadius,
+  runningGear,
   widthWithWheels,
 } from '@/lib/robots/shape';
 import { CalibrateDialog } from './CalibrateDialog';
@@ -45,6 +46,7 @@ import { ModelDialog } from './ModelDialog';
 import { MeasurePicture } from './MeasurePicture';
 import { NumberField } from './NumberField';
 import { RobotDrawing } from './RobotDrawing';
+import { DriveChoice, TracksFields, TracksNote } from './WheelsOrTracks';
 import { WrongWayDialog } from './WrongWayDialog';
 import { LanguageMenu } from '@/components/LanguageMenu';
 
@@ -340,10 +342,15 @@ function Section({
   hint,
   help,
   picture,
+  before,
+  after,
 }: {
   title: string;
   children: ReactNode;
   hint?: string;
+  /** Above the boxes and their picture, and under them. */
+  before?: ReactNode;
+  after?: ReactNode;
   /** The robot with an arrow for each box. */
   picture?: ReactNode;
   /** How to measure what this section asks for: an "i" opens it. */
@@ -371,6 +378,7 @@ function Section({
           </button>
         )}
       </legend>
+      {before}
       {hint && <p className="field-hint robot-section-hint">{hint}</p>}
       {help && open && (
         <div id={panel} className="robot-measure-help">
@@ -385,6 +393,7 @@ function Section({
       ) : (
         <div className="robot-fields">{children}</div>
       )}
+      {after}
     </fieldset>
   );
 }
@@ -443,7 +452,7 @@ function RobotForm({
   const auto = autoSpeed(robot);
   const req = (value: number | null) => value ?? 0;
   const mm = words('robots.unit.mm');
-  const overWheels = widthWithWheels(robot.body.widthMm, robot.wheels);
+  const overWheels = widthWithWheels(robot.body.widthMm, runningGear(robot));
   /** The box being typed in, whose arrow the picture lights up; and which sensor's boxes. */
   const [active, setActive] = useState<Measure | null>(null);
   const [sensorAt, setSensorAt] = useState(0);
@@ -483,7 +492,7 @@ function RobotForm({
       <Section
         title={words('robots.body')}
         hint={words('robots.bodyHint')}
-        help="body"
+        help={robot.tracks ? 'tracksBody' : 'body'}
         picture={picture('body')}
       >
         <NumberField
@@ -495,7 +504,7 @@ function RobotForm({
           hint={
             robot.model && overWheels > robot.body.widthMm
               ? words('robots.widthModelHint', { mm: overWheels })
-              : words('robots.widthHint')
+              : words(robot.tracks ? 'tracks.bodyWidthHint' : 'robots.widthHint')
           }
           testId="robot-width"
           mark={MEASURES.body.width}
@@ -521,64 +530,90 @@ function RobotForm({
           mark={MEASURES.body.height}
           onActive={activeIn('height')}
         />
-        <NumberField
-          label={words('robots.axle')}
-          unit={mm}
-          value={robot.body.axleFromBackMm}
-          onChange={(value) => set({ body: { ...robot.body, axleFromBackMm: req(value) } })}
-          problem={problem('body.axleFromBackMm')}
-          hint={words('robots.axleHint')}
-          testId="robot-axle"
-          mark={MEASURES.body.axle}
-          onActive={activeIn('axle')}
-        />
+        {/* On belts it is with theirs, below: the point the robot turns around. */}
+        {!robot.tracks && (
+          <NumberField
+            label={words('robots.axle')}
+            unit={mm}
+            value={robot.body.axleFromBackMm}
+            onChange={(value) => set({ body: { ...robot.body, axleFromBackMm: req(value) } })}
+            problem={problem('body.axleFromBackMm')}
+            hint={words('robots.axleHint')}
+            testId="robot-axle"
+            mark={MEASURES.body.axle}
+            onActive={activeIn('axle')}
+          />
+        )}
       </Section>
 
       <Section
-        title={words('robots.wheels')}
-        hint={words('robots.wheelsHint')}
-        help="wheels"
-        picture={picture('wheels')}
+        title={words('tracks.section')}
+        hint={words(robot.tracks ? 'tracks.hint' : 'robots.wheelsHint')}
+        help={robot.tracks ? 'tracks' : 'wheels'}
+        before={<DriveChoice robot={robot} onChange={onChange} />}
+        picture={picture(robot.tracks ? 'tracks' : 'wheels')}
+        after={
+          robot.tracks && (
+            <TracksNote
+              robot={robot}
+              tracks={robot.tracks}
+              onChange={onChange}
+              problems={problems.length > 0}
+            />
+          )
+        }
       >
-        <NumberField
-          label={words('robots.wheelDiameter')}
-          unit={mm}
-          value={robot.wheels.diameterMm}
-          step={0.1}
-          onChange={(value) => set({ wheels: { ...robot.wheels, diameterMm: req(value) } })}
-          problem={problem('wheels.diameterMm')}
-          hint={words('robots.wheelDiameterHint')}
-          testId="robot-wheel"
-          mark={MEASURES.wheels.diameter}
-          onActive={activeIn('diameter')}
-        />
-        <NumberField
-          label={words('robots.wheelWidth')}
-          unit={mm}
-          value={robot.wheels.widthMm}
-          onChange={(value) => set({ wheels: { ...robot.wheels, widthMm: req(value) } })}
-          problem={problem('wheels.widthMm')}
-          testId="robot-wheel-width"
-          mark={MEASURES.wheels.wheelWidth}
-          onActive={activeIn('wheelWidth')}
-        />
-        <NumberField
-          label={words('robots.track')}
-          unit={mm}
-          value={robot.wheels.trackMm}
-          step={0.1}
-          onChange={(value) => set({ wheels: { ...robot.wheels, trackMm: req(value) } })}
-          problem={problem('wheels.trackMm')}
-          hint={words('robots.trackHint')}
-          testId="robot-track"
-          mark={MEASURES.wheels.track}
-          onActive={activeIn('track')}
-        />
+        {robot.tracks ? (
+          <TracksFields
+            robot={robot}
+            tracks={robot.tracks}
+            onChange={onChange}
+            problem={problem}
+            activeIn={activeIn}
+          />
+        ) : (
+          <>
+            <NumberField
+              label={words('robots.wheelDiameter')}
+              unit={mm}
+              value={robot.wheels.diameterMm}
+              step={0.1}
+              onChange={(value) => set({ wheels: { ...robot.wheels, diameterMm: req(value) } })}
+              problem={problem('wheels.diameterMm')}
+              hint={words('robots.wheelDiameterHint')}
+              testId="robot-wheel"
+              mark={MEASURES.wheels.diameter}
+              onActive={activeIn('diameter')}
+            />
+            <NumberField
+              label={words('robots.wheelWidth')}
+              unit={mm}
+              value={robot.wheels.widthMm}
+              onChange={(value) => set({ wheels: { ...robot.wheels, widthMm: req(value) } })}
+              problem={problem('wheels.widthMm')}
+              testId="robot-wheel-width"
+              mark={MEASURES.wheels.wheelWidth}
+              onActive={activeIn('wheelWidth')}
+            />
+            <NumberField
+              label={words('robots.track')}
+              unit={mm}
+              value={robot.wheels.trackMm}
+              step={0.1}
+              onChange={(value) => set({ wheels: { ...robot.wheels, trackMm: req(value) } })}
+              problem={problem('wheels.trackMm')}
+              hint={words('robots.trackHint')}
+              testId="robot-track"
+              mark={MEASURES.wheels.track}
+              onActive={activeIn('track')}
+            />
+          </>
+        )}
       </Section>
 
       <Section title={words('robots.driveMotors')} hint={words('robots.driveMotorsHint')}>
         <PortSelect
-          label={words('robots.leftWheel')}
+          label={words(robot.tracks ? 'tracks.leftBelt' : 'robots.leftWheel')}
           value={robot.drive.left}
           onChange={(left) => {
             // The other wheel's port: the two change places, so nothing is wrong in between.
@@ -589,7 +624,7 @@ function RobotForm({
           testId="robot-left-port"
         />
         <PortSelect
-          label={words('robots.rightWheel')}
+          label={words(robot.tracks ? 'tracks.rightBelt' : 'robots.rightWheel')}
           value={robot.drive.right}
           onChange={(right) => {
             const left = right === robot.drive.left ? robot.drive.right : robot.drive.left;
@@ -707,7 +742,7 @@ function RobotForm({
 
       <Section
         title={words('robots.sensors')}
-        hint={words('robots.sensorsHint')}
+        hint={words(robot.tracks ? 'tracks.sensorsHint' : 'robots.sensorsHint')}
         picture={robot.sensors.length > 0 && picture('sensors')}
       >
         {robot.sensors.map((sensor, index) => {
@@ -1029,7 +1064,7 @@ function RobotFacts({
         <p className="muted" data-testid="robot-model-status">
           {robot.model
             ? words('robots.modelMade', { file: robot.model.fileName })
-            : words('robots.modelNone')}
+            : words(robot.tracks ? 'tracks.modelNone' : 'robots.modelNone')}
         </p>
         <button
           type="button"
@@ -1044,7 +1079,7 @@ function RobotFacts({
 
       <section className="robot-calibrate" aria-labelledby="robot-calibrate-title">
         <h2 id="robot-calibrate-title">{words('robots.floorTitle')}</h2>
-        <p className="muted">{words('robots.floorText')}</p>
+        <p className="muted">{words(robot.tracks ? 'tracks.floorText' : 'robots.floorText')}</p>
         <button
           type="button"
           className="button"

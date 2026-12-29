@@ -298,7 +298,97 @@ function Vernier() {
   );
 }
 
-export type MeasureTopic = 'body' | 'wheels';
+/** From the side: a sheet of paper pushed under the belt from each end shows what lies on the floor. */
+function BeltFromSide() {
+  const words = useWords();
+  return (
+    <Figure
+      title={words('tracks.help.side')}
+      label={words('tracks.help.sideLabel')}
+      viewBox="0 0 300 175"
+    >
+      <line x1="10" y1="132" x2="290" y2="132" className="measure-table" />
+      <rect x="66" y="28" width="150" height="40" rx="6" className="measure-body" />
+      <rect x="50" y="56" width="190" height="74" rx="37" className="measure-belt" />
+      <circle cx="87" cy="93" r="31" className="measure-wheel" />
+      <circle cx="203" cy="93" r="31" className="measure-wheel" />
+      <path d="M12 129 H86" className="measure-paper" />
+      <path d="M288 129 H204" className="measure-paper" />
+      <text x="12" y="120" className="measure-note">
+        {words('tracks.help.paper')}
+      </text>
+      <text x="288" y="120" className="measure-note" textAnchor="end">
+        {words('tracks.help.paper')}
+      </text>
+      <line x1="87" y1="132" x2="87" y2="154" className="measure-guide" />
+      <line x1="203" y1="132" x2="203" y2="154" className="measure-guide" />
+      <Arrow x1={87} y1={150} x2={203} y2={150} />
+      <text x="145" y="168" className="measure-label measure-strong" textAnchor="middle">
+        {words('tracks.help.onFloor')}
+      </text>
+      <line x1="203" y1="56" x2="262" y2="56" className="measure-guide" />
+      <Arrow x1={256} y1={56} x2={256} y2={130} />
+      <text
+        x="270"
+        y="88"
+        className="measure-label"
+        transform="rotate(90 270 88)"
+        textAnchor="middle"
+      >
+        {words('robots.help.height')}
+      </text>
+    </Figure>
+  );
+}
+
+function BeltsFromAbove() {
+  const words = useWords();
+  return (
+    <Figure
+      title={words('tracks.help.above')}
+      label={words('tracks.help.aboveLabel')}
+      viewBox="0 0 300 235"
+    >
+      <text x="150" y="14" className="measure-note" textAnchor="middle">
+        {words('robots.help.front')}
+      </text>
+      <rect x="96" y="24" width="108" height="166" rx="6" className="measure-body" />
+      {[72, 204].map((x) => (
+        <g key={x}>
+          <rect x={x} y="36" width="24" height="136" rx="6" className="measure-wheel" />
+          {[53, 70, 87, 121, 138, 155].map((y) => (
+            <line key={y} x1={x} y1={y} x2={x + 24} y2={y} className="measure-tread" />
+          ))}
+        </g>
+      ))}
+      <line x1="60" y1="104" x2="204" y2="104" className="measure-guide" />
+      <circle cx="150" cy="104" r="6" className="measure-guide-dot" />
+      <path d="M132 92 A22 22 0 1 1 134 119" className="measure-dim" />
+      <path d="M128 121 L139 113 L139 124 z" className="measure-head" />
+      <line x1="40" y1="190" x2="96" y2="190" className="measure-guide" />
+      <line x1="40" y1="104" x2="72" y2="104" className="measure-guide" />
+      <Arrow x1={50} y1={104} x2={50} y2={190} />
+      <text
+        x="36"
+        y="147"
+        className="measure-label"
+        transform="rotate(-90 36 147)"
+        textAnchor="middle"
+      >
+        {words('tracks.help.middle')}
+      </text>
+      <line x1="72" y1="172" x2="72" y2="212" className="measure-guide" />
+      <line x1="204" y1="172" x2="204" y2="212" className="measure-guide" />
+      <Arrow x1={72} y1={208} x2={204} y2={208} />
+      <text x="138" y="227" className="measure-label" textAnchor="middle">
+        {words('tracks.help.apart')}
+      </text>
+    </Figure>
+  );
+}
+
+/** `tracks`: a robot's belts; `tracksBody`: the body of such a robot, whose axle is not asked for. */
+export type MeasureTopic = 'body' | 'wheels' | 'tracks' | 'tracksBody';
 
 /** The help for one part of the Robots page. */
 export function MeasureHelp({ topic }: { topic: MeasureTopic }) {
@@ -306,17 +396,49 @@ export function MeasureHelp({ topic }: { topic: MeasureTopic }) {
   return (
     <ArrowId.Provider value={arrow}>
       <Defs id={arrow} />
-      {topic === 'body' ? <BodyHelp /> : <WheelsHelp />}
+      {topic === 'tracks' ? (
+        <TracksHelp />
+      ) : topic === 'wheels' ? (
+        <WheelsHelp />
+      ) : (
+        <BodyHelp belts={topic === 'tracksBody'} />
+      )}
     </ArrowId.Provider>
   );
 }
 
-function BodyHelp() {
+function TracksHelp() {
+  const words = useWords();
+  return (
+    <div className="measure-help" data-testid="measure-help-tracks">
+      <div className="measure-figures">
+        <BeltFromSide />
+        <BeltsFromAbove />
+      </div>
+      <ol className="doc-numbered">
+        {(['floor', 'middle', 'height', 'apart'] as const).map((step) => (
+          <li key={step}>
+            <strong>{words(`tracks.help.step.${step}Title`)}</strong>{' '}
+            {words(`tracks.help.step.${step}`)}
+          </li>
+        ))}
+        <li>
+          <Say
+            k="tracks.help.step.measure"
+            slots={{ button: <strong>{words('robots.help.floor')}</strong> }}
+          />
+        </li>
+      </ol>
+    </div>
+  );
+}
+
+function BodyHelp({ belts }: { belts: boolean }) {
   const words = useWords();
   return (
     <div className="measure-help" data-testid="measure-help-body">
       <div className="measure-figures">
-        <BodyFromAbove />
+        {!belts && <BodyFromAbove />}
         <BodyFromSide />
       </div>
       <ol className="doc-numbered">
@@ -328,9 +450,11 @@ function BodyHelp() {
           <strong>{words('robots.help.step.heightTitle')}</strong>{' '}
           {words('robots.help.step.height')}
         </li>
-        <li>
-          <strong>{words('robots.help.step.axleTitle')}</strong> {words('robots.help.step.axle')}
-        </li>
+        {!belts && (
+          <li>
+            <strong>{words('robots.help.step.axleTitle')}</strong> {words('robots.help.step.axle')}
+          </li>
+        )}
         <li>{words('robots.help.step.mm')}</li>
       </ol>
     </div>

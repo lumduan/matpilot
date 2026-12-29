@@ -16,8 +16,13 @@ import { readLoad, type Load } from '../ldraw/balance';
 import type { MovingPart } from '../ldraw/moving';
 
 export const ROBOT_FILE_FORMAT = 'matpilot-robot';
-/** 2 (2026-12-01, ADR 0020 step 13c): a LEGO model may name its moving parts. */
-export const ROBOT_FILE_VERSION = 2;
+/**
+ * 2 (2026-12-01, ADR 0020 step 13c): a LEGO model may name its moving parts. 3 (ADR 0047): a robot
+ * on tracks, and only such a robot's file is written as 3 (`serializeRobotFile`), so every other
+ * file stays as it was, for an older MatPilot too.
+ */
+export const ROBOT_FILE_VERSION = 3;
+const VERSION_ON_WHEELS = 2;
 export const ROBOT_FILE_EXTENSION = '.matpilot-robot.json';
 export const ROBOT_NAME_MAX_LENGTH = 40;
 export const DEFAULT_ROBOT_NAME = 'My robot';
@@ -95,6 +100,26 @@ export interface RobotSpeed {
   readonly turnAccelerationDegS2: number;
 }
 
+/**
+ * A robot on tracks (ADR 0047): two belts in the place of the two wheels, each round a wheel its
+ * motor turns, as a ruler finds them. The robot turns about the middle of what lies on the floor,
+ * so that is the ROBOT frame's origin, and `body.axleFromBackMm` is how far it is from the back.
+ *
+ * `wheels` keeps what a program's drive base is told: the ruler's height and distance here, until
+ * the robot is measured on the floor (./calibrate.ts). Belts slip sideways as they turn, so the
+ * axle track that makes the turns right is not the ruler's; the pictures keep the ruler's.
+ */
+export interface RobotTracks {
+  /** How high the turning wheel is with the belt on it. */
+  readonly heightMm: number;
+  /** From the left edge of one belt to the left edge of the other. */
+  readonly apartMm: number;
+  /** How long a belt lies on the floor. */
+  readonly onFloorMm: number;
+  /** Programs steer by the hub's gyro, which feels how far the robot really turned. */
+  readonly gyro: boolean;
+}
+
 export interface RobotProfile {
   readonly id: string;
   readonly name: string;
@@ -105,7 +130,7 @@ export interface RobotProfile {
     /** Back to front. */
     readonly lengthMm: number;
     readonly heightMm: number;
-    /** From the back of the body to the wheels' axle. */
+    /** From the back of the body to the wheels' axle, or to the middle of its belts (`tracks`). */
     readonly axleFromBackMm: number;
   };
   readonly wheels: {
@@ -114,6 +139,8 @@ export interface RobotProfile {
     /** Axle track: from the middle of one drive wheel to the middle of the other. */
     readonly trackMm: number;
   };
+  /** It drives on belts (ADR 0047); absent: on two wheels. */
+  readonly tracks?: RobotTracks;
   readonly drive: {
     readonly left: PortName;
     readonly right: PortName;
@@ -146,6 +173,7 @@ export const LIMITS = {
   wheelDiameterMm: { min: 10, max: 300 },
   wheelWidthMm: { min: 1, max: 100 },
   trackMm: { min: 20, max: 1000 },
+  beltOnFloorMm: { min: 10, max: 1000 },
   sensorMm: { min: -1000, max: 1000 },
   straightMmS: { min: 5, max: 2000 },
   accelerationMmS2: { min: 10, max: 20000 },
@@ -179,6 +207,57 @@ export function newRobot(name = DEFAULT_ROBOT_NAME): RobotProfile {
     model: null,
   };
 }
+
+/**
+ * The robot put on belts: as high as its wheels were and as far apart, and lying on the floor as far
+ * as the body allows round the point it turns about. Nothing else moves, so `onWheels` gives the
+ * same robot back.
+ */
+export function onTracks(robot: RobotProfile): RobotProfile {
+  if (robot.tracks) return robot;
+  const { diameterMm, trackMm } = robot.wheels;
+  const { axleFromBackMm, lengthMm } = robot.body;
+  const room = 2 * Math.min(axleFromBackMm, lengthMm - axleFromBackMm) - diameterMm;
+  const { min, max } = LIMITS.beltOnFloorMm;
+  const onFloorMm = Math.min(max, Math.max(min, Math.round(Math.max(room, diameterMm))));
+  return {
+    ...robot,
+    tracks: { heightMm: diameterMm, apartMm: trackMm, onFloorMm, gyro: true },
+  };
+}
+
+/** The robot back on wheels, with the ruler's numbers: what was measured was its belts. */
+export function onWheels(robot: RobotProfile): RobotProfile {
+  const { tracks, ...rest } = robot;
+  if (!tracks) return robot;
+  return {
+    ...rest,
+    wheels: { ...rest.wheels, diameterMm: tracks.heightMm, trackMm: tracks.apartMm },
+  };
+}
+
+/**
+ * Its belts with another height or distance typed in: the program is told the ruler's numbers again,
+ * since what was measured on the floor was for the belts from before.
+ */
+export function withBelts(
+  robot: RobotProfile,
+  next: Partial<Pick<RobotTracks, 'heightMm' | 'apartMm'>>,
+): RobotProfile {
+  if (!robot.tracks) return robot;
+  const tracks = { ...robot.tracks, ...next };
+  return {
+    ...robot,
+    tracks,
+    wheels: { ...robot.wheels, diameterMm: tracks.heightMm, trackMm: tracks.apartMm },
+  };
+}
+
+/** Whether a robot on tracks was measured on the floor since its belts were last typed in. */
+export const beltsMeasured = (robot: RobotProfile): boolean =>
+  robot.tracks !== undefined &&
+  (robot.wheels.diameterMm !== robot.tracks.heightMm ||
+    robot.wheels.trackMm !== robot.tracks.apartMm);
 
 /** A robot's name made safe for a file name, like a program's. */
 export function cleanRobotName(name: string): string {
@@ -237,17 +316,40 @@ export function robotProblems(robot: RobotProfile): RobotProblem[] {
     inRange(robot.body.axleFromBackMm, LIMITS.axleFromBackMm) &&
     robot.body.axleFromBackMm > robot.body.lengthMm
   ) {
-    add('body.axleFromBackMm', { key: 'robots.problem.axle' });
+    add('body.axleFromBackMm', {
+      key: robot.tracks ? 'tracks.problem.middle' : 'robots.problem.axle',
+    });
   }
-  check('wheels.diameterMm', robot.wheels.diameterMm, LIMITS.wheelDiameterMm, 'robots.unit.mm');
+  // On belts, the boxes ask for the ruler's numbers; what the program is told must be possible too.
+  const { tracks } = robot;
+  const either = (
+    limit: { readonly min: number; readonly max: number },
+    told: number,
+    ruler: number | undefined,
+  ) => (ruler !== undefined && !inRange(ruler, limit) ? ruler : told);
+  check(
+    'wheels.diameterMm',
+    either(LIMITS.wheelDiameterMm, robot.wheels.diameterMm, tracks?.heightMm),
+    LIMITS.wheelDiameterMm,
+    'robots.unit.mm',
+  );
   check('wheels.widthMm', robot.wheels.widthMm, LIMITS.wheelWidthMm, 'robots.unit.mm');
-  check('wheels.trackMm', robot.wheels.trackMm, LIMITS.trackMm, 'robots.unit.mm');
+  check(
+    'wheels.trackMm',
+    either(LIMITS.trackMm, robot.wheels.trackMm, tracks?.apartMm),
+    LIMITS.trackMm,
+    'robots.unit.mm',
+  );
+  const apart = tracks?.apartMm ?? robot.wheels.trackMm;
   if (
-    inRange(robot.wheels.trackMm, LIMITS.trackMm) &&
+    inRange(apart, LIMITS.trackMm) &&
     inRange(robot.wheels.widthMm, LIMITS.wheelWidthMm) &&
-    robot.wheels.trackMm <= robot.wheels.widthMm
+    apart <= robot.wheels.widthMm
   ) {
-    add('wheels.trackMm', { key: 'robots.problem.overlap' });
+    add('wheels.trackMm', { key: tracks ? 'tracks.problem.overlap' : 'robots.problem.overlap' });
+  }
+  if (tracks) {
+    check('tracks.onFloorMm', tracks.onFloorMm, LIMITS.beltOnFloorMm, 'robots.unit.mm');
   }
   if (robot.drive.left === robot.drive.right) {
     add('drive.right', { key: 'robots.problem.samePorts' });
@@ -362,6 +464,14 @@ export function readRobot(value: unknown): RobotProfile | null {
         }))
     : [];
   const mode = speed.mode === 'set' ? 'set' : 'auto';
+  const model = readModel(value.model);
+  const told = {
+    diameterMm: num(wheels.diameterMm, base.wheels.diameterMm),
+    widthMm: num(wheels.widthMm, base.wheels.widthMm),
+    trackMm: num(wheels.trackMm, base.wheels.trackMm),
+  };
+  // A LEGO model stands on wheels (../ldraw/robot-from-model.ts): a robot is never both.
+  const tracks = model === null ? readTracks(value.tracks, told) : null;
   return {
     id: typeof value.id === 'string' && value.id !== '' ? value.id.slice(0, 64) : base.id,
     name:
@@ -375,11 +485,8 @@ export function readRobot(value: unknown): RobotProfile | null {
       heightMm: num(body.heightMm, base.body.heightMm),
       axleFromBackMm: num(body.axleFromBackMm, base.body.axleFromBackMm),
     },
-    wheels: {
-      diameterMm: num(wheels.diameterMm, base.wheels.diameterMm),
-      widthMm: num(wheels.widthMm, base.wheels.widthMm),
-      trackMm: num(wheels.trackMm, base.wheels.trackMm),
-    },
+    wheels: told,
+    ...(tracks ? { tracks } : {}),
     drive: {
       left: port(drive.left, base.drive.left),
       right: port(drive.right, base.drive.right),
@@ -404,7 +511,17 @@ export function readRobot(value: unknown): RobotProfile | null {
         : { mode: 'auto' },
     massG: numOrNull(value.massG),
     drift: { perMetreMm: numOrNull(drift.perMetreMm), per90Deg: numOrNull(drift.per90Deg) },
-    model: readModel(value.model),
+    model,
+  };
+}
+
+function readTracks(value: unknown, told: RobotProfile['wheels']): RobotTracks | null {
+  if (!isObject(value)) return null;
+  return {
+    heightMm: num(value.heightMm, told.diameterMm),
+    apartMm: num(value.apartMm, told.trackMm),
+    onFloorMm: num(value.onFloorMm, told.diameterMm),
+    gyro: value.gyro !== false,
   };
 }
 
@@ -454,6 +571,7 @@ export function robotData(robot: RobotProfile): Record<string, unknown> {
     notes: robot.notes,
     body: { ...robot.body },
     wheels: { ...robot.wheels },
+    ...(robot.tracks ? { tracks: { ...robot.tracks } } : {}),
     drive: { ...robot.drive },
     motors: robot.motors.map((motor) => ({ ...motor })),
     sensors: robot.sensors.map((sensor) => ({ ...sensor })),
@@ -494,7 +612,11 @@ export const sameRobot = (a: RobotProfile | null, b: RobotProfile | null) =>
 
 export function serializeRobotFile(robot: RobotProfile): string {
   return `${JSON.stringify(
-    { format: ROBOT_FILE_FORMAT, version: ROBOT_FILE_VERSION, robot: robotRecord(robot) },
+    {
+      format: ROBOT_FILE_FORMAT,
+      version: robot.tracks ? ROBOT_FILE_VERSION : VERSION_ON_WHEELS,
+      robot: robotRecord(robot),
+    },
     null,
     2,
   )}\n`;

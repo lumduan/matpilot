@@ -3,7 +3,7 @@
  * inside an area, whether it is on the mat, and a pose that puts it in the middle of an area.
  */
 import { contains, place, rectCorners, type Point, type Polygon } from '../geometry/rect';
-import { bodyBox, footprint, wheelBoxes, type Box } from '../robots/shape';
+import { bodyBox, footprint, treadsOf, wheelBoxes, type Box } from '../robots/shape';
 import type { RobotProfile } from '../robots/profile';
 import type { Mat, MatArea, MatPlacement } from './mat';
 
@@ -11,13 +11,21 @@ import type { Mat, MatArea, MatPlacement } from './mat';
 const placed = (box: Box, pose: MatPlacement): Polygon =>
   rectCorners(box, pose.headingDeg, { x: pose.xMm, y: pose.yMm });
 
-/** The robot's body, wheels and whole outline on the mat. */
+/** The robot's body, wheels (or belts) and whole outline on the mat. */
 export function robotOnMat(robot: RobotProfile, pose: MatPlacement) {
   const wheels = wheelBoxes(robot);
+  const at = (x: number, y: number) =>
+    place({ x, y }, pose.headingDeg, { x: pose.xMm, y: pose.yMm });
   return {
     body: placed(bodyBox(robot), pose),
     left: placed(wheels.left, pose),
     right: placed(wheels.right, pose),
+    /** The lines across its belts (ADR 0047); none on wheels. */
+    treads: robot.tracks
+      ? [wheels.left, wheels.right].flatMap((belt) =>
+          treadsOf(belt).map((x) => [at(x, belt.minY), at(x, belt.maxY)] as const),
+        )
+      : [],
     outline: placed(footprint(robot), pose),
     /** A point ahead of the robot, for the arrow and the turning handle. */
     front: place({ x: footprint(robot).maxX, y: 0 }, pose.headingDeg, { x: pose.xMm, y: pose.yMm }),

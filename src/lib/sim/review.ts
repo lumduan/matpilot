@@ -107,7 +107,8 @@ export function reviewRun(result: SimResult, robot: RobotProfile, mat: Mat): Run
         }),
       );
     }
-    if (Math.abs(drive.trackMm - robot.wheels.trackMm) > 0.05) {
+    // By the gyro it turns as far as it is asked, whatever the program counts between the wheels.
+    if (!drive.gyro && Math.abs(drive.trackMm - robot.wheels.trackMm) > 0.05) {
       const more = drive.trackMm > robot.wheels.trackMm;
       differences.push(
         phrase(more ? 'matrun.differ.trackMore' : 'matrun.differ.trackLess', {

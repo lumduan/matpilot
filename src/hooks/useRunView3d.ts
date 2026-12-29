@@ -22,7 +22,7 @@ import type { LabelTexts } from '@/lib/learn/texts';
 import { cleaningOf } from '@/lib/learn/tiles';
 import { solidsOfMat, type Mat } from '@/lib/mats/mat';
 import type { RobotModel, RobotProfile } from '@/lib/robots/profile';
-import { footprint } from '@/lib/robots/shape';
+import { footprint, runningGear } from '@/lib/robots/shape';
 import type { Frame } from '@/lib/sim/engine';
 import { hubAt } from '@/lib/sim/hub-lights';
 import { ghostAt, navTrace } from '@/lib/sim/nav-trace';
@@ -245,11 +245,8 @@ export function useRunView3d(
           model,
           outline: footprint(robot),
           heightMm: robot.body.heightMm,
-          wheels: {
-            diameterMm: robot.wheels.diameterMm,
-            widthMm: robot.wheels.widthMm,
-            trackMm: robot.wheels.trackMm,
-          },
+          // As they look; a belt moves by the diameter the robot was measured to drive by.
+          wheels: { ...runningGear(robot), driveDiameterMm: robot.wheels.diameterMm },
         },
         solids: solidsOfMat(mat),
         pushable: result.physics?.pushable ?? [],

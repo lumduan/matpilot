@@ -7,16 +7,21 @@
  * Version 1 (before tabs) had one `workspace` and the Python as one list of lines; it opens as a
  * program with only the main tab. Version 2 has `tabs` and `python` as a list of files. Version 3
  * adds `robot`, a copy of the robot the program is for (ADR 0016, D4); a program with no robot is
- * still written as version 2, so older MatPilot pages can open it.
+ * still written as version 2, so older MatPilot pages can open it. Version 4 is a program whose robot
+ * drives on tracks (ADR 0047): a page from before would leave the belts out, and make other Python.
  */
 import { say, type Said } from '../learn/said';
 import { readRobot, robotData, type RobotProfile } from '../robots/profile';
 
 export const PROGRAM_FILE_FORMAT = 'matpilot-blocks';
 /** The newest version this page reads and writes. */
-export const PROGRAM_FILE_VERSION = 3;
-/** The version written when a program has no robot. */
+export const PROGRAM_FILE_VERSION = 4;
+/** The version written when a program has no robot, and when its robot is on wheels. */
 const VERSION_WITHOUT_ROBOT = 2;
+const VERSION_WITH_ROBOT = 3;
+
+const versionFor = (robot: RobotProfile | null) =>
+  !robot ? VERSION_WITHOUT_ROBOT : robot.tracks ? PROGRAM_FILE_VERSION : VERSION_WITH_ROBOT;
 
 /** The tab the program starts in (./tabs.ts). */
 export const MAIN_TAB_NAME = 'main';
@@ -117,7 +122,7 @@ export function serializeProgramFile(
   return `${JSON.stringify(
     {
       format: PROGRAM_FILE_FORMAT,
-      version: file.robot ? PROGRAM_FILE_VERSION : VERSION_WITHOUT_ROBOT,
+      version: versionFor(file.robot),
       name: cleanProgramName(file.name) || DEFAULT_PROGRAM_NAME,
       savedBy: file.savedBy.trim(),
       savedAt: file.savedAt,

@@ -17,6 +17,7 @@ import {
   basisOf,
   calibrate,
   calibrationProgram,
+  turnChoices,
   turnedDegrees,
   type CalibrationKind,
 } from '@/lib/robots/calibrate';
@@ -52,10 +53,15 @@ export function CalibrateDialog({
   const [saved, setSaved] = useState(false);
 
   const basis = basisOf(robot);
+  const belts = robot.tracks !== undefined;
   const turned = turnMeasured
     ? turnedDegrees(turns, stopped, stopped === 'exactly' ? 0 : (offDeg ?? 0))
     : null;
-  const result = calibrate(basis, { drivenMm: driven, sidewaysMm: sideways, turnedDeg: turned });
+  const result = calibrate(
+    basis,
+    { drivenMm: driven, sidewaysMm: sideways, turnedDeg: turned },
+    belts,
+  );
   const ready = connection.link.status === 'ready';
   const running = programActive(connection);
   const status =
@@ -97,11 +103,11 @@ export function CalibrateDialog({
       <div className="calibrate">
         <p className="field-hint">
           <Say
-            k="calibrate.intro"
+            k={belts ? 'tracks.calibrate.intro' : 'calibrate.intro'}
             slots={{
               basis: (
                 <strong data-testid="calibrate-basis">
-                  {words('calibrate.basis', {
+                  {words(belts ? 'tracks.calibrate.basis' : 'calibrate.basis', {
                     wheel: basis.wheelDiameterMm,
                     track: basis.trackMm,
                   })}
@@ -161,7 +167,11 @@ export function CalibrateDialog({
 
         <section className="calibrate-step" aria-labelledby="calibrate-turn">
           <h3 id="calibrate-turn">{words('calibrate.turn', { n: CALIBRATION_TURNS })}</h3>
-          <p>{words('calibrate.turnText', { n: CALIBRATION_TURNS })}</p>
+          <p>
+            {words(belts ? 'tracks.calibrate.turnText' : 'calibrate.turnText', {
+              n: CALIBRATION_TURNS,
+            })}
+          </p>
           {runButtons('turn')}
           {program('turn')}
           <div className="calibrate-turn">
@@ -179,7 +189,7 @@ export function CalibrateDialog({
                   data-testid="calibrate-turns"
                 >
                   <option value="">{words('calibrate.notMeasured')}</option>
-                  {[8, 9, 10, 11, 12].map((count) => (
+                  {turnChoices(belts).map((count) => (
                     <option key={count} value={count}>
                       {words('calibrate.times', { n: count })}
                     </option>
@@ -232,7 +242,7 @@ export function CalibrateDialog({
               <ul className="calibrate-changes">
                 <li>
                   <Say
-                    k="calibrate.wheels"
+                    k={belts ? 'tracks.calibrate.wheels' : 'calibrate.wheels'}
                     slots={{
                       from: basis.wheelDiameterMm,
                       to: <strong>{words('check.mm', { n: result.wheelDiameterMm })}</strong>,
@@ -241,7 +251,7 @@ export function CalibrateDialog({
                 </li>
                 <li>
                   <Say
-                    k="calibrate.between"
+                    k={belts ? 'tracks.calibrate.between' : 'calibrate.between'}
                     slots={{
                       from: basis.trackMm,
                       to: <strong>{words('check.mm', { n: result.trackMm })}</strong>,
@@ -259,6 +269,11 @@ export function CalibrateDialog({
                   </li>
                 )}
               </ul>
+              {robot.tracks && result.trackMm > robot.tracks.apartMm && (
+                <p className="field-hint" data-testid="calibrate-more">
+                  {words('tracks.calibrate.more')}
+                </p>
+              )}
               <button
                 type="button"
                 className="button button-primary"

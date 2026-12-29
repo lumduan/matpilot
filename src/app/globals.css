@@ -4469,6 +4469,129 @@ dialog.blocklyDialog {
   opacity: 0.8;
 }
 
+/* A robot on tracks (ADR 0047): the lines across its belts, and the belt round its two wheels. */
+.robot-tread {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+
+.robot-belt {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 2.5;
+}
+
+/* What it drives on, as two pictures to press, and the note about belts. */
+.drive-choice {
+  margin: 0.5rem 0 0.6rem;
+}
+
+.drive-choices {
+  grid-template-columns: repeat(2, minmax(0, 11rem));
+}
+
+.drive-choice .field-hint {
+  margin: 0.5rem 0 0;
+}
+
+.drive-choices .way-choice {
+  align-content: start;
+}
+
+.drive-choices .way-choice small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.drive-choices .way-choice[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.drive-belt {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 4;
+}
+
+.drive-hub {
+  fill: var(--surface);
+}
+
+.tracks-note {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0.4rem 0.9rem;
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+
+.tracks-note p {
+  margin: 0.25rem 0 0.6rem;
+}
+
+.tracks-note p.field-hint {
+  margin: 0.5rem 0 0;
+}
+
+.tracks-gyro {
+  grid-column: 1 / -1;
+  padding-top: 0.6rem;
+  color: var(--text);
+  border-top: 1px solid var(--border);
+}
+
+.tracks-gyro .field-hint {
+  display: block;
+  margin-top: 0.15rem;
+}
+
+.tracks-hand {
+  width: 100%;
+  height: auto;
+}
+
+.tracks-hand-before {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.tracks-hand-now {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.tracks-hand-line {
+  fill: none;
+  stroke-width: 1.2;
+}
+
+.tracks-hand-turn {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.tracks-hand-tip {
+  fill: var(--accent);
+}
+
+@media (max-width: 30rem) {
+  .tracks-note {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    padding-inline: 0.6rem;
+  }
+}
+
 .robot-axle {
   stroke: var(--muted);
   stroke-width: 1;
@@ -4894,6 +5017,13 @@ dialog.blocklyDialog {
 
 .mat-robot-wheel {
   fill: #222;
+}
+
+.mat-robot-tread {
+  fill: none;
+  stroke: #bbb;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 
 .mat-robot-sensor {
@@ -8016,6 +8146,23 @@ dialog.blocklyDialog {
 
 .measure-part {
   fill: var(--neutral-border);
+}
+
+.measure-belt {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 5;
+}
+
+.measure-tread {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.measure-paper {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
 }
 
 .measure-tool {

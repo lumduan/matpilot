@@ -18,7 +18,7 @@ const NONE = '';
  * motors its blocks use. Without a robot the wheels are MatPilot's default, shown as a warning:
  * a robot wired another way drives the wrong way.
  */
-function RobotPorts({ summary }: { summary: PortsSummary }) {
+function RobotPorts({ summary, onTracks }: { summary: PortsSummary; onTracks: boolean }) {
   const words = useWords();
   const { drive, robotName } = summary;
   const title =
@@ -44,7 +44,10 @@ function RobotPorts({ summary }: { summary: PortsSummary }) {
       <span className="visually-hidden">{words('blocks.ports.label')}: </span>
       {summary.warn && <Icon name="warning" />}
       <span className="robot-ports-wheels" data-testid="robot-ports-wheels">
-        {words('blocks.ports.wheels', { left: drive.left, right: drive.right })}
+        {words(onTracks ? 'tracks.ports' : 'blocks.ports.wheels', {
+          left: drive.left,
+          right: drive.right,
+        })}
       </span>
       <span className="robot-ports-from" data-testid="robot-ports-from">
         {drive.from === 'default'
@@ -175,7 +178,7 @@ export function RobotPicker({
     drive?.wheelsFrom === 'blocks' ? '“set wheel size”' : null,
   ].filter(Boolean);
   const title = robot
-    ? `${words('blocks.robot.for', {
+    ? `${words(robot.tracks ? 'tracks.robotFor' : 'blocks.robot.for', {
         name: robot.name,
         left: robot.drive.left,
         right: robot.drive.right,
@@ -257,7 +260,7 @@ export function RobotPicker({
           {words('blocks.robot.blocksWinShort')}
         </span>
       )}
-      <RobotPorts summary={ports} />
+      <RobotPorts summary={ports} onTracks={robot?.tracks !== undefined} />
       {move && <RobotMove offer={move} disabled={disabled} />}
     </div>
   );

@@ -10,15 +10,24 @@
  */
 import type { Point } from '../geometry/rect';
 import { LIMITS, type RobotProfile } from './profile';
-import { bodyBox, footprint, wheelBoxes, type Box } from './shape';
+import {
+  bodyBox,
+  footprint,
+  overallHeight,
+  runningGear,
+  treadsOf,
+  wheelBoxes,
+  type Box,
+} from './shape';
 
-/** What the picture is for: the page's section with the boxes. */
-export type MeasureSection = 'body' | 'wheels' | 'sensors';
+/** What the picture is for: the page's section with the boxes; `tracks` for a robot on belts. */
+export type MeasureSection = 'body' | 'wheels' | 'tracks' | 'sensors';
 
 /** The lengths, by the number on their arrow and beside their box. */
 export const MEASURES = {
   body: { width: 1, length: 2, height: 3, axle: 4 },
   wheels: { diameter: 1, wheelWidth: 2, track: 3 },
+  tracks: { diameter: 1, wheelWidth: 2, track: 3, onFloor: 4, middle: 5 },
   sensors: { ahead: 1, left: 2 },
 } as const;
 
@@ -49,8 +58,12 @@ export interface MeasureView {
   readonly body: Rectangle;
   /** From above two rectangles; from the side none (`wheel`). */
   readonly wheels: readonly Rectangle[];
-  /** From the side: the wheel, standing on the ground. */
-  readonly wheel: (Point & { readonly r: number }) | null;
+  /** From the side: the wheel, standing on the ground; the two a belt goes round. */
+  readonly wheel: readonly (Point & { readonly r: number })[];
+  /** Belts instead of wheels (ADR 0047): from the side, the belt round its two wheels. */
+  readonly belt: Rectangle | null;
+  /** From above: the lines across the belts. */
+  readonly treads: readonly (readonly [Point, Point])[];
   /** The ground's y, from the side. */
   readonly ground: number | null;
   /** The point the robot turns around, from above. */
@@ -64,6 +77,8 @@ export interface MeasureView {
 /** The picture's size, and the room the robot has in it: the rest is for the arrows. */
 export const VIEW = { width: 150, height: 144, robot: 90 } as const;
 const GAP = 14;
+/** How far under the ground's line the length of a belt on the floor is drawn. */
+const UNDER = 12;
 /** An arrow shorter than this has its number beside it, not on it. */
 const SHORT = 22;
 
@@ -86,6 +101,16 @@ function drawable(robot: RobotProfile): RobotProfile {
       widthMm: within(robot.wheels.widthMm, LIMITS.wheelWidthMm),
       trackMm: within(robot.wheels.trackMm, LIMITS.trackMm),
     },
+    ...(robot.tracks
+      ? {
+          tracks: {
+            ...robot.tracks,
+            heightMm: within(robot.tracks.heightMm, LIMITS.wheelDiameterMm),
+            apartMm: within(robot.tracks.apartMm, LIMITS.trackMm),
+            onFloorMm: within(robot.tracks.onFloorMm, LIMITS.beltOnFloorMm),
+          },
+        }
+      : {}),
   };
 }
 
@@ -138,7 +163,9 @@ export function measureViews(
         }
       : seenFrom;
   const { left, right } = wheelBoxes(robot);
-  const tall = Math.max(robot.body.heightMm, robot.wheels.diameterMm);
+  const gear = runningGear(robot);
+  const belts = robot.tracks !== undefined;
+  const tall = overallHeight(robot);
   const scale =
     VIEW.robot /
     Math.max(
@@ -169,7 +196,13 @@ export function measureViews(
     view: 'above',
     body,
     wheels,
-    wheel: null,
+    wheel: [],
+    belt: null,
+    treads: belts
+      ? [left, right].flatMap((belt) =>
+          treadsOf(belt).map((x) => [at(x, belt.maxY), at(x, belt.minY)] as const),
+        )
+      : [],
     ground: null,
     pivot,
     front: { x: body.x + body.width / 2, y: body.y },
@@ -178,29 +211,58 @@ export function measureViews(
 
   // From the side: the front to the right, standing on the ground.
   const ground = (VIEW.height + tall * scale) / 2;
-  const back = (VIEW.width - robot.body.lengthMm * scale) / 2;
-  const r = (robot.wheels.diameterMm * scale) / 2;
-  const bottom = Math.min(robot.wheels.diameterMm * 0.4, robot.body.heightMm / 2) * scale;
+  // On belts the whole robot is in the middle, since a belt may stand out past the body.
+  const back = belts
+    ? VIEW.width / 2 + (bodyBox(robot).minX - middle.x) * scale
+    : (VIEW.width - robot.body.lengthMm * scale) / 2;
+  const r = (gear.diameterMm * scale) / 2;
+  const bottom = Math.min(gear.diameterMm * 0.4, robot.body.heightMm / 2) * scale;
   const top = ground - robot.body.heightMm * scale;
-  const wheel = { x: back + robot.body.axleFromBackMm * scale, y: ground - r, r };
+  const middleX = back + robot.body.axleFromBackMm * scale;
+  /** Half of what a belt has on the floor: how far its two wheels are from the middle. */
+  const half = (gear.onFloorMm * scale) / 2;
+  const wheel = { x: middleX - half, y: ground - r, r };
   const side: Omit<MeasureView, 'dimensions'> = {
     view: 'side',
     body: { x: back, y: top, width: robot.body.lengthMm * scale, height: ground - bottom - top },
     wheels: [],
-    wheel,
+    wheel: belts ? [wheel, { ...wheel, x: middleX + half }] : [wheel],
+    belt: belts
+      ? { x: middleX - half - r, y: ground - 2 * r, width: 2 * (half + r), height: 2 * r }
+      : null,
+    treads: [],
     ground,
     pivot: null,
     front: null,
     sensors: [],
   };
 
+  const end = { x: body.x + body.width, y: body.y + body.height };
+  /** From the back of the body to the point the robot turns around, left of the robot. */
+  const fromBack = (id: Measure, mark: number) => {
+    const before = edge.x - GAP;
+    return dimension(
+      id,
+      mark,
+      { x: before, y: pivot.y },
+      { x: before, y: end.y },
+      [
+        [pivot, { x: before, y: pivot.y }],
+        [
+          { x: body.x, y: end.y },
+          { x: before, y: end.y },
+        ],
+      ],
+      { x: -1, y: 0 },
+    );
+  };
+
   if (section === 'body') {
     const marks = MEASURES.body;
     const below = edge.y + edge.height + GAP;
     const beside = edge.x + edge.width + GAP;
-    const before = edge.x - GAP;
-    const end = { x: body.x + body.width, y: body.y + body.height };
     const front = back + robot.body.lengthMm * scale;
+    const ahead = Math.max(front, side.belt ? side.belt.x + side.belt.width : front) + GAP;
     return [
       {
         ...above,
@@ -233,20 +295,8 @@ export function measureViews(
             ],
             { x: 1, y: 0 },
           ),
-          dimension(
-            'axle',
-            marks.axle,
-            { x: before, y: pivot.y },
-            { x: before, y: end.y },
-            [
-              [pivot, { x: before, y: pivot.y }],
-              [
-                { x: body.x, y: end.y },
-                { x: before, y: end.y },
-              ],
-            ],
-            { x: -1, y: 0 },
-          ),
+          // On belts it is with the belts' boxes.
+          ...(belts ? [] : [fromBack('axle', marks.axle)]),
         ],
       },
       {
@@ -255,12 +305,12 @@ export function measureViews(
           dimension(
             'height',
             marks.height,
-            { x: front + GAP, y: top },
-            { x: front + GAP, y: ground },
+            { x: ahead, y: top },
+            { x: ahead, y: ground },
             [
               [
                 { x: front, y: top },
-                { x: front + GAP, y: top },
+                { x: ahead, y: top },
               ],
             ],
             { x: 1, y: 0 },
@@ -270,12 +320,13 @@ export function measureViews(
     ];
   }
 
-  if (section === 'wheels') {
-    const marks = MEASURES.wheels;
+  if (section === 'wheels' || section === 'tracks') {
+    const marks = MEASURES[section];
+    const tracks = section === 'tracks' ? MEASURES.tracks : null;
     const [leftWheel, rightWheel] = wheels as [Rectangle, Rectangle];
     const below = edge.y + edge.height + GAP;
     const over = rightWheel.y - 8;
-    const beside = back - GAP;
+    const beside = Math.min(back, (side.belt ?? { x: back }).x) - GAP;
     const under = leftWheel.y + leftWheel.height;
     return [
       {
@@ -317,6 +368,7 @@ export function measureViews(
             ],
             { x: 0, y: 1 },
           ),
+          ...(tracks ? [fromBack('middle', tracks.middle)] : []),
         ],
       },
       {
@@ -335,6 +387,22 @@ export function measureViews(
             ],
             { x: -1, y: 0 },
           ),
+          // Between the lowest points of its two wheels, just under the floor.
+          ...(tracks
+            ? [
+                dimension(
+                  'onFloor',
+                  tracks.onFloor,
+                  { x: middleX - half, y: ground + UNDER },
+                  { x: middleX + half, y: ground + UNDER },
+                  [middleX - half, middleX + half].map((x) => [
+                    { x, y: ground },
+                    { x, y: ground + UNDER },
+                  ]),
+                  { x: 1.6, y: 0 },
+                ),
+              ]
+            : []),
         ],
       },
     ];

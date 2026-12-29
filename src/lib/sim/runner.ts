@@ -269,6 +269,8 @@ export interface SimResult {
     readonly trackMm: number;
     readonly left: PortName;
     readonly right: PortName;
+    /** It steers by the hub's gyro, so its turns do not hang on `trackMm`. */
+    readonly gyro?: boolean;
   } | null;
   /** Only when the run's files carry markers (ADR 0028): its steps, the first MAX_STEPS. */
   readonly steps?: readonly RunStep[];
@@ -779,7 +781,10 @@ export async function startProgram(
     drive_angle: () => sim.driveAngle(),
     drive_reset: (distance: unknown, angle: unknown) =>
       sim.resetDrive(Number(distance ?? 0), Number(angle ?? 0)),
-    drive_use_gyro: (on: unknown) => sim.useGyro(asBool(on)),
+    drive_use_gyro: (on: unknown) => {
+      if (programDrive) programDrive = { ...programDrive, gyro: asBool(on) };
+      sim.useGyro(asBool(on));
+    },
     // To a millionth of a degree, so an exact turn of 90° reads 90.0, not 89.99999999999999.
     gyro_heading: () => Math.round(sim.gyroHeading() * 1e6) / 1e6,
     gyro_reset: (angle: unknown) => sim.resetGyro(Number(angle)),
