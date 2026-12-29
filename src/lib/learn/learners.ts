@@ -1,13 +1,15 @@
 /**
  * Learners on one computer (ADR 0031, D4): brothers and sisters at home, or a class sharing a
  * computer, each with their own stars and the programs they left in the levels, in this browser.
- * A learner is a name and nothing else: no account, no password, nothing sent anywhere.
+ * A learner is a name and a drawn face (./faces.ts): no account, no password, nothing sent
+ * anywhere.
  *
  * The progress kept before learners becomes the first learner's, where it always was
  * (`PROGRESS_KEY`), with the certificate's name as theirs: nothing is moved, so nothing can be
  * lost, and a copy of MatPilot from before (an offline copy not yet updated) still shows it.
  * Every other learner's progress is kept beside it, under their id.
  */
+import { faceForId, readFace, type Face } from './faces';
 import { MAX_NAME_LENGTH, PROGRESS_KEY } from './progress';
 
 export const LEARNERS_KEY = 'matpilot.learn.learners.v1';
@@ -15,7 +17,7 @@ export const LEARNERS_KEY = 'matpilot.learn.learners.v1';
 /** The learner whose progress was kept before learners: theirs stays under `PROGRESS_KEY`. */
 export const FIRST_LEARNER = 'first';
 
-/** More than a class's computer needs, few enough for the picker to show them all. */
+/** More than a class's computer needs. */
 export const MAX_LEARNERS = 30;
 
 const LEARNER_ID = /^[a-z0-9]{1,24}$/;
@@ -24,6 +26,8 @@ export interface Learner {
   readonly id: string;
   /** As typed, at most MAX_NAME_LENGTH characters; may be empty (the first learner's, at first). */
   readonly name: string;
+  /** The face they chose; `faceOf` gives one to a learner without. */
+  readonly face?: Face;
 }
 
 export interface Learners {
@@ -42,6 +46,10 @@ export const keptName = (name: string): string =>
   Array.from(name.replace(/[\u0000-\u001f\u007f]+/g, ' '))
     .slice(0, MAX_NAME_LENGTH)
     .join('');
+
+/** A learner's face: the one they chose, or one that stays the same for their id. */
+export const faceOf = (learner: Learner): Face =>
+  learner.face ?? faceForId(learner.id, FIRST_LEARNER);
 
 /** Names compared as a person reads them: the same letters, spaces and case aside. */
 export const sameName = (a: string, b: string): boolean => {
@@ -74,7 +82,12 @@ export function readLearners(raw: string | null, firstName: string): Learners {
   for (const each of data.list as unknown[]) {
     if (!isObject(each) || typeof each.id !== 'string' || !LEARNER_ID.test(each.id)) continue;
     if (list.some((learner) => learner.id === each.id)) continue;
-    list.push({ id: each.id, name: typeof each.name === 'string' ? keptName(each.name) : '' });
+    const face = readFace(each.face);
+    list.push({
+      id: each.id,
+      name: typeof each.name === 'string' ? keptName(each.name) : '',
+      ...(face ? { face } : {}),
+    });
     if (list.length >= MAX_LEARNERS) break;
   }
   if (list.length === 0) return onlyLearner(firstName);
@@ -103,16 +116,25 @@ export function newLearnerId(taken: readonly string[], random: () => number = Ma
 }
 
 /** A new learner, who becomes the one shown; unchanged when there are already MAX_LEARNERS. */
-export function withLearner(learners: Learners, name: string, id: string): Learners {
+export function withLearner(learners: Learners, name: string, id: string, face?: Face): Learners {
   if (learners.list.length >= MAX_LEARNERS || learners.list.some((each) => each.id === id)) {
     return learners;
   }
-  return { list: [...learners.list, { id, name: keptName(name) }], current: id };
+  return {
+    list: [...learners.list, { id, name: keptName(name), ...(face ? { face } : {}) }],
+    current: id,
+  };
 }
 
 export const renamed = (learners: Learners, id: string, name: string): Learners => ({
   ...learners,
   list: learners.list.map((each) => (each.id === id ? { ...each, name: keptName(name) } : each)),
+});
+
+/** The learner with another face. */
+export const withFace = (learners: Learners, id: string, face: Face): Learners => ({
+  ...learners,
+  list: learners.list.map((each) => (each.id === id ? { ...each, face } : each)),
 });
 
 /** Another learner shown; unchanged for an id that is not a learner here. */

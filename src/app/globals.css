@@ -8461,104 +8461,343 @@ dialog.blocklyDialog {
   margin: 0 0 0.6rem;
 }
 
-/* Start (or Carry on), making a level, and the way down to one's own levels. */
+/*
+ * The top of the map: the next level and Make a level as two picture cards (LearnGo, 2026-12-29),
+ * the home page's cards in shape. Each picture has its height before anything is read, so nothing
+ * moves when the learner's progress is.
+ */
 .learn-go {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.6rem;
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 0.9rem;
 }
 
-.learn-go-own {
-  padding: 0.75rem 0.4rem;
-  color: var(--accent);
+.learn-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid var(--card);
+  border-radius: 1.2rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.learn-card-next {
+  --card: #f5b81f;
+}
+
+.learn-card-make {
+  --card: #34b36a;
+}
+
+.learn-card:is(:hover, :focus-visible):not(:disabled) {
+  box-shadow: 0 0.5rem 1.4rem rgb(0 0 0 / 16%);
+}
+
+.learn-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.learn-card:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.learn-card-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 13.2rem;
+  overflow: hidden;
+  background: var(--neutral-bg);
+}
+
+.learn-card-picture img,
+.learn-card-picture svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.learn-card-play {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  display: grid;
+  place-items: center;
+  width: 4.2rem;
+  height: 4.2rem;
+  border-radius: 50%;
+  background: #f5b81f;
+  color: #22304a;
+  box-shadow: 0 0.25rem 0.9rem rgb(0 0 0 / 28%);
+}
+
+.learn-card-play .icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-left: 0.2rem;
+}
+
+.learn-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 4.6rem;
+  padding: 0.6rem 0.9rem 0.7rem;
+}
+
+.learn-card-foot strong,
+.learn-card-foot small {
+  display: block;
+}
+
+.learn-card-foot strong {
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.learn-card-foot small {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.learn-card-count {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.learn-card-count .icon {
+  width: 1.3rem;
+  height: 1.3rem;
+  color: #e0a100;
+}
+
+.learn-card-meter {
+  width: 6.5rem;
+  height: 0.65rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--neutral-bg);
+}
+
+.learn-card-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 0.4rem;
+  background: #f5b81f;
 }
 
 .learn-go .notice {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
 }
 
-/*
- * On a phone, Start (or Carry on) right under the title (LearnMap). Its room is there before the
- * learner's progress is read, and before the page wakes up as one column, so nothing moves.
- */
-@media (max-width: 899px) {
+/* On a phone: the next level the whole width, Make a level a row under it. */
+@media (max-width: 700px) {
   .learn-go {
-    min-height: 3rem;
-    margin-bottom: 0.6rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
   }
 
-  .learn-go .button {
-    padding: 0.65rem 1.6rem;
-    font-size: 1.1rem;
+  .learn-card-picture {
+    height: 10.6rem;
   }
 
-  .learn-intro:not([data-columns='1']) h2 {
-    margin-bottom: 4rem;
+  .learn-card-make {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .learn-card-make .learn-card-picture {
+    flex: none;
+    width: 42%;
+    height: 5.8rem;
+  }
+
+  .learn-card-make strong {
+    font-size: 1.15rem;
+  }
+
+  .learn-card-play {
+    right: 0.6rem;
+    bottom: 0.6rem;
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .learn-card-foot {
+    padding: 0.5rem 0.7rem 0.6rem;
+  }
+
+  .learn-card-meter {
+    width: 4rem;
   }
 }
 
-/* All three in one row on a phone, Carry on too: the room kept for them is one row's. */
-@media (max-width: 480px) {
-  .learn-go {
-    gap: 0.35rem;
+/* What moves on the two cards while one is pointed at, only where motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .learn-card {
+    transition:
+      transform 0.15s ease-out,
+      box-shadow 0.15s ease-out;
   }
 
-  .learn-go .button {
-    padding-inline: 0.7rem;
-    font-size: 1rem;
+  .learn-card:hover:not(:disabled) {
+    transform: translateY(-3px);
   }
 
-  .learn-go-own {
-    padding-inline: 0.2rem;
-    font-size: 0.9rem;
+  .learn-card:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .learn-make-robot,
+  .learn-make-plus {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.6s ease-in-out;
+  }
+
+  .learn-card-make:is(:hover, :focus-visible):not(:disabled) .learn-make-robot {
+    transform: translate(34px, -4px);
+  }
+
+  .learn-card-make:is(:hover, :focus-visible):not(:disabled) .learn-make-plus {
+    transform: scale(1.12) rotate(90deg);
   }
 }
 
-/* The files of a child's work (LearnMap): in a wide window as they are, on a phone under one line. */
-.learn-files {
+/* Under the cards: who is learning, and small tools with a picture and a word each. What the tools
+   say comes on a line of its own under them. */
+.learn-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.learn-backup {
   display: contents;
 }
 
-.learn-files-open {
-  display: none;
+.learn-backup > :not(.learn-tools),
+.learn-strip > .notice {
+  flex-basis: 100%;
+  margin: 0;
 }
 
-@media (max-width: 899px) {
-  .learn-files-open {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    width: 100%;
-    min-height: 2.75rem;
-    padding: 0.4rem 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-weight: 600;
-    text-align: start;
-    cursor: pointer;
+.learn-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.learn-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.25rem 0.6rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.learn-tool:hover:not(:disabled) {
+  background: var(--neutral-bg);
+  color: var(--text);
+}
+
+.learn-tool:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.learn-tool:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+@media (max-width: 480px) {
+  .learn-tool {
+    padding-inline: 0.45rem;
+  }
+}
+
+/* The words for grown-ups, at the map's end. */
+.learn-grown-ups {
+  padding: 0.9rem 1rem;
+  border-radius: 0.8rem;
+  background: var(--neutral-bg);
+  color: var(--neutral-text);
+  font-size: 0.95rem;
+}
+
+.learn-grown-ups h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.learn-grown-ups p {
+  margin: 0 0 0.4rem;
+}
+
+.learn-grown-ups p:last-child {
+  margin: 0;
+}
+
+/* A unit's title, and its small Ask AI button at the right end: on a phone the button's picture
+   only, and how many levels are passed under the title. */
+.learn-unit-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.learn-unit-head h3 {
+  flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.learn-unit-head .learn-unit-progress {
+  margin-left: 0;
+}
+
+@media (max-width: 700px) {
+  .ask-ai-short .ask-ai-open {
+    justify-content: center;
+    min-width: 44px;
   }
 
-  .learn-files-mark {
-    width: 0.5rem;
-    height: 0.5rem;
-    border: solid currentcolor;
-    border-width: 0 2px 2px 0;
-    transform: rotate(-45deg);
-  }
-
-  [aria-expanded='true'] > .learn-files-mark {
-    transform: rotate(45deg);
-  }
-
-  .learn-files {
-    display: block;
-  }
-
-  .learn-files[data-open='false'] {
-    display: none;
+  .ask-ai-short .ask-ai-open > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -9360,6 +9599,11 @@ dialog.blocklyDialog {
   margin: 0;
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+.learn-who .learner-face {
+  width: 1.6rem;
+  height: 1.6rem;
 }
 
 .learn-who-name {
@@ -10205,7 +10449,8 @@ dialog.blocklyDialog {
 }
 
 .learn-unit-row .ask-ai-row {
-  margin: 0 0 0.6rem;
+  flex: none;
+  margin: 0;
 }
 
 .dialog:has(.ask-ai) {
@@ -12283,12 +12528,7 @@ a.video-link:focus-visible {
   color: var(--neutral-text);
 }
 
-.learn-optional-note {
-  margin: 0;
-  font-weight: 600;
-}
-
-/* The note, and the building guide beside it, or under it where there is no room. */
+/* The building guide, and the question beside it, or under it where there is no room. */
 .learn-optional-start {
   display: flex;
   flex-wrap: wrap;
@@ -12377,112 +12617,287 @@ a.video-link:focus-visible {
   color: var(--muted);
 }
 
-/* "Who is learning?": one button per learner, the one learning pressed. */
+/* On the map: small, in one row. */
+.learn-guide-short {
+  min-height: 44px;
+  padding: 0.15rem 0.8rem 0.15rem 0.15rem;
+}
+
+.learn-guide-short img {
+  width: 3.4rem;
+}
+
+.learn-sensors-short {
+  gap: 0 0.9rem;
+  padding: 0 0.7rem;
+}
+
+.learn-sensors-short legend {
+  float: left;
+  margin-right: 0.8rem;
+  padding: 0;
+  font-weight: 600;
+  line-height: 44px;
+}
+
+.learn-sensors-dots {
+  color: var(--accent);
+  letter-spacing: 0.1em;
+}
+
+/* Who is learning: a drawn face and a name for each, the one learning marked. */
+.learner-face {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
 .learners {
-  margin: 0.8rem 0;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 0.8rem;
-  background: var(--surface);
-}
-
-.learners-title {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
-}
-
-.learners-list,
-.learners-actions,
-.learners-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
+  min-width: 0;
 }
 
-.learners-actions,
-.learners-form {
-  margin-top: 0.5rem;
-}
-
-.learners-form label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.learners-form input {
-  width: min(16rem, 100%);
-  padding: 0.3rem 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 0.4rem;
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-}
-
-.learners .field-hint {
-  margin: 0.5rem 0 0;
+.learners > div {
+  max-width: 100%;
 }
 
 .learner-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   max-width: 100%;
-  min-height: 2.25rem;
-  padding: 0.2rem 0.75rem 0.2rem 0.25rem;
+  min-height: 50px;
+  padding: 1px 0.9rem 1px 1px;
   border: 2px solid var(--border);
-  border-radius: 1.2rem;
-  background: var(--bg);
+  border-radius: 1.7rem;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.learner-chip > span:last-child {
+.learner-chip .learner-face {
+  width: 44px;
+  height: 44px;
+}
+
+.learner-name {
+  max-width: 12rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.learner-chip[aria-pressed='true'] {
-  border-color: var(--accent);
-  font-weight: 700;
+.learner-chip:hover:not(:disabled) {
+  border-color: var(--muted);
 }
 
-.learner-chip:focus-visible {
+.learner-chip[aria-pressed='true'],
+.learner-chip[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.learner-chip:focus-visible,
+.learner-add:focus-visible,
+.face-choice:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
-.learner-initial {
-  display: inline-grid;
+.learner-more {
+  padding-inline: 0.9rem;
+}
+
+.learner-add {
+  display: grid;
   flex: none;
   place-items: center;
-  width: 1.7rem;
-  height: 1.7rem;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 2px dashed var(--muted);
   border-radius: 50%;
-  background: var(--border);
+  background: none;
   color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.learner-add:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.learner-add:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.learner-here {
+  position: relative;
+}
+
+/* The menu of the one learning: over the units below it, never over a dialog. */
+.learner-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 30;
+  width: max-content;
+  min-width: 13.5rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  box-shadow: 0 0.5rem 1.6rem rgb(0 0 0 / 25%);
+}
+
+.learner-menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0.65rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.learner-menu button:hover:not(:disabled) {
+  background: var(--neutral-bg);
+}
+
+.learner-menu button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.learner-menu button:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.65;
+}
+
+/* A learner's face and name (src/components/learn/LearnerDialog.tsx). */
+.dialog[data-testid='learner-dialog'] {
+  width: min(27rem, calc(100vw - 1.25rem));
+}
+
+.face-who {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 0.8rem;
+}
+
+.face-big {
+  flex: none;
+  width: 6.5rem;
+  height: 6.5rem;
+}
+
+.face-who label {
+  flex: 1;
+  min-width: 0;
   font-weight: 700;
 }
 
-.learner-chip[aria-pressed='true'] .learner-initial {
-  background: var(--accent);
-  color: var(--surface);
+.face-who input {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.05rem;
 }
 
-.learner-unnamed {
-  font-style: italic;
+.face-ready {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
 }
 
-.learn-backup .field-hint {
-  margin: 0.3rem 0 0;
+.face-choice {
+  display: block;
+  padding: 3px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.face-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.face-ready .face-choice {
+  aspect-ratio: 1;
+}
+
+.face-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.3rem;
+  padding: 0.35rem 0;
+}
+
+.face-row-colours {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.face-row + .face-row {
+  border-top: 1px solid var(--border);
+}
+
+.face-row .face-choice {
+  width: min(56px, 100%);
+  aspect-ratio: 1;
+}
+
+.face-row .face-choice-colour {
+  width: min(46px, 100%);
+}
+
+.face-colour {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgb(0 0 0 / 20%);
+  border-radius: 50%;
+}
+
+.face-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.face-end > span {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.face-end .button {
+  min-height: 44px;
 }
 
 .learn-backup-choice p {

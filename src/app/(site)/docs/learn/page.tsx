@@ -65,12 +65,13 @@ export default function LearnDocs() {
         </p>
         <Shot
           name="learn-map"
-          alt="The Learn page: who is learning, the progress and backup buttons, unit 0 marked optional, and the First moves unit: its lesson clip first, then its levels as pictures of their mats in 3D, the first one marked as the next to do."
+          alt="The Learn page: two pictures to press, level 1-1 to start and Make a level, then who is learning, each a drawn face and a name, unit 0 marked for children with a robot, and the First moves unit: its lesson clip first, then its levels as pictures of their mats in 3D, the first one marked as the next to do."
           marks={[
             { at: 'learners', label: 'Who is learning: each learner has their own stars.' },
             {
               at: 'continue',
-              label: 'Start at level 1-1, or carry on from the level played last.',
+              label:
+                'Press the picture: start at level 1-1, or carry on from the level played last.',
             },
             { at: 'lesson', label: 'The unit’s lesson clip: watch it first.' },
             {
@@ -85,37 +86,38 @@ export default function LearnDocs() {
       <section className="doc-section" aria-labelledby="learners-title">
         <h2 id="learners-title">Who is learning, and keeping it safe</h2>
         <p>
-          Brothers and sisters, or a class, can share one computer.{' '}
-          <strong>Who is learning?</strong>, at the top of the Learn page, has a button for each
-          learner: press yours before you play. Each learner has their own stars and the programs
-          they left in the levels, and their name goes on their certificates.{' '}
-          <strong>Add a learner</strong> adds one, <strong>Rename</strong> changes the name of the
-          one pressed, and <strong>Remove</strong> deletes their stars and programs from this
-          computer, after asking. Learners are names on this computer only: no account, and nothing
-          is sent anywhere.
+          Brothers and sisters, or a class, can share one computer. At the top of the Learn page
+          each learner has a drawn face and a name: press yours before you play. Each learner has
+          their own stars and the programs they left in the levels, and their name goes on their
+          certificates. The round <strong>+</strong> adds a learner: choose one of the twelve faces,
+          or <strong>Make my own</strong>, and type a name, or leave it empty. With more than eight
+          learners, press <strong>+4</strong>, or the number it shows, to see the others.
+        </p>
+        <p>
+          Press your own face once more for your menu: <strong>Change face or name</strong>,{' '}
+          <strong>Save stars as a file</strong> and <strong>Open stars from a file</strong>, and{' '}
+          <strong>Remove</strong>, which deletes your stars and programs from this computer, after
+          asking. A learner is a name and a drawn face on this computer only: no photo, no account,
+          and nothing is sent anywhere.
         </p>
         <p>
           Everything stays in this browser, and a browser can lose it: a private window forgets it
           when it closes, and a computer that clears its browsing data clears it too.{' '}
-          <strong>Back up everything</strong> saves one file with the learners’ stars and programs,
-          your own levels, the robots, mats and paths made on the other pages, and the programs on
-          the Blocks page and the Program &amp; Monitor page. Settings are not in it, nor your
-          GitHub token or AI key. With more than one learner, it asks whether the file is for the
-          one pressed or for everyone. <strong>Restore from a backup</strong> opens such a file,
-          here or on another computer: it says what the file holds first, then adds what is missing.
-          A learner with the same name keeps the better of each level, and nothing here is deleted.
-          If the Blocks page already has a program of yours, the one in the backup does not replace
-          it: <strong>Open it on the Blocks page</strong> asks there first, and{' '}
+          <strong>Back up</strong> saves one file with the learners’ stars and programs, your own
+          levels, the robots, mats and paths made on the other pages, and the programs on the Blocks
+          page and the Program &amp; Monitor page. Settings are not in it, nor your GitHub token or
+          AI key. With more than one learner, it asks whether the file is for the one pressed or for
+          everyone. <strong>Restore</strong> opens such a file, here or on another computer: it says
+          what the file holds first, then adds what is missing. A learner with the same name keeps
+          the better of each level, and nothing here is deleted. If the Blocks page already has a
+          program of yours, the one in the backup does not replace it:{' '}
+          <strong>Open it on the Blocks page</strong> asks there first, and{' '}
           <strong>Save it as a file</strong> keeps it for later.
         </p>
         <p>
           If the browser will not keep your work, a notice at the bottom of the page says so and
           what to do: save your work as a file, or open MatPilot in a normal window instead of a
           private one.
-        </p>
-        <p>
-          On a phone the buttons for these files are under one line,{' '}
-          <strong>Keep my work as a file</strong>: press it to open them.
         </p>
       </section>
 
@@ -333,8 +335,8 @@ export default function LearnDocs() {
           <li>
             Your progress and your programs stay in this browser. Nothing is sent anywhere, and no
             account is needed. <strong>Start over</strong> puts a level’s own program back.{' '}
-            <strong>Save progress to a file</strong>, on the Learn page, keeps it safe;{' '}
-            <strong>Load progress from a file</strong> brings it to another computer or browser.
+            <strong>Save stars as a file</strong>, in your menu on the Learn page, keeps it safe;{' '}
+            <strong>Open stars from a file</strong> brings it to another computer or browser.
             Loading keeps, for each level, the better of the two: nothing is lost.
           </li>
         </ul>

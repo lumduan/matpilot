@@ -849,8 +849,8 @@ OWN_LEVEL["trials"] = [{
 
 
 def learn_map_picture(page, pictures, base):
-    """The Learn map: who is learning (two learners, ADR 0031), the progress and backup buttons,
-    unit 0 marked optional, and the First moves unit, nothing played yet."""
+    """The Learn map: its two pictures to press, who is learning (two learners, ADR 0031), unit 0,
+    and the First moves unit, nothing played yet."""
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
     learners = {"list": [{"id": "first", "name": "Ann"}, {"id": "b2n", "name": "Ben"}], "current": "first"}
@@ -870,8 +870,8 @@ def learn_map_picture(page, pictures, base):
     page.eval("window.scrollTo(0, 0)")
     page.wait(0.4)
     pictures.save("learn-map", page, clip=union(intro, unit, pad=12), marks={
-        "learners": beside(page, by_testid("learner-1"), "right"),
-        "continue": beside(page, by_testid("learn-continue"), "right"),
+        "learners": beside(page, by_testid("learners-add"), "right"),
+        "continue": centre(page, by_testid("learn-continue"), 0.0, 0.3),
         "lesson": centre(page, by_testid("learn-lesson-moves"), 0.5, 0.0),
         "bubble": centre(page, by_testid("learn-bubble-moves-1"), 0.5, 0.0),
     }, beyond=True)
