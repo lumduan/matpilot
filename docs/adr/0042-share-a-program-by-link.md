@@ -176,9 +176,10 @@ file repeats other names than a program's (`"widthMm":`, `"kind":"goal"`). Versi
 is that table, for good. Left out: the ids of blocks that nothing else names, where the stacks lie,
 what the level's kind does not use, everything that is empty, the level's id and its times.
 
-Measured over the 151 course levels that Remix can make one's own, each with the course's solution,
-and over 60 levels put together by a script the way a child might (one to three pieces, a goal or two,
-words in Thai or English), in characters, the whole address counted:
+Measured over the 151 course levels that Remix can make one's own, each with the course's solution
+(12 are guides and have none), and over 60 levels put together by a script the way a child might (one
+to three pieces, a goal or two, words in Thai or English), in characters, the whole address
+counted:
 
 | Levels                                | As a file, middle one | Link: shortest | Middle one | Longest | QR code, up to version 25    |
 | ------------------------------------- | --------------------- | -------------- | ---------- | ------- | ---------------------------- |
@@ -227,10 +228,11 @@ kept.
 
 **D14. The page asks first, once.** The friend sees the mat, the name, who made it and the goal, and
 two buttons: **Play it** and Not now. Until Play is pressed nothing is kept and nothing is run.
-Pressed, the solution is run (a second or two), the level goes into Your levels (ADR 0023 D8: the same level is
-not kept twice), and it opens. Nothing is ever replaced: a level from a link gets an id of its own, so
-it cannot take the place of one that is here. The level is taken out of the address as soon as it is
-read. A changed level is a new link, and opens as another level beside the old one.
+Pressed, the solution is run, the level goes into Your levels (ADR 0023 D8: the same level is not kept
+twice), and it opens. Nothing is ever replaced: a level from a link gets an id of its own, so it
+cannot take the place of one that is here. The level is taken out of the address once it is played,
+put away or refused; until then a reload asks again. A changed level is a new link, and opens as
+another level beside the old one.
 
 **D15. Where the button is.** **Share** beside Save… in the maker, and beside Change it on the level's
 card on the Learn page. It is always there, and grey until its maker has solved the level: sending a
@@ -243,7 +245,7 @@ do, with a button that goes there. The dialog is the program's own
 
 **D16. Send: the device's own share sheet**, for programs and levels. On a phone a child knows that
 list of apps, not "copy, change app, paste". **Send to a friend** is there when the browser has the
-Web Share API and says that it can send the link; Copy link and the code stay. On a touch screen Send
+Web Share API and does not say that it cannot send the link; Copy link and the code stay. On a touch screen Send
 comes first, with a mouse Copy link does.
 
 - It is handed the link and the name of the level or program, and nothing else. It opens only when the
