@@ -235,3 +235,10 @@ same turn, on the database already open: a browser lets nothing more run after t
 - Brothers and sisters, or a class on one computer, keep their own stars and programs.
 - One file carries everything to another computer, or back after a browser was cleared.
 - `scripts/e2e/learn_start_keep.py` checks it in a browser.
+
+## The learner's face on the certificate (proposed, 2026-12-30)
+
+- **The certificate shows the drawn face** of the learner whose browser it is, over the name typed on
+  it, on the screen and in print. A child chose that face; the paper on the wall is theirs.
+- **The map's two cards tick softly** when the mouse comes onto them, as the home page's cards do
+  (`useHoverSound`: a mouse only, with the block sounds' switch, never before the page's first press).

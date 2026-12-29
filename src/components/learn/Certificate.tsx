@@ -3,12 +3,15 @@
 import { useEffect } from 'react';
 import { Icon } from '@/components/Icon';
 import { useLearnerName } from '@/hooks/useLearn';
+import { useLearners } from '@/hooks/useLearners';
 import { useLevelTexts } from '@/hooks/useLevelTexts';
 import { useLocale, useWords } from '@/hooks/useLocale';
 import { shownTitle } from '@/lib/learn/texts';
 import type { LevelCard } from '@/lib/learn/cards';
+import { faceOf } from '@/lib/learn/learners';
 import { MAX_NAME_LENGTH, type UnitResult } from '@/lib/learn/progress';
 import { PROJECT_NAME } from '@/lib/project';
+import { LearnerFace } from './LearnerFace';
 import { LevelThumb } from './LevelThumb';
 
 /** What a certificate is for: a unit of the course, or a project (ADR 0033 D4), in the words shown. */
@@ -24,7 +27,7 @@ export interface CertificateOf {
 
 /**
  * A certificate for a finished unit (ADR 0022) or project (ADR 0033 D4), to print: the child's
- * name (typed here, kept in this browser only), the unit or project, its stars, the date, and its
+ * drawn face and name (typed here, kept in this browser only), the unit or project, its stars, the date, and its
  * levels.
  */
 export function Certificate({
@@ -37,6 +40,7 @@ export function Certificate({
   onClose: () => void;
 }) {
   const [name, setName] = useLearnerName();
+  const { current } = useLearners();
   const words = useWords();
   const { locale } = useLocale();
   const levelTexts = useLevelTexts();
@@ -65,6 +69,7 @@ export function Certificate({
           <Icon name="medal" /> {words('cert.title')}
         </h2>
         <p>{words('cert.says')}</p>
+        <LearnerFace face={faceOf(current)} />
         <label className="learn-certificate-name">
           <span className="visually-hidden">{words('cert.name')}</span>
           <input
