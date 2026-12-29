@@ -149,6 +149,9 @@ def in_flow(page):
                   return {{ top: n.top, covers: n.bottom - next.top, height: n.height, inside,
                     wide: document.documentElement.scrollWidth - innerWidth,
                     tall: document.documentElement.scrollHeight - innerHeight }}; }})()""")
+                if width < 700:
+                    small = page.eval(f"[...{NOTICE}.querySelectorAll('a, button')].filter((e) => e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44).length")
+                    check(f"{name}: its buttons are big enough for a finger", small == 0, small)
                 fits = place["top"] == 0 and place["covers"] <= 1 and place["inside"] and place["wide"] <= 0
                 check(f"{name}: at the top, covers nothing, nothing sideways, not tall", fits and place["height"] <= (150 if width < 700 else 90), place)
                 if (path == "/blocks" and height >= 760) or (path == "/learn/moves-1" and width >= 900):
@@ -178,7 +181,7 @@ def program(mm):
     return {"blocks": {"languageVersion": 0, "blocks": [{"type": "mp_program", "x": 40, "y": 40, "next": {"block": move}}]}}
 
 
-def other_apps(page):
+def facebook_android(page):
     device(page, FACEBOOK_ANDROID)
     fresh(page, "/learn/moves-1")
     told(page)
@@ -189,6 +192,10 @@ def other_apps(page):
     check("still here after a press: it shows the app's own menu, and the page is as it was",
           page.eval("location.pathname") == "/learn/moves-1" and page.eval(f"!!{T('in-app-copy')}"))
     shot(page, "facebook-android-still-here")
+
+
+# A tab of its own: after an intent link headless Chromium sends a tab no more clicks.
+def facebook_iphone(page):
     device(page, FACEBOOK_IPHONE)
     fresh(page, "/learn/moves-1")
     words = told(page)
@@ -304,7 +311,7 @@ def main():
     try:
         page = dp.open_page(port)
         errors = []
-        for part in (in_line, in_flow, plays, other_apps, shared, quiet_elsewhere, saving, parameter):
+        for part in (in_line, in_flow, plays, facebook_android, facebook_iphone, shared, quiet_elsewhere, saving, parameter):
             page.send("Browser.grantPermissions", {"origin": BASE, "permissions": ["clipboardReadWrite", "clipboardSanitizedWrite"]})
             started = time.time()
             try:

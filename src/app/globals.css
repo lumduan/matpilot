@@ -12640,8 +12640,16 @@ body:has(> .in-app-notice) {
     grid-row: 2;
   }
 
-  .in-app-notice > .in-app-picture {
+  .in-app-notice > .in-app-picture,
+  .in-app-close {
     grid-row: 1 / span 2;
+  }
+
+  /* For a finger. */
+  .in-app-close,
+  .in-app-way .button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
   }
 
   .in-app-says {
