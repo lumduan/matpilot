@@ -27,6 +27,8 @@ import { LearnersPicker } from './LearnersPicker';
 import { LessonClip, LessonTile } from './LessonClip';
 import { LevelBubble, UnitProgress } from './MapParts';
 import { OwnLevels } from './OwnLevels';
+import { UnitFinder } from './UnitFinder';
+import { UnitPicture } from './UnitPicture';
 import { ProjectRow, projectCertificate } from './ProjectRow';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
@@ -123,6 +125,7 @@ export function LearnMap() {
         </div>
         <LanguageMenu />
       </header>
+      <UnitFinder progress={progress} projectTexts={projectTexts} />
       <div className="learn-map-body">
         <section className="learn-intro">
           <h2 className="visually-hidden">{words('learn.title')}</h2>
@@ -170,7 +173,10 @@ export function LearnMap() {
           >
             <div className="learn-unit-head">
               <h3 id={`unit-${unit.id}`}>
-                <span className="learn-unit-number">{unit.number}</span>{' '}
+                <span className="learn-unit-mark">
+                  <UnitPicture of={unit.id} />
+                  <span className="learn-unit-number">{unit.number}</span>
+                </span>{' '}
                 {words(`unit.${unit.id}.title` as WordKey)}
                 {unit.optional && (
                   <span className="learn-unit-progress" data-testid={`learn-optional-${unit.id}`}>

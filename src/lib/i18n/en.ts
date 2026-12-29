@@ -2385,6 +2385,8 @@ export const EN = {
   'learn.allPassed': 'You passed them all!',
   'learn.tryProjects': 'Try the projects next',
   'learn.grownUps': 'For grown-ups',
+  'learn.find': 'All units',
+  'learn.findAll': 'All units and projects',
   'learn.kept': 'Each learner’s stars and programs stay in this browser, on this computer.',
   'learn.save': 'Save stars as a file',
   'learn.load': 'Open stars from a file',

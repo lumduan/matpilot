@@ -343,6 +343,15 @@ const PICTURES = {
       <circle cx="12.75" cy="8" r="1.4" {...FILLED} />
     </>
   ),
+  /** Four squares: every unit of the Learn map, to choose from. */
+  grid: (
+    <>
+      <rect x="2" y="2" width="5" height="5" rx="1.2" />
+      <rect x="9" y="2" width="5" height="5" rx="1.2" />
+      <rect x="2" y="9" width="5" height="5" rx="1.2" />
+      <rect x="9" y="9" width="5" height="5" rx="1.2" />
+    </>
+  ),
   /** A smiling face: a learner's face and name. */
   smile: (
     <>
