@@ -8259,6 +8259,14 @@ dialog.blocklyDialog {
   white-space: pre;
 }
 
+/* On a phone a long line goes on under itself: nothing to scroll sideways inside a page. */
+@media (max-width: 599px) {
+  .doc-python {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
 .doc-alike p {
   margin: 0.3rem 0;
 }
