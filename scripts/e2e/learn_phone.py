@@ -480,7 +480,7 @@ def turned(page):
     page.wait(1.0)
     shot(page, "turned")
     check("turned to a wide window: the wide level, with the same robot and blocks",
-          page.eval(f"!{T('learn-under')} && !!document.querySelector('.learn-brief .learn-hints') && !!document.querySelector('.learn-stage .learn-cameras')"
+          page.eval(f"!{T('learn-under')} && !!document.querySelector('.learn-brief .help-tile') && !!document.querySelector('.learn-stage .learn-cameras')"
                     f" && {T('learn-workspace')}.dataset.kept === 'yes' && document.querySelector('.learn-stage .mat-3d-canvas').dataset.kept === 'yes'"))
 
 
