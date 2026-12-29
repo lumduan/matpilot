@@ -8102,6 +8102,35 @@ dialog.blocklyDialog {
   }
 }
 
+/* A category's picture before its name (src/lib/blocks/toolbox-category.ts), on its own colour. The
+   row keeps Blockly's height, so as many categories fit a low window as before. */
+.mp-category-picture {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0 6px 0 4px;
+  padding: 1px;
+  border-radius: 5px;
+  vertical-align: middle;
+}
+
+.mp-category-picture svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+/* The open category's row is in its colour: a lighter square keeps the picture's edge. */
+.blocklyToolboxSelected > * > .mp-category-picture {
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 60%);
+}
+
+.mp-category-picture ~ .blocklyToolboxCategoryIcon {
+  margin-left: 2px;
+  vertical-align: middle;
+}
+
 /* The search box at the top of the block categories (src/lib/blocks/search.ts). */
 .mp-toolbox-search-row {
   height: auto !important;

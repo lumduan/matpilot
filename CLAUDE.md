@@ -157,7 +157,8 @@ entry in [NOTICE](NOTICE).
     name), saved programs brought up to date as they open (`upgrade.ts`: when a block type is
     removed or renamed, convert it there so programs that used it still open), their picture fields
     (`fields/`), toolbox, themes, tabs (`tabs.ts`: tab names, and the registry that lets a block
-    see the other tabs), copy and paste between tabs (`clipboard.ts`), and the Python generator,
+    see the other tabs), a little picture before each category's name (`category-pictures.ts`, drawn
+    by `toolbox-category.ts`: **a new category needs one**, and the test says so), copy and paste between tabs (`clipboard.ts`), and the Python generator,
     which makes one file per tab with functions plus `setup.py`. A variable or a list may have a name
     in any language: its Python name is Blockly's, cut where the hub's compiler would refuse it
     (`python-names.ts`). Every Pybricks name a block generates
