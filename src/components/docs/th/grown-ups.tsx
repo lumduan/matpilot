@@ -1,6 +1,6 @@
-// from: src/app/(site)/docs/grown-ups/page.tsx 9643df9ba6b3
+// from: src/app/(site)/docs/grown-ups/page.tsx 3b4de1622678
 
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { PROJECT_NAME } from '@/lib/project';
 import { DocsNext } from '../DocsNav';
 import { Shot } from '../Shot';

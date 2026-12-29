@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { languagePair } from '@/app/share';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { CoursePlan, MeetingPicture } from '@/components/docs/Teaching';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
+  ...languagePair('/docs/teaching'),
   title: `Teaching – Docs – ${PROJECT_NAME}`,
   description:
     'For teachers, parents and club leaders: a robot programming meeting in four steps, the whole course as a plan, and what to do when somebody is stuck. Free, in English and Thai.',

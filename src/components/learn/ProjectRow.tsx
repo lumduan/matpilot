@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { Icon } from '@/components/Icon';
 import { useWords } from '@/hooks/useLocale';
 import { type ProjectCard, projectHref, projectNumber } from '@/lib/learn/cards';

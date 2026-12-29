@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { withoutLocale } from '@/lib/i18n/addresses';
 import { PAGES, StudioBrand } from './StudioNav';
 import { LanguageMenu } from './LanguageMenu';
 
@@ -9,7 +10,7 @@ import { LanguageMenu } from './LanguageMenu';
  * stay in the same place whichever page is open. The page open is the one whose address this is.
  */
 export function SiteBar() {
-  const path = usePathname() ?? '/';
+  const path = withoutLocale(usePathname() ?? '/');
   const current =
     PAGES.find((page) => path === page.href || path.startsWith(`${page.href}/`))?.id ?? null;
   return (

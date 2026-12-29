@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { Say } from '@/components/Say';
 import { useHoverSound } from '@/hooks/useHoverSound';
 import { useMovesInView } from '@/hooks/useMovesInView';

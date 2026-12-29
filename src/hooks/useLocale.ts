@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -13,6 +14,7 @@ import { holdWords, pageStarted, showWords } from '@/lib/i18n/first-paint';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import { chooseLocaleHere, currentLocale, shownLocale, subscribeLocale } from '@/lib/i18n/store';
 import { wordsFor, type Words } from '@/lib/i18n/words';
+import { BuiltLocale } from './builtLocale';
 
 // A Thai visitor's words start loading as soon as the page's scripts run, beside the page starting
 // (src/lib/i18n/tables.ts), and the page's first view waits for them (src/lib/i18n/first-paint.ts).
@@ -22,9 +24,9 @@ if (typeof window !== 'undefined') {
 }
 
 /**
- * The language the site shows (ADR 0029), the same in every tab: English in the built page and
- * while it starts, then the chosen one, once its words are in. `<html lang>` follows it
- * (`usePageLanguage`).
+ * The language the site shows (ADR 0029), the same in every tab: the built page's own
+ * (`BuiltLocale`) while it starts, then the chosen one, once its words are in. `<html lang>`
+ * follows it (`usePageLanguage`).
  *
  * `translated` is whether the blocks speak it too (src/lib/i18n/block-words.ts): the words name
  * the blocks as they are shown, so they change when it does.
@@ -35,7 +37,8 @@ export function useLocale(): {
   readonly words: Words;
   readonly translated: boolean;
 } {
-  const locale = useSyncExternalStore(subscribeLocale, shownLocale, () => DEFAULT_LOCALE);
+  const built = useContext(BuiltLocale);
+  const locale = useSyncExternalStore(subscribeLocale, shownLocale, () => built);
   const translated = useSyncExternalStore(subscribeBlockWords, blocksTranslated, () => false);
   const words = useMemo(() => wordsFor(locale, translated), [locale, translated]);
   return { locale, choose: chooseLocaleHere, words, translated };

@@ -20,6 +20,12 @@ export const LOCALE_SHORT: Readonly<Record<Locale, string>> = { en: 'EN', th: 'à
 /** Where a choice made with the language button is kept in this browser. */
 export const LOCALE_STORAGE_KEY = 'matpilot.locale.v1';
 
+/**
+ * Where this tab keeps the language of the address it was opened at (./addresses.ts), so that a
+ * reader who comes to a Thai address stays in Thai on the pages that have no Thai address.
+ */
+export const LOCALE_TAB_KEY = 'matpilot.locale.tab';
+
 /** Thailand's time zone (IANA), the browser's stand-in for "in Thailand" (ADR 0029, D3). */
 export const THAILAND_TIME_ZONE = 'Asia/Bangkok';
 
@@ -27,22 +33,27 @@ export const isLocale = (value: unknown): value is Locale =>
   typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 
 /**
- * The language to show (ADR 0029, D3): a choice made with the button wins; else Thai when the
- * device keeps Thailand's time or puts Thai first among its languages; else English.
+ * The language to show (ADR 0029, D3): a choice made with the button wins; else the language of the
+ * address the tab was opened at, if it names one (ADR 0048); else Thai when the device keeps
+ * Thailand's time or puts Thai first among its languages; else English.
  */
 export function chooseLocale({
   saved,
+  opened,
   timeZone,
   languages,
 }: {
   /** What the language button kept in this browser, if anything. */
   readonly saved?: string | null;
+  /** The language of the address this tab was opened at, if it names one. */
+  readonly opened?: string | null;
   /** `Intl.DateTimeFormat().resolvedOptions().timeZone`. */
   readonly timeZone?: string | null;
   /** `navigator.languages`, the person's languages in order. */
   readonly languages?: readonly string[] | null;
 }): Locale {
   if (isLocale(saved)) return saved;
+  if (isLocale(opened)) return opened;
   if (timeZone === THAILAND_TIME_ZONE) return 'th';
   const first = languages?.[0]?.toLowerCase() ?? '';
   if (first === 'th' || first.startsWith('th-')) return 'th';

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { inBoth, projectPicture, shareCard } from '@/app/share';
+import { inBoth, languagePair, projectPicture, shareCard } from '@/app/share';
 import { ProjectPage } from '@/components/learn/ProjectPage';
-import { PROJECTS, projectById } from '@/lib/learn/cards';
+import { PROJECTS, projectById, projectHref } from '@/lib/learn/cards';
 import { loadProjectTexts } from '@/lib/learn/texts';
 import { PROJECT_NAME } from '@/lib/project';
 
@@ -27,6 +27,7 @@ export async function generateMetadata({
   return {
     title: `${project.title} – Projects – Learn – ${PROJECT_NAME}`,
     description: project.about,
+    ...languagePair(projectHref(project)),
     ...shareCard(
       {
         title: inBoth(project.title, thai?.title),

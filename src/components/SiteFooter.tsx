@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { Say } from '@/components/Say';
 import { NOTICE_FILE } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';

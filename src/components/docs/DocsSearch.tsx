@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { useMemo, useState } from 'react';
 import { useDocsSearch } from '@/hooks/useDocsSearch';
 import { useLocale } from '@/hooks/useLocale';

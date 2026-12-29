@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { languagePair } from '@/app/share';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { DOC_PAGES, type DocHref } from '@/components/docs/pages';
 import { Shot } from '@/components/docs/Shot';
@@ -20,6 +21,7 @@ import {
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
+  ...languagePair('/docs'),
   title: `Docs – ${PROJECT_NAME}`,
   description: 'How to use MatPilot, with pictures: blocks, robots, mats, and setting up a hub.',
 };

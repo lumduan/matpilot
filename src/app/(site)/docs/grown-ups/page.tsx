@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { languagePair } from '@/app/share';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { Shot } from '@/components/docs/Shot';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
+  ...languagePair('/docs/grown-ups'),
   title: `For grown-ups – Docs – ${PROJECT_NAME}`,
   description:
     'For the adults helping: what MatPilot sends where, saving a team’s work on GitHub, the AI helper and its key, using MatPilot without the internet, and checking a computer.',

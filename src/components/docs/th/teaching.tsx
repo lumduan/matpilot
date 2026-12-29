@@ -1,6 +1,6 @@
-// from: src/app/(site)/docs/teaching/page.tsx b7042af0d77a
+// from: src/app/(site)/docs/teaching/page.tsx 52a8f05de722
 
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { DocsNext } from '../DocsNav';
 import { CoursePlan, MeetingPicture } from '../Teaching';
 
