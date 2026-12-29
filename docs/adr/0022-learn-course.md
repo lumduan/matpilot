@@ -993,8 +993,9 @@ the run was, the four pictures and the replay are in the window together at 1280
 "Set up the real mat", which is for after the level, goes to the end of the column. In one column
 (a phone) nothing changes: there the story, the goal, the robot, Run and the blocks come first.
 
-The Docs, the lesson clips and the how-to clip of the Learn page name the buttons by their long
-names: the pictures and the clip are made again if this is accepted.
+The Docs and the how-to clip of the Learn page name the buttons by their long names: the pictures and
+the clip are made again if this is accepted. The 18 lesson clips never name or press them (searched
+in their captions and scripts); some show the old Hint button in the picture, and can stay.
 
 ## Consequences
 
