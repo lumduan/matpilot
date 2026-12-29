@@ -177,7 +177,7 @@ def the_map(page):
     page.until(f"!!{row} && !!{T('learn-project-continue-ai-wrote-this')}", timeout=30)
     said = text(page, row)
     check("the map: P8 comes after P7", page.eval(f"!!({before}.compareDocumentPosition({row}) & 4)") and "P8" in said, said)
-    check("it is called a trial, and from no video", "On trial" in said and "From the video" not in said, said)
+    check("it is called a trial, and from no video", "A trial of a new kind of level" in said and "From the video" not in said, said)
     pictures = page.eval(f"""Promise.all([...{row}.querySelectorAll('img.learn-thumb-picture')].map((img) =>
       fetch(img.getAttribute('src')).then((r) => r.ok && (r.headers.get('content-type') || '').startsWith('image/'))))""")
     check("its eight levels have their pictures", len(pictures) == 8 and all(pictures), pictures)
