@@ -385,7 +385,7 @@ entry in [NOTICE](NOTICE).
     versions of its mat and be a predict level (ADR 0023 D12, D13), be driven by a recording of
     the controller, have blocks of your own (`own-names.ts`: the Python generator's reserved
     words, kept in step by `own-names.test.ts`: when the generator gains a helper name, add it
-    there), and be a guide (`own-guide.ts`: its links only to MatPilot's own pages) (D14-D16); the pages are `/learn/make` and `/learn/play`, and the course's level page body
+    there), and be a guide (`own-guide.ts`: its links only to MatPilot's own pages) (D14-D16); `useMakeLevel` makes a new one for the map's two buttons (beside Start, `MakeLevelShortcut`, and at Your levels); the pages are `/learn/make` and `/learn/play`, and the course's level page body
     is `LevelPlayer`, which plays both. The map shows each level as its 3D view (`public/learn-thumbs/`,
     taken by `scripts/docs-pictures/docs_pictures.py --thumbs-only`; `idea.ts` gives the words on
     it): retake a level's picture when its mat or the course robot changes. Adding or removing a

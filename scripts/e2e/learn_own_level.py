@@ -223,7 +223,15 @@ def run(page):
     page.go(f"{BASE}/learn")
     page.until(f"!!{T('learn-own')}")
     check("map shows Your levels", page.eval(f"{T('learn-own')}.textContent.includes('None yet')"))
-    page.click(T("learn-own-make"))
+    seen = f"(() => {{ const b = {T('learn-make-level')}?.getBoundingClientRect(), s = {T('learn-continue')}?.getBoundingClientRect(); return !!b && !!s && scrollY === 0 && b.top >= 0 && b.bottom <= innerHeight && b.left > s.right && Math.abs(b.top + b.height / 2 - s.top - s.height / 2) < 4; }})()"
+    check("Make a level is beside Start, seen without scrolling", page.eval(seen))
+    page.click(T("learn-go-own"))
+    page.wait(1.0)
+    check("the link beside it goes down to Your levels",
+          page.eval(f"(() => {{ const r = {T('learn-own')}.getBoundingClientRect(); return scrollY > 1000 && r.top < innerHeight && r.bottom > 0; }})()"))
+    page.go(f"{BASE}/learn")
+    page.until(f"!!{T('learn-make-level')} && !{T('learn-make-level')}.disabled")
+    page.click(T("learn-make-level"))
     page.until("location.pathname.startsWith('/learn/make')")
     page.until(f"!!{T('maker-mat')}")
     level_id = page.eval("new URLSearchParams(location.search).get('level')")

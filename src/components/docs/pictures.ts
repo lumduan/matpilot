@@ -146,12 +146,12 @@ export const PICTURES = {
   'learn-map': {
     file: 'learn-map.webp',
     width: 952,
-    height: 1622,
+    height: 1629,
     marks: {
-      learners: [23.6, 11.8],
-      continue: [9.5, 21.8],
-      lesson: [14.3, 67.9],
-      bubble: [38.1, 67.9],
+      learners: [23.6, 11.7],
+      continue: [9.5, 21.9],
+      lesson: [14.3, 68.1],
+      bubble: [38.1, 68.1],
     },
   },
   'learn-projects': {

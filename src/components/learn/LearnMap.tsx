@@ -28,6 +28,7 @@ import { Certificate, type CertificateOf } from './Certificate';
 import { LearnersPicker } from './LearnersPicker';
 import { LessonClip, LessonTile } from './LessonClip';
 import { LevelBubble, UnitProgress } from './MapParts';
+import { MakeLevelShortcut } from './MakeLevelShortcut';
 import { OwnLevels } from './OwnLevels';
 import { ProjectRow, projectCertificate } from './ProjectRow';
 import { LanguageMenu } from '@/components/LanguageMenu';
@@ -142,7 +143,12 @@ export function LearnMap() {
       <div className="learn-map-body">
         <section className="learn-intro" data-columns={oneColumn ? 1 : 2}>
           <h2>{words('learn.title')}</h2>
-          {oneColumn && <div className="learn-go">{startLink}</div>}
+          {oneColumn && (
+            <div className="learn-go">
+              {startLink}
+              <MakeLevelShortcut />
+            </div>
+          )}
           <p>{words('learn.intro')}</p>
           {!(oneColumn && noteSeen) && <LanguageNote />}
           <LearnersPicker />
@@ -164,7 +170,12 @@ export function LearnMap() {
             <p className="field-hint" data-testid="learn-count">
               {words('learn.count', { passed, total: LEVELS.length })}
             </p>
-            {!oneColumn && startLink}
+            {!oneColumn && (
+              <div className="learn-go">
+                {startLink}
+                <MakeLevelShortcut />
+              </div>
+            )}
             <div className="learn-progress-file">
               <button
                 type="button"
