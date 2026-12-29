@@ -41,7 +41,7 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
   - `/learn/play?level=<id>` plays a made level.
   - The map (`/learn`) gets **Your levels**, at its end, after the course. It has ➕ Make a level,
     Load a level…, and a card for each made level, with its picture, stars, Play and Edit.
-    _(Since 2026-12-29 ➕ Make a level is beside Start at the top too, with a link down to Your
+    _(Since 2026-12-29 Make a level is the second picture at the top too, with a link down to Your
     levels: the end of the map is some 170 turns of a mouse's wheel away.)_
   - The site stays a static export: both pages are built once, and the level they show comes
     from this browser, named in the address.

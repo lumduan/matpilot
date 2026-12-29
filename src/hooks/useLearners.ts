@@ -11,17 +11,19 @@ import {
   readLearners,
   renamed,
   switched,
+  withFace,
   withLearner,
   without,
   type Learner,
   type Learners,
 } from '@/lib/learn/learners';
+import type { Face } from '@/lib/learn/faces';
 import { NAME_KEY } from '@/lib/learn/progress';
 import { forgetText, keepText } from '@/lib/storage/keep';
 
 /**
  * The learners on this computer (ADR 0031, D4), kept in this browser: who is learning, adding,
- * renaming, switching and removing one. Other tabs see a change through the storage event, this
+ * changing the name or the face of, switching and removing one. Other tabs see a change through the storage event, this
  * tab through its own listeners. When the browser will not keep them, they stay while the page
  * is open, and the page's notice says so (src/lib/storage/keep.ts).
  */
@@ -86,8 +88,10 @@ export interface LearnersStore {
   /** Whose progress the Learn pages show. */
   readonly current: Learner;
   /** Adds a learner and shows theirs; gives their id, or null when there are too many. */
-  readonly add: (name: string) => string | null;
+  readonly add: (name: string, face: Face) => string | null;
   readonly rename: (id: string, name: string) => void;
+  /** Another name and face for a learner, kept together. */
+  readonly change: (id: string, name: string, face: Face) => void;
   readonly switchTo: (id: string) => void;
   /** Removes a learner and their progress from this browser (the page asks first). */
   readonly remove: (id: string) => void;
@@ -95,16 +99,19 @@ export interface LearnersStore {
 
 export function useLearners(): LearnersStore {
   const { loaded, learners } = useSyncExternalStore(subscribe, getSnapshot, () => SERVER);
-  const add = useCallback((name: string) => {
+  const add = useCallback((name: string, face: Face) => {
     const now = getSnapshot().learners;
     const id = newLearnerId(now.list.map((each) => each.id));
-    const next = withLearner(now, name, id);
+    const next = withLearner(now, name, id, face);
     if (next === now) return null;
     write(next);
     return id;
   }, []);
   const rename = useCallback((id: string, name: string) => {
     write(renamed(getSnapshot().learners, id, name));
+  }, []);
+  const change = useCallback((id: string, name: string, face: Face) => {
+    write(withFace(renamed(getSnapshot().learners, id, name), id, face));
   }, []);
   const switchTo = useCallback((id: string) => {
     const now = getSnapshot().learners;
@@ -122,6 +129,7 @@ export function useLearners(): LearnersStore {
     current: currentLearner(learners),
     add,
     rename,
+    change,
     switchTo,
     remove,
   };

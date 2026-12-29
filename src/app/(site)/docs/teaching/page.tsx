@@ -99,8 +99,8 @@ export default function TeachingDocs() {
             <Link href="/docs/grown-ups#offline-title">Without the internet</Link>.
           </li>
           <li>
-            Children who share a computer: <strong>Add a learner</strong> for each, on the Learn
-            page. A nickname will do.
+            Children who share a computer: press the round <strong>+</strong> on the Learn page for
+            each. They choose a face, and a nickname will do.
           </li>
           <li>Play levels 1-1 to 1-3 yourself.</li>
         </ol>
@@ -149,8 +149,8 @@ export default function TeachingDocs() {
         <h2 id="after-title">After the meeting</h2>
         <ul className="doc-notes">
           <li>
-            <strong>Back up everything</strong>, on the Learn page, puts every learner’s stars and
-            programs in one file. A school computer may forget what the browser kept:{' '}
+            <strong>Back up</strong>, on the Learn page, puts every learner’s stars and programs in
+            one file. A school computer may forget what the browser kept:{' '}
             <Link href="/docs/learn#learners-title">why, and how to restore</Link>.
           </li>
           <li>
