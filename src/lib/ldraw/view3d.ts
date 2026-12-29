@@ -584,6 +584,7 @@ export async function createModelView(
     render();
   };
   const observer = new ResizeObserver(resize);
+  const stopWaiting = drawWhenBack(canvas, render);
   observer.observe(canvas);
 
   const disposeGroup = (group: InstanceType<typeof THREE.Object3D>) => {
@@ -693,6 +694,7 @@ export async function createModelView(
     },
     reset: placeCamera,
     dispose: () => {
+      stopWaiting();
       observer.disconnect();
       controls.dispose();
       disposeGroup(scene);
@@ -700,6 +702,18 @@ export async function createModelView(
       labels.replaceChildren();
     },
   };
+}
+
+/**
+ * A phone or tablet short of memory takes a page's graphics away, often while another app is in
+ * front, and gives them back later. three.js then sets itself up again, but nothing here draws until
+ * something changes, so the view stayed empty: draw once when they are back. three.js listens first
+ * (from its constructor), so it is ready by then. Call what this gives when the view goes: the next
+ * one may be drawn on the same canvas.
+ */
+function drawWhenBack(canvas: HTMLCanvasElement, render: () => void): () => void {
+  canvas.addEventListener('webglcontextrestored', render);
+  return () => canvas.removeEventListener('webglcontextrestored', render);
 }
 
 /**
@@ -1525,6 +1539,7 @@ export async function createRunView(
     render();
   };
   const observer = new ResizeObserver(resize);
+  const stopWaiting = drawWhenBack(canvas, render);
   observer.observe(canvas);
   resize();
 
@@ -1774,6 +1789,7 @@ export async function createRunView(
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onCancel);
       layer.remove();
+      stopWaiting();
       observer.disconnect();
       controls.dispose();
       scene.traverse((object) => {
