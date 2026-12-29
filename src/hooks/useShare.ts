@@ -1,10 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { refuse, type Refusal } from '@/lib/blocks/program-file';
-import type { OwnLevel } from '@/lib/learn/own-level';
+import type { Refusal } from '@/lib/blocks/program-file';
 import type { Said } from '@/lib/learn/said';
-import { levelLink, packLevel, sharedLevelPart, unpackLevel } from '@/lib/share/level-link';
 import { packProgram, shareLink, sharedPart, unpackProgram } from '@/lib/share/link';
 import { SHARE_QR_MAX_VERSION } from '@/lib/share/part';
 import { qrCode, type QrCode } from '@/lib/share/qr';
@@ -19,7 +17,7 @@ export type ShareState =
 type MadeLink = { readonly ok: true; readonly link: string } | Refusal;
 
 /** Makes a link (ADR 0042) with `make`, once for each `make` it is given. */
-function useMadeLink(make: () => Promise<MadeLink>): ShareState {
+export function useMadeLink(make: () => Promise<MadeLink>): ShareState {
   const [state, setState] = useState<ShareState>({ kind: 'making' });
   useEffect(() => {
     let live = true;
@@ -50,21 +48,6 @@ export function useShareLink(fileText: () => string): ShareState {
       const { origin, pathname } = window.location;
       return { ok: true, link: shareLink(`${origin}${pathname}`, made.packed) };
     }, [fileText]),
-  );
-}
-
-/** Makes the link to a level someone made here: it opens the page that plays made levels. */
-export function useLevelLink(level: OwnLevel): ShareState {
-  return useMadeLink(
-    useCallback(async () => {
-      const made = await packLevel(level);
-      if (made.ok) {
-        return { ok: true, link: levelLink(`${window.location.origin}/learn/play`, made.packed) };
-      }
-      return refuse({
-        key: made.why === 'no-streams' ? 'share.level.oldBrowserMake' : 'share.level.tooBigLink',
-      });
-    }, [level]),
   );
 }
 
@@ -100,7 +83,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 /** What a page's address can bring: how it is found there, and how it is read. */
-interface SharedKind<T extends { readonly ok: true }> {
+export interface SharedKind<T extends { readonly ok: true }> {
   readonly find: (hash: string) => string | null;
   readonly read: (part: string) => Promise<T | Refusal>;
 }
@@ -131,7 +114,7 @@ export interface Shared<T> {
  * What came with the page's address (ADR 0042): offered until the page opens it or puts it away, or
  * refused, in words. Reading it changes nothing and never runs it.
  */
-function useShared<T extends { readonly ok: true }>(kind: SharedKind<T>): Shared<T> {
+export function useShared<T extends { readonly ok: true }>(kind: SharedKind<T>): Shared<T> {
   const part = useSyncExternalStore(
     subscribe,
     () => kind.find(window.location.hash),
@@ -183,13 +166,6 @@ export interface SharedOffer {
 }
 
 const PROGRAM: SharedKind<SharedOffer> = { find: sharedPart, read: unpackProgram };
-const LEVEL: SharedKind<{ readonly ok: true; readonly level: OwnLevel }> = {
-  find: sharedLevelPart,
-  read: unpackLevel,
-};
 
 /** The program that came with the page's address. */
 export const useSharedProgram = () => useShared(PROGRAM);
-
-/** The level someone made that came with the page's address, checked as a file's is. */
-export const useSharedLevel = () => useShared(LEVEL);
