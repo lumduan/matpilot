@@ -201,9 +201,11 @@ def facebook_iphone(page):
     words = told(page)
     check("on an iPhone it shows the app's own menu at once",
           way(page) == "menu" and words == "Stars you get here stay in this app. To keep them, press ⋯ and open in browser.", words)
+    # Kept as it is written: reading the clipboard back needs a permission that ends with a closed tab.
+    page.eval("(() => { navigator.clipboard.writeText = async (text) => { window.copied = text; }; })()")
     page.click(T("in-app-copy"))
     page.until(f"{T('in-app-copied')}.textContent !== ''", 10)
-    said, copied = page.eval(f"{T('in-app-copied')}.textContent"), page.eval("navigator.clipboard.readText()")
+    said, copied = page.eval(f"{T('in-app-copied')}.textContent"), page.eval("window.copied ?? null")
     check("Copy link copies the page's address, and says so", copied == f"{BASE}/learn/moves-1" and "Copied" in said, [said, copied])
     shot(page, "facebook-iphone-copied")
 
@@ -312,7 +314,6 @@ def main():
         page = dp.open_page(port)
         errors = []
         for part in (in_line, in_flow, plays, facebook_android, facebook_iphone, shared, quiet_elsewhere, saving, parameter):
-            page.send("Browser.grantPermissions", {"origin": BASE, "permissions": ["clipboardReadWrite", "clipboardSanitizedWrite"]})
             started = time.time()
             try:
                 part(page)

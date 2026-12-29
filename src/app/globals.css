@@ -12627,6 +12627,7 @@ body:has(> .in-app-notice) {
 @media (max-width: 40rem) {
   .in-app-notice {
     grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.6rem;
   }
 
   .in-app-picture {
@@ -12650,6 +12651,17 @@ body:has(> .in-app-notice) {
   .in-app-way .button {
     min-width: 2.75rem;
     min-height: 2.75rem;
+  }
+
+  .in-app-way .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* Its cross stays where a smaller button had it: the words keep their width. */
+  .in-app-close {
+    margin: 0 -0.6rem 0 -0.5rem;
   }
 
   .in-app-says {
