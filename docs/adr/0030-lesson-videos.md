@@ -676,6 +676,23 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
 - **To keep right:** its screens show Pybricks' installer as it was on 2026-12-23. When the
   installer changes, the steps in words and the clip change together.
 
+### The clips about using a page (2026-12-29)
+
+- **The maintainer's ask** (2026-12-28, translated): "we should have a teaching clip in every menu, to
+  make it easy for children". Five clips, each in English and Thai: Learn, Blocks, Mats, and two for
+  Robots (measure your own robot; a robot from a LEGO model made in BrickLink Studio). They were
+  watched and passed one by one.
+- **Where they are** (the maintainer chose this from pictures, 2026-12-29): a "How to" button in the
+  top bar of the Learn, Blocks, Robots and Mats pages and of every level, and, on a Robots or Mats
+  page with nothing on it yet, a card with the clip's still (`src/components/PageGuide.tsx`). The clip
+  about LEGO models has its button beside "Make from a LEGO model…".
+- **They are no unit's clips** (`PAGE_GUIDES` in `lessons.ts`), as the one about installing is not:
+  their captions are in the picture, and D8's saving does not offer them.
+- **Their files** are in a release of their own, `page-guides-2026-12-29`: 15 files, 1280 × 720, under
+  Pages' 25 MiB each. The full-size films stay with the maintainer.
+- **To keep right:** they show MatPilot's own pages, so a change to what a clip presses or reads means
+  that clip is made again, in a new release.
+
 ## Consequences
 
 - A child sees what a unit teaches before its first level, in their language, in about two

@@ -22,6 +22,7 @@ import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import { BlockWordsButton } from '@/components/BlockWordsButton';
 import { HubFace, isPictureWords } from '@/components/HubFace';
 import { Icon, type IconName } from '@/components/Icon';
+import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
 import { HistoryButtons } from '@/components/HistoryButtons';
 import { ReadAloud } from '@/components/ReadAloud';
@@ -1615,6 +1616,7 @@ export function LevelPlayer({
       <header className="studio-bar">
         <StudioBrand current="learn" heading={false} />
         <div className="studio-actions">
+          <PageGuide id="learn" as="bar" />
           <Link href={place.back.href} className="button button-small" data-testid="learn-map-link">
             <PlaceLabel link={place.back} />
           </Link>

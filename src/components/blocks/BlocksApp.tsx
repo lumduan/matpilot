@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ConnectButton } from '@/components/hub/ConnectButton';
 import { DeviceBar } from '@/components/hub/DeviceBar';
+import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
 import { MonitorPanel } from '@/components/hub/MonitorPanel';
 import { PlotterCard } from '@/components/hub/PlotterCard';
@@ -787,6 +788,8 @@ export function BlocksApp() {
           </Link>
         </StudioBrand>
 
+        {/* On the first row, which has room for it: the second is full of the program's buttons. */}
+        <PageGuide id="blocks" as="bar" />
         <div className="segmented" role="group" aria-label={words('blocks.view')}>
           {VIEWS.map((option) => (
             <button

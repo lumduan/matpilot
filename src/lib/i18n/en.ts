@@ -3404,6 +3404,16 @@ export const EN = {
   'installClip.watch': 'Watch and do it together',
   'installClip.about': 'The whole installation, one step at a time ({time})',
   'installClip.title': 'Put Pybricks on your hub',
+
+  // How to use a page, as a clip (src/components/PageGuide.tsx).
+  'guide.bar': 'How to',
+  'guide.line': 'Watch how',
+  'guide.about': 'Watch and do it together ({time})',
+  'guide.robots.title': 'Measure your own robot',
+  'guide.robots-model.title': 'Your robot from a LEGO® model',
+  'guide.mats.title': 'How to use the Mats page',
+  'guide.learn.title': 'How to play a Learn level',
+  'guide.blocks.title': 'How to use the Blocks page',
   'lesson.tile': 'Watch the lesson',
   'lesson.tileLabel': 'Watch the lesson clip of unit {n}, {title} ({time})',
   'lesson.title': 'Lesson clip: unit {n}, {title}',

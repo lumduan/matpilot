@@ -85,6 +85,7 @@ CHECKS = {
     "mats_stop": 60,
     "names_say_why": 144,
     "offline": 74,
+    "page_guides": 150,
     "robots_camera": 172,
     "robots_hub_ports": 193,
     "robots_measure": 70,

@@ -44,9 +44,10 @@ const MAX_BYTES = 25 * 1024 * 1024;
  * 0030 D5 since 2026-12-18 ~19:00), its captions in each language, and its still.
  */
 const KINDS = ['.en.mp4', '.th.mp4', '.en.vtt', '.th.vtt', '.jpg'];
-const NAME = /^(u\d\d-[a-z]+(\.(en|th)\.(mp4|vtt)|\.jpg)|install-pybricks(\.(en|th)\.mp4|\.jpg))$/;
+const NAME =
+  /^(u\d\d-[a-z]+(\.(en|th)\.(mp4|vtt)|\.jpg)|(install-pybricks|guide-[a-z-]+)(\.(en|th)\.mp4|\.jpg))$/;
 /** Any lesson clip's file, of this list or an earlier one (and a fetch's leftover `.part`). */
-const ANY_CLIP = /^(u\d\d-[a-z]+|install-pybricks)\./;
+const ANY_CLIP = /^(u\d\d-[a-z]+|install-pybricks|guide-[a-z-]+)\./;
 const AT_ONCE = 4;
 /**
  * How long to wait before each new try, in seconds. GitHub now and then refuses every download of
