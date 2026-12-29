@@ -59,6 +59,7 @@ CHECKS = {
     "learn_ai_answer": 586,
     "learn_ask_ai": 144,
     "learn_camera": 190,
+    "learn_certificate": 25,
     "learn_coach": 200,
     "learn_colour_sensors": 90,
     "learn_find_unit": 40,

@@ -8932,9 +8932,14 @@ dialog.blocklyDialog {
 
 .learn-certificate-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
   margin-top: 0.6rem;
+}
+
+.learn-certificate-said:empty {
+  display: none;
 }
 
 /* Printing a certificate prints only the certificate, on one page: the rest of the map is taken
