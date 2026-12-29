@@ -1053,12 +1053,17 @@ export const EN = {
   'notFound.docs': 'the Docs',
 
   // --- The home page -------------------------------------------------------------------------
-  'home.title': 'Program your LEGO® SPIKE Prime robot with blocks',
-  'home.lead':
-    'Snap blocks together, see the Python they make, and run it on your hub. MatPilot is free, runs in your browser, and needs no account. It is made for classrooms and robot competitions.',
-  'home.try': 'Try it in 3D, no robot needed',
-  'home.blocks': 'Start with blocks',
-  'home.docs': 'Read the Docs',
+  'home.title': 'Build a robot, code it, watch it go',
+  'home.lead': 'Press the picture you want to play with.',
+  // The five picture cards: one short line under each page's name (HomeCards.tsx).
+  'home.card.first': 'Start here',
+  'home.card.learn': 'Play one level at a time, no robot needed',
+  'home.card.blocks': 'Snap blocks to move your robot',
+  'home.card.robots': 'Tell MatPilot your robot’s size',
+  'home.card.mats': 'Draw your robot’s way',
+  'home.card.docs': 'Every page, with pictures',
+  'home.about':
+    'MatPilot programs LEGO® SPIKE Prime robots with blocks: snap them together, see the Python they make, and run it on your hub. It runs in your browser, and is made for classrooms and robot competitions.',
   // For the grown-up beside the child (ADR 0035, D13: never to the child, and nothing that presses).
   'home.parents':
     'For parents: it is free, with no account and no adverts on this site, and there is nothing to buy to try it in 3D. More in {link}.',

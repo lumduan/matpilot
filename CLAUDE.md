@@ -646,6 +646,11 @@ entry in [NOTICE](NOTICE).
   **When a change alters a page the Docs show, retake the pictures** with
   `scripts/docs-pictures/docs_pictures.py` (its docstring says how) and check the Docs' words; a
   test fails when a picture or a mark a page asks for is missing.
+- `src/components/home/`: the home page's five picture cards (the maintainer's ask of 2026-12-29: a child
+  looks at pictures, not at a page of words). One word and one short line each, no words in a picture,
+  the whole card a link; the drawings (`pictures.tsx`) begin and end at rest and move only while pointed
+  at, or for a moment on a touch screen (`useMovesInView`), never when the device asks for less motion.
+  Words for grown-ups go below the cards. `scripts/e2e/home_cards.py`.
 - `src/components/`, `src/app/`: UI only. A button's picture comes from `src/components/Icon.tsx` (SVG
   in `currentColor`), never an emoji: a system without an emoji font shows a box instead. They must not touch `navigator.bluetooth` (ESLint
   enforces this).
