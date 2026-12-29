@@ -169,7 +169,7 @@ export function AddMatDialog({
                 testId="add-mat-width"
               />
               <NumberField
-                label={words('model.change.height')}
+                label={words('model.change.length')}
                 unit={words('robots.unit.mm')}
                 value={heightMm}
                 optional

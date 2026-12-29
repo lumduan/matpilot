@@ -1819,7 +1819,7 @@ export const EN = {
   'mats.error.pdf': 'This PDF could not be opened. It may be damaged or locked with a password.',
   'mats.error.notPicture':
     'This file is neither a PDF nor a picture this browser can read (PNG, JPEG, WebP).',
-  'mats.error.size': 'Type the mat’s real width and height in millimetres.',
+  'mats.error.size': 'Type the mat’s real width and length in millimetres.',
   'mats.error.missing': 'The mat’s file is missing from this browser.',
   'mats.error.example': 'The example mat did not load (HTTP {status}).',
   'mats.error.noStorage': 'This browser cannot keep mats (IndexedDB is not available).',
@@ -2275,7 +2275,7 @@ export const EN = {
   'mats.realSizePage': 'Real size: {width} × {height} mm, the size of the page.',
   'mats.measuring': 'Measuring the page…',
   'mats.pictureHint':
-    'A picture has no size of its own: measure the real mat and type its width. The height follows the picture’s shape ({width} × {height} pixels); change it if your mat is cut differently.',
+    'A picture has no size of its own: measure the real mat and type its width. The length follows the picture’s shape ({width} × {height} pixels); change it if your mat is cut differently.',
   'mats.drawing': 'Drawing the mat…',
   'mats.addIt': 'Add the mat',
   'mats.fileStays':
@@ -2830,7 +2830,7 @@ export const EN = {
   'make.blockPiece': '{name} (block)',
   'make.onMat': 'On the mat',
   'make.width': 'Width',
-  'make.height': 'Height',
+  'make.height': 'Length',
   'make.town': 'Parcel Town, 1200 × 900',
   'make.wroTable': 'WRO table, 2362 × 1143',
   'make.grid': 'A faint line every 100 mm, to count by',
@@ -3025,7 +3025,7 @@ export const EN = {
   'askAi.p.wentWho': 'Robot {who} started at {from}. It stopped at {to}.',
   'askAi.p.degrees': 'Seen from above, 0° is to the right, 90° is up, 180° is to the left.',
   'askAi.p.mat':
-    'The mat is {width} mm wide and {height} mm high. x is measured from its left edge, y from its bottom edge. On it:',
+    'The mat is {width} mm wide and {height} mm long. x is measured from its left edge, y from its bottom edge. On it:',
   'askAi.p.thing': '{name}: x {left} to {right}, y {bottom} to {top}',
   'askAi.p.moreThings': 'and {n} more',
   'askAi.p.lines': 'black lines the robot can follow',

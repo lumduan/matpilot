@@ -1,8 +1,8 @@
 # ADR 0046: Names in any language
 
-- Status: **Proposed** 2026-12-28, with the recommended option built on a branch of its own so that
-  it can be tried. The maintainer asked that day for blocks and variables to take Thai names, as a
-  piece of work of its own.
+- Status: **Accepted** 2026-12-29, as recommended and built (option C): proposed on 2026-12-28 on a
+  branch of its own, and the maintainer took it into the site from the page of the night's ideas. They
+  had asked on the 28th for blocks and variables to take Thai names, as a piece of work of its own.
 - Date: 2026-12-28
 - Builds on:
   - [ADR 0013](0013-block-tabs.md): blocks of your own ("functions"), their inputs, and tabs;
@@ -82,7 +82,7 @@ longer than the compiler takes, so it would have to be cut.
 C keeps the way to A open. Only the child's name is saved, so a later version can write it into the
 Python with nothing to convert.
 
-## Decision (proposed)
+## Decision
 
 ### D1. Any text is a name, for a block of your own and for its inputs
 
@@ -156,7 +156,9 @@ input, take the name that was typed.
 - **Not checked:** a hub. The hub gets plain names, as it always has. A phone's own Thai keyboard: the
   browser check puts the letters in by itself.
 
-## For the maintainer to decide
+## What the maintainer decided
+
+Each as recommended, on 2026-12-29.
 
 | #   | Question                                            | Recommended                                                      |
 | --- | --------------------------------------------------- | ---------------------------------------------------------------- |

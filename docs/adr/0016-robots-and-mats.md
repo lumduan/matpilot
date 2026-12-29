@@ -1192,7 +1192,7 @@ what a path is made of ("moves and turns") is said in the page's language in the
 **Tests:** `scripts/e2e/mats_first.py`, from adding a mat to the offer on the Blocks page, on a computer
 and a phone, in English and Thai.
 
-## Amendment (proposed 2026-12-29): Try on screen, from the Blocks page
+## Amendment (2026-12-29): Try on screen, from the Blocks page
 
 A child with no hub beside them can still see their blocks run: the Mats page has run the Blocks
 page's program since step 7c. Writing the how-to clip of the Blocks page showed what that asks of

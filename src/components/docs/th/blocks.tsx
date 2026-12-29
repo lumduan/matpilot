@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/blocks/page.tsx b3daa56ebbc6
+// from: src/app/(site)/docs/blocks/page.tsx 45db953be802
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
@@ -38,6 +38,7 @@ export default function BlocksDocsTh() {
               label: '“เมื่อโปรแกรมเริ่ม”: วางบล็อกของคุณไว้ใต้บล็อกนี้ ตามลำดับ',
             },
             { at: 'run', label: 'Run ส่งโปรแกรมไปที่ฮับแล้วเริ่มทำงาน' },
+            { at: 'try', label: 'ลองในจอ รันให้ดูใน 3D โดยไม่ต้องมีฮับ' },
             { at: 'upload', label: 'ส่งเข้าฮับ ส่งโปรแกรมไปโดยยังไม่เริ่ม: ปุ่มกลางของฮับเป็นตัวเริ่ม' },
             {
               at: 'connect',
@@ -619,6 +620,27 @@ export default function BlocksDocsTh() {
             หรือไม่เลือกหุ่นยนต์ ถ้าบันทึกไว้แบบนั้น
           </li>
         </ul>
+      </section>
+
+      <section className="doc-section" aria-labelledby="try-title">
+        <h2 id="try-title">ลองในจอก่อน</h2>
+        <p>
+          <strong>ลองในจอ</strong> ข้างปุ่ม <strong>Run</strong> ใช้ได้โดยไม่ต้องมีฮับ กดครั้งเดียว{' '}
+          <Link href="/mats">หน้าสนาม</Link> จะเปิดขึ้นมา วางหุ่นของคุณบนสนาม แล้วรันโปรแกรมให้ดูใน 3D ปุ่ม{' '}
+          <strong>กลับไปที่บล็อก</strong> ด้านบนของหน้านั้นพาคุณกลับมาแก้ แล้วลองใหม่ได้อีก
+        </p>
+        <ul className="doc-notes">
+          <li>ถ้าเปิดสนามไว้ในหน้าสนามอยู่แล้ว หุ่นจะวิ่งบนสนามนั้น ถ้ายังไม่มี MatPilot จะวางสนามตัวอย่างให้</li>
+          <li>
+            ถ้าไม่เลือกหุ่นยนต์ หน้านี้จะถามก่อนว่าโปรแกรมนี้ใช้กับหุ่นตัวไหน เหมือนตอนกด Run ถ้ายังไม่เคยสร้างหุ่นเลย
+            จะเสนอหุ่นตัวอย่างของ MatPilot คือหุ่นก้ามคีบ
+          </li>
+          <li>หน้าบล็อกจะปิดไประหว่างที่ลอง ฮับที่เชื่อมต่ออยู่จึงถูกปล่อย พอกลับมาแล้วให้เชื่อมต่อใหม่</li>
+        </ul>
+        <p>
+          การรันในจอบอกอะไรได้และบอกอะไรไม่ได้ อ่านได้ที่{' '}
+          <Link href="/docs/mats#run-title">ลองโปรแกรมบนสนาม</Link>
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="upload-title">
