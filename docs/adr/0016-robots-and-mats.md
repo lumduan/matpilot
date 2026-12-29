@@ -384,6 +384,11 @@ words: build the fields as recommended first; using them will show what to add o
     for the worker (gzipped), only when a mat is added. What was tried where is in
     [compatibility.md](../compatibility.md#how-old-a-browser-may-be).
     No CSP change was needed: the worker and the decoders come from this site.
+  - (2026-12-29) `isOffscreenCanvasSupported` is off: the worker hands over a PDF's pictures as plain
+    pixels, not as bitmaps on the graphics card. With them the example mat was kept as a black
+    sheet, every time, in Chrome 160 on Linux with an Intel Arc A380; as pixels the picture is the
+    one drawn without a graphics card, to the last pixel (this one
+    card tried, no other);
 - **The picture** is drawn once at 2 pixels per mm (less when it would pass 16 million pixels),
   kept as a PNG in IndexedDB with the source file (`src/lib/mats/store.ts`), so reopening is
   fast and a colour sensor can read exact colours later.
@@ -656,10 +661,76 @@ Asked for by the maintainer after using the path and the Robots page:
   as before. Another tab's blocks run only inside a "define" block (ADR 0013), so the moves go
   at the end of that tab's last "define" block, or, in a tab without one, into a new block of
   your own named "path" that main can call (`src/lib/blocks/add-to-tab.ts`).
+  Since 2026-12-28, main's **untouched example** (the program a first visit starts with) gives
+  its place to the path: the button then says "Use this path in place of the example". Before,
+  the path ran after the example, whose motor moves the robot off its start, and a child had to
+  drag the example into the bin first. Nobody's work is lost by it: one changed block makes the
+  program somebody's own (`src/lib/blocks/starter.ts`), which keeps every block; and Undo brings
+  the example back (`scripts/e2e/blocks_from_mats.py`).
 - **An "i" beside Body and Wheels** on the Robots page opens how to measure, with pictures:
   the body from above and from the side, the wheel's diameter and width with a caliper, the
   axle track as (A + B) ÷ 2, and how to read a vernier. The Docs' Robots page shows the same
   help (`src/components/robots/MeasureHelp.tsx`).
+
+## Amendment: see what you measure (2026-12-28)
+
+Writing the how-to clip "measure your own robot" (the maintainer's ask) showed where the page needed
+extra words. The words for some lengths ("wheel axle from the back", "axle track") are an engineer's,
+and nothing on the page showed them without opening the "i". So:
+
+- **Body, Wheels and Sensors show the robot itself**, small, from above and from the side, with a
+  numbered arrow for every box and the same number beside the box. The box gone into has its arrow lit
+  up. It is drawn from the robot's own numbers (`src/lib/robots/measures.ts`, drawn by
+  `src/components/robots/MeasurePicture.tsx`), so it is on a phone too, where the big drawing is far
+  below. A screen reader skips it: every box says in words what it asks for.
+- **The axle track is measured from the left side of one wheel to the left side of the other**, which
+  is as far as from middle to middle and can be done with a ruler. The number means what it did.
+- **The width counts the wheels**, as the "i" already showed.
+- The big drawing marks a sensor with its **port's letter**, not C, D or T for its kind: two colour
+  sensors on D and C both read "C".
+- A tap selects the number that is there, so typing replaces it. A number is not called wrong while its
+  first digits are typed. Choosing the other wheel's port swaps the two. A new motor has a name.
+- The empty page offers **Make from a LEGO model…** beside Make a robot, and that window keeps **Use
+  these numbers** in view all the way down. What MatPilot is not sure of ("MatPilot found no hub in
+  this model") is at the window's top, by the file's name, not under the ports. What keeps the button grey,
+  such as two things on one port, is said right above it. Off after driving 1 m names the button that
+  measures it.
+- **MatPilot's own claw robot comes with its ports** when the robot it is made for has none yet: the
+  ones its building guide and every level name (left wheel B, right wheel A, claw E, left colour
+  sensor D, right one C; `courseChoices` in `src/lib/learn/course-robot.ts`). It started at A, B, E,
+  C, D, crossed over, so the child had four ports to change or the robot drove backward. A robot
+  with ports of its own keeps them, and any other model starts as before.
+
+`scripts/e2e/robots_measure.py` checks it in English and Thai, on a computer and on a phone.
+
+## Amendment: "It drives the wrong way?" (2026-12-28)
+
+A robot whose wheels are plugged in the other way round, or whose other motor is the one mounted
+turned round, backs up when it is told to go forward. It is the first thing that goes wrong with many
+real robots, and nothing on the site helped: the settings that explain it (left and right wheel, mounted turned round) are
+the words a child does not know, and "Measure on the floor" only drove a metre backward.
+
+- **Two questions with pictures** in a window opened from Drive motors: the robot goes 200 mm forward
+  and turns right 90° (or the child has seen it already), then "First it went… forward, backward, round and
+  round" and "Then it turned… left, right".
+- **The answers are enough.** There are four ways the two settings can be wrong or right, and each
+  looks different: `drivePutRight` in `src/lib/robots/wrong-way.ts`, checked by its test against the
+  wiring itself.
+
+  | It went  | It turned | What is the other way round    |
+  | -------- | --------- | ------------------------------ |
+  | forward  | right     | nothing                        |
+  | backward | right     | the two cables                 |
+  | backward | left      | the motor mounted turned round |
+  | forward  | left      | both                           |
+
+- **"Round and round"** has no setting: one wheel turned the other way or not at all. It names the
+  two ports to look at, then says that both motors are mounted the same way round.
+- MatPilot says what is the other way round before it changes anything, and **Put it right** changes
+  only the robot's two ports and the motor turned round. It runs on the hub only when Run is pressed,
+  through the same runner as "Measure on the floor".
+
+`scripts/e2e/robots_wrong_way.py` checks it in English and Thai, on a computer and on a phone.
 
 ## Amendment: the Path tab, with more moves and pictures (2026-11-10)
 
@@ -1080,6 +1151,73 @@ Item U8 of the review of 2026-12-14 found this on Learn's levels, which got Stop
 
 It is the simulation only: nothing on the hub changes. **Tests:** `src/hooks/useMatRun.test.ts`,
 `src/components/mats/MatRunPanel.test.ts`, and `scripts/e2e/mats_stop.py` in a browser.
+
+## Amendment (2026-12-28): Run in reach on the Mats page
+
+Two things kept a child from Run on the mat. On the Run tab, up to twenty lines of small print stood
+between the ticks and Run. On the Path tab, the list grows with every move, and **Run it on the mat**
+and **Send to Blocks** went below the panel's edge after five or six of them.
+
+- **The small print is folded** under "What is real in this run?", after Run and its result, as five
+  short points. Not one of its words is gone, and it still changes with the two ticks.
+- **The Path tab's buttons stay at the bottom of its panel** while the list scrolls. On a phone the
+  page scrolls instead of the panel, so there they stay at the end of the list, as before.
+
+**Tests:** `scripts/e2e/mats_stop.py` (`in_reach`): each button is in the window without scrolling,
+with eight moves, in English and Thai, and the fold opens to its five points.
+
+## Amendment (2026-12-28): fewer steps to a first path
+
+Writing the how-to clip for the Mats page meant doing every step by hand, slowly, and saying each one
+aloud. Five places needed a sentence that began "careful":
+
+- **Where the mat lies is asked when it is added**, as two pictures: on a table with walls, or on the
+  floor. "Walls round the mat" stays on the Mat tab, but it was the last thing there, and a mat on the
+  floor ran as if it had walls. A PDF starts on the table (a competition's printing file), a picture on
+  the floor. A mat kept from before, or in a file, is unchanged.
+- **The robot open on the Robots page stands on a new mat**, in the middle, as it does on the example
+  mat. Before, the mat was empty until somebody found the robot's menu.
+- **Area draws one rectangle and gives the hand back to Move.** The tool stayed on, so the drag that was
+  meant for the robot drew a second area over it.
+- **All of the mat is shown again when the view changes size**, as when the Path tab's bar comes in and
+  cut off the mat's bottom edge, until somebody zooms or moves it. Fit gives the view back.
+- **Send to Blocks opens the Blocks page**, which offers the path. Before, a line said it was sent and
+  where to go next. If the browser would not keep the path, the page stays and says so.
+
+The robot's round handle also has an arrow both ways round the robot, since a plain white dot did not
+say that it turns. In Thai, the list of moves speaks the blocks' language, English until somebody asks
+(ADR 0029), but the button to ask was only on the Blocks and Learn pages: it is beside the list now. And
+what a path is made of ("moves and turns") is said in the page's language in the Blocks page's offer.
+
+**Tests:** `scripts/e2e/mats_first.py`, from adding a mat to the offer on the Blocks page, on a computer
+and a phone, in English and Thai.
+
+## Amendment (2026-12-29): Try on screen, from the Blocks page
+
+A child with no hub beside them can still see their blocks run: the Mats page has run the Blocks
+page's program since step 7c. Writing the how-to clip of the Blocks page showed what that asks of
+them: open Mats, put out the example mat, choose the Run tab, scroll down, press Run. It was the
+part of the clip that took longest to explain.
+
+- **Try on screen** (`ลองในจอ`) is beside Run on the Blocks page. It needs no hub, so it is on while
+  Run waits for one; a program with problems can be tried nowhere.
+- **One press does the five steps.** The page leaves a note (`src/lib/sim/try-on-screen.ts`: the
+  program's robot, in this tab's session storage) and opens Mats, which takes the note once
+  (`useTryOnScreen`), puts out the example mat if no mat is there, stands the program's robot on
+  it, and runs the program in 3D. An open mat stays, and so does its robot when the program has
+  none. The Mats page opened any other way runs nothing by itself.
+- **A program with no robot** is asked about as before Run on the hub (the amendment of
+  2026-12-18, decision 3). When the Robots page has no robot at all, MatPilot's example, the claw
+  robot, is added there first, and the question names it: the child says yes before the program
+  takes its ports.
+- **Back to the blocks** is at the top of the Mats page's panel after it, since trying is done
+  again and again.
+- **Ending outside the mat's targets is told, not marked wrong**, after a try: a child who drove a
+  square was not aiming at the example mat's houses. Opened any other way, the page marks it as
+  before.
+- Nothing is written to the hub, and the program is the hand-over the page always read.
+
+`src/lib/sim/try-on-screen.test.ts`, and `scripts/e2e/try_on_screen.py` in a browser.
 
 ## Consequences (as accepted)
 

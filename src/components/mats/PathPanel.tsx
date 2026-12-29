@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { Say } from '@/components/Say';
+import { BlockWordsButton } from '@/components/BlockWordsButton';
 import { useWordsAsBlocks, useWords } from '@/hooks/useLocale';
 import { RunButtons } from './MatRunPanel';
 import type { PortName } from '@/lib/blocks/pybricks';
@@ -637,7 +637,7 @@ export function PathPanel({
   ready,
   clickBackward,
   canUndo,
-  sent,
+  sendFailed,
   running,
   settling,
   onClickBackward,
@@ -679,8 +679,8 @@ export function PathPanel({
   /** Clicks on the mat add points the robot drives to backward. */
   clickBackward: boolean;
   canUndo: boolean;
-  /** The path was sent to the Blocks page. */
-  sent: 'ok' | 'failed' | null;
+  /** The browser would not keep the path for the Blocks page. */
+  sendFailed: boolean;
   /** A run is being worked out: Stop ends it. */
   running: boolean;
   /** A run was stopped, or worked out, a moment ago: Run waits. */
@@ -713,7 +713,11 @@ export function PathPanel({
       aria-label={words('mats.tab.path')}
       data-testid="path-panel"
     >
-      <h2 className="mats-heading">{words('mats.tab.path')}</h2>
+      <div className="path-heading">
+        <h2 className="mats-heading">{words('mats.tab.path')}</h2>
+        {/* The list says the blocks' words, in their language. */}
+        <BlockWordsButton />
+      </div>
       {!ready ? (
         <p className="field-hint" data-testid="path-not-ready">
           <Say
@@ -952,7 +956,7 @@ export function PathPanel({
           })}
         </p>
       )}
-      <div className="button-row">
+      <div className="button-row path-foot">
         <button
           type="button"
           className="button button-small"
@@ -991,18 +995,7 @@ export function PathPanel({
           {words('path.send')}
         </button>
       </div>
-      {sent === 'ok' && (
-        <p className="notice notice-ok" role="status" data-testid="path-sent">
-          <Say
-            k="path.sent"
-            slots={{
-              blocks: <Link href="/blocks">{words('nav.blocks')}</Link>,
-              add: <strong>{words('path.addAtEnd')}</strong>,
-            }}
-          />
-        </p>
-      )}
-      {sent === 'failed' && (
+      {sendFailed && (
         <p className="notice notice-error" role="alert">
           {words('path.sendFailed')}
         </p>

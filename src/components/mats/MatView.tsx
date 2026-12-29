@@ -111,6 +111,27 @@ const clampScale = (scale: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, sc
 const round = (value: number) => Math.round(value * 10) / 10;
 
 /**
+ * The arrow both ways on the round handle's circle round the robot, in the picture's y-down mm:
+ * `radius` from the robot's turning point to the handle, `px` one pixel in mm.
+ */
+function turnArrow(robot: MatPlacement, radius: number, px: number, matHeight: number): string {
+  const at = (pixels: number, along: number) => {
+    const angle = (robot.headingDeg * Math.PI) / 180 + (pixels * px) / radius;
+    const r = radius + along * px;
+    return `${round(robot.xMm + r * Math.cos(angle))} ${round(matHeight - robot.yMm - r * Math.sin(angle))}`;
+  };
+  const r = round(radius);
+  // Each side of the handle: an arc away from it, and an arrowhead at its end.
+  return [-1, 1]
+    .map(
+      (side) =>
+        `M${at(side * 13, 0)}A${r} ${r} 0 0 ${side > 0 ? 0 : 1} ${at(side * 29, 0)}` +
+        `M${at(side * 22, -6)}L${at(side * 30, 0)}L${at(side * 22, 6)}`,
+    )
+    .join('');
+}
+
+/**
  * A mat at real size (ADR 0016, step 7b): its picture on a canvas, and over it, in millimetres,
  * a grid, the areas, the robot (drag it, or turn it by its handle), and a ruler. Drag the mat to
  * move it, the wheel or two fingers to zoom. Coordinates are in the MAT frame (origin bottom-left,
@@ -192,7 +213,10 @@ export function MatView({
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [view, setView] = useState<View | null>(null);
+  /** The mat and the view's size that all of the mat was last shown in. */
   const [fitted, setFitted] = useState<string | null>(null);
+  /** The mat somebody zoomed or moved: then the view stays theirs, until Fit. */
+  const [theirs, setTheirs] = useState<string | null>(null);
   const [pointer, setPointer] = useState<Point | null>(null);
   const [ruler, setRuler] = useState<{ from: Point; to: Point } | null>(null);
   const [drawing, setDrawing] = useState<{ from: Point; to: Point } | null>(null);
@@ -229,14 +253,20 @@ export function MatView({
     const scale = clampScale(Math.min(size.width / W, size.height / H) * 0.96);
     return { scale, x: (size.width - W * scale) / 2, y: (size.height - H * scale) / 2 };
   };
-  // A new mat, or the first size: show all of it.
-  if (fitted !== mat.id && size.width > 0) {
+  // A new mat, or a view of another size (the Path tab's bar comes in over the mat, the window
+  // turns): show all of it, unless somebody zoomed or moved it.
+  const wanted = `${mat.id} ${size.width} ${size.height}`;
+  if (fitted !== wanted && theirs !== mat.id && size.width > 0) {
     const next = fit();
     if (next) {
-      setFitted(mat.id);
+      setFitted(wanted);
       setView(next);
     }
   }
+  const moveView = (next: View) => {
+    setTheirs(mat.id);
+    setView(next);
+  };
 
   // The picture, drawn with the same transform as the overlay.
   useEffect(() => {
@@ -343,6 +373,7 @@ export function MatView({
     });
 
   const zoomAt = (factor: number, at: Point) => {
+    setTheirs(mat.id);
     setView((current) => {
       if (!current) return current;
       const scale = clampScale(current.scale * factor);
@@ -447,7 +478,7 @@ export function MatView({
       );
       const k = scale / start.view.scale;
       const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      setView({
+      moveView({
         scale,
         x: middle.x - (start.middle.x - start.view.x) * k,
         y: middle.y - (start.middle.y - start.view.y) * k,
@@ -469,7 +500,9 @@ export function MatView({
       current.moved = true;
       onPlanDrag?.(current.id, { x: round(m.x), y: round(m.y) }, false);
     } else if (current.kind === 'pan') {
-      setView({
+      // A tap that trembles is no move of the view.
+      if (theirs !== mat.id && Math.hypot(p.x - current.start.x, p.y - current.start.y) < 5) return;
+      moveView({
         ...current.view,
         x: current.view.x + p.x - current.start.x,
         y: current.view.y + p.y - current.start.y,
@@ -945,13 +978,25 @@ export function MatView({
               r={px(3)}
             />
             {!locked && (
-              <circle
-                className="mat-robot-handle"
-                cx={s(handle).x}
-                cy={s(handle).y}
-                r={px(9)}
-                data-testid="mat-robot-handle"
-              />
+              <>
+                {/* An arrow both ways round the robot, on the handle's own circle: it turns it. */}
+                <path
+                  className="mat-robot-turn"
+                  d={turnArrow(
+                    placement,
+                    Math.hypot(handle.x - placement.xMm, handle.y - placement.yMm),
+                    px(1),
+                    H,
+                  )}
+                />
+                <circle
+                  className="mat-robot-handle"
+                  cx={s(handle).x}
+                  cy={s(handle).y}
+                  r={px(9)}
+                  data-testid="mat-robot-handle"
+                />
+              </>
             )}
           </g>
         )}
@@ -1011,7 +1056,10 @@ export function MatView({
         <button
           type="button"
           className="button button-small"
-          onClick={() => setView(fit())}
+          onClick={() => {
+            setTheirs(null);
+            setView(fit());
+          }}
           data-testid="mat-fit"
         >
           {words('mats.fit')}

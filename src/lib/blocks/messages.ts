@@ -26,7 +26,7 @@ import type * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { icon } from './fields/images';
 import { INDENT, RADIO, arg, blockProblem, need, radioName } from './generator-context';
-import { blockText } from './language';
+import { sentenceText } from './language';
 import { MESSAGE_BLOCKS } from './names';
 
 /** The blocks' types, named in ./names.ts, which needs no Blockly. */
@@ -109,7 +109,7 @@ function tooLong(block: Blockly.Block): void {
   if (new TextEncoder().encode(text).length > MESSAGE_MAX_BYTES) {
     blockProblem(
       block,
-      blockText(
+      sentenceText(
         'A message is at most {n} letters: the radio carries only a little. Use a shorter word.',
         { n: MESSAGE_MAX_BYTES },
       ),

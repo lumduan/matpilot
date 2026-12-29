@@ -10,23 +10,31 @@
  * also keep the function's name and inputs in their saved state, so a tab loads on its own; the
  * editor brings them up to date after every change (syncFunctionBlocks).
  *
- * Function and input names are Python names (English letters, numbers and _), so the Python reads
- * like the blocks. Variables belong to their tab, like a Python module's; a value goes into a
- * function through its inputs (or, when it must, a shared variable: ./shared.ts).
+ * Functions and inputs are named in any language (docs/adr/0046-names-in-any-language.md): the
+ * name the child typed is the block's, and what Python calls it is worked out when the Python is
+ * made (./function-names.ts). Every `name` in this file is the child's; a name that goes into
+ * Python comes from `pythonOfFunction`. Variables belong to their tab, like a Python module's; a
+ * value goes into a function through its inputs (or, when it must, a shared variable: ./shared.ts).
  */
 import * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { ICONS } from './fields/images';
+import {
+  FUNCTION_NAME_MAX_LENGTH,
+  INPUT_NAME_MAX_LENGTH,
+  inputsAround,
+  isPlainName,
+  pythonOfFunction,
+} from './function-names';
 import { INDENT, noteCall } from './generator-context';
-import { blockText } from './language';
+import { blockText, sentenceText } from './language';
 import { checkName, type NameRules } from './name-check';
 import { FieldName } from './name-field';
+import { cleanOwnName } from './own-name';
 import { hatMark } from './step-marks';
 import {
   MAIN_TAB_ID,
-  PYTHON_NAME,
   cleanPythonName,
-  isReservedName,
   programTabsOf,
   tabActionsOf,
   tabOf,
@@ -43,17 +51,14 @@ export const FUNCTION_BLOCKS = {
 export const FUNCTION_STYLE = 'mp_function_blocks';
 export const FUNCTION_DEFINE_STYLE = 'mp_function_define_blocks';
 
-export const FUNCTION_NAME_MAX_LENGTH = 30;
-export const INPUT_NAME_MAX_LENGTH = 20;
+export { FUNCTION_NAME_MAX_LENGTH, INPUT_NAME_MAX_LENGTH };
 export const MAX_FUNCTION_INPUTS = 5;
 export const NEW_FUNCTION_NAME = 'my_function';
 const NEW_INPUT_NAMES = ['x', 'y', 'z'];
-/** Names that work, for the note beside a name that does not (./name-note.ts). */
-export const FUNCTION_NAME_EXAMPLE = 'go_forward';
-export const INPUT_NAME_EXAMPLE = 'speed';
 
 export interface FunctionInput {
   readonly id: string;
+  /** The child's own name for it. */
   readonly name: string;
 }
 
@@ -61,6 +66,7 @@ export interface FunctionInput {
 export interface FunctionInfo {
   /** The define block's id. */
   readonly id: string;
+  /** The child's own name for it; Python's is in `functionNames` (./function-names.ts). */
   readonly name: string;
   readonly inputs: readonly FunctionInput[];
   readonly tab: ProgramTab;
@@ -103,28 +109,36 @@ const isInputList = (value: unknown): value is FunctionInput[] =>
   );
 
 /**
- * Inputs as a saved file gives them, made as typing them would make them: each name a Python name,
- * not one Python or the program keeps, and the define block's own once. A file's names go into
- * the generated `def`, so a name such as `x): …` must never get there (found by a security
- * review, 2026-12-04: Blockly does not run a field's validator when the field is made).
+ * Inputs as a saved file gives them, made as typing them would make them: each name one line, not
+ * too long, and in the define block once (Blockly does not run a field's validator when the field
+ * is made). A name such as `x): …` is only a name: the generated `def` never has it, but Python's
+ * own for it (./function-names.ts; a security review of 2026-12-04 found it could get there).
  */
 export function cleanInputs(inputs: readonly FunctionInput[]): FunctionInput[] {
   const names: string[] = [];
   return inputs.slice(0, MAX_FUNCTION_INPUTS).map((input, index) => {
-    let name = cleanPythonName(input.name, INPUT_NAME_MAX_LENGTH);
-    if (name === '' || isReservedName(name)) name = NEW_INPUT_NAMES[index] ?? `x${index + 1}`;
-    let unique = name;
-    for (let n = 2; names.includes(unique) || isReservedName(unique); n += 1) {
-      unique = `${name.slice(0, INPUT_NAME_MAX_LENGTH - String(n).length)}${n}`;
-    }
+    const name =
+      cleanOwnName(input.name, INPUT_NAME_MAX_LENGTH) ||
+      (NEW_INPUT_NAMES[index] ?? `x${index + 1}`);
+    const unique = freeAmong(name, INPUT_NAME_MAX_LENGTH, (each) => names.includes(each));
     names.push(unique);
     return { id: String(input.id).slice(0, 64), name: unique };
   });
 }
 
-/** Whether a name can go into the generated Python as an input's name. */
-export const safeInputName = (name: string) =>
-  PYTHON_NAME.test(name) && name.length <= INPUT_NAME_MAX_LENGTH && !isReservedName(name);
+/** `name`, or with the first number from 2 that nothing has: cut to make room for it. */
+function freeAmong(
+  name: string,
+  maxLength: number,
+  isTaken: (name: string) => boolean,
+  base = name,
+): string {
+  if (!isTaken(name)) return name;
+  for (let n = 2; ; n += 1) {
+    const next = `${[...base].slice(0, maxLength - String(n).length).join('')}${n}`;
+    if (!isTaken(next)) return next;
+  }
+}
 
 const sameInputs = (a: readonly FunctionInput[], b: readonly FunctionInput[]) =>
   a.length === b.length && a.every((item, i) => item.id === b[i]?.id && item.name === b[i]?.name);
@@ -161,12 +175,12 @@ export function uniqueFunctionName(
       .map((info) => info.name),
     ...tabs.map((tab) => tab.name),
   ]);
-  if (!taken.has(name)) return name;
-  const base = name.replace(/\d+$/, '') || name;
-  for (let i = 2; ; i += 1) {
-    const candidate = `${base}${i}`.slice(-FUNCTION_NAME_MAX_LENGTH);
-    if (!taken.has(candidate)) return candidate;
-  }
+  return freeAmong(
+    name,
+    FUNCTION_NAME_MAX_LENGTH,
+    (each) => taken.has(each),
+    name.replace(/\d+$/, '') || name,
+  );
 }
 
 /** The rules of a function's name: among the program's other functions and its tabs. */
@@ -175,7 +189,7 @@ function functionNameRules(block: Blockly.Block | null): NameRules {
     maxLength: FUNCTION_NAME_MAX_LENGTH,
     free: (name) => (block ? uniqueFunctionName(name, block.workspace, block.id) : name),
     taken: 'numbered',
-    example: FUNCTION_NAME_EXAMPLE,
+    example: 'names.exampleBlock',
   };
 }
 
@@ -186,15 +200,9 @@ function inputNameRules(block: DefineBlock | null, id: string): NameRules {
   );
   return {
     maxLength: INPUT_NAME_MAX_LENGTH,
-    free: (name) => {
-      if (!others.has(name)) return name;
-      for (let n = 2; ; n += 1) {
-        const next = `${name.slice(0, INPUT_NAME_MAX_LENGTH - String(n).length)}${n}`;
-        if (!others.has(next) && !isReservedName(next)) return next;
-      }
-    },
+    free: (name) => freeAmong(name, INPUT_NAME_MAX_LENGTH, (each) => others.has(each)),
     taken: 'refused',
-    example: INPUT_NAME_EXAMPLE,
+    example: 'names.exampleInput',
   };
 }
 
@@ -229,7 +237,7 @@ const inputNameField = (name: string) =>
   new FieldName(name, inputNameValidator, {
     rules: (field) =>
       inputNameRules(field.getSourceBlock() as DefineBlock | null, inputIdOf(field)),
-    // “long” is refused, but “lon” before it was a name: the block goes back with its field.
+    // “speed” is taken, but “spee” before it was a name: the block goes back with its field.
     kept: (field, kept) => {
       const block = field.getSourceBlock() as DefineBlock | null;
       if (block) renameInput(block, inputIdOf(field), kept);
@@ -455,7 +463,9 @@ const CALL_BLOCK = {
   loadExtraState(this: CallBlock, state: unknown) {
     const saved = (state ?? {}) as { name?: unknown; inputs?: unknown };
     this.func_ = {
-      name: typeof saved.name === 'string' ? saved.name : NEW_FUNCTION_NAME,
+      name:
+        (typeof saved.name === 'string' && cleanOwnName(saved.name, FUNCTION_NAME_MAX_LENGTH)) ||
+        NEW_FUNCTION_NAME,
       inputs: isInputList(saved.inputs) ? cleanInputs(saved.inputs) : [],
     };
     // While loading, the saved inputs bring their own blocks.
@@ -508,10 +518,10 @@ const INPUT_BLOCK = {
   loadExtraState(this: InputBlock, state: unknown) {
     const saved = (state ?? {}) as { input?: unknown; name?: unknown };
     const name =
-      typeof saved.name === 'string' ? cleanPythonName(saved.name, INPUT_NAME_MAX_LENGTH) : '';
+      typeof saved.name === 'string' ? cleanOwnName(saved.name, INPUT_NAME_MAX_LENGTH) : '';
     this.input_ = {
       id: typeof saved.input === 'string' ? saved.input.slice(0, 64) : '',
-      name: name === '' || isReservedName(name) ? 'x' : name,
+      name: name || 'x',
     };
     this.setFieldValue(this.input_.name, 'NAME');
   },
@@ -637,31 +647,28 @@ export function assignsName(code: string, name: string): boolean {
   );
 }
 
-/** The names of the inputs of the function a block is in, if it is in one. */
-export function enclosingInputs(block: Blockly.Block): string[] {
-  for (let parent = block.getSurroundParent(); parent; parent = parent.getSurroundParent()) {
-    if (parent.type === FUNCTION_BLOCKS.define) {
-      return (parent as DefineBlock).inputs_.map((input) => input.name);
-    }
-  }
-  return [];
-}
+/** What Python calls the inputs of the function a block is in, if it is in one. */
+export const enclosingInputs = (block: Blockly.Block): string[] =>
+  inputsAround(block).map((input) => input.python);
 
 export function registerFunctionGenerators(): void {
   const g = pythonGenerator;
   g.forBlock[FUNCTION_BLOCKS.define] = (block) => {
-    const name = block.getFieldValue('NAME') as string;
-    const inputs = (block as DefineBlock).inputs_.map((input) => input.name);
+    const python = pythonOfFunction(block.id);
+    // No name, no Python: only a block that is in no program has none.
+    if (!python) return '';
+    const inputs = [...python.inputs.values()];
     const body = g.statementToCode(block, 'DO') || g.PASS;
     // In the marked copy (ADR 0028), a step each time the function is called, after `global`.
     const mark = hatMark(block);
-    return `def ${name}(${inputs.join(', ')}):\n${moduleGlobalLine(body, inputs)}${mark ? `${INDENT}${mark}` : ''}${body}`;
+    return `def ${python.name}(${inputs.join(', ')}):\n${moduleGlobalLine(body, inputs)}${mark ? `${INDENT}${mark}` : ''}${body}`;
   };
   g.forBlock[FUNCTION_BLOCKS.call] = (block) => {
     const call = block as CallBlock;
     const info = generation?.functions.get(call.getFieldValue('FUNC') as string);
-    if (!info) {
-      // A file's name, so only its Python-name characters (the call is a problem anyway).
+    const python = info && pythonOfFunction(info.id);
+    if (!python) {
+      // The child's name, so only its Python-name characters (the call is a problem anyway).
       const missing = cleanPythonName(call.func_.name, FUNCTION_NAME_MAX_LENGTH) || 'a function';
       return `pass  # ${missing} is missing\n`;
     }
@@ -671,9 +678,17 @@ export function registerFunctionGenerators(): void {
     noteCall(info.id);
     const own = info.tab.id === generation?.tab.id;
     if (!own) generation?.imports.add(info.tab.name);
-    return `${own ? '' : `${info.tab.name}.`}${info.name}(${args.join(', ')})\n`;
+    return `${own ? '' : `${info.tab.name}.`}${python.name}(${args.join(', ')})\n`;
   };
-  g.forBlock[FUNCTION_BLOCKS.input] = (block) => [inputName(block as InputBlock), Order.ATOMIC];
+  g.forBlock[FUNCTION_BLOCKS.input] = (block) => {
+    const { id, name } = (block as InputBlock).input_;
+    const definition = enclosingDefinition(block);
+    const python = definition && pythonOfFunction(definition.id)?.inputs.get(id);
+    if (python) return [python, Order.ATOMIC];
+    // Outside its “define” block it is a problem; its name as far as it can be one.
+    const plain = cleanPythonName(name, INPUT_NAME_MAX_LENGTH);
+    return [isPlainName(plain, INPUT_NAME_MAX_LENGTH) ? plain : 'x', Order.ATOMIC];
+  };
 }
 
 // --- Problems --------------------------------------------------------------------------------
@@ -694,26 +709,12 @@ export function functionProblems(
   const byName = new Map<string, FunctionInfo>();
   for (const info of functions.values()) {
     if (!info.enabled) continue;
-    // Never reached by a program made on the page; a check before an input's name is written.
-    const unsafe = info.inputs.find((input) => !safeInputName(input.name));
-    if (unsafe) {
-      problems.push({
-        tabId: info.tab.id,
-        blockId: info.id,
-        message: blockText(
-          '“{name}” has an input whose name Python cannot use. Rename the input.',
-          {
-            name: info.name,
-          },
-        ),
-      });
-    }
     const twin = byName.get(info.name);
     if (twin) {
       problems.push({
         tabId: info.tab.id,
         blockId: info.id,
-        message: blockText(
+        message: sentenceText(
           'Two functions are called “{name}” (tabs {first} and {second}). Rename one.',
           { name: info.name, first: twin.tab.name, second: info.tab.name },
         ),
@@ -725,9 +726,12 @@ export function functionProblems(
       problems.push({
         tabId: info.tab.id,
         blockId: info.id,
-        message: blockText('“{name}” is also the name of a tab. Rename the function or the tab.', {
-          name: info.name,
-        }),
+        message: sentenceText(
+          '“{name}” is also the name of a tab. Rename the function or the tab.',
+          {
+            name: info.name,
+          },
+        ),
       });
     }
   }
@@ -741,7 +745,7 @@ export function functionProblems(
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: blockText(
+          message: sentenceText(
             'There is no function “{name}” any more. Remove this block, or tap its name to choose another.',
             { name },
           ),
@@ -750,7 +754,7 @@ export function functionProblems(
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: blockText(
+          message: sentenceText(
             'The function “{name}” is turned off. Turn its “define” block back on.',
             { name },
           ),
@@ -759,7 +763,7 @@ export function functionProblems(
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: blockText(
+          message: sentenceText(
             '“{name}” is in the main tab, so other tabs cannot use it. Move it to a tab: right-click its “define” block.',
             { name },
           ),
@@ -774,7 +778,7 @@ export function functionProblems(
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: blockText(
+          message: sentenceText(
             '“{name}” is an input of a function. Use it inside that function’s “define” block.',
             { name: input.input_.name },
           ),
@@ -783,7 +787,7 @@ export function functionProblems(
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: blockText('“{name}” has no input “{input}”. Use one of its own inputs.', {
+          message: sentenceText('“{name}” has no input “{input}”. Use one of its own inputs.', {
             name: definition.getFieldValue('NAME') as string,
             input: input.input_.name,
           }),

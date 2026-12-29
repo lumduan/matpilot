@@ -30,13 +30,23 @@ import {
   type RobotProfile,
   type SensorType,
 } from '@/lib/robots/profile';
+import { MEASURES, type Measure, type MeasureSection } from '@/lib/robots/measures';
 import { RULES_PROFILES, robotChecks } from '@/lib/robots/rules';
-import { boxLength, boxWidth, footprint, overallHeight, turningRadius } from '@/lib/robots/shape';
+import {
+  boxLength,
+  boxWidth,
+  footprint,
+  overallHeight,
+  turningRadius,
+  widthWithWheels,
+} from '@/lib/robots/shape';
 import { CalibrateDialog } from './CalibrateDialog';
 import { MeasureHelp, type MeasureTopic } from './MeasureHelp';
 import { ModelDialog } from './ModelDialog';
+import { MeasurePicture } from './MeasurePicture';
 import { NumberField } from './NumberField';
 import { RobotDrawing } from './RobotDrawing';
+import { WrongWayDialog } from './WrongWayDialog';
 import { LanguageMenu } from '@/components/LanguageMenu';
 
 const round = (value: number, places = 1) => {
@@ -75,6 +85,15 @@ export function RobotsApp() {
   const create = () => {
     library.save(newRobot(words('robots.newName', { n: library.robots.length + 1 })));
     setNotice(null);
+  };
+  /** The robot whose LEGO model window is open. */
+  const [modelFor, setModelFor] = useState<string | null>(null);
+  /** "From a LEGO model" on the empty page: a new robot, and the window that measures the model. */
+  const createFromModel = () => {
+    const fresh = newRobot(words('robots.newName', { n: library.robots.length + 1 }));
+    library.save(fresh);
+    setNotice(null);
+    setModelFor(fresh.id);
   };
   /** "Try an example" on the empty page: MatPilot's claw robot, fetched from this site. */
   const [gettingExample, setGettingExample] = useState(false);
@@ -239,6 +258,14 @@ export function RobotsApp() {
                 <button
                   type="button"
                   className="button"
+                  onClick={createFromModel}
+                  data-testid="robot-from-model"
+                >
+                  {words('robots.modelMake')}
+                </button>
+                <button
+                  type="button"
+                  className="button"
                   onClick={() => void tryExample()}
                   disabled={gettingExample}
                   data-testid="robot-example"
@@ -259,7 +286,14 @@ export function RobotsApp() {
             </div>
           )}
         </section>
-        {robot && <RobotFacts robot={robot} onChange={library.save} />}
+        {robot && (
+          <RobotFacts
+            robot={robot}
+            onChange={library.save}
+            modelOpen={modelFor === robot.id}
+            onModel={(open) => setModelFor(open ? robot.id : null)}
+          />
+        )}
       </div>
       {dialog?.name === 'save' && robot && (
         <FileSaveDialog
@@ -311,10 +345,13 @@ function Section({
   children,
   hint,
   help,
+  picture,
 }: {
   title: string;
   children: ReactNode;
   hint?: string;
+  /** The robot with an arrow for each box. */
+  picture?: ReactNode;
   /** How to measure what this section asks for: an "i" opens it. */
   help?: MeasureTopic;
 }) {
@@ -346,7 +383,14 @@ function Section({
           <MeasureHelp topic={help} />
         </div>
       )}
-      <div className="robot-fields">{children}</div>
+      {picture ? (
+        <div className="robot-measured">
+          {picture}
+          <div className="robot-fields">{children}</div>
+        </div>
+      ) : (
+        <div className="robot-fields">{children}</div>
+      )}
     </fieldset>
   );
 }
@@ -405,6 +449,21 @@ function RobotForm({
   const auto = autoSpeed(robot);
   const req = (value: number | null) => value ?? 0;
   const mm = words('robots.unit.mm');
+  const overWheels = widthWithWheels(robot.body.widthMm, robot.wheels);
+  /** The box being typed in, whose arrow the picture lights up; and which sensor's boxes. */
+  const [active, setActive] = useState<Measure | null>(null);
+  const [sensorAt, setSensorAt] = useState(0);
+  const [wrongWay, setWrongWay] = useState(false);
+  const activeIn = (measure: Measure) => (on: boolean) =>
+    setActive((now) => (on ? measure : now === measure ? null : now));
+  const picture = (section: MeasureSection) => (
+    <MeasurePicture
+      robot={robot}
+      section={section}
+      active={active}
+      sensorIndex={Math.min(sensorAt, Math.max(0, robot.sensors.length - 1))}
+    />
+  );
 
   return (
     <form
@@ -412,7 +471,7 @@ function RobotForm({
       onSubmit={(event) => event.preventDefault()}
       data-testid="robot-form"
     >
-      <Section title={words('robots.name')}>
+      <Section title={words('robots.name')} hint={words('robots.kept')}>
         <label className="field robot-name">
           <span className="field-label">{words('robots.name')}</span>
           <input
@@ -427,14 +486,26 @@ function RobotForm({
         </label>
       </Section>
 
-      <Section title={words('robots.body')} hint={words('robots.bodyHint')} help="body">
+      <Section
+        title={words('robots.body')}
+        hint={words('robots.bodyHint')}
+        help="body"
+        picture={picture('body')}
+      >
         <NumberField
           label={words('robots.width')}
           unit={mm}
           value={robot.body.widthMm}
           onChange={(value) => set({ body: { ...robot.body, widthMm: req(value) } })}
           problem={problem('body.widthMm')}
+          hint={
+            robot.model && overWheels > robot.body.widthMm
+              ? words('robots.widthModelHint', { mm: overWheels })
+              : words('robots.widthHint')
+          }
           testId="robot-width"
+          mark={MEASURES.body.width}
+          onActive={activeIn('width')}
         />
         <NumberField
           label={words('robots.length')}
@@ -443,6 +514,8 @@ function RobotForm({
           onChange={(value) => set({ body: { ...robot.body, lengthMm: req(value) } })}
           problem={problem('body.lengthMm')}
           testId="robot-length"
+          mark={MEASURES.body.length}
+          onActive={activeIn('length')}
         />
         <NumberField
           label={words('robots.height')}
@@ -451,6 +524,8 @@ function RobotForm({
           onChange={(value) => set({ body: { ...robot.body, heightMm: req(value) } })}
           problem={problem('body.heightMm')}
           testId="robot-height"
+          mark={MEASURES.body.height}
+          onActive={activeIn('height')}
         />
         <NumberField
           label={words('robots.axle')}
@@ -460,10 +535,17 @@ function RobotForm({
           problem={problem('body.axleFromBackMm')}
           hint={words('robots.axleHint')}
           testId="robot-axle"
+          mark={MEASURES.body.axle}
+          onActive={activeIn('axle')}
         />
       </Section>
 
-      <Section title={words('robots.wheels')} hint={words('robots.wheelsHint')} help="wheels">
+      <Section
+        title={words('robots.wheels')}
+        hint={words('robots.wheelsHint')}
+        help="wheels"
+        picture={picture('wheels')}
+      >
         <NumberField
           label={words('robots.wheelDiameter')}
           unit={mm}
@@ -473,6 +555,8 @@ function RobotForm({
           problem={problem('wheels.diameterMm')}
           hint={words('robots.wheelDiameterHint')}
           testId="robot-wheel"
+          mark={MEASURES.wheels.diameter}
+          onActive={activeIn('diameter')}
         />
         <NumberField
           label={words('robots.wheelWidth')}
@@ -481,6 +565,8 @@ function RobotForm({
           onChange={(value) => set({ wheels: { ...robot.wheels, widthMm: req(value) } })}
           problem={problem('wheels.widthMm')}
           testId="robot-wheel-width"
+          mark={MEASURES.wheels.wheelWidth}
+          onActive={activeIn('wheelWidth')}
         />
         <NumberField
           label={words('robots.track')}
@@ -491,25 +577,34 @@ function RobotForm({
           problem={problem('wheels.trackMm')}
           hint={words('robots.trackHint')}
           testId="robot-track"
+          mark={MEASURES.wheels.track}
+          onActive={activeIn('track')}
         />
       </Section>
 
-      <Section title={words('robots.driveMotors')}>
+      <Section title={words('robots.driveMotors')} hint={words('robots.driveMotorsHint')}>
         <PortSelect
           label={words('robots.leftWheel')}
           value={robot.drive.left}
-          onChange={(left) => set({ drive: { ...robot.drive, left } })}
+          onChange={(left) => {
+            // The other wheel's port: the two change places, so nothing is wrong in between.
+            const right = left === robot.drive.right ? robot.drive.left : robot.drive.right;
+            set({ drive: { ...robot.drive, left, right } });
+          }}
           problem={problem('drive.left')}
           testId="robot-left-port"
         />
         <PortSelect
           label={words('robots.rightWheel')}
           value={robot.drive.right}
-          onChange={(right) => set({ drive: { ...robot.drive, right } })}
+          onChange={(right) => {
+            const left = right === robot.drive.left ? robot.drive.right : robot.drive.left;
+            set({ drive: { ...robot.drive, left, right } });
+          }}
           problem={problem('drive.right')}
           testId="robot-right-port"
         />
-        <label className="field">
+        <label className="field robot-motor-type">
           <span className="field-label">{words('robots.motorType')}</span>
           <select
             className="field-input"
@@ -541,6 +636,17 @@ function RobotForm({
           ))}
           <span className="field-hint">{words('robots.mirroredHint')}</span>
         </fieldset>
+        <button
+          type="button"
+          className="button way-open"
+          onClick={() => setWrongWay(true)}
+          data-testid="robot-wrong-way"
+        >
+          {words('robots.wrongWay')}
+        </button>
+        {wrongWay && (
+          <WrongWayDialog robot={robot} onApply={onChange} onClose={() => setWrongWay(false)} />
+        )}
       </Section>
 
       <Section title={words('robots.otherMotors')} hint={words('robots.otherMotorsHint')}>
@@ -587,7 +693,17 @@ function RobotForm({
         <button
           type="button"
           className="button button-small"
-          onClick={() => set({ motors: [...robot.motors, { port: freePort(robot), name: '' }] })}
+          onClick={() =>
+            set({
+              motors: [
+                ...robot.motors,
+                {
+                  port: freePort(robot),
+                  name: words('robots.newMotor', { n: robot.motors.length + 1 }),
+                },
+              ],
+            })
+          }
           disabled={robot.motors.length + robot.sensors.length + 2 >= PORTS.length}
           data-testid="robot-add-motor"
         >
@@ -595,14 +711,23 @@ function RobotForm({
         </button>
       </Section>
 
-      <Section title={words('robots.sensors')} hint={words('robots.sensorsHint')}>
+      <Section
+        title={words('robots.sensors')}
+        hint={words('robots.sensorsHint')}
+        picture={robot.sensors.length > 0 && picture('sensors')}
+      >
         {robot.sensors.map((sensor, index) => {
           const change = (next: Partial<typeof sensor>) =>
             set({
               sensors: robot.sensors.map((each, i) => (i === index ? { ...each, ...next } : each)),
             });
           return (
-            <div key={index} className="robot-row robot-sensor-row" data-testid="robot-sensor-row">
+            <div
+              key={index}
+              className="robot-row robot-sensor-row"
+              data-testid="robot-sensor-row"
+              onFocus={() => setSensorAt(index)}
+            >
               <label className="field">
                 <span className="field-label">{words('robots.sensor')}</span>
                 <select
@@ -632,6 +757,8 @@ function RobotForm({
                 value={sensor.xMm}
                 onChange={(value) => change({ xMm: req(value) })}
                 problem={problem(`sensors.${index}.xMm`)}
+                mark={MEASURES.sensors.ahead}
+                onActive={activeIn('ahead')}
               />
               <NumberField
                 label={words('robots.left')}
@@ -639,6 +766,8 @@ function RobotForm({
                 value={sensor.yMm}
                 onChange={(value) => change({ yMm: req(value) })}
                 problem={problem(`sensors.${index}.yMm`)}
+                mark={MEASURES.sensors.left}
+                onActive={activeIn('left')}
               />
               <label className="field">
                 <span className="field-label">{words('robots.looks')}</span>
@@ -795,6 +924,7 @@ function RobotForm({
           optional
           onChange={(perMetreMm) => set({ drift: { ...robot.drift, perMetreMm } })}
           problem={problem('drift.perMetreMm')}
+          hint={words('robots.driftMetreHint', { button: words('robots.floorButton') })}
         />
         <NumberField
           label={words('robots.drift90')}
@@ -835,15 +965,19 @@ function freePort(robot: RobotProfile): PortName {
 function RobotFacts({
   robot,
   onChange,
+  modelOpen,
+  onModel,
 }: {
   robot: RobotProfile;
   onChange: (robot: RobotProfile) => void;
+  /** Whether the window that makes the robot from its LEGO model is open. */
+  modelOpen: boolean;
+  onModel: (open: boolean) => void;
 }) {
   const words = useWords();
   const sayIt = useSaid();
   const [rulesId, setRulesId] = useState<string>(RULES_PROFILES[0]!.id);
   const [calibrating, setCalibrating] = useState(false);
-  const [modelOpen, setModelOpen] = useState(false);
   const [heading, setHeading] = useState(0);
   const rules = RULES_PROFILES.find((each) => each.id === rulesId) ?? null;
   const motion = robotMotion(robot);
@@ -906,16 +1040,14 @@ function RobotFacts({
         <button
           type="button"
           className="button"
-          onClick={() => setModelOpen(true)}
+          onClick={() => onModel(true)}
           data-testid="robot-model"
         >
           {robot.model ? words('robots.modelOpen') : words('robots.modelMake')}
         </button>{' '}
         <PageGuide id="robots-model" as="line" />
       </section>
-      {modelOpen && (
-        <ModelDialog robot={robot} onApply={onChange} onClose={() => setModelOpen(false)} />
-      )}
+      {modelOpen && <ModelDialog robot={robot} onApply={onChange} onClose={() => onModel(false)} />}
 
       <section className="robot-calibrate" aria-labelledby="robot-calibrate-title">
         <h2 id="robot-calibrate-title">{words('robots.floorTitle')}</h2>

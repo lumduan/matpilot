@@ -55,7 +55,7 @@ import {
   takeOut,
 } from './blocks';
 import { DEFAULT_LIST_NAME, LIST_VARIABLE_TYPE } from '../blocks/names';
-import { FUNCTION_NAME } from './own-names';
+import { isFunctionName } from './own-names';
 import { DEFINE_BLOCK, PROGRAM_BLOCK, type BlockState, type WorkspaceState } from './program';
 
 export type OwnBlockGroup =
@@ -502,7 +502,7 @@ function cleanField(value: unknown): unknown {
 function cleanExtraState(type: string, value: unknown): unknown {
   if (!isObject(value)) return undefined;
   if (type === 'mp_func_call') {
-    return typeof value.name === 'string' && FUNCTION_NAME.test(value.name)
+    return typeof value.name === 'string' && isFunctionName(value.name)
       ? { name: value.name, inputs: [] }
       : undefined;
   }
@@ -580,10 +580,10 @@ export function cleanProgram(value: unknown): CleanProgram {
         if (kept !== undefined) fields[name] = kept;
       }
     }
-    // A block of your own's name becomes a Python function's: only a name that can be one.
+    // A block of your own's name: only one a level can have.
     if (
       type === DEFINE_BLOCK &&
-      !(typeof fields.NAME === 'string' && FUNCTION_NAME.test(fields.NAME))
+      !(typeof fields.NAME === 'string' && isFunctionName(fields.NAME))
     ) {
       delete fields.NAME;
     }

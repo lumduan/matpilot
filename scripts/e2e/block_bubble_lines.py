@@ -11,8 +11,9 @@ is pressed, at a phone's size (390 x 844, three device pixels to one) and a lapt
 - each line of the bubble is below the one before it, clear of it, and inside the bubble
   (src/lib/blocks/bubble-text.ts: Blockly put the lines 1em apart, less than Thai type is tall);
 - the Thai is in a normal weight (src/app/globals.css), not Blockly's bold;
-- with English blocks on the Thai page, and on the English page, the blocks say `lang="en"`, the
-  note keeps Blockly's bold, and its lines are clear of each other too.
+- with English blocks on the Thai page, the blocks say `lang="en"` and the note is still Thai, in a
+  normal weight (2026-12-29); on the English page it keeps Blockly's bold; its lines are clear of
+  each other in both.
 
 The pictures of each bubble are kept in E2E_SHOTS (a new folder when it is not set), to look at.
 
@@ -135,7 +136,13 @@ def run(page):
             clash = lines_clear(bubble)
             check(f"{view}, {name}: each line clear of the one before, inside the bubble", clash is None, clash or "")
             weights = sorted({line["weight"] for line in bubble["lines"]})
-            check(f"{view}, {name}: the note keeps Blockly's bold", weights == ["700"], str(weights))
+            if site == "th":
+                # The note is the page's sentence, so Thai, whatever the blocks speak (2026-12-29).
+                check(f"{view}, {name}: the note is in Thai, in a normal weight",
+                      any("\u0e00" <= letter <= "\u0e7f" for line in bubble["lines"] for letter in line["text"])
+                      and weights == ["400"], str(weights))
+            else:
+                check(f"{view}, {name}: the note keeps Blockly's bold", weights == ["700"], str(weights))
 
 
 def main():

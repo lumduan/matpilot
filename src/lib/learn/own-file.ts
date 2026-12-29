@@ -14,14 +14,13 @@ import { videoAt } from '../videos';
 import type { Goal } from './level';
 import { OWN_BLOCKS, allowedTypes, cleanProgram, notOffered, ownBlock } from './own-blocks';
 import { guidePage, type OwnStep } from './own-guide';
-import { FUNCTION_NAME } from './own-names';
+import { EARLIER_NAME, isFunctionName, isVariableName, sameName } from './own-names';
 import { fromBefore, keptProgram, namesColourPorts, swapColourPorts } from './old-ports';
 import { say, type Said } from './said';
 import {
   OWN_ID,
   OWN_LIMITS,
   SCENE_COLOURS,
-  VARIABLE_NAME,
   definedNames,
   fingerprint,
   fitScene,
@@ -45,10 +44,11 @@ export const LEVEL_FILE_FORMAT = 'matpilot-level';
  * version 7, a guide's step that links to one of MatPilot's own videos (ADR 0034 D5), and the
  * "Where am I" blocks (ADR 0023, decided 2026-12-21); version 8, a program that names a colour
  * sensor, since the course robot's left one moved to port D (ADR 0022 D5, amended 2026-12-23);
- * version 9, the list blocks (ADR 0041 D8). A level is written in the lowest version that holds it,
+ * version 9, the list blocks (ADR 0041 D8); version 10, names in any language for its blocks of
+ * your own and its variables (ADR 0046). A level is written in the lowest version that holds it,
  * so a page loaded before opens it.
  */
-export const LEVEL_FILE_VERSION = 9;
+export const LEVEL_FILE_VERSION = 10;
 export const LEVEL_FILE_EXTENSION = LEVEL_FILES.extension;
 /** Larger than any made level (two programs of the most blocks, and the words). */
 export const MAX_LEVEL_FILE_BYTES = 1_000_000;
@@ -101,14 +101,15 @@ const usesLists = (state: WorkspaceState | null): boolean =>
   (state?.blocks?.blocks ?? []).flatMap(blocksIn).some((block) => LIST_TYPES.has(block.type));
 
 /**
- * The version a level's file needs: 9 with the list blocks, offered or in a program; 8 with a
- * program that names a colour sensor on C or D, which a page from before would run on the other
- * sensor; 7 with a step linking to a video or the "Where am I" blocks; 6 with unit 16's blocks; 5
+ * The version a level's file needs: 10 with a name a page from before does not take; 9 with the
+ * list blocks, offered or in a program; 8 with a program that names a colour sensor on C or D,
+ * which a page from before would run on the other sensor; 7 with a step linking to a video or the "Where am I" blocks; 6 with unit 16's blocks; 5
  * with unit 14's blocks or goals; 4 with a competition table's goals or points; 3 with a recording,
  * blocks of your own, their blocks or the controller's, or a guide's steps; 2 with versions of the
  * mat or a question; else 1.
  */
-export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 {
+export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 {
+  if ([...level.functions, ...level.variables].some((name) => !EARLIER_NAME.test(name))) return 10;
   if (
     level.blocks.some((id) => VERSION_9_BLOCKS.includes(id)) ||
     [level.program, level.solution].some(usesLists)
@@ -518,13 +519,17 @@ function readTapeFrom(value: unknown, from: ReadFrom): ControllerTape | null {
 /** The names of the level's blocks of your own (D15). */
 function readFunctions(value: unknown): string[] {
   const names = list(value, OWN_LIMITS.functions, 'blocks of your own').map((name) => {
-    if (typeof name !== 'string' || !FUNCTION_NAME.test(name)) {
+    if (typeof name !== 'string' || !isFunctionName(name)) {
       throw new Bad('A block of your own’s name is not one MatPilot can use.');
     }
     return name;
   });
-  return [...new Set(names)];
+  return eachOnce(names);
 }
+
+/** Each name once: Blockly's variables take “Go” and “go” for one name. */
+const eachOnce = (names: readonly string[]): string[] =>
+  names.filter((name, index) => names.findIndex((each) => sameName(each, name)) === index);
 
 /**
  * A guide's steps (D16): its words, and a link only to one of MatPilot's own pages, or to one of
@@ -633,12 +638,14 @@ export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel
       }
       return id;
     });
-    const variables = list(value.variables, OWN_LIMITS.variables, 'variables').map((name) => {
-      if (typeof name !== 'string' || !VARIABLE_NAME.test(name)) {
-        throw new Bad('A variable’s name is not one MatPilot can use.');
-      }
-      return name;
-    });
+    const variables = eachOnce(
+      list(value.variables, OWN_LIMITS.variables, 'variables').map((name) => {
+        if (typeof name !== 'string' || !isVariableName(name)) {
+          throw new Bad('A variable’s name is not one MatPilot can use.');
+        }
+        return name;
+      }),
+    );
     const functions = readFunctions(value.functions);
     const allowed = allowedTypes(blocks, variables, functions);
     const hints = list(value.hints, OWN_LIMITS.hints, 'hints').map((hint, index) =>

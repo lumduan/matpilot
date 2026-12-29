@@ -1,0 +1,151 @@
+<!doctype html>
+<!--
+  The picture a shared link to a project shows (public/share/<project>.jpg, 1200 × 630, named by
+  src/app/share.ts), in the look of the site's own (./og.html). ../readme_pictures.py --only share
+  fills it in for each project, from the built site: its number, its title in English and in Thai,
+  and one of its levels in 3D.
+
+  Square-safe, as og.html is: everything that matters is in the 600-pixel column in the middle.
+  Every sentence must stay true of every project, before and after its video is out.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A project's link picture</title>
+    <link
+      id="fonts"
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=Nunito:wght@500;700;800&family=Kanit:wght@600&display=swap"
+    />
+    <style>
+      :root {
+        --paper: #0f3a6e;
+        --grid: rgba(255, 255, 255, 0.09);
+        --chalk: #eef5ff;
+        --amber: #ffd23f;
+        --body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+        --mono: 'IBM Plex Mono', ui-monospace, monospace;
+        --title: 'Barlow Condensed', var(--body);
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      .card {
+        width: 1200px;
+        height: 630px;
+        display: grid;
+        grid-template-columns: 255px 600px 255px;
+        gap: 30px;
+        justify-content: center;
+        align-items: center;
+        font-family: var(--body);
+        color: var(--chalk);
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+          linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        background-size:
+          96px 96px,
+          96px 96px,
+          24px 24px,
+          24px 24px;
+        background-position: 12px 12px;
+      }
+      /* The square a chat crops to: the name, the words and the robot. */
+      .middle {
+        display: grid;
+        justify-items: center;
+        text-align: center;
+      }
+      .kicker {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--amber);
+      }
+      .name {
+        margin: 8px 0 0;
+        font-family: var(--title);
+        font-size: 68px;
+        font-weight: 700;
+        line-height: 0.95;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: #ffffff;
+      }
+      .thai {
+        margin: 6px 0 0;
+        font-family: 'Kanit', var(--body);
+        font-size: 36px;
+        font-weight: 600;
+        line-height: 1.35;
+        white-space: nowrap;
+      }
+      .view {
+        margin-top: 12px;
+        width: 600px;
+        height: 375px;
+        border-radius: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.75);
+        object-fit: cover;
+      }
+      /* Extras, outside the square. */
+      .side {
+        display: grid;
+        gap: 16px;
+      }
+      .stat {
+        padding: 14px 16px;
+        border: 1.5px solid rgba(255, 255, 255, 0.55);
+        border-radius: 16px;
+      }
+      .stat b {
+        display: block;
+        font-family: var(--title);
+        font-size: 44px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: #ffffff;
+      }
+      .stat span {
+        display: block;
+        margin-top: 6px;
+        font-family: var(--mono);
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.35;
+        color: var(--amber);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="side">
+        <div class="stat"><b>Look</b><span>at the real thing</span></div>
+        <div class="stat"><b>Play</b><span>level by level</span></div>
+      </div>
+      <div class="middle">
+        <p class="kicker">MatPilot · Project {{number}}</p>
+        <h1 class="name">{{title}}</h1>
+        <p class="thai" lang="th">{{thai}}</p>
+        <img class="view" src="{{view}}" alt="" />
+      </div>
+      <div class="side">
+        <div class="stat"><b>Think</b><span>and try your idea</span></div>
+        <div class="stat"><b>Free</b><span>nothing to install</span></div>
+      </div>
+    </main>
+  </body>
+</html>

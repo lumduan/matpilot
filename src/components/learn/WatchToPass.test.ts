@@ -21,7 +21,11 @@ const shown = vi.hoisted(() => ({ locale: 'en' as 'en' | 'th' }));
 
 vi.mock('@/hooks/useLocale', async () => {
   const { wordsFor } = await import('@/lib/i18n/words');
-  return { useWords: () => wordsFor(shown.locale, false) };
+  return {
+    useWords: () => wordsFor(shown.locale, false),
+    useLocale: () => ({ locale: shown.locale, translated: false }),
+    useHoldWords: () => {},
+  };
 });
 
 /** A pass's playback: the robot driving a little way, as a run's frames give it. */

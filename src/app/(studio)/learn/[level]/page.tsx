@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { inBoth, projectPicture, shareCard } from '@/app/share';
 import { LevelPage } from '@/components/learn/LevelPage';
-import { placeNumber } from '@/lib/learn/cards';
+import { placeNumber, placeOf } from '@/lib/learn/cards';
 import { forItsPage } from '@/lib/learn/level';
 import { ALL_LEVELS, findLevel } from '@/lib/learn/projects';
+import { loadLevelTexts } from '@/lib/learn/texts';
 import { PROJECT_NAME } from '@/lib/project';
 
 /**
@@ -22,9 +24,20 @@ export async function generateMetadata({
   params: Promise<{ level: string }>;
 }): Promise<Metadata> {
   const level = findLevel((await params).level);
+  if (!level) return { title: PROJECT_NAME };
+  const thai = (await loadLevelTexts('th'))?.[level.id];
+  const place = placeOf(level);
+  const number = placeNumber(level);
   return {
-    title: level ? `${placeNumber(level)} ${level.title} – Learn – ${PROJECT_NAME}` : PROJECT_NAME,
-    description: level?.goal,
+    title: `${number} ${level.title} – Learn – ${PROJECT_NAME}`,
+    description: level.goal,
+    ...shareCard(
+      {
+        title: `${number} ${inBoth(level.title, thai?.title)}`,
+        description: inBoth(level.goal, thai?.goal, ' '),
+      },
+      place?.kind === 'project' ? projectPicture(place.project) : undefined,
+    ),
   };
 }
 

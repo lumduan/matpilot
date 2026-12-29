@@ -50,7 +50,7 @@
 import * as Blockly from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
 import { ADD_PICTURE, REMOVE_PICTURE, enclosingInputs, moduleGlobalLine } from './functions';
-import { blockText } from './language';
+import { blockText, sentenceText } from './language';
 import {
   INDENT,
   ROBOT,
@@ -262,7 +262,7 @@ export function registerTasksGenerator(): void {
     const race = block.getFieldValue('MODE') === 'RACE';
     needTasks();
     need('pybricks.tools', 'multitask');
-    const ROBOT_LABEL = blockText('The robot');
+    const ROBOT_LABEL = sentenceText('The robot');
     const names: string[] = [];
     // What moves in each place: "robot", "motor C", or a set-up motor's name.
     const moving: string[][] = [];
@@ -282,7 +282,7 @@ export function registerTasksGenerator(): void {
       // short stops is as before.
       moving.push([
         ...(used.robotMoves ? [ROBOT_LABEL] : []),
-        ...used.motorMoves.map((port) => blockText('Motor {port}', { port })),
+        ...used.motorMoves.map((port) => sentenceText('Motor {port}', { port })),
         ...setUpMotors(block.getInputTargetBlock(`DO${index}`), true).map((motor) => `“${motor}”`),
       ]);
       const inputs = enclosingInputs(block);
@@ -321,13 +321,13 @@ export function registerTasksGenerator(): void {
       blockWarning(
         block,
         count === 2
-          ? blockText(
+          ? sentenceText(
               robot
                 ? '{what} is driven in two places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.'
                 : '{what} is used in two places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.',
               { what: label },
             )
-          : blockText(
+          : sentenceText(
               robot
                 ? '{what} is driven in {count} places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.'
                 : '{what} is used in {count} places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.',

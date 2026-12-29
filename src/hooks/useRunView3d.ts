@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readLdraw } from '@/lib/ldraw/model';
 import { LDCONFIG_URL, packModel } from '@/lib/ldraw/pack';
 import type { BoxTable } from '@/lib/ldraw/parts';
@@ -18,6 +18,7 @@ import { view3dFailure, type View3dFailure } from '@/lib/ldraw/view-error';
 import type { Scene, Zone } from '@/lib/learn/scene';
 import { dustPicture } from '@/lib/learn/dust-picture';
 import { visitedPicture } from '@/lib/learn/scene-picture';
+import type { LabelTexts } from '@/lib/learn/texts';
 import { cleaningOf } from '@/lib/learn/tiles';
 import { solidsOfMat, type Mat } from '@/lib/mats/mat';
 import type { RobotModel, RobotProfile } from '@/lib/robots/profile';
@@ -48,7 +49,12 @@ export interface LearnView {
    * The zones its "visit" goals name (src/lib/learn/check.ts `visitZones`), on this mat: each is
    * faded and ticked as the run visits it (`visited`).
    */
-  readonly flags?: { readonly scene: Scene; readonly zones: readonly Zone[] };
+  readonly flags?: {
+    readonly scene: Scene;
+    readonly zones: readonly Zone[];
+    /** The names on the mat in the language shown, as its picture has them; `null` in English. */
+    readonly names: LabelTexts | null;
+  };
   /** A mat with a floor of tiles to clean (project 6): dusty until the robot has been there. */
   readonly floor?: Scene;
 }
@@ -62,7 +68,7 @@ function flagOverlays(flags: LearnView['flags']): MatOverlay[] {
       yMm: zone.yMm,
       widthMm: zone.widthMm,
       heightMm: zone.heightMm,
-      picture: visitedPicture(flags.scene, zone),
+      picture: visitedPicture(flags.scene, zone, flags.names),
     }));
   } catch {
     return [];
@@ -328,5 +334,11 @@ export function useRunView3d(
     }
   }, [time, result, state, partners, trace, visited, stepping]);
 
-  return { canvasRef, state };
+  /** Where the robot is in the view at `time` (../lib/ldraw/sign-side.ts); `null` before it is drawn. */
+  const robotBox = useCallback(() => {
+    const pose = result && poseAt(result.frames, time);
+    return (pose && viewRef.current?.robotBox(pose)) ?? null;
+  }, [result, time]);
+
+  return { canvasRef, state, robotBox };
 }

@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/page.tsx a8e7204cd8ae
+// from: src/app/(site)/docs/page.tsx 5cb3f0d9941e
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -8,6 +8,7 @@ import { DOC_PAGES, pageAboutKey, pageTitleKey, type DocHref } from '../pages';
 import { Shot } from '../Shot';
 import {
   BlocksIcon,
+  BookIcon,
   GrownUpIcon,
   HeartIcon,
   HubIcon,
@@ -29,6 +30,7 @@ const ICONS: Readonly<Record<DocHref, ReactNode>> = {
   '/docs/robots': <RobotIcon />,
   '/docs/mats': <MatIcon />,
   '/docs/lines-and-walls': <LineUpIcon />,
+  '/docs/teaching': <BookIcon />,
   '/docs/grown-ups': <GrownUpIcon />,
   '/docs/privacy': <LockIcon />,
   '/docs/credits': <HeartIcon />,

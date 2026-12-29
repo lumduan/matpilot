@@ -6,47 +6,19 @@ import { PageLanguage } from '@/components/PageLanguage';
 import { TOO_OLD_SCRIPT } from '@/lib/compat/too-old';
 import { LOCALE_BOOT_SCRIPT } from '@/lib/i18n/first-paint';
 import { THEME_BOOT_SCRIPT, THEME_COLORS } from '@/lib/theme/theme';
+import { shareCard } from './share';
 import './globals.css';
-
-/** What a shared link says (LINE, Facebook, a chat), beside public/og-image.png. */
-const SHARE_DESCRIPTION =
-  'Code your LEGO® SPIKE Prime robot with blocks, test it on a mat in 3D, and learn one level at a time. Free, in your browser, with Pybricks on the hub.';
-
-/**
- * The link picture (public/og-image.png). Its `v` changes with the picture, so chat apps and the
- * CDN, which keep a picture by its address, fetch the new one: v2 (2026-12-08) is square-safe.
- */
-const OG_IMAGE = '/og-image.png?v=3';
 
 export const metadata: Metadata = {
   title: PROJECT_NAME,
   description:
     'Browser-only block-based programming and control for LEGO® SPIKE Prime hubs running Pybricks firmware.',
   applicationName: PROJECT_NAME,
-  // Link previews need full addresses; the picture is taken by
-  // scripts/docs-pictures/readme_pictures.py --only og.
+  // Link previews need full addresses.
   metadataBase: new URL(SITE_URL),
-  openGraph: {
-    type: 'website',
-    siteName: PROJECT_NAME,
-    title: `${PROJECT_NAME}: code your robot, test it in 3D`,
-    description: SHARE_DESCRIPTION,
-    url: '/',
-    images: [
-      {
-        url: OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: 'MatPilot: code your robot, test it on a mat in 3D, and learn one level at a time.',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${PROJECT_NAME}: code your robot, test it in 3D`,
-    description: SHARE_DESCRIPTION,
-    images: [OG_IMAGE],
-  },
+  // Each page names its own address, to search engines and in a shared link's card.
+  alternates: { canonical: './' },
+  ...shareCard(),
   // Installing MatPilot as an app (ADR 0024). The icons are drawn by scripts/app-icons.py.
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: PROJECT_NAME, statusBarStyle: 'default' },

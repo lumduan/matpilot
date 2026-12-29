@@ -1,15 +1,15 @@
 /**
  * The note that says why a name is not what a child typed (2026-12-27). Until then Blockly put
- * the old name back without a word: a child who typed “เดินหน้า” on a block of their own saw
- * “my_function” again, and “Dance!” became “Dance” by itself.
+ * the old name back, or another one in its place, without a word. Since names may be in any
+ * language (docs/adr/0046-names-in-any-language.md) there is little left to say.
  *
  * The note comes while the name is typed, when the child still sees their own text:
  *
- * - no name can come of it (`NameCheck.ok` false): what a name is made of, with one that works, or
- *   who has the name already, with a button that takes one like it (`my_long` for `long`);
+ * - no name can come of it (`NameCheck.ok` false): there is nothing in the box, or an input's name
+ *   is another input's already, with a button that takes one like it (`speed2` for `speed`);
  * - a name comes of it, but another one: which, and why.
  *
- * It waits a moment, so that a word on its way (`for` in `forward`) shows nothing, and it never
+ * It waits a moment, so that a word on its way (`go` in `going`) shows nothing, and it never
  * comes for a name that is simply right. It speaks the language the site shows, whatever language
  * the blocks are in, as the help cards do. The names in it look like a name on a block. A screen
  * reader hears it when the typing stops. When the child is quicker than the note, it still comes, for
@@ -47,6 +47,12 @@ export interface NoteWords {
   readonly offer: string | null;
 }
 
+/** What a name can be, shown by one, in the language the site shows. */
+const exampleOf = (rules: NameRules): NoteLine => ({
+  key: 'names.any',
+  values: { example: wordsFor(currentLocale())(rules.example) },
+});
+
 /** What the note says of a name, or `null` when there is nothing to say. */
 export function noteOf(check: NameCheck, rules: NameRules): NoteWords | null {
   const say = (
@@ -59,16 +65,11 @@ export function noteOf(check: NameCheck, rules: NameRules): NoteWords | null {
     lines: [{ key, values }],
     offer: offer ?? null,
   });
-  const { example } = rules;
   if (!check.ok) {
     const name = check.wanted;
     switch (check.why) {
-      case 'letters':
-        return say('bad', 'names.letters', { example });
-      case 'start':
-        return say('bad', 'names.start', { example });
-      case 'reserved':
-        return say('bad', 'names.reserved', { name }, check.offer);
+      case 'empty':
+        return { tone: 'bad', lines: [exampleOf(rules)], offer: null };
       case 'taken':
         return say('bad', 'names.taken', { name }, check.offer);
     }
@@ -77,12 +78,6 @@ export function noteOf(check: NameCheck, rules: NameRules): NoteWords | null {
   switch (check.why) {
     case null:
       return null;
-    case 'letters':
-      return say('change', 'names.willLetters', { name });
-    case 'start':
-      return say('change', 'names.willStart', { name });
-    case 'spaces':
-      return say('change', 'names.will', { name });
     case 'long':
       return say('change', 'names.willLong', { name, n: rules.maxLength });
     case 'taken':
@@ -153,7 +148,7 @@ export interface NameNoteOptions {
   /** Moves the card beside its block; `false` when the block is not to be seen. */
   readonly place?: (card: HTMLElement) => boolean;
   /**
-   * In a window of its own: what a name is made of stands there from the start, so a child reads
+   * In a window of its own: an example of a name stands there from the start, so a child reads
    * it before typing, and OK does not move when the note takes its place.
    */
   readonly hint?: boolean;
@@ -240,7 +235,8 @@ export function watchName(options: NameNoteOptions): NameNote {
         if (!isName) paragraph.append(part);
         else {
           const name = make('bdi', 'name-note-name', part);
-          name.lang = 'en';
+          // The child's own: in whatever language, and never translated.
+          name.lang = '';
           name.translate = false;
           paragraph.append(name);
         }
@@ -275,7 +271,7 @@ export function watchName(options: NameNoteOptions): NameNote {
       (options.hint
         ? {
             tone: 'hint',
-            lines: [{ key: 'names.letters', values: { example: rules.example } }],
+            lines: [exampleOf(rules)],
             offer: null,
           }
         : null)
