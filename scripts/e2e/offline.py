@@ -195,10 +195,10 @@ def lessons_online(page, site, listing):
     thumbs = [path for path in listed if path.startswith("/lesson-thumbs/")]
     named = lambda start: [path for path in thumbs if path.startswith(f"/lesson-thumbs/{start}")]
     units, guides, install = named("u"), named("guide-"), named("install-pybricks.webp")
-    check("the offline copy lists no lesson clip, and the pictures of the 18 units' clips, the five "
+    check("the offline copy lists no lesson clip, and the pictures of the 18 units' clips, the six "
           "pages' and the home page's",
           not any(path.startswith("/lessons/") for path in listed)
-          and (len(units), len(guides), len(install)) == (18, 5, 1)
+          and (len(units), len(guides), len(install)) == (18, 6, 1)
           and len(thumbs) == len(units) + len(guides) + len(install),
           f"{len(units)} units, {len(guides)} pages, {len(install)} install, {len(thumbs)} in all")
     if not has_clips(site):
