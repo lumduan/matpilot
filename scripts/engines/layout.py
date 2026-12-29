@@ -9,6 +9,7 @@ Chromium, at an iPad's and a phone's size, and fails when in WebKit alone
 - a part sticks out of what holds it,
 - a part's words are cut off,
 - a box's label stands somewhere else (a <legend>: Safari keeps it on the box's top edge),
+- a button opens no dialog,
 - the page throws an error, or
 - the first Learn level does not run to its result;
 
@@ -107,24 +108,49 @@ class Walk:
 
     ran = False
 
-    def __init__(self, browser, engine, size):
+    def __init__(self, browser, engine, size, again=None):
         self.engine, (self.size, width, height) = engine, size
-        self.found, self.errors, self.short = {}, [], []
+        self.found, self.errors, self.short, self.shut = {}, [], [], []
         context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
         self.page = context.new_page()
         self.page.on("pageerror", self.an_error)
+        self.loading, self.loaded = set(), 0.0
+        self.page.on("request", lambda request: self.loading.add(request))
+        self.page.on("requestfinished", self.a_load_ends)
+        self.page.on("requestfailed", self.a_load_ends)
         self.page.goto(f"{BASE}/404")
         self.page.evaluate("localStorage.setItem('matpilot.locale.v1', 'th')")
         self.page.evaluate("localStorage.setItem('matpilot.blockWords.v1', 'translated')")
-        for path, first in PAGES:
-            self.walk(path, first)
-        self.a_level()
+        if again is None:
+            for path, first in PAGES:
+                self.walk(path, first)
+            self.a_level()
+        else:
+            for name in again:
+                self.once_more(name)
         context.close()
 
     def an_error(self, error):
         # What WebKit says of a page fetched ahead and dropped as the next one opens: no fault.
         if "due to access control checks" not in str(error):
             self.errors.append(f"{self.page.url}: {error}")
+
+    def a_load_ends(self, request):
+        self.loading.discard(request)
+        self.loaded = time.monotonic()
+
+    def press(self, i, seconds=0.8):
+        """Presses the i-th button and gives a dialog the time to open: its code may be fetched only now."""
+        self.loading.clear()
+        here = self.page.url
+        self.page.evaluate("(i) => document.querySelectorAll('button')[i].click()", i)
+        start = time.monotonic()
+        while not until(self.page, DIALOG, 0.2):
+            now = time.monotonic()
+            busy = self.loading or now - self.loaded < 0.5
+            if self.page.url != here or now - start > (20 if busy else seconds):
+                return False
+        return True
 
     def open(self, path, first=()):
         answer = self.page.goto(BASE + path)
@@ -140,7 +166,11 @@ class Walk:
 
     def keep(self, name, root=None):
         self.found[name] = self.page.evaluate(LOOK, root)
-        self.page.screenshot(path=os.path.join(SHOTS, f"{self.size}-{file_name(name)}-{self.engine}.png"))
+        try:
+            self.page.screenshot(path=os.path.join(SHOTS, f"{self.size}-{file_name(name)}-{self.engine}.png"))
+        except Error:
+            # A slow machine still drawing a 3D view. The sizes above are what is compared.
+            print(f"  no picture of {name} in {self.engine}", flush=True)
 
     def walk(self, path, first):
         page, name, start = self.page, " + ".join([path, *first]), time.monotonic()
@@ -154,17 +184,29 @@ class Walk:
             button = page.evaluate(BUTTON, i)
             if not button or f"{name}: {button}" in self.found:
                 continue
-            page.evaluate("(i) => document.querySelectorAll('button')[i].click()", i)
-            # A dialog whose code is fetched at the first press takes a moment.
-            until(page, DIALOG, 0.8)
+            opened = self.press(i)
             if page.url.split("#")[0].split("?")[0].rstrip("/") != (BASE + path).rstrip("/"):
                 self.open(path, first)
-            elif page.evaluate(DIALOG):
+            elif opened:
                 page.wait_for_timeout(200)
                 self.keep(f"{name}: {button}", "dialog[open]")
                 page.keyboard.press("Escape")
                 if not until(page, f"!({DIALOG})", 2):
                     self.open(path, first)
+
+    def once_more(self, name):
+        """A dialog only the other engine opened: pressed again on the page just opened, with patience."""
+        where, button = name.rsplit(": ", 1)
+        path, *first = where.split(" + ")
+        self.open(path, first)
+        for i in range(self.page.evaluate("document.querySelectorAll('button').length")):
+            if self.page.evaluate(BUTTON, i) == button:
+                if self.press(i, 10):
+                    self.page.wait_for_timeout(200)
+                    self.keep(name, "dialog[open]")
+                else:
+                    self.shut.append(name)
+                return
 
     def a_level(self):
         """The first level's run, as the page opens it: the engine, the worker and the result."""
@@ -195,13 +237,17 @@ def faults(chrome, safari):
     return told
 
 
-def look(engine, size):
+def look(engine, size, again=None):
     """One walk, in a process of its own: what it saw, for main() to compare."""
     with sync_playwright() as play:
         browser = (play.webkit if engine == "safari" else play.chromium).launch()
-        walk = Walk(browser, engine, size)
+        walk = Walk(browser, engine, size, again)
         browser.close()
-    return {"found": walk.found, "errors": walk.errors, "short": walk.short, "ran": walk.ran}
+    return {"found": walk.found, "errors": walk.errors, "short": walk.short, "shut": walk.shut, "ran": walk.ran}
+
+
+def only_in(one, other):
+    return [name for name in one["found"] if name not in other["found"]]
 
 
 def main():
@@ -210,8 +256,14 @@ def main():
     with ProcessPoolExecutor(max_workers=2) as pool:
         for size in SIZES:
             chrome, safari = pool.map(look, ("chrome", "safari"), (size, size))
+            missed = only_in(safari, chrome), only_in(chrome, safari)
+            more = pool.map(look, ("chrome", "safari"), (size, size), missed)
+            for engine, seen in zip((chrome, safari), more):
+                engine["found"] |= seen["found"]
+                engine["errors"] += seen["errors"]
+                engine["shut"] = seen["shut"]
             both = [name for name in chrome["found"] if name in safari["found"]]
-            alone = sorted(set(chrome["found"]) ^ set(safari["found"]))
+            alone = [name for name in only_in(safari, chrome) + only_in(chrome, safari) if name not in safari["shut"]]
             print(f"{size[0]} {size[1]}x{size[2]}: {len(both)} pages and dialogs seen in both engines", flush=True)
             if alone:
                 print(f"  seen in one engine only, so not compared: {'; '.join(alone)}", flush=True)
@@ -220,6 +272,7 @@ def main():
                 for part, seen in sorted(faults(chrome["found"], safari["found"]).items())
             ]
             told += [f"an error in Safari's engine — {error[:300]}" for error in dict.fromkeys(safari["errors"])]
+            told += [f"opens nothing in Safari's engine — {button}" for button in safari["shut"]]
             told += [f"not finished in {SECONDS_A_PAGE} s — {page}" for page in chrome["short"] + safari["short"]]
             if not safari["ran"]:
                 told.append("level 1-1 gave no result in Safari's engine")
