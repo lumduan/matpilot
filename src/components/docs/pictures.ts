@@ -52,7 +52,7 @@ export const PICTURES = {
       tabs: [10.9, 20.6],
       robot: [30.8, 20.5],
       panes: [82.1, 93.4],
-      help: [59.5, 2.8],
+      help: [70.1, 2.8],
     },
   },
   'blocks-port': {
@@ -310,7 +310,7 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      object: [22.2, 66.3],
+      object: [22.1, 66.0],
       kind: [85.9, 27.7],
       shape: [74.7, 44.2],
       weight: [74.7, 52.8],
@@ -347,8 +347,8 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      pushed: [45.7, 74.3],
-      start: [22.2, 74.3],
+      pushed: [45.5, 74.0],
+      start: [22.1, 74.0],
       happened: [73.6, 80.2],
     },
   },

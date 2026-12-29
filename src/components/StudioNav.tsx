@@ -6,6 +6,7 @@ import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
 import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
 import { VIDEOS_OUT } from '@/lib/video-programs/out';
+import { PageIcon } from './PageIcon';
 import { OfflineButton } from './offline/OfflineButton';
 import { SoundMenu } from './SoundMenu';
 import { ThemeMenu } from './ThemeMenu';
@@ -65,7 +66,8 @@ export function StudioBrand({
 }
 
 /**
- * The pages in the top bar: links side by side on a wide screen, a small menu on a phone. The
+ * The pages in the top bar, each with its little picture (./PageIcon.tsx) before its name: links
+ * side by side on a wide screen, a small menu on a phone. The
  * page's own name is its heading for screen readers, unless the page has one of its own.
  */
 export function StudioNav({
@@ -103,6 +105,7 @@ export function StudioNav({
       aria-current={page.id === current ? 'page' : undefined}
       data-testid={`nav-${page.id}`}
     >
+      <PageIcon page={page.id} />
       {words(PAGE_WORDS[page.id])}
     </Link>
   ));

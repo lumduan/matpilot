@@ -578,8 +578,11 @@ entry in [NOTICE](NOTICE).
     motors' speeds and whine during a run's playback (`motor.ts`, from the frames), the two
     switches kept in this browser, block sounds and motor sounds, both on until switched off
     (`settings.ts`), and the page's one AudioContext, made at the first press (`player.ts`,
-    a no-op where there is no Web Audio). The top bar's loudspeaker (`src/components/SoundMenu.tsx`)
-    and the Motor sound button beside a run's playback write the switches.
+    a no-op where there is no Web Audio). The mouse coming onto a home page card ticks softly (the
+    maintainer's ask of 2026-12-29: `playHover`, through `useHoverSound`; a mouse only, with the
+    block sounds' switch, and never before the page's first press: the browsers' rule). The top
+    bar's loudspeaker (`src/components/SoundMenu.tsx`) and the Motor sound button beside a run's
+    playback write the switches.
   - `src/lib/theme/`: light, dark or Auto (the maintainer's ask of 2026-12-13): the choice and
     how it resolves against the device's setting, the theme-color meta tags' colours and the
     script the root layout puts in `<head>` so a page opens in the chosen theme with no flash
@@ -655,7 +658,11 @@ entry in [NOTICE](NOTICE).
   the whole card a link; the drawings (`pictures.tsx`) begin and end at rest and move only while pointed
   at, or for a moment on a touch screen (`useMovesInView`), never when the device asks for less motion.
   Words for grown-ups go at the end of the page (`HomeAbout.tsx`), and all below the cards keeps their
-  width. `scripts/e2e/home_cards.py`.
+  width. The top bar's pages carry the same colours, each with a little picture before its name
+  (`src/components/PageIcon.tsx`, asked for the same day): a new page there needs its picture and
+  its colour in `globals.css`. They show above 75rem and in a phone's menu, by one rule for every page,
+  since no bar may get another row because of them.
+  `scripts/e2e/home_cards.py`.
 - `src/components/`, `src/app/`: UI only. A button's picture comes from `src/components/Icon.tsx` (SVG
   in `currentColor`), never an emoji: a system without an emoji font shows a box instead. They must not touch `navigator.bluetooth` (ESLint
   enforces this).

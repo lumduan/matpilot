@@ -9,7 +9,12 @@ ask of 2026-12-29: children look at pictures, not at a page of words):
 2. The whole card is the link: a click in the middle of its picture opens its page, and so do a
    tap and the keyboard.
 3. The pictures rest until pointed at; on a touch screen they move by themselves for a moment, then
-   rest; with less motion asked for nothing moves at all.
+   rest; with less motion asked for nothing moves at all. A card pointed at by its lower edge lifts
+   and stays lifted.
+4. The mouse coming onto a card ticks once: not before the first press (the browsers' rule), not
+   under a finger, not with the block sounds off.
+5. The top bar has each page's little picture before its name on every page wider than 1200 px, and
+   in a phone's menu; no bar gets another row because of them, at any width from 360 to 1920 px.
 
 Usage: home_cards.py http://127.0.0.1:3399 [folder for pictures]   (CHROME names the browser)
 """
@@ -32,7 +37,34 @@ CARDS = {"learn": "/learn", "blocks": "/blocks", "robots": "/robot", "mats": "/m
 # A computer with a mouse. Without this, Chrome on a machine that has none, such as GitHub's, says
 # `hover: none`, and the page rightly behaves as on a touch screen. (Touch is emulated on top.)
 MOUSE = "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"
+PAGES = ("/", "/blocks", "/robot", "/mats", "/learn", "/docs")
 results = []
+# Without this, headless Chrome lets a page make sound before anything on it is pressed; a person's does not.
+PRESS_FIRST = "--autoplay-policy=document-user-activation-required"
+
+# The sounds the page makes, counted before any of its own scripts run (as sounds_and_history.py).
+COUNT_AUDIO = """(() => {
+  window.__sounds = 0;
+  const make = window.BaseAudioContext?.prototype.createOscillator;
+  if (make) BaseAudioContext.prototype.createOscillator = function () { window.__sounds++; return make.call(this); };
+})()"""
+
+# The top bar: its height, what of its pages' names is cut off or broken over two rows, and the
+# little pictures in sight; then its height with the pictures taken away.
+BAR = """(() => {
+  const bar = document.querySelector('.studio-bar');
+  const names = [...bar.querySelectorAll('.studio-nav-link, .studio-nav-menu > summary')].filter((each) => each.offsetParent);
+  const icons = [...bar.querySelectorAll('.studio-nav-link .page-icon')];
+  const seen = { height: Math.round(bar.getBoundingClientRect().height),
+    wrong: names.filter((each) => each.scrollWidth > each.clientWidth + 1 || each.getBoundingClientRect().height > 40).map((each) => each.textContent),
+    icons: icons.filter((each) => each.offsetParent && each.getBoundingClientRect().width >= 18).length,
+    links: names.filter((each) => each.matches('a')).length,
+    over: document.documentElement.scrollWidth - innerWidth };
+  for (const icon of icons) icon.style.display = 'none';
+  const plain = { height: Math.round(bar.getBoundingClientRect().height), over: document.documentElement.scrollWidth - innerWidth };
+  for (const icon of icons) icon.style.display = '';
+  return { ...seen, plain };
+})()"""
 
 # How many of the pictures' parts are moving now.
 MOVING = """[...document.querySelectorAll('.picture-card')].flatMap((card) => card.getAnimations({ subtree: true }))
@@ -192,6 +224,96 @@ def moves(page):
     check("with less motion asked for, nothing moves", still == 0, str(still))
 
 
+def edge(page):
+    window(page, 1280, 800)
+    home(page)
+    mouse(page, 2, 2)
+    page.wait(0.4)
+    x, y = page.eval(f"(() => {{ const r = {T('home-card-blocks')}.getBoundingClientRect(); return [r.x + r.width / 2, r.bottom - 2]; }})()")
+    ups = []
+    mouse(page, x, y)
+    for _ in range(12):
+        page.wait(0.06)
+        ups.append(page.eval(f"new DOMMatrix(getComputedStyle({T('home-card-blocks')}).transform).m42"))
+    check("pointed at by its lower edge, a card lifts and stays lifted", ups[-1] < -4 and ups == sorted(ups, reverse=True), json.dumps(ups))
+    mouse(page, 2, 2)
+
+
+def look(page, expression):
+    """Reads something of the page as page.eval does, but not as if the person had pressed something."""
+    return page.send("Runtime.evaluate", {"expression": expression, "returnByValue": True, "userGesture": False})["result"].get("value")
+
+
+def ticks(page):
+    window(page, 1280, 800)
+    # Never pressed: from an empty page, and read only with look().
+    page.send("Page.navigate", {"url": "about:blank"})
+    page.wait(0.3)
+    page.send("Page.navigate", {"url": BASE + "/"})
+    for _ in range(100):
+        page.wait(0.1)
+        if look(page, "document.readyState === 'complete' && document.querySelectorAll('.picture-card').length === 5"):
+            break
+    page.wait(1)
+    sounds = lambda: look(page, "window.__sounds")  # noqa: E731
+
+    def over(card):
+        """The mouse from outside every card onto this one: how many sounds that makes."""
+        mouse(page, 2, 2)
+        page.wait(0.15)
+        before = sounds()
+        x, y = look(page, f"(() => {{ const r = {T('home-card-' + card)}.querySelector('svg').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }})()")
+        for step in range(6):  # moving about on it, as a hand does
+            mouse(page, x + 6 * step, y + 3 * step)
+            page.wait(0.04)
+        page.wait(0.15)
+        return sounds() - before
+
+    quiet = [over("learn"), over("blocks")]
+    pressed = look(page, "navigator.userActivation.hasBeenActive")
+    check("before the first press on the page, no card makes a sound", quiet == [0, 0] and pressed is False, json.dumps([quiet, pressed]))
+    mouse(page, 640, 790, press=True)
+    page.wait(0.5)
+    check("nothing missed is made up for at that press", sounds() == 0, str(sounds()))
+    heard = [over(card) for card in CARDS]
+    check("the mouse coming onto a card ticks, once", heard == [1] * 5, json.dumps(heard))
+    page.eval("localStorage.setItem('matpilot.sound.effects.v1', 'off'); dispatchEvent(new StorageEvent('storage', { key: 'matpilot.sound.effects.v1' }))")
+    check("and not with the block sounds off", over("mats") == 0)
+    page.eval("localStorage.removeItem('matpilot.sound.effects.v1'); dispatchEvent(new StorageEvent('storage', { key: 'matpilot.sound.effects.v1' }))")
+    before = sounds()
+    page.eval(f"{T('home-card-robots')}.closest('li').dispatchEvent(new PointerEvent('pointerover', {{ bubbles: true, pointerType: 'touch' }}))")
+    page.wait(0.2)
+    check("nor under a finger", sounds() == before)
+    page.eval(f"{T('home-card-robots')}.closest('li').dispatchEvent(new PointerEvent('pointerover', {{ bubbles: true, pointerType: 'mouse' }}))")
+    page.wait(0.2)
+    check("(which a mouse the same way does)", sounds() == before + 1)
+
+
+def bars(page):
+    for locale in ("en", "th"):
+        for path in PAGES:
+            window(page, 1280, 800)
+            page.go(BASE + "/robots.txt")
+            page.eval(f"localStorage.setItem('matpilot.locale.v1', {json.dumps(locale)})")
+            page.go(BASE + path)
+            page.until("!document.documentElement.hasAttribute('data-words-wait') && !!document.querySelector('.studio-bar .studio-nav-link')", 30)
+            page.wait(0.6)
+            wrong = {}
+            for width in (1920, 1440, 1366, 1280, 1279, 1201, 1200, 1180, 1121, 1024, 960, 834, 820, 769, 768, 390, 360):
+                window(page, width, 800)
+                page.wait(0.1)
+                bar = page.eval(BAR)
+                pictures = width <= 768 or bar["icons"] == (5 if width > 1200 else 0)  # a phone has them in its menu (below)
+                # One more row is 36 px or more; a few are only a taller button on the bar's other row.
+                if bar["wrong"] or not pictures or bar["height"] > bar["plain"]["height"] + 12 or bar["over"] > max(0, bar["plain"]["over"]):
+                    wrong[width] = bar
+            check(f"{locale} {path}: the top bar has its five pictures where they fit, and no more rows for them", not wrong, json.dumps(wrong, ensure_ascii=False))
+    window(page, 390, 844)
+    page.eval("document.querySelector('.studio-nav-menu').open = true")
+    menu = page.eval("[...document.querySelectorAll('.studio-nav-menu a')].map((a) => a.querySelector('.page-icon').getBoundingClientRect().width)")
+    check("so has the menu on a phone", len(menu) == 5 and min(menu) >= 18, json.dumps(menu))
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     port = int(os.environ.get("E2E_PORT", "9371"))
@@ -199,12 +321,16 @@ def main():
         os.makedirs(SHOTS, exist_ok=True)
     profile = tempfile.mkdtemp(prefix="home-cards-e2e-")
     browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
-                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", MOUSE, "about:blank"],
+                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", MOUSE, PRESS_FIRST, "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         page = dp.open_page(port)
+        page.send("Page.addScriptToEvaluateOnNewDocument", {"source": COUNT_AUDIO})
         looks(page)
         moves(page)
+        edge(page)
+        ticks(page)
+        bars(page)
         opens(page)
         errors = page.errors()
         check("no console errors", not errors, "; ".join(errors[:5]))

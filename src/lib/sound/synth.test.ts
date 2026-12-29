@@ -123,6 +123,23 @@ describe('the sounds', () => {
     }
   });
 
+  it('tick no harder for the mouse on a card than for a dial, yet loud enough to be heard', () => {
+    const loudest = (effect: 'hover' | 'tick') => {
+      const { context, out, noise } = fake();
+      playRecipe(
+        context as unknown as BaseAudioContext,
+        out as unknown as AudioNode,
+        noise,
+        effect,
+        2,
+      );
+      return Math.max(...context.gains.flatMap(({ gain }) => gain.calls.map(([, value]) => value)));
+    };
+    expect(loudest('hover')).toBeLessThan(loudest('tick'));
+    // At a third of that, nobody heard it on a laptop.
+    expect(loudest('hover')).toBeGreaterThan(loudest('tick') / 2);
+  });
+
   it('rev on from where they are when a speed changes again soon', () => {
     const { context, out } = fake();
     const rev = new Rev(context as unknown as BaseAudioContext, out as unknown as AudioNode);
