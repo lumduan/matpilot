@@ -994,6 +994,9 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'home.later':
     'ตอนนี้ทุกอย่างเป็นภาษาไทยแล้ว ส่วนคำบนตัวบล็อกเริ่มเป็นภาษาอังกฤษเหมือนเดิม กดปุ่ม “แปลเป็นไทย” ข้างบล็อกเพื่อดูเป็นภาษาไทย โปรแกรมเป็นโปรแกรมเดิมไม่ว่าจะเปิดเป็นภาษาไหน',
 
+  // --- The Thai addresses (ADR 0048): what a page built in Thai says before it has started ------
+  'home.noScript': 'MatPilot ต้องใช้ JavaScript โปรดเปิด JavaScript ในเบราว์เซอร์ก่อน',
+
   // --- Step 4: the Robots and Mats pages (ADR 0029) ------------------------------------------
   'robots.load': 'เปิด',
   'robots.loadTitle': 'เปิดหุ่นยนต์จากคอมพิวเตอร์เครื่องนี้หรือจาก GitHub',

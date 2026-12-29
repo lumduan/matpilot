@@ -1,6 +1,6 @@
-// from: src/app/(site)/docs/grown-ups/page.tsx 63463e7bbad9
+// from: src/app/(site)/docs/grown-ups/page.tsx 5a18455bfc9b
 
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { MATPILOT_SOURCE } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';
 import { DocsNext } from '../DocsNav';

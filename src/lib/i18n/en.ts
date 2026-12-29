@@ -1095,6 +1095,9 @@ export const EN = {
   'home.later':
     'Everything is in Thai now. The blocks start in English, as they always have: the Translate into Thai button beside them shows their words in Thai, and a program is the same in either language.',
 
+  // --- The Thai addresses (ADR 0048): what a page built in Thai says before it has started ------
+  'home.noScript': 'MatPilot needs JavaScript to be enabled.',
+
   // --- Step 4: the Robots and Mats pages (ADR 0029) ------------------------------------------
   'robots.load': 'Load',
   'robots.loadTitle': 'Load a robot from this computer or from GitHub',

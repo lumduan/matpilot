@@ -2429,6 +2429,8 @@ code {
   color: var(--text);
   font: inherit;
   text-align: left;
+  /* On a page built in Thai (/th/…, ADR 0048) the other language is a link. */
+  text-decoration: none;
   cursor: pointer;
 }
 

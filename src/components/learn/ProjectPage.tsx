@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { LanguageMenu } from '@/components/LanguageMenu';

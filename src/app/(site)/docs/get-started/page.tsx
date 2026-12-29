@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { languagePair } from '@/app/share';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { PybricksInstall } from '@/components/docs/PybricksInstall';
 import { PybricksInstallEv3 } from '@/components/docs/PybricksInstallEv3';
@@ -8,6 +9,7 @@ import { CableIcon, ComputerIcon, HubIcon } from '@/components/docs/icons';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
+  ...languagePair('/docs/get-started'),
   title: `Get started – Docs – ${PROJECT_NAME}`,
   description:
     'What you need, putting Pybricks on a SPIKE Prime hub, connecting, a first program, and getting a LEGO MINDSTORMS EV3 ready.',

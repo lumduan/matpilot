@@ -1,6 +1,8 @@
-// from: src/app/(site)/docs/page.tsx 40015f207125
+'use client';
 
-import Link from 'next/link';
+// from: src/app/(site)/docs/page.tsx 22dbb59be74d
+
+import { PageLink as Link } from '@/components/PageLink';
 import type { ReactNode } from 'react';
 import { useWords } from '@/hooks/useLocale';
 import { DocsNext } from '../DocsNav';

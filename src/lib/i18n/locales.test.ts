@@ -24,6 +24,16 @@ describe('chooseLocale (ADR 0029, D3)', () => {
     expect(chooseLocale({ saved: 'th', timeZone: 'Europe/London', languages: ['en'] })).toBe('th');
   });
 
+  it('follows the address the tab was opened at, after the choice and before the device', () => {
+    const device = { timeZone: 'Europe/London', languages: ['en-GB'] };
+    expect(chooseLocale({ ...device, opened: 'th' })).toBe('th');
+    expect(chooseLocale({ ...device, opened: 'th', saved: 'en' })).toBe('en');
+    expect(chooseLocale({ ...device, opened: null })).toBe('en');
+    expect(chooseLocale({ ...device, opened: 'learn' })).toBe('en');
+    // An English address says nothing: a Thai device sees Thai there, as before.
+    expect(chooseLocale({ timeZone: 'Asia/Bangkok', opened: null })).toBe('th');
+  });
+
   it('ignores a kept value that is not one of the languages', () => {
     expect(chooseLocale({ saved: 'fr', timeZone: 'Asia/Bangkok' })).toBe('th');
     expect(chooseLocale({ saved: '', timeZone: 'Europe/Paris' })).toBe('en');

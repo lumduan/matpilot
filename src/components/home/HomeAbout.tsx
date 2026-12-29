@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { useLocale } from '@/hooks/useLocale';

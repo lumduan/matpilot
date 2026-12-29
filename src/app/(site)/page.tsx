@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { shareCard } from '@/app/share';
+import { languagePair, shareCard } from '@/app/share';
 import { MatPilotApp } from '@/components/MatPilotApp';
+import { PageLink as Link } from '@/components/PageLink';
 import { BlocksBasics } from '@/components/docs/BlocksBasics';
+import { ByLocale } from '@/components/docs/ByLocale';
 import { PybricksCredit } from '@/components/docs/PybricksCredit';
 import { PybricksInstall } from '@/components/docs/PybricksInstall';
 import { HomeAbout } from '@/components/home/HomeAbout';
@@ -12,11 +13,14 @@ import { Shot } from '@/components/docs/Shot';
 import { PROJECT_NAME } from '@/lib/project';
 import { BlocksIcon, BluetoothIcon, ComputerIcon, HubIcon } from '@/components/docs/icons';
 
-export const metadata: Metadata = shareCard({
-  title: `${PROJECT_NAME}: code your robot, test it in 3D`,
-  description:
-    'Code your LEGO® SPIKE Prime robot with blocks, test it on a mat in 3D, and learn one level at a time. Free, in your browser, with Pybricks on the hub.',
-});
+export const metadata: Metadata = {
+  ...languagePair('/'),
+  ...shareCard({
+    title: `${PROJECT_NAME}: code your robot, test it in 3D`,
+    description:
+      'Code your LEGO® SPIKE Prime robot with blocks, test it on a mat in 3D, and learn one level at a time. Free, in your browser, with Pybricks on the hub.',
+  }),
+};
 
 export default function HomePage() {
   return (
@@ -111,10 +115,14 @@ export default function HomePage() {
           <h2 id="blocks-title">
             <Say k="home.blocksPage" />
           </h2>
-          <Shot
-            name="blocks-page"
-            alt="The Blocks page: blocks on the left, their Python on the right."
-          />
+          <ByLocale
+            th={<Shot name="blocks-page" alt="หน้าบล็อก: บล็อกอยู่ทางซ้าย Python ของมันอยู่ทางขวา" />}
+          >
+            <Shot
+              name="blocks-page"
+              alt="The Blocks page: blocks on the left, their Python on the right."
+            />
+          </ByLocale>
           <BlocksBasics />
           <p>
             <Link href="/docs/blocks">
@@ -147,7 +155,9 @@ export default function HomePage() {
             />
           </p>
           <noscript>
-            <p className="notice notice-error">MatPilot needs JavaScript to be enabled.</p>
+            <p className="notice notice-error">
+              <Say k="home.noScript" />
+            </p>
           </noscript>
           <MatPilotApp />
         </section>
