@@ -102,7 +102,23 @@ describe('collectEnvironment with a mocked navigator', () => {
       hasWebBluetooth: true,
       availability: { kind: 'available' },
       platform: { browser: 'Chrome', browserVersion: '140', os: 'macOS' },
+      inApp: false,
     });
+  });
+
+  it('does not call an app’s own browser on Android a supported Chrome', async () => {
+    const env = await collectEnvironment({
+      isSecureContext: true,
+      navigator: {
+        userAgent:
+          'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A.240905.003; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.6723.58 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/482.0.0.71.108;]',
+      },
+    });
+    const report = evaluateCompatibility(env);
+    const platform = report.checks.find((check) => check.id === 'platform');
+    expect(report.ready).toBe(false);
+    expect(platform?.explanation).toContain('open inside another app');
+    expect(platform?.explanation).not.toContain('supported browser');
   });
 
   it('reports an unavailable adapter', async () => {

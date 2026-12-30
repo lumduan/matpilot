@@ -62,6 +62,8 @@ export interface CompatibilityEnvironment {
   readonly hasWebBluetooth: boolean;
   readonly availability: AvailabilityResult;
   readonly platform: PlatformInfo;
+  /** The page is open inside another app (./in-app.ts), whose browser has no Web Bluetooth. */
+  readonly inApp?: boolean;
 }
 
 export interface CompatibilityReport {
@@ -75,7 +77,7 @@ export function evaluateCompatibility(env: CompatibilityEnvironment): Compatibil
     checkSecureContext(env.isSecureContext),
     checkWebBluetoothApi(env.hasWebBluetooth, env.isSecureContext),
     checkAvailability(env.availability),
-    checkPlatform(env.platform),
+    checkPlatform(env.platform, env.inApp === true),
   ];
   const ready = checks.every((check) => check.status === 'pass' || check.status === 'info');
   return { checks, ready };
@@ -112,14 +114,19 @@ function checkAvailability(availability: AvailabilityResult): CheckResult {
   }
 }
 
-function checkPlatform(platform: PlatformInfo): CheckResult {
-  const assessment = assessPlatform(platform);
+function checkPlatform(platform: PlatformInfo, inApp: boolean): CheckResult {
+  // Android's WebView calls itself Chrome, but has no Web Bluetooth:
+  // https://github.com/mdn/browser-compat-data/blob/ce49519efbe89cd13594acc5bef59bec2e48a550/api/Bluetooth.json
+  const reason =
+    inApp && platform.os === 'Android'
+      ? phrase('compat.reason.inApp')
+      : assessPlatform(platform).words;
   return check(
     'platform',
     'info',
     phrase('compat.platform.detected', {
       platform: platformWords(platform),
-      reason: assessment.words,
+      reason,
     }),
   );
 }

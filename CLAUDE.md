@@ -133,6 +133,12 @@ entry in [NOTICE](NOTICE).
     behind itself (`(?<!…)`) is one, and the build cannot rewrite it. What they read but do not
     have is stood in for by `src/lib/mats/older-browsers.ts` (pdf.js) and
     `src/lib/blocks/older-browsers.ts` (Blockly in Firefox 115: `editor.ts` imports it first).
+    Also which app's own browser the page is open in (`in-app.ts`,
+    [ADR 0049](docs/adr/0049-opened-inside-another-app.md)): LINE, Facebook and the rest keep a
+    child's work in the app and save no file, so `InAppNotice.tsx` says it once above Learn, a level
+    and the Blocks page, with documented ways out only. Every file is saved through
+    `src/hooks/downloadFile.ts`, whose answer `false` means "not saved here" (`RefusedFile.tsx` says
+    why): never say it was saved then. `scripts/e2e/in_app_browser.py`
   - `src/lib/monitor/`: stdout line splitting, the monitor log, and the plotter's parser and scale
   - `src/lib/program/`: example programs for the Program and Monitor page (each cited)
   - `src/lib/blocks/`: the block editor ([ADR 0008](docs/adr/0008-block-editor.md),

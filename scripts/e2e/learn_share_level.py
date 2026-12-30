@@ -216,6 +216,9 @@ def maker_shares(page):
     said = text(page, "share-dialog")
     check("the dialog names the level, and says whose name goes along", NAME in said and "The name Ploy goes with it" in said, said)
     check("it has a code", there(page, "share-qr"))
+    look = text(page, "share-look") or ""
+    check("it says to look first, and how this link starts", "Look before you open" in look and look.strip().endswith(f"{BASE}/")
+          and link.startswith(f"{BASE}/"), repr(look))
     check("without a share sheet there is no Send", not there(page, "share-send"))
     page.click(T("share-copy"))
     page.wait(0.3)

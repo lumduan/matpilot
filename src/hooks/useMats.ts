@@ -79,7 +79,7 @@ export interface MatsStore {
   /** Saves the mat's description (areas, where the robot stands, its name). */
   readonly update: (mat: Mat) => void;
   readonly remove: (id: string) => Promise<void>;
-  readonly exportFile: (mat: Mat) => Promise<string>;
+  readonly exportFile: (mat: Mat) => Promise<string | null>;
   /** The mat file's text (description and source file), for saving to GitHub. */
   readonly fileText: (mat: Mat) => Promise<string>;
   readonly importFile: (text: string) => Promise<Mat>;
@@ -333,8 +333,7 @@ export function useMats(): MatsStore {
   const exportFile = useCallback(
     async (mat: Mat) => {
       const fileName = matFileName(mat.name);
-      downloadTextFile(fileName, await fileText(mat));
-      return fileName;
+      return downloadTextFile(fileName, await fileText(mat)) ? fileName : null;
     },
     [fileText],
   );

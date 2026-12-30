@@ -3904,6 +3904,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'share.copied': 'คัดลอกแล้ว วางในข้อความได้เลย',
   'share.copyFailed': 'คัดลอกให้ไม่ได้ในเบราว์เซอร์นี้ เลือกลิงก์ไว้ให้แล้ว คัดลอกเองได้เลย',
   'share.theLink': 'ลิงก์',
+  'share.look': 'ดูลิงก์ก่อนเปิดทุกครั้ง ลิงก์นี้ขึ้นต้นด้วย',
   'share.qr': 'QR code ของลิงก์ไปยัง “{name}”',
   'share.holds': 'โปรแกรมอยู่ในตัวลิงก์เลย ทั้งชื่อ บล็อก และหุ่นยนต์ ไม่มีการอัปโหลดอะไร',
   'share.anybody': 'ใครที่มีลิงก์นี้ก็ดูโปรแกรมได้',
@@ -3936,4 +3937,27 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'share.level.oldBrowserOpen': 'เบราว์เซอร์นี้เก่าเกินไป เปิดด่านจากลิงก์ไม่ได้ อัปเดตเบราว์เซอร์ หรือขอด่านเป็นไฟล์',
   'share.level.unfinished': 'ด่านในลิงก์นี้ยังทำไม่เสร็จ จึงเล่นไม่ได้',
   // --- end of Share ---
+
+  // --- Opened inside another app (ADR 0049; InAppNotice.tsx, RefusedFile.tsx) ---
+  'inApp.label': 'MatPilot เปิดอยู่ในแอปอื่น',
+  'inApp.stars': 'ดาวที่คุณได้ตรงนี้จะอยู่แค่ในแอปนี้',
+  'inApp.stars.link': 'ถ้าอยากเก็บดาวไว้ ให้ใช้เบราว์เซอร์',
+  'inApp.stars.menu': 'ถ้าอยากเก็บดาวไว้ กด ⋯ แล้วเปิดในเบราว์เซอร์',
+  'inApp.work': 'สิ่งที่คุณทำตรงนี้จะอยู่แค่ในแอปนี้',
+  'inApp.work.link': 'ถ้าอยากเก็บไว้ ให้ใช้เบราว์เซอร์',
+  'inApp.work.menu': 'ถ้าอยากเก็บไว้ กด ⋯ แล้วเปิดในเบราว์เซอร์',
+  'inApp.open': 'เปิดในเบราว์เซอร์',
+  'inApp.menu': 'กด ⋯ ที่ขอบจอ แล้วเปิดในเบราว์เซอร์',
+  'inApp.copied': 'คัดลอกแล้ว วางในเบราว์เซอร์ได้เลย',
+  'inApp.refused.title': 'แอปนี้บันทึกไฟล์ไม่ได้',
+  'inApp.refused.text': 'ยังไม่ได้บันทึก {file} แต่สิ่งที่คุณทำยังอยู่ในแอปนี้',
+  'inApp.refused.share': 'ส่งไฟล์ออกไป',
+  'inApp.refused.shareHint': 'แล้วเครื่องจะถามว่าจะเก็บไฟล์ไว้ที่ไหน',
+  'inApp.refused.shareFailed': 'ส่งไฟล์จากตรงนี้ไม่ได้',
+  'inApp.refused.browser':
+    'ในเบราว์เซอร์ MatPilot บันทึกไฟล์ได้ แต่ที่นั่นจะเริ่มใหม่หมด สิ่งที่คุณทำตรงนี้ไม่ได้ตามไปด้วย',
+  'inApp.refused.blocks': 'ถ้าอยากพาโปรแกรมนี้ไปด้วย กด แชร์ แล้วกด คัดลอกลิงก์ จากนั้นเปิดลิงก์ในเบราว์เซอร์',
+  'compat.reason.inApp':
+    'หน้านี้เปิดอยู่ในแอปอื่น ซึ่งเบราว์เซอร์ในแอปไม่มี Web Bluetooth ถ้าจะเชื่อมต่อฮับ ให้เปิด MatPilot ใน Chrome',
+  // --- end of Opened inside another app ---
 };
