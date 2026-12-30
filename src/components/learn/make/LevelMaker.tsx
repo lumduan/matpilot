@@ -221,10 +221,11 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
           type="button"
           className={`button button-small ${tonedClass('save')}`}
           onClick={() => setDialog('save')}
+          title={words('make.saveTitle')}
           data-testid="maker-save"
         >
           <ButtonPicture name="save" />
-          {words('make.save')}
+          <span className="maker-save-word">{words('make.save')}</span>
         </button>
         <ShareLevelButton
           level={level}

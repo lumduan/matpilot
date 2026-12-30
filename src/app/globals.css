@@ -2221,6 +2221,24 @@ code {
   }
 }
 
+/* Between a phone's bar and a wide one, a button with a picture of its own (Load, Save) says its word
+   only as it is pointed at: with every word, the Mats page's own buttons need a second row. Not on
+   the Blocks page, whose buttons have a row to themselves. */
+@media (48rem < width <= 70rem) {
+  main:not(.studio) > .studio-bar > .studio-actions {
+    gap: 0.3rem;
+  }
+
+  main:not(.studio) > .studio-bar .button-file .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
 .playback-views {
   display: flex;
   gap: 0.3rem;
@@ -2995,7 +3013,7 @@ code {
 }
 
 /* The level maker's bar has the most buttons. How to and Share get their room from the status; on
-   a smaller computer Share is its picture alone; on a tablet "All levels" is an arrow too, and the
+   a smaller computer Save and Share are their pictures alone; on a tablet "All levels" is an arrow too, and the
    buttons are a little narrower (scripts/e2e/page_guides.py, learn_share_level.py). The words are
    kept for a screen reader and in the titles. */
 .maker-back-mark {
@@ -3009,6 +3027,7 @@ code {
 }
 
 @media (48rem < width <= 81rem) {
+  .maker-save-word,
   .maker-bar .share-level-word {
     position: absolute;
     width: 1px;
