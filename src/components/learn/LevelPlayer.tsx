@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ButtonPicture, tonedClass, type ButtonPictureName } from '@/components/ButtonPicture';
+import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { useRouter } from 'next/navigation';
 import {
   Suspense,
@@ -392,7 +392,7 @@ const SPEEDS: readonly (readonly [number, string])[] = [
   [2, '2×'],
 ];
 
-const CAMERAS: readonly (readonly [CameraView, WordKey, ButtonPictureName])[] = [
+const CAMERAS: readonly (readonly [CameraView, WordKey, CameraView])[] = [
   ['whole', 'level.camera.whole', 'whole'],
   ['above', 'level.camera.above', 'above'],
   ['follow', 'level.camera.follow', 'follow'],
@@ -1371,7 +1371,7 @@ export function LevelPlayer({
         <button
           key={value}
           type="button"
-          className={`button button-small ${tonedClass('watch')}`}
+          className={`button button-small ${tonedClass(picture)}`}
           aria-pressed={camera === value}
           onClick={() => {
             setCamera(value);
@@ -1387,7 +1387,7 @@ export function LevelPlayer({
       ))}
       <button
         type="button"
-        className={`button button-small learn-ruler-button ${tonedClass('look')}`}
+        className={`button button-small learn-ruler-button ${tonedClass('ruler')}`}
         aria-pressed={ruler}
         onClick={() => {
           setRuler((on) => !on);
@@ -1411,7 +1411,7 @@ export function LevelPlayer({
       >
         <button
           type="button"
-          className={`button button-small ${tonedClass('go')}`}
+          className={`button button-small ${tonedClass('play')}`}
           disabled={!done}
           onClick={
             run.playing
@@ -1442,7 +1442,7 @@ export function LevelPlayer({
         </button>
         <button
           type="button"
-          className={`button button-small ${tonedClass('look')}`}
+          className={`button button-small ${tonedClass('steps')}`}
           // Pause opens Step by step where the playback is (ADR 0028).
           onClick={() => {
             void enterSteps(run.playing ? run.time : null);
@@ -1587,7 +1587,7 @@ export function LevelPlayer({
     <>
       <button
         type="button"
-        className={`button ${tonedClass('code')}`}
+        className={`button ${tonedClass('python')}`}
         aria-pressed={showPython}
         onClick={() => setShowPython((was) => !was)}
         data-testid="learn-python"
@@ -1597,7 +1597,7 @@ export function LevelPlayer({
       </button>
       <button
         type="button"
-        className={`button ${tonedClass('go')}`}
+        className={`button ${tonedClass('robot')}`}
         disabled={!robot || !editor.program || editing || asking}
         onClick={toRealRobot}
         title={answerFirst ?? words('learn2d.realRobotTitle')}
@@ -1956,7 +1956,7 @@ export function LevelPlayer({
               extra={
                 <button
                   type="button"
-                  className={`button ${tonedClass('code')}`}
+                  className={`button ${tonedClass('python')}`}
                   aria-pressed={showPython}
                   onClick={() => setShowPython((was) => !was)}
                 >
@@ -1973,7 +1973,7 @@ export function LevelPlayer({
             <button
               id={RUN_ID}
               type="button"
-              className={`button learn-run solid ${run.stoppable ? 'button-stop' : 'button-primary'}`}
+              className={`button learn-run solid ${run.stoppable ? 'button-stop' : 'button-primary button-go'}`}
               disabled={
                 run.stoppable
                   ? false
@@ -2018,7 +2018,7 @@ export function LevelPlayer({
                 can be found before a run; it works once a run has moved the robot. */}
             <button
               type="button"
-              className={`button ${tonedClass('go')}`}
+              className={`button ${tonedClass('start')}`}
               disabled={run.state.kind !== 'done'}
               onClick={() => {
                 judging.goOn();

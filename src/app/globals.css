@@ -2009,40 +2009,111 @@ code {
 }
 
 /*
- * A picture and a colour for each group of buttons (the maintainer's ask of 2026-12-30;
- * src/components/ButtonPicture.tsx): the picture on a square of the group's colour, the button's
- * edge in it and a little of it on the ground. `solid` is a button filled with its colour (Run,
- * Stop, Connect hub): its picture is on white.
+ * A picture and a colour for each button (the maintainer's asks of 2026-12-30;
+ * src/components/ButtonPicture.tsx): each has its own, and those that belong together have near
+ * ones. The picture stands on a square of the colour, the button's edge is in it and a little of it
+ * is on the ground. `solid` is a button filled with its colour (Run, Stop, Connect hub): its picture
+ * is on white.
  */
-.toned-files {
-  --tone: #ffc531;
+/* My work, yellow to red. */
+.toned-mat {
+  --tone: #d3dc2c;
+  --tone-ink: #402b00;
+}
+
+.toned-load {
+  --tone: #ffd034;
+  --tone-ink: #402b00;
+}
+
+.toned-save {
+  --tone: #ff9f33;
+  --tone-ink: #402b00;
+}
+
+.toned-share {
+  --tone: #ff8474;
   --tone-ink: #402b00;
 }
 
 .toned-fresh {
-  --tone: #ef6a3a;
+  --tone: #d9482b;
 }
 
-.toned-go {
+/* What the robot does, greens. */
+.toned-debug {
+  --tone: #789414;
+}
+
+.toned-start {
+  --tone: #4b9a2c;
+}
+
+.toned-robot {
+  --tone: #6a961b;
+}
+
+.toned-play {
   --tone: #1f9d63;
 }
 
-.toned-watch {
-  --tone: #1c93c9;
+.toned-upload {
+  --tone: #1f9d63;
 }
 
-.toned-look {
-  --tone: #8b3ddb;
+/* Python, sea colours. */
+.toned-copy {
+  --tone: #129a7c;
 }
 
-.toned-code {
+.toned-python {
   --tone: #0b8a86;
 }
 
-.toned-sound {
-  --tone: #4a63e0;
+.toned-edit {
+  --tone: #0b858c;
 }
 
+.toned-program {
+  --tone: #0f6fa0;
+}
+
+/* Where it is watched, blues. */
+.toned-follow {
+  --tone: #13919c;
+}
+
+.toned-above {
+  --tone: #1a93c4;
+}
+
+.toned-screen {
+  --tone: #1a93c4;
+}
+
+.toned-whole {
+  --tone: #4d86c6;
+}
+
+.toned-solid {
+  --tone: #3b70d9;
+}
+
+/* What is heard. */
+.toned-sound {
+  --tone: #5b5fe0;
+}
+
+/* A closer look at a run, purples. */
+.toned-ruler {
+  --tone: #8b3ddb;
+}
+
+.toned-steps {
+  --tone: #b447c4;
+}
+
+/* How a page is used, and the hub's own. */
 .toned-help {
   --tone: #e0457c;
 }
@@ -2124,8 +2195,7 @@ code {
   --solid: #b3261e;
 }
 
-.button-connect.solid,
-.button-primary.solid:not(.button-run, .button-go) {
+.button-connect.solid {
   --solid: #1f5fbf;
 }
 
@@ -2137,6 +2207,7 @@ code {
   --tone: #0b8a86;
 }
 
+/* Run is green on every page, as on the Blocks page. */
 .button.button-go {
   background: var(--run-bg);
   border-color: var(--run-bg);

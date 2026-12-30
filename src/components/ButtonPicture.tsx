@@ -2,31 +2,50 @@ import type { ReactNode } from 'react';
 
 /**
  * The little picture in front of a button's word (the maintainer's ask of 2026-12-30: "with a
- * picture and colours that suit children"), a line drawing on a square of its group's colour, as the
- * pages' pictures in the top bar are (./PageIcon.tsx). Buttons that belong together have one colour,
- * and the same thing has the same picture and colour on every page. The button takes the class
- * `toned toned-<group>` (`tonedClass`), which gives its edge and ground a little of that colour
- * (globals.css). Decoration only: the word beside it is the button's name.
+ * picture and colours that suit children"), a line drawing on a square of the button's colour, as the
+ * pages' pictures in the top bar are (./PageIcon.tsx). **Every button has a colour of its own, and
+ * buttons that belong together have near ones** (the maintainer, the same day): yellow to red for my
+ * work, greens for what the robot does, blues for where it is watched. The same thing has the same
+ * picture and colour on every page. The button takes the class `toned toned-<colour>`
+ * (`tonedClass`), which gives its edge and ground a little of that colour (globals.css). Decoration
+ * only: the word beside it is the button's name.
  */
-export type ButtonTone =
-  /** My work: Load, Save, Share, Add a mat. */
-  | 'files'
-  /** An empty page again. */
-  | 'fresh'
-  /** What the robot does now: Run, Upload, Debug, Play. */
-  | 'go'
-  /** Where it is watched: on the screen, from above, in 3D. */
-  | 'watch'
-  /** Go through a run step by step, measure it. */
-  | 'look'
-  /** Python. */
-  | 'code'
-  /** What is heard. */
-  | 'sound'
-  /** How a page is used. */
-  | 'help'
-  /** The hub's own buttons: Connect, USB. */
-  | 'hub';
+export const BUTTON_TONES = [
+  // My work, yellow to red.
+  'mat',
+  'load',
+  'save',
+  'share',
+  'fresh',
+  // What the robot does, greens.
+  'debug',
+  'start',
+  'robot',
+  'play',
+  'upload',
+  // Python, sea colours.
+  'copy',
+  'python',
+  'edit',
+  'program',
+  // Where it is watched, blues.
+  'follow',
+  'above',
+  'screen',
+  'whole',
+  'solid',
+  // What is heard.
+  'sound',
+  // A closer look at a run, purples.
+  'ruler',
+  'steps',
+  // How a page is used.
+  'help',
+  // The hub's own buttons.
+  'hub',
+] as const;
+
+export type ButtonTone = (typeof BUTTON_TONES)[number];
 
 const SOLID = { fill: 'currentColor' } as const;
 /** The robot is yellow in every picture that shows where it is watched from. */
@@ -199,7 +218,7 @@ export type ButtonPictureName = keyof typeof PICTURES;
 
 export const BUTTON_PICTURES = Object.keys(PICTURES) as readonly ButtonPictureName[];
 
-/** A button with a picture: its group's colour on its edge, and a little on its ground. */
+/** A button with a picture: its colour on its edge, and a little on its ground. */
 export const tonedClass = (tone: ButtonTone) => `toned toned-${tone}`;
 
 export function ButtonPicture({ name }: { readonly name: ButtonPictureName }) {

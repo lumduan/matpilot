@@ -709,7 +709,7 @@ export function BlocksApp() {
     <div className="button-row">
       <button
         type="button"
-        className={`button button-small ${tonedClass('code')}`}
+        className={`button button-small ${tonedClass('edit')}`}
         onClick={pythonEditing.start}
         disabled={!editorReady || running}
         title={words('blocks.editTitle')}
@@ -720,7 +720,7 @@ export function BlocksApp() {
       </button>
       <button
         type="button"
-        className={`button button-small ${tonedClass('code')}`}
+        className={`button button-small ${tonedClass('copy')}`}
         onClick={copy}
         disabled={code === ''}
         title={
@@ -734,7 +734,7 @@ export function BlocksApp() {
       </button>
       <button
         type="button"
-        className={`button button-small ${tonedClass('code')}`}
+        className={`button button-small ${tonedClass('program')}`}
         onClick={openInPythonEditor}
         disabled={code === '' || severalFiles}
         title={
@@ -813,7 +813,7 @@ export function BlocksApp() {
         <div className="studio-actions">
           <button
             type="button"
-            className={`button button-small button-file ${tonedClass('files')}`}
+            className={`button button-small button-file ${tonedClass('load')}`}
             onClick={() => openDialog('load')}
             disabled={!editorReady || running || editing}
             title={words('files.loadTitle', { key: `${mod}O` })}
@@ -824,7 +824,7 @@ export function BlocksApp() {
           </button>
           <button
             type="button"
-            className={`button button-small button-file ${tonedClass('files')}`}
+            className={`button button-small button-file ${tonedClass('save')}`}
             onClick={() => openDialog('save')}
             disabled={!editorReady}
             title={words('files.saveTitle', { key: `${mod}S` })}
@@ -836,7 +836,7 @@ export function BlocksApp() {
           {/* A link and a QR code that hold the program (ADR 0042). */}
           <button
             type="button"
-            className={`button button-small button-file ${tonedClass('files')}`}
+            className={`button button-small button-file ${tonedClass('share')}`}
             onClick={() => openDialog('share')}
             disabled={!editorReady || contents === 'empty'}
             title={
@@ -890,7 +890,7 @@ export function BlocksApp() {
           {/* The same blocks in 3D on the Mats page: a program is tried before a hub is found. */}
           <button
             type="button"
-            className={`button button-small button-file button-screen ${tonedClass('watch')}`}
+            className={`button button-small button-file button-screen ${tonedClass('screen')}`}
             onClick={() => void tryOnScreen()}
             disabled={screenBlocked || gettingRobot}
             title={words('blocks.tryScreenTitle')}
@@ -902,7 +902,7 @@ export function BlocksApp() {
           {/* Upload only (the maintainer's ask of 2026-12-18): sent, not started. */}
           <button
             type="button"
-            className={`button button-small button-file button-upload ${tonedClass('go')}`}
+            className={`button button-small button-file button-upload ${tonedClass('upload')}`}
             onClick={() => send('upload')}
             disabled={runBlocked || running}
             title={words('blocks.uploadTitle')}
@@ -914,7 +914,7 @@ export function BlocksApp() {
           {/* Debug on the real hub (ADR 0036): beside Run and Upload, offered when Run is. */}
           <button
             type="button"
-            className={`button button-run button-debug ${tonedClass('go')}`}
+            className={`button button-run button-debug ${tonedClass('debug')}`}
             onClick={() => runner.mayStart() && send('debug')}
             disabled={running || runBlocked}
             aria-disabled={runner.settling || undefined}

@@ -219,7 +219,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
       <MakerBar>
         <button
           type="button"
-          className={`button button-small ${tonedClass('files')}`}
+          className={`button button-small ${tonedClass('save')}`}
           onClick={() => setDialog('save')}
           data-testid="maker-save"
         >
@@ -229,7 +229,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
         <ShareLevelButton
           level={level}
           outline={known}
-          className={`button button-small ${tonedClass('files')}`}
+          className={`button button-small ${tonedClass('share')}`}
           onSave={() => setDialog('save')}
           leaving={keepNow}
           inMaker

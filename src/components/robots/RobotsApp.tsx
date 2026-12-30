@@ -125,7 +125,7 @@ export function RobotsApp() {
           <PageGuide id="robots" as="bar" />
           <button
             type="button"
-            className={`button button-small button-file ${tonedClass('files')}`}
+            className={`button button-small button-file ${tonedClass('load')}`}
             onClick={() => setDialog({ name: 'load', back: null })}
             title={words('robots.loadTitle')}
             data-testid="robot-load"
@@ -135,7 +135,7 @@ export function RobotsApp() {
           </button>
           <button
             type="button"
-            className={`button button-small button-file ${tonedClass('files')}`}
+            className={`button button-small button-file ${tonedClass('save')}`}
             disabled={!robot}
             onClick={() => setDialog({ name: 'save', back: null })}
             title={words('robots.saveTitle')}

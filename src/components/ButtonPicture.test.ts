@@ -7,19 +7,7 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { BUTTON_PICTURES, ButtonPicture, tonedClass, type ButtonTone } from './ButtonPicture';
-
-const TONES: Record<ButtonTone, true> = {
-  files: true,
-  fresh: true,
-  go: true,
-  watch: true,
-  look: true,
-  code: true,
-  sound: true,
-  help: true,
-  hub: true,
-};
+import { BUTTON_PICTURES, BUTTON_TONES, ButtonPicture, tonedClass } from './ButtonPicture';
 
 const css = readFileSync(join(__dirname, '..', 'app', 'globals.css'), 'utf8');
 
@@ -44,7 +32,7 @@ describe('a button’s picture', () => {
     expect(html).not.toMatch(/<(text|title)\b/);
   });
 
-  it.each(Object.keys(TONES) as ButtonTone[])('%s has a colour its picture shows on', (tone) => {
+  it.each(BUTTON_TONES)('%s has a colour its picture shows on', (tone) => {
     const rule = new RegExp(`\\.toned-${tone} \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
     const ground = /--tone: (#[0-9a-f]{6});/.exec(rule)?.[1];
     const ink = /--tone-ink: (#[0-9a-f]{6});/.exec(rule)?.[1] ?? '#ffffff';

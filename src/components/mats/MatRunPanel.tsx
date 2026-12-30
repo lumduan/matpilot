@@ -413,7 +413,7 @@ export function PlaybackBar({
     >
       <button
         type="button"
-        className={`button button-small ${tonedClass('go')}`}
+        className={`button button-small ${tonedClass('play')}`}
         onClick={run.playing ? run.pause : run.play}
         data-testid="playback-play"
       >
@@ -434,7 +434,7 @@ export function PlaybackBar({
       <div className="playback-views" role="group" aria-label={words('matrun.views')}>
         <button
           type="button"
-          className={`button button-small ${tonedClass('watch')}`}
+          className={`button button-small ${tonedClass('above')}`}
           aria-pressed={!view3d}
           onClick={() => onView3d(false)}
           title={words('matrun.view2dTitle')}
@@ -445,7 +445,7 @@ export function PlaybackBar({
         </button>
         <button
           type="button"
-          className={`button button-small ${tonedClass('watch')}`}
+          className={`button button-small ${tonedClass('solid')}`}
           aria-pressed={view3d}
           onClick={() => onView3d(true)}
           title={words('matrun.view3dTitle')}

@@ -415,7 +415,7 @@ export function MatsApp() {
           <PageGuide id="mats" as="bar" />
           <button
             type="button"
-            className={`button button-small ${tonedClass('files')}`}
+            className={`button button-small ${tonedClass('mat')}`}
             onClick={() => addInput.current?.click()}
             disabled={mats.status !== 'ready' || mats.busy}
             data-testid="mat-add"
@@ -425,7 +425,7 @@ export function MatsApp() {
           </button>
           <button
             type="button"
-            className={`button button-small button-file ${tonedClass('files')}`}
+            className={`button button-small button-file ${tonedClass('load')}`}
             onClick={() => setDialog({ name: 'load', back: null })}
             disabled={mats.status !== 'ready' || mats.busy}
             title={words('mats.loadTitle')}
@@ -436,7 +436,7 @@ export function MatsApp() {
           </button>
           <button
             type="button"
-            className={`button button-small button-file ${tonedClass('files')}`}
+            className={`button button-small button-file ${tonedClass('save')}`}
             disabled={!mat || mats.busy}
             onClick={() => setDialog({ name: 'save', back: null })}
             title={words('mats.saveTitle')}
