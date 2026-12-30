@@ -65,7 +65,7 @@ be sent it, and it has words of its own to be found by. Left out:
 - **The other Docs** (the manual: Learn, Blocks, Every block, Robots, Mats, Lines and walls,
   Credits): read with the program open, by somebody who is here already.
 - **The Videos page:** it asks search engines to leave it until the first video is out
-  (`VIDEOS_OUT`). It is the first to add then.
+  (`EPISODES_LISTED` in `src/lib/video-programs/out.ts`). It is the first to add then.
 
 Every page left out shows Thai as it does today. One more page takes one small file in `src/app/th/`
 (its Thai title and description, and the page) and one line on the list.
