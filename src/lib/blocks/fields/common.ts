@@ -10,6 +10,7 @@
  */
 import * as Blockly from 'blockly/core';
 import { blockText } from '../language';
+import { ARROW, pickerSpot } from './place';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -88,7 +89,7 @@ export function openPicker(field: Blockly.Field, content: HTMLElement, onHide?: 
     content.style.overflowY = 'auto';
   }
   Blockly.DropDownDiv.showPositionedByField(field, onHide);
-  if (area) keepInside(area);
+  if (area) keepInside(field, area);
 }
 
 /** How high a picker for this field can be without scrolling; `null` without an editor. */
@@ -104,17 +105,41 @@ function blockArea(field: Blockly.Field): DOMRect | null {
 }
 
 /**
- * When a picker fits neither below nor above its block, Blockly puts it at the top of the page.
- * The block area hides anything outside it, so above the block area (under the page's header and
- * tabs) the picker would be cut off. Move it down into the block area.
+ * Where neither below nor above its field has room for the picker in the block area, Blockly
+ * draws it partly outside, and the area hides that part. It goes beside its block then
+ * (./place.ts). Blockly slides the window to its place (a CSS transition on its transform), so
+ * the place to look at is the one it slides to, not the one it is drawn at now.
  */
-function keepInside(area: DOMRect): void {
+function keepInside(field: Blockly.Field, area: DOMRect): void {
   const div = Blockly.DropDownDiv.getContentDiv().parentElement;
-  if (!div) return;
-  const rect = div.getBoundingClientRect();
-  const shift =
-    rect.top < area.top ? area.top - rect.top + 8 : Math.min(0, area.bottom - rect.bottom - 8);
-  if (shift !== 0) div.style.top = `${parseFloat(div.style.top || '0') + shift}px`;
+  const fieldBox = field.getSvgRoot()?.getBoundingClientRect();
+  const blockBox = wholeBlockBox(field);
+  if (!div || !fieldBox || !blockBox) return;
+  const now = div.getBoundingClientRect();
+  const drawn = new DOMMatrixReadOnly(getComputedStyle(div).transform);
+  const goal = new DOMMatrixReadOnly(div.style.transform);
+  const { width, height } = now;
+  const start = { left: now.left - drawn.e, top: now.top - drawn.f };
+  const box = { width, height, left: start.left + goal.e, top: start.top + goal.f };
+  const spot = pickerSpot(box, fieldBox, blockBox, area);
+  if (!spot) return;
+  div.style.transform = 'translate(0px, 0px)';
+  div.style.left = `${parseFloat(div.style.left || '0') + spot.left - start.left}px`;
+  div.style.top = `${parseFloat(div.style.top || '0') + spot.top - start.top}px`;
+  const arrow = div.querySelector<HTMLElement>('.blocklyDropDownArrow');
+  if (!arrow) return;
+  arrow.style.display = spot.side === 'over' ? 'none' : '';
+  const x = spot.side === 'right' ? -ARROW / 2 - 1 : width - ARROW / 2 - 1;
+  const turn = spot.side === 'right' ? -45 : 135;
+  arrow.style.transform = `translate(${x}px, ${spot.arrow}px) rotate(${turn}deg)`;
+}
+
+/** The outline of the block the field is on: of the whole block it sits in, when it is a value. */
+function wholeBlockBox(field: Blockly.Field): DOMRect | null {
+  let block = field.getSourceBlock();
+  while (block?.outputConnection && block.getParent()) block = block.getParent();
+  if (!(block instanceof Blockly.BlockSvg)) return null;
+  return block.pathObject.svgPath.getBoundingClientRect();
 }
 
 export function closePicker(field: Blockly.Field): void {
