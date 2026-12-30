@@ -81,6 +81,7 @@ export function RobotDrawing({
   const words = useWords();
   const { above, side } = robotViews(robot, section, sensorIndex);
   const outline = footprint(robot);
+  const lit = [...above.dimensions, ...side.dimensions].some((each) => each.id === active);
   const arrows = (dimensions: readonly Dimension[]) =>
     // The one that is lit lies over the others.
     [...dimensions]
@@ -94,7 +95,7 @@ export function RobotDrawing({
         />
       ));
   return (
-    <div className="robot-drawing">
+    <div className="robot-drawing" data-lit={lit}>
       <svg
         viewBox={`0 0 ${VIEW} ${VIEW}`}
         role="img"
@@ -169,7 +170,19 @@ export function RobotDrawing({
             className="robot-front"
             d={`M ${side.body.x + side.body.width - 5} ${side.body.y + side.body.height / 2} l -12 -8 v 16 z`}
           />
-          <circle className="robot-wheel" cx={side.wheel.x} cy={side.wheel.y} r={side.wheel.r} />
+          {/* The wheel is outside the body: nothing of the body shows through it. */}
+          <circle
+            className="robot-wheel robot-wheel-side"
+            cx={side.wheel.x}
+            cy={side.wheel.y}
+            r={side.wheel.r}
+          />
+          <circle
+            className="robot-wheel-hub"
+            cx={side.wheel.x}
+            cy={side.wheel.y}
+            r={side.wheel.r * 0.2}
+          />
           {arrows(side.dimensions)}
         </svg>
       )}

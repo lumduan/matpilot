@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { useToMeasure } from '@/hooks/useToMeasure';
 import { useWords } from '@/hooks/useLocale';
 import { useSaid } from '@/hooks/useSaid';
@@ -220,6 +220,11 @@ export function RobotForm({
     left?.filter((each) => measures.includes(each)).length ?? 0;
   const measuresOf = (each: RobotTab): readonly RobotMeasure[] =>
     each === 'body' || each === 'wheels' ? MEASURES[each] : [];
+  /** Where a tab's row begins: with its first length still to measure. */
+  const firstLeft = (measures: readonly RobotMeasure[]) => {
+    const at = measures.findIndex((each) => left?.includes(each));
+    return at < 0 ? null : at;
+  };
   const open = ROBOT_TABS.find((each) => each.value === tab)!;
   const next = ROBOT_TABS[ROBOT_TABS.indexOf(open) + 1];
 
@@ -302,6 +307,7 @@ export function RobotForm({
     body: () => (
       <MeasureCards
         count={4}
+        first={firstLeft(MEASURES.body)}
         cards={(turn) => [
           length(
             'width',
@@ -361,6 +367,7 @@ export function RobotForm({
     wheels: () => (
       <MeasureCards
         count={3}
+        first={firstLeft(MEASURES.wheels)}
         cards={(turn) => [
           length(
             'diameter',
@@ -503,18 +510,23 @@ export function RobotForm({
           </button>
         </Group>
         <div className="robot-group">
-          <button
-            type="button"
-            className="robot-action"
+          <div
+            className="robot-action-card"
             style={{ '--tone': ROBOT_COLOURS.motors } as CSSProperties}
-            onClick={() => setWrongWay(true)}
-            data-testid="robot-wrong-way"
           >
-            <PanelPicture name="wrongWay" colour={ROBOT_COLOURS.motors} size={40} />
-            <span className="panel-words">
-              <strong>{words('robots.wrongWay')}</strong>
-            </span>
-          </button>
+            <button
+              type="button"
+              className="robot-action"
+              onClick={() => setWrongWay(true)}
+              data-testid="robot-wrong-way"
+            >
+              <PanelPicture name="wrongWay" colour={ROBOT_COLOURS.motors} size={40} />
+              <span className="panel-words">
+                <strong>{words('robots.wrongWay')}</strong>
+              </span>
+              <PanelLines name="right" />
+            </button>
+          </div>
           <PanelFold
             picture="mirrored"
             colour={ROBOT_COLOURS.facts}
@@ -843,7 +855,8 @@ export function RobotForm({
         <div id={info} hidden={!help} className="robot-measure-help">
           {help && helps[tab]()}
         </div>
-        {panels[tab]()}
+        {/* A tab's row of cards is its own: the first to measure begins again on each. */}
+        <Fragment key={tab}>{panels[tab]()}</Fragment>
         {next && (
           <button
             type="button"

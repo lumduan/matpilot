@@ -249,8 +249,11 @@ entry in [NOTICE](NOTICE).
     blocks and a path's program (`line-program.ts`, cited; ADR 0021), the calibration helper's
     two programs and corrections
     (`calibrate.ts`; its dialog runs them through `useHubRunner`), its shape and turning circle
-    (`shape.ts`), the numbered arrows that show on the Robots page what each box measures
-    (`measures.ts`, 2026-12-28: a new length there needs its arrow and its number), what a robot that
+    (`shape.ts`), the arrows that show on the Robots page's drawing
+    what each box measures (`measures.ts`) and what is still to be measured on a robot made there
+    (`to-measure.ts`, marks kept in this browser, never in the robot; both 2026-12-30: a new length
+    needs its arrow, its moving picture in `src/components/robots/measure-pictures.tsx`, which begins
+    and ends at rest, and its place in `MEASURES`), what a robot that
     drives the wrong way has the other way round, from what it did (`wrong-way.ts`), competition rules checks with quoted rules (`rules.ts`), and which of a LEGO
     model's motors and sensors is on which of the hub's ports (`hub-ports.ts`,
     [ADR 0037](docs/adr/0037-ports-from-the-hub.md): the classes, the match, the steps as a

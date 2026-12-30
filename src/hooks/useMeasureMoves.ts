@@ -44,25 +44,47 @@ export function useMovesWhilePointed(myTurn = false, onTurnOver?: () => void) {
 
 /**
  * A touch screen has nothing to point with: there a row of pictures moves by itself when it comes
- * into the window, one after the other, each once. Give the first to the row as its `ref`.
+ * into the window, one after the other, each once. With a mouse only `first` does, once, when the
+ * row is opened: the length to begin with on a robot that is still to be measured. Give `ref` to
+ * the row.
  */
-export function useTakeTurns(count: number): {
+export function useTakeTurns(
+  count: number,
+  first: number | null = null,
+): {
   readonly ref: (element: Element | null) => (() => void) | undefined;
   readonly turn: number | null;
   readonly next: () => void;
 } {
   const [turn, setTurn] = useState<number | null>(null);
-  const ref = useCallback((element: Element | null) => {
-    if (!element || !window.matchMedia('(hover: none)').matches) return undefined;
-    const watcher = new IntersectionObserver(
-      ([change]) => setTurn(change?.isIntersecting ? 0 : null),
-      { threshold: 0.5 },
-    );
-    watcher.observe(element);
-    return () => watcher.disconnect();
-  }, []);
+  // As the row was opened: a length measured since does not start the next one.
+  const [opening] = useState(first);
+  const ref = useCallback(
+    (element: Element | null) => {
+      const touch = window.matchMedia('(hover: none)').matches;
+      if (!element || (!touch && opening === null)) return undefined;
+      const watcher = new IntersectionObserver(
+        ([change]) => {
+          if (touch) setTurn(change?.isIntersecting ? 0 : null);
+          else if (change?.isIntersecting) {
+            setTurn(opening);
+            watcher.disconnect();
+          }
+        },
+        { threshold: touch ? 0.5 : 0.25 },
+      );
+      watcher.observe(element);
+      return () => watcher.disconnect();
+    },
+    [opening],
+  );
   const next = useCallback(
-    () => setTurn((now) => (now === null || now + 1 >= count ? null : now + 1)),
+    () =>
+      setTurn((now) =>
+        now === null || now + 1 >= count || !window.matchMedia('(hover: none)').matches
+          ? null
+          : now + 1,
+      ),
     [count],
   );
   return { ref, turn, next };

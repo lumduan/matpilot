@@ -662,6 +662,8 @@ def robots_wrong_way_picture(page, pictures, base):
     page.go(f"{base}/robot")
     page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {robots_store(ROBOT)})")
     page.go(f"{base}/robot")
+    page.until(f"!!{by_testid('robot-tab-motors')}")
+    page.click(by_testid("robot-tab-motors"))
     page.until(f"!!{by_testid('robot-wrong-way')}")
     page.eval(f"{by_testid('robot-wrong-way')}.scrollIntoView({{block: 'center'}})")
     page.wait(0.3)

@@ -682,7 +682,9 @@ and nothing on the page showed them without opening the "i". So:
   numbered arrow for every box and the same number beside the box. The box gone into has its arrow lit
   up. It is drawn from the robot's own numbers (`src/lib/robots/measures.ts`, drawn by
   `src/components/robots/MeasurePicture.tsx`), so it is on a phone too, where the big drawing is far
-  below. A screen reader skips it: every box says in words what it asks for.
+  below. A screen reader skips it: every box says in words what it asks for. ➡️ If "the Robots page
+  as pictures" (below, proposed 2026-12-30) is accepted, the numbered arrows and `MeasurePicture.tsx`
+  are gone: the one drawing of the robot carries the arrows, and each box has a moving picture.
 - **The axle track is measured from the left side of one wheel to the left side of the other**, which
   is as far as from middle to middle and can be done with a ruler. The number means what it did.
 - **The width counts the wheels**, as the "i" already showed.
@@ -1286,3 +1288,39 @@ little drawn robot, and the moves have a colour for each group.
 
 **Tests:** `src/lib/mats/area-colour.test.ts`, `src/components/mats/panel-pictures.test.ts`,
 `src/lib/mats/path.test.ts` (the rows' words) and `scripts/e2e/mats_panel.py` in a browser.
+
+## Amendment (proposed 2026-12-30): the Robots page as pictures
+
+The Robots page was one long form: twenty boxes and lists, a sentence under most of them, a column of
+facts, and the pictures that show how to measure behind an **i**. The maintainer asked for "icons and
+moving pictures" in place of the words, and for the pictures that show how to measure to come
+forward.
+
+- **Five tabs with coloured pictures:** Body, Wheels, Motors, Sensors, More, at most four things to
+  measure on each, and **Next** at the foot of a tab. Tabs rather than one page of cards: the drawing
+  of the robot stays beside the box that is being filled in. A tab says when something on it is wrong.
+- **Each length is a card** (`src/components/robots/MeasureCard.tsx`): a drawn moving picture of how
+  it is measured (`measure-pictures.tsx`: two books and a ruler, a book laid on top, a caliper), one
+  word, and its box. A picture moves while it is pointed at or its box is open, and always goes on to
+  the end of its round, where it stands as it began (`src/hooks/useMeasureMoves.ts`). On a touch
+  screen the cards of a row take turns, each once. Where the device asks for less motion, none moves.
+- **What is still to be measured is marked** (`src/lib/robots/to-measure.ts`). A new robot starts with
+  numbers that look measured and are not. Its seven lengths have a ruler on their cards, the tab says
+  how many are left, and the drawing has "?" for them, until a number is typed or the mark is pressed
+  ("right as it is"); the first one shows itself once. The marks are kept in this browser beside the
+  robots, never in a robot, its file or a backup: a robot from a file, the example and one from a
+  LEGO model have none.
+- **The drawing has the lengths on it** (`src/lib/robots/measures.ts`): from above, and on Body and
+  Wheels from the side too, an arrow with its number in millimetres for each box of the tab, and the
+  one whose box is open lit up. This takes the place of the numbered arrows of 2026-12-28 ("see what
+  you measure"), which had a small drawing for each section.
+- **The facts are four pictures with their numbers;** the exact ones, the sentences of each tab and
+  the competition rules' checks open where they are pressed. Nothing of the form is gone.
+- **Add a sensor is three pictures** (colour, distance, touch), and one sensor is open at a time.
+
+The windows for a LEGO model, the ports from the hub, measuring on the floor and driving the wrong way
+are as they were.
+
+**Tests:** `src/lib/robots/measures.test.ts`, `to-measure.test.ts`,
+`src/components/robots/robot-colours.test.ts`, `scripts/e2e/robots_pictures.py` and
+`scripts/e2e/robots_measure.py` in a browser.

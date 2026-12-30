@@ -70,8 +70,8 @@ export interface SideView {
 /** Each view is as wide as this; from above it is as high too. */
 export const VIEW = 300;
 /** The room for an arrow and its number, outside the robot. */
-const MARGIN = 42;
-const GAP = 18;
+const MARGIN = 46;
+const GAP = 22;
 /** An arrow shorter than this has its number beside it, not on it. */
 const SHORT = 38;
 
@@ -186,7 +186,9 @@ export function robotViews(
   const ground = 14 + tall * scale;
   const back = (VIEW - robot.body.lengthMm * scale) / 2;
   const r = (robot.wheels.diameterMm * scale) / 2;
-  const bottom = Math.min(robot.wheels.diameterMm * 0.4, robot.body.heightMm / 2) * scale;
+  // How low the body comes is not measured. A LEGO robot's hangs well under its axle: the example
+  // robot's motors, claw and sensors are 8 mm over the floor, on wheels of 56 mm.
+  const bottom = Math.min(robot.wheels.diameterMm * 0.15, robot.body.heightMm / 2) * scale;
   const top = ground - robot.body.heightMm * scale;
   const wheel = { x: back + robot.body.axleFromBackMm * scale, y: ground - r, r };
   const side: Omit<SideView, 'dimensions'> = {

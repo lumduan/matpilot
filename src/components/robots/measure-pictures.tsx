@@ -17,11 +17,19 @@ const TYRE = '#57bfd0';
 const TREAD = '#2b8fa1';
 const PINK = '#e6007a';
 
-/** A picture's stage, and the round its parts move in. */
+/**
+ * A picture's stage, and the round its parts move in. In a card wider than the picture its colour
+ * fills the sides, and what lies beyond the edges (the table, the caliper's beam) goes on there.
+ */
 function Scene({ tint, children }: { tint: string; children: ReactNode }) {
   return (
-    <svg className="measure-scene" viewBox="0 0 200 120" aria-hidden="true" focusable="false">
-      <rect width="200" height="120" fill={tint} />
+    <svg
+      className="measure-scene"
+      viewBox="0 0 200 120"
+      style={{ background: tint }}
+      aria-hidden="true"
+      focusable="false"
+    >
       {children}
     </svg>
   );
@@ -109,6 +117,7 @@ export function RobotAbove({
   turned = 0,
   pale = false,
   claw = true,
+  face = true,
   wheels = 'both',
 }: {
   x?: number;
@@ -118,6 +127,8 @@ export function RobotAbove({
   /** Only its wheels matter: the rest is pale. */
   pale?: boolean;
   claw?: boolean;
+  /** None where an arrow would go over it. */
+  face?: boolean;
   /** The wheel that is lit up; the other one is grey. */
   wheels?: 'both' | 'left' | 'right';
 }) {
@@ -137,9 +148,13 @@ export function RobotAbove({
         <rect x="-24" y="-28" width="48" height="62" rx="9" fill="#fff" stroke="#b9c4d0" />
         <rect x="-24" y="-28" width="48" height="11" rx="5.5" fill="#ffc531" />
         <rect x="-16" y="-10" width="32" height="24" rx="6" fill={INK} />
-        <circle cx="-7" cy="-2" r="3" fill="#7ff0ff" />
-        <circle cx="7" cy="-2" r="3" fill="#7ff0ff" />
-        <path d="M-4.5 5q4.5 3.6 9 0" fill="none" stroke="#7ff0ff" strokeWidth="2" />
+        {face && (
+          <>
+            <circle cx="-7" cy="-2" r="3" fill="#7ff0ff" />
+            <circle cx="7" cy="-2" r="3" fill="#7ff0ff" />
+            <path d="M-4.5 5q4.5 3.6 9 0" fill="none" stroke="#7ff0ff" strokeWidth="2" />
+          </>
+        )}
       </g>
       {([-1, 1] as const).map((side) => {
         const lit = wheels === 'both' || (wheels === 'left') === side < 0;
@@ -194,7 +209,7 @@ function Drop({ x, from, to }: { x: number; from: number; to: number }) {
   );
 }
 
-const TABLE = <path d="M0 98h200v22H0z" fill="#000" fillOpacity="0.1" />;
+const TABLE = <path d="M-200 98h600v80H-200z" fill="#000" fillOpacity="0.1" />;
 const BODY = '#ffd9c2';
 const WHEEL = '#cfe2f8';
 const SENSOR = '#c4ece6';
@@ -205,7 +220,7 @@ function Caliper({ left, right }: { left: number; right: number }) {
   return (
     <>
       <path
-        d={`M${left - 14} 8H196v13H${left}v52l-14-14z`}
+        d={`M${left - 14} 8H400v13H${left}v52l-14-14z`}
         fill="#b4bec9"
         stroke="#7c8996"
         strokeLinejoin="round"
@@ -324,7 +339,7 @@ const PICTURES: Readonly<Record<Measure, (change: PictureChange) => ReactNode>> 
   ),
   ahead: ({ other = false }) => (
     <Scene tint={SENSOR}>
-      <RobotAbove x={100} y={62} size={1.35} pale claw={false} />
+      <RobotAbove x={100} y={62} size={1.35} pale claw={false} face={false} />
       <path d="M58 62h84" stroke={INK} strokeWidth="2" strokeDasharray="4 4" />
       <SensorDot x={100} y={other ? 97 : 27} />
       <Span from={[100, other ? 66 : 58]} to={[100, other ? 86 : 38]} />
@@ -333,7 +348,7 @@ const PICTURES: Readonly<Record<Measure, (change: PictureChange) => ReactNode>> 
   ),
   left: ({ other = false }) => (
     <Scene tint={SENSOR}>
-      <RobotAbove x={100} y={72} size={1.35} pale claw={false} />
+      <RobotAbove x={100} y={72} size={1.35} pale claw={false} face={false} />
       <path d="M100 8v104" stroke={INK} strokeWidth="2" strokeDasharray="4 4" />
       <SensorDot x={other ? 132 : 68} y={26} />
       <Span from={[other ? 103 : 97, 26]} to={[other ? 121 : 79, 26]} />
@@ -402,14 +417,14 @@ export function DriftScene() {
 export function TurnScene() {
   return (
     <Scene tint={MORE}>
-      <path d="M94 66V10M94 66h70" stroke={INK} strokeWidth="2.5" strokeDasharray="7 6" />
-      <path d="M94 66L160 88" stroke={PINK} strokeWidth="2.5" strokeDasharray="4 3" />
-      <g className="m-turn" style={{ transformOrigin: '94px 66px' }}>
-        <RobotAbove x={94} y={66} size={0.9} turned={108} claw={false} />
+      <path d="M76 58V4M76 58h104" stroke={INK} strokeWidth="2.5" strokeDasharray="7 6" />
+      <path d="M76 58L176 88" stroke={PINK} strokeWidth="2.5" strokeDasharray="4 3" />
+      <g className="m-turn" style={{ transformOrigin: '76px 58px' }}>
+        <RobotAbove x={76} y={58} size={0.86} turned={107} claw={false} />
       </g>
       <g className="m-show" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M156 66q0 11-4 19" stroke="#fff" strokeWidth="8" />
-        <path d="M156 66q0 11-4 19" stroke={PINK} strokeWidth="3.6" />
+        <path d="M164 60q1 11-3 21m-6-5l5.5 6.5 6.5-5" stroke="#fff" strokeWidth="8" />
+        <path d="M164 60q1 11-3 21m-6-5l5.5 6.5 6.5-5" stroke={PINK} strokeWidth="3.6" />
       </g>
     </Scene>
   );

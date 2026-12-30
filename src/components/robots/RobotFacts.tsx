@@ -64,6 +64,7 @@ function Action({
   title,
   onPress,
   testId,
+  children,
 }: {
   picture: PanelPictureName;
   colour: string;
@@ -74,26 +75,34 @@ function Action({
   title?: string;
   onPress: () => void;
   testId: string;
+  /** Another button of the same card, under the words. */
+  children?: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      className="robot-action"
+    <div
+      className="robot-action-card"
       style={{ '--tone': colour } as CSSProperties}
-      disabled={disabled}
-      title={title}
-      onClick={onPress}
-      data-testid={testId}
+      data-disabled={disabled || undefined}
     >
-      <PanelPicture name={picture} colour={colour} />
-      <span className="panel-words">
-        <strong>{word}</strong>
-        <span className="panel-line" data-testid={lineId}>
-          {line}
+      <button
+        type="button"
+        className="robot-action"
+        disabled={disabled}
+        title={title}
+        onClick={onPress}
+        data-testid={testId}
+      >
+        <PanelPicture name={picture} colour={colour} />
+        <span className="panel-words">
+          <strong>{word}</strong>
+          <span className="panel-line" data-testid={lineId}>
+            {line}
+          </span>
         </span>
-      </span>
-      <PanelLines name="right" />
-    </button>
+        <PanelLines name="right" />
+      </button>
+      {children && <div className="robot-action-more">{children}</div>}
+    </div>
   );
 }
 
@@ -171,7 +180,7 @@ export function RobotFacts({
             unit={mm}
             testId="robot-turning"
           >
-            {round(turningRadius(robot))}
+            ⌀ {round(2 * turningRadius(robot), 0)}
           </Fact>
           <Fact picture="oneTurn" word={words('robots.wheelTurn')} unit={mm}>
             {round(Math.PI * robot.wheels.diameterMm)}
@@ -223,27 +232,26 @@ export function RobotFacts({
         </PanelFold>
       </div>
 
-      <div className="robot-actions">
-        <Action
-          picture="model"
-          colour={ROBOT_COLOURS.model}
-          word={robot.model ? words('robots.modelOpen') : words('robots.modelMake')}
-          line={
-            robot.model
-              ? words('robots.modelFrom', { file: robot.model.fileName })
-              : words('robots.modelMakeLine')
-          }
-          lineId="robot-model-status"
-          title={
-            robot.model
-              ? words('robots.modelMade', { file: robot.model.fileName })
-              : words('robots.modelNone')
-          }
-          onPress={() => onModel(true)}
-          testId="robot-model"
-        />
+      <Action
+        picture="model"
+        colour={ROBOT_COLOURS.model}
+        word={robot.model ? words('robots.modelOpen') : words('robots.modelMake')}
+        line={
+          robot.model
+            ? words('robots.modelFrom', { file: robot.model.fileName })
+            : words('robots.modelMakeLine')
+        }
+        lineId="robot-model-status"
+        title={
+          robot.model
+            ? words('robots.modelMade', { file: robot.model.fileName })
+            : words('robots.modelNone')
+        }
+        onPress={() => onModel(true)}
+        testId="robot-model"
+      >
         <PageGuide id="robots-model" as="line" />
-      </div>
+      </Action>
       {modelOpen && (
         <ModelDialog
           robot={robot}
@@ -283,7 +291,8 @@ export function RobotFacts({
           line={
             rules ? (
               <span className="robot-rules-count" data-broken={broken > 0}>
-                {rules.name} · {words('robots.rulesCount', { n: kept, all: checks.length })}
+                {rules.name}&nbsp;·{' '}
+                <span>{words('robots.rulesCount', { n: kept, all: checks.length })}</span>
               </span>
             ) : (
               words('robots.noRules')

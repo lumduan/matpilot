@@ -80,14 +80,17 @@ export function MeasureCard({
 /** A row of such cards; `cards` makes each one, told when it is its turn to move by itself. */
 export function MeasureCards({
   count,
+  first = null,
   cards,
   children,
 }: {
   count: number;
+  /** The first card still to be measured: it shows by itself, once, how that is done. */
+  first?: number | null;
   cards: (turn: (index: number) => { myTurn: boolean; onTurnOver: () => void }) => ReactNode;
   children?: ReactNode;
 }) {
-  const { ref, turn, next } = useTakeTurns(count);
+  const { ref, turn, next } = useTakeTurns(count, first);
   return (
     <div className="measure-cards" ref={ref} data-cards={count}>
       {Children.toArray(cards((index) => ({ myTurn: turn === index, onTurnOver: next })))}

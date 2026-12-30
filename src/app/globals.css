@@ -4630,6 +4630,7 @@ dialog.blocklyDialog {
   display: block;
   width: 100%;
   height: auto;
+  max-height: 10.5rem;
   aspect-ratio: 200 / 120;
 }
 
@@ -4661,6 +4662,24 @@ dialog.blocklyDialog {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: right;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* No small arrows beside the number: they push it aside. The arrow keys still change it. */
+.measure-card .field-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+/* Three in a row are too narrow for a word beside its box. */
+.measure-cards[data-cards='3'] .robot-number {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.measure-cards[data-cards='3'] .robot-number-input {
+  width: auto;
 }
 
 .measure-card .robot-unit {
@@ -4951,8 +4970,6 @@ dialog.blocklyDialog {
 
 /* Beside the form: the robot as its numbers say, and what follows from it. */
 .robots-facts {
-  position: sticky;
-  top: 0.75rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -4967,6 +4984,35 @@ dialog.blocklyDialog {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 1.1rem;
+}
+
+/* The drawing stays beside the box that is being filled in. In a low window it would leave little
+   room for what is under it, so there it does so only while a length is lit up on it. */
+@media (min-width: 48.01rem) {
+  .robots-facts {
+    align-self: stretch;
+  }
+
+  .robot-drawing[data-lit='true'] {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 1;
+    box-shadow: 0 -0.75rem 0 var(--bg);
+  }
+}
+
+@media (min-width: 48.01rem) and (min-height: 44rem) {
+  .robot-drawing {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 1;
+    box-shadow: 0 -0.75rem 0 var(--bg);
+  }
+
+  /* What the keyboard comes to does not hide under it. */
+  .robots-facts :is(button, input, select, summary) {
+    scroll-margin-top: 33rem;
+  }
 }
 
 .robot-drawing > svg {
@@ -5000,6 +5046,15 @@ dialog.blocklyDialog {
 .robot-wheel {
   fill: var(--text);
   opacity: 0.8;
+}
+
+.robot-wheel-side {
+  fill: var(--muted);
+  opacity: 1;
+}
+
+.robot-wheel-hub {
+  fill: var(--surface);
 }
 
 .robot-ground {
@@ -5142,6 +5197,16 @@ dialog.blocklyDialog {
 }
 
 /* A window to open, in its group's colour. */
+.robot-action-card {
+  border: 3px solid var(--tone);
+  border-radius: 1.1rem;
+  background: var(--surface);
+}
+
+.robot-action-card[data-disabled] {
+  border-color: var(--border);
+}
+
 .robot-action {
   display: flex;
   align-items: center;
@@ -5149,9 +5214,9 @@ dialog.blocklyDialog {
   width: 100%;
   min-height: 3.5rem;
   padding: 0.5rem 0.75rem;
-  border: 3px solid var(--tone);
-  border-radius: 1.1rem;
-  background: var(--surface);
+  border: 0;
+  border-radius: 0.95rem;
+  background: none;
   color: var(--text);
   font: inherit;
   text-align: left;
@@ -5163,7 +5228,6 @@ dialog.blocklyDialog {
 }
 
 .robot-action:disabled {
-  border-color: var(--border);
   color: var(--muted);
   cursor: not-allowed;
 }
@@ -5177,10 +5241,17 @@ dialog.blocklyDialog {
   color: var(--muted);
 }
 
-.robot-actions {
-  display: grid;
-  gap: 0.5rem;
-  justify-items: start;
+/* The card's other button starts where its words do. */
+.robot-action-more {
+  padding: 0 0.75rem 0.7rem 4.25rem;
+}
+
+.robot-action-more .button {
+  min-height: 2.75rem;
+}
+
+.robot-rules-count > span {
+  white-space: nowrap;
 }
 
 .robot-rules-count[data-broken='true'] {
@@ -5285,6 +5356,7 @@ dialog.blocklyDialog {
   }
 
   .measure-card[data-moving] .m-drive {
+    transform-origin: 50% 50%;
     animation-name: measure-drive;
   }
 
@@ -5459,10 +5531,6 @@ dialog.blocklyDialog {
     padding: 0.75rem;
   }
 
-  .robots-facts {
-    position: static;
-  }
-
   .robot-tools {
     flex-basis: 100%;
   }
@@ -5488,6 +5556,15 @@ dialog.blocklyDialog {
   .measure-cards[data-cards='3'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.55rem;
+  }
+
+  /* The third of three has the row to itself. */
+  .measure-cards[data-cards='3'] > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .measure-scene {
+    max-height: 7rem;
   }
 
   /* One word over its box: side by side they are too narrow. */

@@ -50,6 +50,8 @@ def open_dialog(page, locale, width, height, theme="light"):
     page.eval(f"localStorage.setItem('matpilot.theme.v1', {json.dumps(theme)})")
     page.eval(f"localStorage.setItem('matpilot.robots.v1', {dp.robots_store(ROBOT, open_id='r-1')})")
     page.go(f"{BASE}/robot")
+    page.until(f"!!{T('robot-tab-motors')}")
+    tap(page, "robot-tab-motors")
     page.until(f"!!{T('robot-wrong-way')}")
     tap(page, "robot-wrong-way")
     page.until(f"!!{T('wrong-way')}")
