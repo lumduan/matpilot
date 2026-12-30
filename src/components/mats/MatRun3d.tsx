@@ -6,6 +6,7 @@ import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
 import { drawnModels } from '@/hooks/useModelView3d';
 import { useRunView3d, type LearnView } from '@/hooks/useRunView3d';
 import { signSide } from '@/lib/ldraw/sign-side';
+import type { ViewTag } from '@/lib/ldraw/tag-places';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import type { Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
@@ -32,6 +33,7 @@ export function MatRun3d({
   overlay,
   stepping = false,
   waiting = false,
+  tags,
 }: {
   result: SimResult;
   mat: Mat;
@@ -56,6 +58,8 @@ export function MatRun3d({
   stepping?: boolean;
   /** Not drawn yet: something that matters more comes first (a Learn level's blocks). */
   waiting?: boolean;
+  /** Words over things on the mat: the colours' names, when they are switched on. */
+  tags?: readonly ViewTag[] | undefined;
 }) {
   const words = useWords();
   // The parts' sizes are loaded only here, and only for a robot made from a LEGO model that did not
@@ -85,6 +89,7 @@ export function MatRun3d({
     visited ?? null,
     undefined,
     stepping,
+    tags,
   );
   // A sign goes where the robot is not, chosen once as it comes: it stays put while the view turns.
   const placeSign = useCallback(

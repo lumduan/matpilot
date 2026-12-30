@@ -5,6 +5,7 @@ import { readLdraw } from '@/lib/ldraw/model';
 import { LDCONFIG_URL, packModel } from '@/lib/ldraw/pack';
 import type { BoxTable } from '@/lib/ldraw/parts';
 import { robotFromModel } from '@/lib/ldraw/robot-from-model';
+import type { ViewTag } from '@/lib/ldraw/tag-places';
 import type {
   CameraView,
   MatOverlay,
@@ -39,6 +40,9 @@ import { poseAt } from './useMatRun';
 
 /** No other robots: one robot on the mat. */
 const NO_PARTNERS: readonly SimResult[] = [];
+
+/** No words over the mat. */
+const NO_TAGS: readonly ViewTag[] = [];
 
 /** A Learn level's view (ADR 0022): the whole mat, its parcels' colours and its town. */
 export interface LearnView {
@@ -198,6 +202,8 @@ export function useRunView3d(
   drawing?: Pick<RunViewSetup, 'pixelRatio' | 'shadowMapPx'>,
   /** Going through the run step by step (ADR 0028): the program is still at work at every step. */
   stepping = false,
+  /** Words over things on the mat: the colours' names, when they are switched on (ADR 0052). */
+  tags: readonly ViewTag[] = NO_TAGS,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
@@ -298,6 +304,11 @@ export function useRunView3d(
     if (state.status !== 'ready') return;
     viewRef.current?.ruler(measuring ? (measured) => measure.current?.(measured) : null);
   }, [measuring, state]);
+
+  // The words over the mat, on each new view too.
+  useEffect(() => {
+    if (state.status === 'ready') viewRef.current?.tags(tags);
+  }, [tags, state]);
 
   useEffect(() => {
     const view = viewRef.current;

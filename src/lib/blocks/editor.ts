@@ -48,6 +48,7 @@ import { blockPortUses, moveProgramPorts } from './port-fields';
 import { ColumnFlyout } from './phone-flyout';
 import type { PortMove, PortUse } from './program-robot';
 import { blockText, localizeToolbox } from './language';
+import { subscribeColourNames } from '../theme/colour-names';
 import {
   ENGLISH_BLOCKS,
   applyBlockLanguage,
@@ -687,6 +688,23 @@ export function createEditor(options: EditorOptions): EditorHandle {
       options.toolbox ? { kind: 'flyoutToolbox', contents: options.toolbox } : TOOLBOX,
     ) as unknown as Blockly.utils.toolbox.ToolboxDefinition;
 
+  /** Makes every tab's blocks and toolbox again: their words changed, the program did not. */
+  const blocksAgain = () => {
+    hidePopups();
+    for (const tab of tabs) {
+      const wasReadOnly = tab.workspace.isReadOnly();
+      tab.workspace.setIsReadOnly(false);
+      remakeBlocks(tab.workspace);
+      tab.workspace.setIsReadOnly(wasReadOnly);
+      tab.workspace.updateToolbox(toolboxDefinition());
+    }
+    // The steps' marks were on the old blocks (ADR 0028); the page shows them again.
+    stepped = [];
+    update();
+  };
+  // The colours' names on the blocks' circles, switched on or off (./colour-names.ts).
+  const stopColourNames = subscribeColourNames(blocksAgain);
+
   const createTab = (id: string, name: string): Tab => {
     const element = document.createElement('div');
     element.className = 'blocks-tab';
@@ -862,16 +880,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
       hidePopups();
       applyBlockLanguage(next);
       options.host.lang = next.locale;
-      for (const tab of tabs) {
-        const wasReadOnly = tab.workspace.isReadOnly();
-        tab.workspace.setIsReadOnly(false);
-        remakeBlocks(tab.workspace);
-        tab.workspace.setIsReadOnly(wasReadOnly);
-        tab.workspace.updateToolbox(toolboxDefinition());
-      }
-      // The steps' marks were on the old blocks (ADR 0028); the page shows them again.
-      stepped = [];
-      update();
+      blocksAgain();
     },
     sayAgain() {
       update();
@@ -1205,6 +1214,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
     },
     link,
     dispose() {
+      stopColourNames();
       link.dispose();
       setPortHints({});
       cancelAnimationFrame(frame);

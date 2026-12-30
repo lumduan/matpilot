@@ -60,7 +60,7 @@ export function sceneCanvas(
   // The zones' names, white on their colour, in the zone's top-left corner (or its top-right).
   for (const zone of scene.zones.filter((each) => !each.hidden)) {
     const name = names?.[zone.label] ?? zone.label;
-    let size = Math.max(9 * perMm, Math.min(zone.widthMm, zone.heightMm) * perMm * 0.16);
+    let size = nameHeightMm(zone) * perMm;
     context.font = nameFont(size);
     if (name !== zone.label) {
       // The size suits the English name; a longer one is smaller, rather than its letters narrow.
@@ -83,6 +83,10 @@ export function sceneCanvas(
   }
   return canvas;
 }
+
+/** How tall a zone's name is drawn on the mat, mm (a longer Thai one a little less, `nameScale`). */
+export const nameHeightMm = (zone: Pick<Zone, 'widthMm' | 'heightMm'>): number =>
+  Math.max(9, Math.min(zone.widthMm, zone.heightMm) * 0.16);
 
 const nameFont = (size: number) => `700 ${size}px system-ui, sans-serif`;
 

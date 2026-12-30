@@ -50,6 +50,7 @@ CHECKS = {
     "blocks_robot": 171,
     "blocks_share": 96,
     "blocks_upload": 27,
+    "colour_names": 190,
     "display_letters": 51,
     "docs_language": 53,
     "docs_on_paper": 60,

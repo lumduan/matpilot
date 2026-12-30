@@ -3014,12 +3014,14 @@ export const TH: Readonly<Record<WordKey, string>> = {
 
   // --- The theme (light, dark, auto) ---------------------------------------------------------
   // The top bar's light or dark menu (src/components/ThemeMenu.tsx, src/lib/theme/).
-  'theme.title': 'สว่างหรือมืด',
+  'theme.title': 'สว่างหรือมืด และชื่อสี',
   'theme.button': 'หน้าจอ: {name} เลือกสว่างหรือมืด',
   'theme.auto': 'อัตโนมัติ',
   'theme.autoHint': 'ตามที่ตั้งไว้ในเครื่อง',
   'theme.light': 'สว่าง',
   'theme.dark': 'มืด',
+  'theme.colourNames': 'ชื่อสี',
+  'theme.colourNamesHint': 'เขียนชื่อสีไว้บนสนามและบล็อก สำหรับคนที่แยกบางสีไม่ออก',
 
   // --- A Learn level's buttons and sign --------------------------------------------------------
   'level.unit': 'บทที่ {n}',

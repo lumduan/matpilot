@@ -2917,6 +2917,13 @@ code {
   outline-offset: -2px;
 }
 
+/* "Colours' names" under the three choices: a switch, not a fourth choice. */
+.theme-colour-names {
+  margin-top: 0.15rem;
+  padding: 0.55rem 0.6rem 0.4rem;
+  border-top: 1px solid var(--border);
+}
+
 .offline-dialog {
   display: grid;
   gap: 1rem;
@@ -14021,6 +14028,50 @@ select:focus-visible ~ .panel-card-ring {
   color: var(--ruler-text);
 }
 
+/* The colours' names over the 3D mat (ADR 0052, src/lib/learn/colour-tags.ts), when they are
+   switched on: each beside its own thing (src/lib/ldraw/tag-places.ts). Dark on white in every theme, as
+   the mat is white in both. */
+.mat-3d-tags {
+  position: absolute;
+  isolation: isolate;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mat-3d-tag {
+  position: absolute;
+}
+
+/* The line from the word's middle to its thing: under every word (so .mat-3d-tag makes no stacking
+   context of its own), and only what is outside them shows. */
+.mat-3d-tag::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(50% - 1px);
+  left: 50%;
+  width: var(--far, 0);
+  height: 2px;
+  background: #1b1f24;
+  box-shadow: 0 0 0 1px #fff;
+  transform: rotate(var(--turn, 0));
+  transform-origin: 0 50%;
+}
+
+.mat-3d-tag > span {
+  display: block;
+  padding: 0 0.3rem;
+  border: 1px solid #1b1f24;
+  border-radius: 0.3rem;
+  background: #fff;
+  color: #1b1f24;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
 /* The ruler's words on the 3D mat (src/lib/ldraw/ruler-marks.ts), as a map's measuring tool. */
 .mat-3d-ruler {
   position: absolute;
@@ -14854,6 +14905,15 @@ g.mp-step-count text {
 
 .maker-colour[aria-pressed='true'] {
   box-shadow: 0 0 0 3px var(--accent);
+}
+
+/* With the colours' names switched on (ADR 0052): each under its circle. */
+.maker-colour-named {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  min-width: 3.2rem;
+  font-size: 0.8rem;
 }
 
 .maker-colour-green {

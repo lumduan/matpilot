@@ -78,7 +78,9 @@ export default function DocsHome() {
       <p>
         The round button beside the loudspeaker in the top bar makes MatPilot light or dark. Auto,
         the first choice, follows the light or dark setting of your computer, tablet or phone; this
-        browser keeps the choice you make.
+        browser keeps the choice you make. <strong>Colours’ names</strong>, in the same menu, writes
+        the colours’ names on the levels’ mats and on the blocks, for anybody who mixes up some
+        colours.
       </p>
       <DocsNext from="/docs" />
     </>

@@ -106,6 +106,11 @@ export default function TeachingDocs() {
             Children who share a computer: press the round <strong>+</strong> on the Learn page for
             each. They choose a face, and a nickname will do.
           </li>
+          <li>
+            Somebody mixes up red and green? The round button for light or dark, at the top of the
+            page, has <strong>Colours’ names</strong>: the colours’ names on the mat and on the
+            blocks.
+          </li>
           <li>Play levels 1-1 to 1-3 yourself.</li>
         </ol>
       </section>
