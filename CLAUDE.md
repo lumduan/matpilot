@@ -552,7 +552,9 @@ entry in [NOTICE](NOTICE).
     and folder names, the kinds of file in the one folder (`files.ts`), and the save rule that
     never silently replaces a teammate's newer file. The program file format is
     `src/lib/blocks/program-file.ts`. Robots and Mats share the Save and Load dialogs in
-    `src/components/files/`.
+    `src/components/files/`; theirs and the Blocks page's are drawn cards, yellow for this computer and
+    purple for the team's GitHub (`FilePlaces.tsx`, the maintainer's ask of 2026-12-30: pictures, few
+    words, never GitHub's own mark). `scripts/e2e/file_windows.py`.
   - `src/lib/i18n/`: the site in English and Thai ([ADR 0029](docs/adr/0029-languages.md)): the
     languages and the automatic choice (`locales.ts`: Thai on a device that keeps Thailand's time or
     puts Thai first, else English; the language button's choice wins), the words (`en.ts` is the

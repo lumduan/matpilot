@@ -170,3 +170,19 @@ Facts checked on 2026-11-06:
     it writes by its own path, not from the list.
 - **Not built:** saving Python from `/program`, choosing a branch, seeing history or diffs in
   MatPilot, deleting or renaming files on GitHub, and signing in with GitHub (needs a server).
+
+## Amendment, 2026-12-30: the windows as pictures
+
+The maintainer asked that the Save, Load and GitHub settings windows match the rest of the site:
+pictures that say what a place is, and few words. Nothing about what is saved, where, or how
+GitHub is asked changes.
+
+- The two places are two drawn cards, the same in the Blocks, Robots, Mats and made-level
+  windows (`src/components/files/FilePlaces.tsx`): a yellow one with a folder for this computer, a
+  purple one with a cloud and three children for the team's GitHub. The arrow says which way the
+  file goes. The whole card is the button.
+- Once GitHub is set up, its card opens into the team's files, or into "What did you change?" and
+  **Save to GitHub**, with the repository's name still a link and **Change** beside it.
+- The sentences under each heading are gone. The ones that warn stay: that loading replaces the
+  blocks, that a repository is public, that a teammate's file is newer.
+- GitHub is named in letters. Its logo is its owner's trademark and is not used.
