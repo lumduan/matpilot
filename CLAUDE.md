@@ -308,7 +308,9 @@ entry in [NOTICE](NOTICE).
     arithmetic; the Blocks page adds them as blocks through `src/lib/blocks/incoming.ts`, and a
     new kind of move needs its block there too), and an area's colour: the one chosen, a name from
     `src/lib/palette.ts` (the made levels' colours too; a file holds the name, and anything else is
-    dropped as it is read), else the mat's own there (`area-colour.ts`). The side panel's pictures and
+    dropped as it is read), else the mat's own there (`area-colour.ts`). In 3D the areas are a picture
+    laid on the mat (`areas-picture.ts`), for the eye only: the sensor never reads it, and its looks are
+    `.mat-area`'s in `globals.css`, kept the same by its test. The side panel's pictures and
     their colours are `src/components/mats/panel-pictures.tsx`: a new tool, kind of area or move needs
     one there. The bar over the mat (`PathBar.tsx`) is there only where the panel is under the mat
     (`usePanelBelow`); the panel has everything it has.

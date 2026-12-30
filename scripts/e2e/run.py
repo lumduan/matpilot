@@ -93,6 +93,7 @@ CHECKS = {
     "learn_watch": 228,
     "learn_without_3d": 90,
     "light_any_pixel": 93,
+    "mats_areas_3d": 60,
     "mats_first": 67,
     "mats_panel": 217,
     "mats_stop": 58,

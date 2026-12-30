@@ -1369,3 +1369,23 @@ are as they were.
 **Tests:** `src/lib/robots/measures.test.ts`, `to-measure.test.ts`,
 `src/components/robots/robot-colours.test.ts`, `scripts/e2e/robots_pictures.py` and
 `scripts/e2e/robots_measure.py` in a browser.
+
+## Amendment (proposed 2026-12-31): a mat's areas in the 3D view of a run
+
+A child draws areas on a mat, names them and chooses their colours, presses Run and then **3D**, and the
+areas are gone: until now that view had the mat's own picture and the solid objects only.
+
+- **The areas lie on the mat in 3D as they do from above** (`src/lib/mats/areas-picture.ts`): the outline
+  and the light tint in the colour chosen or the kind's own, a darker line under a pale one, and the
+  name. A solid object is not among them: the view builds it, in its colour, as before.
+- **For the eye only.** The colour sensor reads the mat's own picture, the simulation and the goals are
+  the same, and a program that looks for the orange of an area drawn on a white mat still finds white,
+  as from above.
+- **An area without a name has its kind's in the page's language,** in both views ("เป้าหมาย") and, in
+  grey, in its row; it was the kind's name in the program's code ("target"), and an empty row.
+- **The row of an area just drawn comes into view.** It opened under the panel's edge, so the five kinds
+  that are to be chosen next were not seen. Not on a phone, where the panel is under the mat: the page
+  would leave the mat the child is drawing on.
+
+**Tests:** `src/lib/mats/areas-picture.test.ts` (the looks are the ones in `globals.css`) and
+`scripts/e2e/mats_areas_3d.py` in a browser.
