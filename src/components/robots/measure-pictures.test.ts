@@ -63,6 +63,17 @@ describe('the pictures of how to measure', () => {
     }
   });
 
+  it('names the keyframes in every `animation:`, or the build makes `animation: none` of it', () => {
+    // Found 2026-12-30: the pictures moved in `next dev` and stood still on the built site.
+    const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const names = new Set([...plain.matchAll(/@keyframes ([\w-]+)/g)].map((found) => found[1]!));
+    const nameless = [...plain.matchAll(/(?<![\w-])animation:([^;}]+)/g)].filter(
+      ([, value]) => !value!.split(/[\s,]+/).some((word) => word === 'none' || names.has(word)),
+    );
+    expect(nameless.map(([rule]) => rule)).toEqual([]);
+    expect(names.size).toBeGreaterThan(20);
+  });
+
   it('begins and ends every part where it is still', () => {
     for (const part of moving.filter((each) => each !== 'm-cable')) {
       const name = part.replace('m-', 'measure-');

@@ -5321,9 +5321,11 @@ dialog.blocklyDialog {
     animation: measure-round 4.4s linear infinite;
   }
 
-  .measure-card[data-moving] [class^='m-'],
-  .robot-wheel-port:is(:hover, :focus-within) .m-cable {
-    animation: 4.4s ease-in-out infinite;
+  /* Not `animation: 4.4s …` with no name: the build makes `animation: none` of that. */
+  .measure-card[data-moving] [class^='m-'] {
+    animation-duration: 4.4s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
     transform-box: fill-box;
   }
 

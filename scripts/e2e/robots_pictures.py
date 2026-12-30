@@ -208,7 +208,25 @@ def to_measure(page):
 
 
 MOVING = "[...document.querySelectorAll('.measure-card[data-moving]')].map((e) => e.dataset.testid.slice(13))"
-RUNNING = "document.querySelector('.robot-form').getAnimations({ subtree: true }).filter((a) => a.animationName?.startsWith('measure-') && a.playState === 'running').length"
+# The parts that move, without the picture's own clock (measure-round), which draws nothing.
+RUNNING = ("document.querySelector('.robot-form').getAnimations({ subtree: true }).filter((a) => a.animationName?.startsWith('measure-') &&"
+           " a.animationName !== 'measure-round' && a.effect.getTiming().duration > 0 && a.playState === 'running').length")
+# One card's round, a tenth of a second at a time: the parts that never leave their place, and those
+# that are not where they were at its beginning and its end.
+ROUND = """((card) => {
+  const parts = [...card.querySelectorAll('[class^="m-"]')];
+  const at = (e) => { const s = getComputedStyle(e); return [s.transform === 'none' ? 'matrix(1, 0, 0, 1, 0, 0)' : s.transform, s.opacity, s.clipPath].join(' '); };
+  const still = parts.map((e) => { const a = e.getAnimations(); a.forEach((each) => each.cancel()); return at(e); });
+  card.removeAttribute('data-moving'); void card.offsetWidth; card.setAttribute('data-moving', 'true'); void card.offsetWidth;
+  const all = card.getAnimations({ subtree: true });
+  const seen = (ms) => { all.forEach((a) => { a.pause(); a.currentTime = ms; }); return parts.map(at); };
+  const ends = [seen(0), seen(4399.9)], moved = parts.map(() => false);
+  for (let ms = 100; ms < 4400; ms += 100) seen(ms).forEach((now, i) => { moved[i] ||= now !== still[i]; });
+  const near = (a, b) => { const [m, n] = [a, b].map((x) => x.match(/-?[\\d.]+(e-?\\d+)?/g).map(Number)); return m.length === n.length && m.every((v, i) => Math.abs(v - n[i]) < 0.05); };
+  all.forEach((a) => a.play());
+  return { parts: parts.length, still: parts.filter((_, i) => !moved[i]).map((e) => e.getAttribute('class')),
+    off: parts.filter((_, i) => ends.some((end) => !near(end[i], still[i]))).map((e) => e.getAttribute('class')) };
+})"""
 
 
 def point(page, element):
@@ -236,6 +254,17 @@ def moves(page):
     check("the one whose box is open moves", page.eval(MOVING) == ["height"], page.eval(MOVING))
     page.eval(f"{T('robot-height')}.blur()")
     page.until(f"{MOVING}.length === 0", 10)
+
+    # Every picture there is: all its parts move, and stand as they began at both ends of the round.
+    for tab, cards in (("body", ("width", "length", "height", "axle")), ("wheels", ("diameter", "wheelWidth", "track")),
+                       ("sensors", ("ahead", "left")), ("more", ("mass", "drift", "drift-turn"))):
+        tap(page, T(f"robot-tab-{tab}"))
+        page.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": 2, "y": 2})
+        page.until(f"{MOVING}.length === 0", 10)
+        for each in cards:
+            seen = page.eval(f"{ROUND}({T('measure-card-' + each)})")
+            check(f"{tab}: every part of {each}'s picture moves, and ends where it began", seen["parts"] > 0 and not seen["still"] and not seen["off"], seen)
+            page.eval(f"{T('measure-card-' + each)}.removeAttribute('data-moving')")
 
     # A new robot begins by itself with the first length, once.
     start(page, "en")
