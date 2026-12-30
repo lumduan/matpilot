@@ -1,8 +1,8 @@
-// from: src/app/(site)/docs/teaching/page.tsx 17e3dcac1549
+// from: src/app/(site)/docs/teaching/page.tsx fb5ee4dad354
 
 import { PageLink as Link } from '@/components/PageLink';
 import { DocsNext } from '../DocsNav';
-import { CoursePlan, MeetingPicture } from '../Teaching';
+import { CoursePlan, MeetingPicture, OnPaperCard } from '../Teaching';
 
 /**
  * Teaching (/docs/teaching) in Thai (ADR 0029). The Learn page's buttons are named as the page shows
@@ -36,6 +36,10 @@ export default function TeachingDocsTh() {
           <strong>เล่นต่อ</strong> พากลับไปที่เดิม ไม่มีหุ่น หรือมีหุ่นตัวเดียวแต่เด็กหลายคนใช่ไหม? ทุกด่านรันบนจอได้ด้วย
           ส่วนหุ่นให้เวียนกันใช้ทีละคู่
         </p>
+        <OnPaperCard
+          word="เล่นบนกระดาษ"
+          line="ไม่มีคอมพิวเตอร์ หรือมีเครื่องเดียวแต่เด็กยี่สิบคนใช่ไหม? ตัดบล็อกจากกระดาษ แล้วเป็นหุ่นยนต์เอง"
+        />
       </section>
 
       <section className="doc-section" aria-labelledby="plan-title">

@@ -17,6 +17,7 @@ import {
   MatIcon,
   PlayIcon,
   RobotIcon,
+  ScissorsIcon,
 } from '@/components/docs/icons';
 import { PROJECT_NAME } from '@/lib/project';
 
@@ -37,6 +38,7 @@ const ICONS: Readonly<Record<DocHref, ReactNode>> = {
   '/docs/mats': <MatIcon />,
   '/docs/lines-and-walls': <LineUpIcon />,
   '/docs/teaching': <BookIcon />,
+  '/docs/on-paper': <ScissorsIcon />,
   '/docs/grown-ups': <GrownUpIcon />,
   '/docs/privacy': <LockIcon />,
   '/docs/credits': <HeartIcon />,

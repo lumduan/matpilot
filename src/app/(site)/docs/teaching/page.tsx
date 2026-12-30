@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { languagePair } from '@/app/share';
 import { DocsNext } from '@/components/docs/DocsNav';
-import { CoursePlan, MeetingPicture } from '@/components/docs/Teaching';
+import { CoursePlan, MeetingPicture, OnPaperCard } from '@/components/docs/Teaching';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
@@ -43,6 +43,10 @@ export default function TeachingDocs() {
           is locked, and <strong>Carry on</strong> finds the place again. No robot, or one robot for
           many? Everything runs on the screen too, and the robot goes round from pair to pair.
         </p>
+        <OnPaperCard
+          word="On paper"
+          line="No computer, or one for twenty children? Cut out the blocks, and be the robot."
+        />
       </section>
 
       <section className="doc-section" aria-labelledby="plan-title">

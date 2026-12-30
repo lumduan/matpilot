@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { PageLink as Link } from '@/components/PageLink';
 import { useWords } from '@/hooks/useLocale';
 import { PLAN } from '@/lib/learn/plan';
+import { OnPaperPicture } from '@/components/paper/OnPaperPicture';
 import { BlocksIcon, ChatIcon, PlayIcon, RobotIcon } from './icons';
 
 /** One step of a meeting: its word, and what happens in it. */
@@ -45,6 +46,23 @@ export function MeetingPicture({
         </li>
       ))}
     </ol>
+  );
+}
+
+/** The way to MatPilot on paper (ADR 0053), as a picture card like the home page's. */
+export function OnPaperCard({ word, line }: { readonly word: string; readonly line: string }) {
+  return (
+    <ul className="picture-cards start-cards paper-card">
+      <li>
+        <Link className="picture-card" href="/docs/on-paper" data-testid="teaching-on-paper">
+          <span className="picture-card-picture" aria-hidden="true">
+            <OnPaperPicture />
+          </span>
+          <span className="picture-card-word">{word}</span>{' '}
+          <span className="picture-card-line">{line}</span>
+        </Link>
+      </li>
+    </ul>
   );
 }
 

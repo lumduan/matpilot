@@ -38,7 +38,7 @@ PAGES = [
     ("/", []), ("/learn", []), ("/learn/moves-1", []), ("/learn/projects/lane-keeping", []),
     ("/blocks", []), ("/robot", []), ("/robot", ["robot-example"]), ("/mats", []), ("/mats", ["mat-example"]),
     ("/program", []), ("/videos", []), ("/docs", []), ("/docs/learn", []), ("/docs/blocks", []),
-    ("/docs/teaching", []), ("/docs/grown-ups", []),
+    ("/docs/teaching", []), ("/docs/on-paper", []), ("/docs/grown-ups", []),
 ]
 # More tabs of a page above, whose buttons were pressed there: only looked at.
 TABS = [("/robot", ["robot-example", f"robot-tab-{tab}"]) for tab in ("wheels", "motors", "sensors", "more")]

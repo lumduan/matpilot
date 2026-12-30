@@ -52,6 +52,7 @@ CHECKS = {
     "blocks_upload": 27,
     "display_letters": 51,
     "docs_language": 53,
+    "docs_on_paper": 40,
     "docs_problem": 9,
     "file_windows": 98,
     "home_cards": 100,
