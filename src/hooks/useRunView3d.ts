@@ -20,7 +20,8 @@ import { dustPicture } from '@/lib/learn/dust-picture';
 import { visitedPicture } from '@/lib/learn/scene-picture';
 import type { LabelTexts } from '@/lib/learn/texts';
 import { cleaningOf } from '@/lib/learn/tiles';
-import { solidColours, solidsOfMat, type Mat } from '@/lib/mats/mat';
+import { areasPicture } from '@/lib/mats/areas-picture';
+import { solidColours, solidsOfMat, type AreaKind, type Mat } from '@/lib/mats/mat';
 import type { RobotModel, RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import type { Frame } from '@/lib/sim/engine';
@@ -29,6 +30,7 @@ import { ghostAt, navTrace } from '@/lib/sim/nav-trace';
 import type { SimResult } from '@/lib/sim/runner';
 import { wheelsAt } from '@/lib/sim/wheels';
 import { drawnModels, fetchShape, loadShapes, type DrawnModel } from './useModelView3d';
+import { useWords } from './useLocale';
 import { poseAt } from './useMatRun';
 
 /**
@@ -96,6 +98,18 @@ function dustOverlay(
         repaint: () => dust.paint(now()),
       },
     ];
+  } catch {
+    return [];
+  }
+}
+
+/** The areas drawn on a made mat, with their colours and names; none likewise. */
+function areaOverlay(mat: Mat, kindName: (kind: AreaKind) => string): MatOverlay[] {
+  try {
+    const picture = areasPicture(mat, kindName);
+    return picture
+      ? [{ xMm: 0, yMm: 0, widthMm: mat.widthMm, heightMm: mat.heightMm, picture }]
+      : [];
   } catch {
     return [];
   }
@@ -201,10 +215,18 @@ export function useRunView3d(
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
-  /** The time the view shows, for the dust; and how many overlays of each kind it has. */
+  /**
+   * The time the view shows, for the dust; and how many overlays it has: the flags, which fade, and
+   * those shown all the time, the dust and a made mat's areas.
+   */
   const drawnTime = useRef(time);
   const flagsDrawn = useRef(0);
-  const dustDrawn = useRef(0);
+  const steadyDrawn = useRef(0);
+  const words = useWords();
+  const sayNow = useRef(words);
+  useEffect(() => {
+    sayNow.current = words;
+  }, [words]);
   const [state, setState] = useState<RunView3dState>({ status: 'off' });
   const waitsForBoxes =
     boxes === undefined && Boolean(robot?.model && !drawnModels.has(robot.model));
@@ -238,7 +260,8 @@ export function useRunView3d(
       const flags = flagOverlays(learn?.flags);
       const dust = dustOverlay(learn?.floor, result.frames, () => drawnTime.current);
       flagsDrawn.current = flags.length;
-      dustDrawn.current = dust.length;
+      const areas = learn ? [] : areaOverlay(mat, (kind) => sayNow.current(`mats.kind.${kind}`));
+      steadyDrawn.current = dust.length + areas.length;
       view = await createRunView(canvas, {
         mat: { widthMm: mat.widthMm, heightMm: mat.heightMm, walls: mat.walls, picture },
         robot: {
@@ -261,7 +284,9 @@ export function useRunView3d(
           : { colours: solidColours(mat) }),
         ...(partners.length > 0 ? { partners: partners.length } : {}),
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
-        ...(flags.length + dust.length > 0 ? { overlays: [...flags, ...dust] } : {}),
+        ...(flags.length + dust.length + areas.length > 0
+          ? { overlays: [...flags, ...dust, ...areas] }
+          : {}),
         ...drawing,
       });
       if (!live) {
@@ -319,7 +344,8 @@ export function useRunView3d(
       : null;
     if (pose) {
       drawnTime.current = time;
-      // The flags by how far each is visited, then the dust, whose picture itself changes.
+      // The flags by how far each is visited, then the dust, whose picture itself changes, and the
+      // areas.
       const flags = Array.from({ length: flagsDrawn.current }, (_, i) => visited?.[i] ?? 0);
       view.show(
         pose,
@@ -327,7 +353,7 @@ export function useRunView3d(
         partsAt(result.frames, time),
         others,
         ghost,
-        [...flags, ...Array.from({ length: dustDrawn.current }, () => 1)],
+        [...flags, ...Array.from({ length: steadyDrawn.current }, () => 1)],
         wheelsAt(result.frames, time),
         hubOf(result),
       );
