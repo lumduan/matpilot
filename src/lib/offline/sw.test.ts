@@ -194,6 +194,9 @@ describe('the copy a device asked for', () => {
     expect(await page?.text()).toBe(SITE['/blocks.html']);
     expect(page?.headers.get('content-type')).toBe('text/html; charset=utf-8');
     for (const [name, value] of HEADERS) expect(page?.headers.get(name)).toBe(value);
+    // An address that asks LINE for the phone's own browser is the same page (ADR 0049).
+    const fromLine = await worker.ask('/blocks?openExternalBrowser=1');
+    expect(await fromLine?.text()).toBe(SITE['/blocks.html']);
     const script = await worker.ask('/_next/static/chunks/a.js', 'no-cors');
     expect(script?.headers.get('content-type')).toBe('text/javascript; charset=utf-8');
     const missing = await worker.ask('/nowhere');

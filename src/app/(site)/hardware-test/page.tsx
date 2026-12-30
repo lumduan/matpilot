@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { HardwareTestApp } from '@/components/HardwareTestApp';
+import { RefusedFile } from '@/components/RefusedFile';
 import { Say } from '@/components/Say';
 import { PROJECT_NAME } from '@/lib/project';
 import { TESTED_FIRMWARE_VERSION } from '@/lib/pybricks/baseline';
@@ -53,6 +54,7 @@ export default function HardwareTestPage() {
       </noscript>
 
       <HardwareTestApp />
+      <RefusedFile />
     </main>
   );
 }

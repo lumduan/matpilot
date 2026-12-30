@@ -8,13 +8,13 @@ import {
   collectTestEnvironment,
   copyText,
   createSession,
-  downloadText,
   HardwareTestRecorder,
   reportFileName,
   watchUncaught,
   type HardwareTestSession,
   type PickerAnswer,
 } from '@/lib/hwtest';
+import { downloadTextFile } from './downloadFile';
 import { useCompatibility } from './useCompatibility';
 
 /** Rendered on the server and during hydration: no time, no browser data. */
@@ -97,7 +97,7 @@ export function useHardwareTest(): HardwareTestControls {
   }, [probe, recorder]);
   const copyReport = useCallback(() => copyText(report), [report]);
   const downloadReport = useCallback(
-    () => downloadText(reportFileName(session), report),
+    () => void downloadTextFile(reportFileName(session), report, 'text/plain;charset=utf-8'),
     [report, session],
   );
 

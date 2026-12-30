@@ -90,6 +90,94 @@ iPad with iPadOS 15 and a computer with Firefox 115 have them.
 
 These are the engines on a server, not the devices: no old iPad or phone has been tried yet.
 
+## Opened inside another app
+
+LINE, Facebook, Messenger, Instagram and TikTok open a link in a small browser of their own (a "web
+view"), not in the phone's browser. Looked up on 2026-12-29. **No phone was at hand: everything below
+is what others documented or tested, and none of it was tried with MatPilot.** What the site does
+about it is [ADR 0049](adr/0049-opened-inside-another-app.md).
+
+### What differs there
+
+| What                           | Android                                                                                                                           | iPhone and iPad                                                                                                                                                                     |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stars, programs, robots, mats  | Kept in the app: "the system's browser app doesn't share its application data with your app" ([Android][webview])                 | Kept in the app: "Local storage is not available across processes like WKWebView to Safari" ([an Apple engineer][apple-storage])                                                    |
+| Saving a file made on the page | Never arrives in any app tested ([inapp-debugger][debugger]). A web view gives the app only the address ([Chromium][aw-download]) | Never arrives either; in Facebook, Messenger, Instagram and TikTok the file opens over the page instead ([inapp-debugger][debugger]; [WebKit][wk-policy]: the app's answer decides) |
+| The device's share sheet       | No `navigator.share` ([MDN data][bcd])                                                                                            | On for every app, files too ([WebKit's settings][wk-share])                                                                                                                         |
+| Web Bluetooth, so a hub        | No ([MDN data][bcd-bluetooth]), though the user agent says Chrome                                                                 | No, as in every browser there                                                                                                                                                       |
+| The copy without the internet  | Service workers as in Chrome ([MDN data][bcd-sw])                                                                                 | Only for sites the app itself names, so not for MatPilot ([MDN data][bcd-sw])                                                                                                       |
+| WebGL 2, for the 3D views      | As in Chrome ([MDN data][bcd-webgl])                                                                                              | As in Safari ([MDN data][bcd-webgl])                                                                                                                                                |
+
+WebKit also deletes what a page stored "after 7 days of no user interaction with the website"
+([Tracking Prevention][itp]), and Apple turned that protection on for web views in iOS 14 ([WebKit
+bug 217134, comment 4][itp-webview]). Whether that clears a child's stars inside LINE after a week was
+not found out.
+
+### Which app, and the way out
+
+The user agent's marks are from [inapp-spy][spy]'s tests, [strings collected in October 2026][hacker]
+and [a LINE string of August 2025][classmethod]. Whether a way works is from [inapp-debugger][debugger]
+(Android tested in November 2024, iPhone in December 2026) unless said otherwise.
+
+| App       | Mark                                       | Out on Android                              | Out on an iPhone                                                                                                                            |
+| --------- | ------------------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| LINE      | `Line/`                                    | `?openExternalBrowser=1` ([LINE][line])     | `?openExternalBrowser=1` ([LINE][line])                                                                                                     |
+| Facebook  | `FBAN/`, `FBAV/`, `FB_IAB/`                | `intent:` link works                        | no documented way; its ⋯ menu                                                                                                               |
+| Messenger | `FBAN/Messenger…`, `FB_IAB/MESSENGER`      | `intent:` link works                        | no documented way; its ⋯ menu                                                                                                               |
+| Instagram | `Instagram`                                | `intent:` link works                        | no documented way; its ⋯ menu                                                                                                               |
+| TikTok    | `musical_ly`, `trill_`, `BytedanceWebview` | `intent:` link "not dependable"; its ⋯ menu | no documented way; its ⋯ menu                                                                                                               |
+| YouTube   | none found                                 | opens the phone's own browser               | opens the phone's own browser, or one inside the app with "Open in external browser" in its menu at the top right ([YouTube Help][youtube]) |
+
+- LINE's parameter is documented for a link opened from LINE. That it also works on a link pressed
+  inside LINE's own browser is what the site relies on, and was not tested. Where it does nothing, the
+  page comes back and offers the next way.
+- **A link you post in LINE can carry the parameter from the start**, and then opens the phone's own
+  browser at once: `https://matpilot.org/learn?openExternalBrowser=1`. Everywhere else it is ignored:
+  no page reads it, the page's canonical address has none, and the copy for use without the internet
+  answers it as the same page. Facebook documents nothing like it.
+- An iPhone app can also show a link in Safari's own view inside the app ([Apple][safari-view]). The
+  site knows no mark for it and says nothing there. Whether that view shares Safari's storage was not
+  found out.
+- In any other app the site goes by Android's `wv` mark ([Android Developers Blog][wv]) and, on an
+  iPhone, by a missing `Safari/`.
+
+### A check to do on a phone
+
+About five minutes, on an Android phone or an iPhone (better both). Write down the phone, the app and
+the date here.
+
+1. Send yourself this link in LINE and press it: `https://matpilot.org/learn/moves-1` (before the
+   release, the same page on the preview site). A line at the
+   top says that stars stay in this app. Press **Open in my browser**: the same level opens in Chrome
+   or Safari. (If LINE is set to open links in the phone's browser, the line is not there: that is
+   right.)
+2. Do the same from Facebook or Messenger. On Android the button opens the browser. On an iPhone a
+   drawing shows ⋯ at the right edge: is it there, at the top or the bottom, and does its menu have
+   "open in browser"?
+3. In LINE, open the Blocks page, press **Save**, then **Save to this computer**. A window says that
+   this app cannot save files. On an iPhone press **Send the file**, then "Save to Files": is the file
+   in the Files app?
+
+[webview]: https://developer.android.com/develop/ui/views/layout/webapps/webview#HandlingNavigation
+[apple-storage]: https://developer.apple.com/forums/thread/765680
+[debugger]: https://github.com/shalanah/inapp-debugger/blob/3ba5e29b2b16ff8d6520ffbf202b980a6bccfefa/README.md
+[aw-download]: https://github.com/chromium/chromium/blob/ecb8421b90a753f52d0819c819f31162a58af3ae/android_webview/browser/aw_download_manager_delegate.cc#L95-L132
+[wk-policy]: https://github.com/WebKit/WebKit/blob/bddb3b4b8f3cf9f685b8a6b75f9dafec04941853/Source/WebKit/UIProcess/Cocoa/NavigationState.mm
+[wk-share]: https://github.com/WebKit/WebKit/blob/bddb3b4b8f3cf9f685b8a6b75f9dafec04941853/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml#L8241-L8266
+[bcd]: https://github.com/mdn/browser-compat-data/blob/ce49519efbe89cd13594acc5bef59bec2e48a550/api/Navigator.json
+[bcd-bluetooth]: https://github.com/mdn/browser-compat-data/blob/ce49519efbe89cd13594acc5bef59bec2e48a550/api/Bluetooth.json
+[bcd-sw]: https://github.com/mdn/browser-compat-data/blob/ce49519efbe89cd13594acc5bef59bec2e48a550/api/ServiceWorker.json
+[bcd-webgl]: https://github.com/mdn/browser-compat-data/blob/ce49519efbe89cd13594acc5bef59bec2e48a550/api/WebGL2RenderingContext.json
+[itp]: https://webkit.org/tracking-prevention/
+[itp-webview]: https://bugs.webkit.org/show_bug.cgi?id=217134#c4
+[spy]: https://github.com/shalanah/inapp-spy/blob/bd32bfd9291c083b7c41b3c09dc8b1c33b5f0b7e/src/tests/mobile.ts
+[hacker]: https://hackernoon.com/how-to-detect-instagram-facebook-and-tiktok-in-app-browsers
+[classmethod]: https://dev.classmethod.jp/articles/liff-vs-line-inappbrowser-user-agent/
+[line]: https://developers.line.biz/en/docs/line-login/using-line-url-scheme/#opening-url-in-external-browser
+[safari-view]: https://developer.apple.com/documentation/safariservices/sfsafariviewcontroller
+[youtube]: https://support.google.com/youtube/answer/16568717
+[wv]: https://android-developers.googleblog.com/2024/12/user-agent-reduction-on-android-webview.html
+
 ## What the compatibility check tests
 
 | Check                        | Required | Passes when                                                                          |
