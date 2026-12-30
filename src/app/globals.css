@@ -5539,8 +5539,9 @@ dialog.blocklyDialog {
 
   .robot-tool {
     flex: 1 1 auto;
+    gap: 0.3rem;
     justify-content: center;
-    padding: 0.25rem 0.4rem;
+    padding: 0.25rem;
     font-size: 0.875rem;
   }
 

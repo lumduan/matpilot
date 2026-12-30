@@ -111,6 +111,8 @@ def looks(page):
         name = f"{locale} {'dark' if dark else 'light'} {width}"
         marks = page.eval("document.querySelectorAll('.measure-mark, .robot-tab-mark, [data-testid=robot-to-do]').length")
         check(f"{name}: a robot from before has nothing marked to measure", marks == 0, marks)
+        rows = page.eval("[...new Set(['robot-new', 'robot-copy', 'robot-delete'].map((id) => Math.round(document.querySelector(`[data-testid=${id}]`).getBoundingClientRect().top)))]")
+        check(f"{name}: New, Copy and Delete are on one row", len(rows) == 1, rows)
         for tab in TABS:
             tap(page, T(f"robot-tab-{tab}"))
             page.until(f"!!{T('robot-panel-' + tab)}")
