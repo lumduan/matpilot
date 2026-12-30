@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/grown-ups/page.tsx 5a18455bfc9b
+// from: src/app/(site)/docs/grown-ups/page.tsx 0283534e8e48
 
 import { PageLink as Link } from '@/components/PageLink';
 import { MATPILOT_SOURCE } from '@/lib/links';
@@ -59,6 +59,10 @@ export default function GrownUpsDocsTh() {
         <h2 id="adverts-title">ใช้ฟรี และไม่มีโฆษณา</h2>
         <p>{PROJECT_NAME} ใช้ฟรีทั้งหมด ทุกหน้า ทุกด่าน และทุกเครื่องมือ ไม่ต้องมีบัญชีผู้ใช้ และเว็บนี้ไม่มีโฆษณา</p>
         <ul className="doc-notes">
+          <li>
+            ทุกคนได้เท่ากันและได้พร้อมกัน ไม่มีใครจ่ายเงินเพื่อได้ {PROJECT_NAME} มากกว่าหรือได้ก่อนคนอื่น
+            เพราะเด็กทุกคนควรได้เรียนรู้เท่ากัน
+          </li>
           <li>
             วิดีโอของเราอยู่บน YouTube และ YouTube อาจแสดงโฆษณากับวิดีโอเหล่านั้น YouTube เป็นผู้เลือกโฆษณา ไม่ใช่{' '}
             {PROJECT_NAME}
