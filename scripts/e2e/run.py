@@ -59,7 +59,7 @@ CHECKS = {
     "in_app_browser": 200,
     "kept_on_leaving": 30,
     "keyboard": 7,
-    "language": 71,
+    "language": 120,
     "learn_ai_answer": 586,
     "learn_ask_ai": 144,
     "learn_camera": 190,
