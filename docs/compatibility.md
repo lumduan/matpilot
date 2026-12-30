@@ -36,6 +36,13 @@ run again on v4.1.3. Status: verified on hardware for one row (Google Chrome on 
 v4.0.1); the other rows are not yet verified. Each run is listed under
 [Hardware test record](#hardware-test-record).
 
+**Which kind of hub:** LEGO has shipped two kinds of SPIKE Prime hub, F4 and H5, with different main
+chips. As far as this record shows, every SPIKE check here was made on one hub, the maintainer's.
+Its kind has **not been read yet**. By the record it is an **F4**, because it ran v4.0.1, which was
+made for that chip only. A short program that only reads will settle it: `sys.implementation[2]`
+names the chip, `STM32F413` or `STM32H562` ([ADR 0050](adr/0050-not-tied-to-one-firmware.md),
+section 2, has the program). Nothing here was tried on an H5 hub.
+
 On Windows, Chrome's Web Bluetooth needs Windows 10 version 1703 (Creators Update) or later
 ([Web Bluetooth CG implementation status][impl-status]).
 

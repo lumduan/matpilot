@@ -1,9 +1,8 @@
 # ADR 0050: Not tied to one firmware (a plan)
 
-- Status: **Proposed.** Nothing here is built. The maintainer agreed on 2026-12-30 to the three
-  parts in outline (our own copies; blocks that are not tied to one firmware; a small try in Rust).
-  **Step a, the copies (D1), is agreed and runs on 2026-12-30.** When Pybricks is written to is
-  decided too: later, by the maintainer (D3). The rest of D1 to D7 is open.
+- Status: **Accepted 2026-12-30** by the maintainer: D1 to D7 as recommended. Step a, the copies,
+  runs the same evening; steps e to i, the Rust workshop, are begun in a repository of their own;
+  Pybricks is written to later, by the maintainer (D3). Nothing in this repository changes.
 - Date: 2026-12-30
 - Builds on:
   - [ADR 0038](0038-more-boards.md): other boards, the ESP32 first, and the library named `matpilot`.
@@ -28,8 +27,8 @@
 Pybricks is well and busy today: its newest test version, v4.2.0b3, [came out][fw-420b3] two days
 before this was written. This is insurance, not an alarm.
 
-**How this was written.** By reading sources on 2026-12-30. Nothing was built, installed or tried on
-a hub or a board. The licence parts are a careful reading by somebody who is **not a lawyer**.
+**How this was written.** By reading sources on 2026-12-30, before anything was built. Nothing was
+tried on a hub or a board. The licence parts are a careful reading by somebody who is **not a lawyer**.
 `FW` is Pybricks' firmware at tag v4.1.3 ([c860b6a0][fw]); `MP` is MicroPython at
 [0fd6c573][mp].
 
@@ -57,8 +56,34 @@ a hub or a board. The licence parts are a careful reading by somebody who is **n
 | F4   | STM32F413 | before that; the [only one in 4.0.1][fw-401]                            |
 | H5   | STM32H562 | 4.1.0b1, July 2026: "slightly updated electronics" ([changelog][fw-h5]) |
 
-They look alike. MatPilot's docs do not mention the second kind, and nothing says on which kind our
-hub tests were made.
+They look alike, and the year a hub was bought does not tell: LEGO began to ship the H5
+[in 2026][fw-h5-note]. **What does tell**, on a hub that already runs Pybricks 4.1.3:
+
+| Who asks                 | What it reads                                                                                                                                      | F4                                                                                         | H5                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------- |
+| **A program on the hub** | `sys.implementation[2]`, a fixed text ([MicroPython][mp-machine], [switched on here][fw-sys]). By number: [the names are left out][fw-attr]        | [`… with STM32F413VG`][fw-f4-name]                                                         | [`… with STM32H562VGT6TR`][fw-h5-name] |
+| The hub's Python prompt  | The same text, in [its first line][mp-banner]                                                                                                      | the same                                                                                   | the same                               |
+| Bluetooth                | The last number of the "PnP ID" (0x2A50), which the hub also [sends out while it waits][fw-pnp]. The page has its address and does not use it      | [What LEGO wrote in the hub][fw-v4]: [0 for SPIKE Prime, 1 for Robot Inventor][fw-variant] | [Always 2][fw-v5]                      |
+| Update mode              | Section 4                                                                                                                                          | version 1.00, or large blocks                                                              | version 3.00, small blocks             |
+| **What does not tell**   | `pybricks.version` ([`primehub`][fw-version] on both), `hub.system.info()` ([no such entry][fw-info]), USB ([one version number][fw-bcd] for both) |                                                                                            |                                        |
+
+**Our own hub is an F4, by our own record.** It ran Pybricks 4.0.1 from 2026-11-04 until it was
+updated on 2026-11-08 ([compatibility.md](../compatibility.md)), and 4.0.1 was made for
+[the STM32F413 only][fw-401-name]. That is a conclusion, not a reading. These lines read it; they
+switch nothing on and move nothing:
+
+```python
+import sys
+
+chip = sys.implementation[2]
+print(chip)
+if "STM32F413" in chip:
+    print("This hub is the F4 kind.")
+elif "STM32H562" in chip:
+    print("This hub is the H5 kind.")
+else:
+    print("A kind we do not know yet.")
+```
 
 ### 3. Whose licence is in the file
 
@@ -278,14 +303,15 @@ when step 25c is built, and no work before it:
 run on MicroPython with the `matpilot` library. The try has two aims: to learn Rust, and to measure
 the same motor in both. If MicroPython keeps time well enough, Rust is not needed there. If not, the
 motor part can be the first thing made in Rust, and the words stay in Python. _It lives in its own
-small repository_ (MIT, as MatPilot): its tools are about 1 GB, and a site's checks should not wait
-for them.
+small repository_ (MIT, as MatPilot): its tools are 1 GB to download, and a site's checks should not
+wait for them. _It is built on a small Linux computer at home with the board on its USB cable_, inside
+a container, so nothing is installed on that computer either.
 
 **D7. Pin the April 2026 set, after reading the chip.**
 
 | Way                                       | For our board                                                                                         | Verdict                                                                            |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **A. The April 2026 set**                 | Works with every version of the chip, by its [own setting][hal-110-rev]                               | _Recommended._ Old by a few months, and it holds still                             |
+| **A. The April 2026 set**                 | Works with every version of the chip, by its [own setting][hal-110-rev]                               | _Chosen._ Old by a few months, and it holds still                                  |
 | B. The newest of everything               | Refused, if the chip is older than v3.0                                                               | Only if step e says v3 or newer, and a newer container exists                      |
 | C. Rust on top of Espressif's C system    | Not checked                                                                                           | ["A community effort"][esp-idf-rs], and more parts to understand                   |
 | D. Buy another board, such as an ESP32-C6 | Has the counter and the PWM ([table][hal-110-table]), and uses the [ordinary Rust compiler][esp-tool] | The easiest Rust, if a board is bought anyway. Not needed to begin. QEMU has no C6 |
@@ -300,7 +326,7 @@ Each can be the last one. Letters are for this ADR only.
 | **b. Ask Pybricks** (D2, D3)          | The maintainer's message, with the four questions in D3. Not now: once MatPilot has settled and its teaching clips have been out for a while (the maintainer, 2026-12-30)                                         | Whether an install page of ours is welcome                                                                                               | Yes                                                       |
 | **c. The seam** (D5)                  | With ADR 0038's 25c                                                                                                                                                                                               | The same blocks on two boards                                                                                                            | Tests yes; the car no                                     |
 | **d. The install page** (D3)          | Only when a condition in D3 is met                                                                                                                                                                                |                                                                                                                                          | A pretend hub for the tests, then a real one of each kind |
-| **e. Read the chip**                  | Espressif's [web page][esptool-web], Connect. It prints a line with the chip and its version                                                                                                                      | Which way in D7                                                                                                                          | No                                                        |
+| **e. Read the chip**                  | The workshop's script asks the board over the cable, and first saves all that is on it. Or Espressif's [web page][esptool-web], Connect                                                                           | Which way in D7                                                                                                                          | No                                                        |
 | **f. Hello from Rust**                | [The page below](#your-first-rust-program-on-the-esp32): a program that counts, and then MicroPython back on the board                                                                                            | The tools work; nothing we do to the board is for ever. _Rust: `fn`, `let mut`, `loop`_                                                  | The building, yes                                         |
 | **g. Words**                          | Text lines (`move 200`, `wait 1000`, `stop`) become a list of moves. A wrong line gives its number and a clear sentence, never a crash                                                                            | We can read a program safely. _Rust: `enum`, `match`, `Result`, tests_                                                                   | **Yes, wholly**                                           |
 | **h. A pretend motor**                | The controller: how much power now, given where the wheel is and where it should be. A pretend motor with weight and friction answers                                                                             | It arrives, stops, does not swing, never asks for more than full power. _Rust: `struct`, methods, numbers_                               | **Yes, wholly**                                           |
@@ -310,7 +336,8 @@ Each can be the last one. Letters are for this ADR only.
 | **l. From the web page**              | A trial page like the bench sends the lines through `ByteLink`, and a sign of life. Pull the cable: the motor stops within about a second (ADR 0038, D4). Then the same moves with MicroPython, on the same motor | The whole way, from page to wheel; and the comparison D6 is for: the longest gap between two rounds, and the error over ten moves        | No                                                        |
 
 Step f replaces what is on the board, so the bench's own try in Chrome (PR #351), which needs
-MicroPython there, goes first; or a second board is used.
+MicroPython there, goes first; or a second board is used. The copy that step e saves brings back
+exactly what was there.
 
 **What to have for j and k** (from ADR 0038's list): a gear motor with a two-channel encoder that
 gives 3.3 V, a two-motor driver whose inputs keep the motors off by themselves, and a battery box with
@@ -321,6 +348,7 @@ a switch. No LEGO motor: its plug and its sensor speak LEGO's protocol.
 ```
 words/    plain Rust: text to moves             cargo test, on any computer
 motor/    plain Rust: the controller            cargo test, on any computer
+robot/    plain Rust: the two together          cargo test, on any computer
 board/    the ESP32: cable, counter, PWM        built in the container
 ```
 
@@ -339,64 +367,50 @@ Looked for in primary sources on 2026-12-30 and **not found**:
 - the source of the installer that Pybricks' site uses today;
 - what a wrong safety byte does to a hub.
 
-Not checked: MatPilot on an H5 hub; anything on a real hub or board; the commands of the page below.
+Not checked: MatPilot on an H5 hub; anything on a real hub or board. The workshop's parts for a
+computer passed their tests on 2026-12-30 and its two programs for the board were built, but nothing
+was written to a board.
 
 ## Consequences
 
-- If D1 to D7 are accepted, nothing changes for a child today.
+- Nothing changes for a child today.
 - The next change of the baseline version includes a new copy (D1), and a look at whether the
   licence files changed.
-- compatibility.md should say on which kind of hub, F4 or H5, a check was made. How to tell without
-  update mode was not found.
+- [compatibility.md](../compatibility.md) says which kind our hub is, and how it is read. A check
+  made on another hub says its kind.
 
 ---
 
 ## Your first Rust program on the ESP32
 
-For the maintainer: step f. The first time, most of it is waiting for downloads. **Nobody has run these
-commands yet**; they are put together from the tools' own pages, so one of them may need a correction,
-and that is a result too.
+For the maintainer: step f, in short. The workshop has this page, and one like it for every other step.
 
 ### What goes where
 
-| Where                                        | What                                                                                                           |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| The server                                   | **Nothing**                                                                                                    |
-| A computer that is not the server            | A program that runs containers, such as Docker Desktop, and Chrome or Edge                                     |
-| Inside the container, about 1 GB to download | Rust for the ESP32 and its helpers. Delete the image, and all of it is gone. Your project stays in your folder |
-| The board                                    | Your program. **It takes MicroPython's place** until you put that back                                         |
+| Where                                                      | What                                                                                                                       |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| A small Linux computer at home, the board on its USB cable | A program that runs containers (Docker), and the workshop's folder. **Nothing else is installed on it**                    |
+| Inside the container, 1 GB to download                     | Rust for the ESP32 and its helpers. Delete the image and the folder, and all of it is gone                                 |
+| The board                                                  | Your program. **It takes MicroPython's place** until you put that back. All that was there before is saved in a file first |
 
-The container never touches the USB cable. It makes one file, and the browser writes that file to the
-board. So it is the same on Windows, a Mac and Linux.
+Nothing here guesses a port. Other things may hang on that computer, and asking a chip its name already
+restarts whatever is on the port. So each script wants the port's name, says what the port calls
+itself, and goes on only when a person types `yes`.
 
-### 1. Which chip is it?
+### 1. Save what is there, and see which chip it is
 
-Plug the board in and open [Espressif's ESP Tool][esptool-web] in Chrome or Edge. Press **Connect**
-and choose the board's port. The page prints a line that begins "Chip is ESP32-D0WD", with a revision.
-Write it down: it decides D7. Then disconnect.
-
-### 2. Make the project
-
-In an empty folder, on that computer:
+Plug the board in, look what it is called with `ls /dev/serial/by-id/`, and then:
 
 ```sh
-docker run --rm -it -v "$PWD":/work -w /work espressif/idf-rust:esp32_1.95.0.0
+scripts/save-board.sh /dev/ttyUSB0
 ```
 
-You are now inside the container. Fetch the project maker (on a Mac with an Apple chip,
-`aarch64` in place of `x86_64`) and let it make a project named `hello`:
+It prints the chip with its version (which decides D7), and reads the whole memory into a file. It
+writes nothing to the board.
 
-```sh
-curl -L -o ~/esp-generate https://github.com/esp-rs/esp-generate/releases/download/v1.3.0/esp-generate-x86_64-unknown-linux-gnu
-chmod +x ~/esp-generate
-~/esp-generate --headless --chip esp32 -o log -o esp-backtrace hello
-cd hello
-```
+### 2. The program
 
-### 3. The program
-
-Open `hello/src/bin/main.rs` in any editor, and make it this (shortened from the project maker's own
-file):
+It is `board/src/bin/hello.rs`; here without its remarks:
 
 ```rust
 #![no_std]
@@ -414,8 +428,7 @@ esp_bootloader_esp_idf::esp_app_desc!();
 
 #[main]
 fn main() -> ! {
-    let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
-    let _board = esp_hal::init(config);
+    let _board = esp_hal::init(esp_hal::Config::default().with_cpu_clock(CpuClock::max()));
 
     let mut count = 0;
     loop {
@@ -438,22 +451,15 @@ fn main() -> ! {
 | `println!("… {count}")`     | Python's `print(f"… {count}")`. The `!` marks a macro                                    |
 | `while … {}`                | Do nothing until a second has gone by                                                    |
 
-### 4. Build it, and make one file
-
-In the container:
+### 3. Build it, write it, watch it
 
 ```sh
-cargo build --release
-espflash save-image --chip esp32 --merge --skip-padding target/xtensa-esp32-none-elf/release/hello hello.bin
+scripts/build.sh                  # makes one file, out/hello.bin
+scripts/flash.sh /dev/ttyUSB0     # writes it, after your yes
+scripts/talk.sh /dev/ttyUSB0      # shows what the board says
 ```
 
-The first build takes a while, because it builds every part once. `hello.bin` now lies in your folder.
-
-### 5. Put it on the board
-
-On the ESP Tool page: Connect, choose `hello.bin`, address **`0x0`**, Program. Then use its Console at
-**115200**, and restart the board with its EN button. After some lines from the chip itself, one new
-line a second:
+After some lines from the chip itself, one new line a second:
 
 ```
 Hello from Rust: 0
@@ -463,21 +469,28 @@ Hello from Rust: 2
 
 There is no light to look at: this board has none that a program can switch.
 
-### 6. Three things to try
+**On a Mac or a Windows PC** the container cannot reach the USB cable. Build there in the same way,
+open [Espressif's ESP Tool][esptool-web] in Chrome or Edge, and write `out/hello.bin` at address
+**`0x0`**.
+
+### 4. Three things to try
 
 1. Change the text or the 1000. Build, write, look.
 2. Take `mut` away and build. Rust refuses, shows the line and says what to do. This is what Rust is
    liked for: many mistakes are found before the program ever reaches the board.
 3. Read [chapter 3 of the Rust book][rust-ch3], only the part on variables.
 
-### 7. Back to MicroPython
+### 5. Back
 
-As in [ADR 0038](0038-more-boards.md) (D5): the file and the address are on
-[MicroPython's page][mp-esp32], and the same ESP Tool writes it. Erase first. A board is not worn out
-by this. The starter that takes a new program over the cable is [part of the chip itself][esptool-boot],
-so a wrong file can always be replaced.
+- **Exactly what was there:** `scripts/flash.sh /dev/ttyUSB0 saved/board-….bin`.
+- **A fresh, empty MicroPython:** `scripts/back-to-micropython.sh /dev/ttyUSB0`, which does what
+  [MicroPython's page][mp-esp32] says.
 
-**Next:** step g needs no board at all. It is the best part of the plan for learning Rust.
+A board is not worn out by this. The starter that takes a new program over the cable is
+[part of the chip itself][esptool-boot], so a wrong file can always be replaced.
+
+**Begin with step g all the same:** it needs no board at all, and it is the best part of the plan for
+learning Rust.
 
 [lego-end]: https://education.lego.com/en-us/spike-update-2026/
 [fw]: https://github.com/pybricks/pybricks-micropython/tree/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a
@@ -488,6 +501,21 @@ so a wrong file can always be replaced.
 [fw-401]: https://github.com/pybricks/pybricks-micropython/tree/4104553405decb0384bcfb030fbfcb4b5a9854cc/lib/pbio/platform/prime_hub
 [fw-401-meta]: https://github.com/pybricks/pybricks-micropython/blob/4104553405decb0384bcfb030fbfcb4b5a9854cc/tools/metadata.py#L44
 [fw-h5]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/CHANGELOG.md?plain=1#L181-L185
+[fw-h5-note]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/platform/prime_hub_h5/pbdrvconfig.h#L4-L6
+[mp-machine]: https://github.com/pybricks/micropython/blob/740cbf265cda4d404fef11848e3bdf32fcd24420/py/modsys.c#L81-L85
+[mp-banner]: https://github.com/pybricks/micropython/blob/740cbf265cda4d404fef11848e3bdf32fcd24420/shared/runtime/pyexec.c#L626-L628
+[fw-sys]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/_common/mpconfigport.h#L22
+[fw-attr]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/_common/mpconfigport.h#L91
+[fw-f4-name]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/primehub_f4/mpconfigport.h#L6-L7
+[fw-h5-name]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/primehub_h5/mpconfigport.h#L6-L7
+[fw-pnp]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/drv/bluetooth/bluetooth_btstack.c#L691-L699
+[fw-v4]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/platform/prime_hub_f4/pbdrvconfig.h#L45-L46
+[fw-v5]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/platform/prime_hub_h5/pbdrvconfig.h#L49
+[fw-variant]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/drv/usb/stm32_usbd/usbd_desc.c#L234-L245
+[fw-version]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/pybricks.c#L26-L38
+[fw-info]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_system.c#L43-L73
+[fw-bcd]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/drv/usb/stm32_usbd/usbd_desc.c#L90-L92
+[fw-401-name]: https://github.com/pybricks/pybricks-micropython/blob/4104553405decb0384bcfb030fbfcb4b5a9854cc/bricks/primehub/mpconfigport.h#L4-L7
 [fw-lic]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/LICENSE#L23-L34
 [mp-lic]: https://github.com/micropython/micropython/blob/0fd6c573ea815774668bbb16b8e197c8822368b2/LICENSE
 [bt-4]: https://github.com/bluekitchen/btstack/blob/5d9c44988e61879b409abda35ebf12cf186253bf/LICENSE#L20-L22
