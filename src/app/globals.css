@@ -4265,8 +4265,10 @@ dialog.blocklyDialog {
   opacity: 0.85;
 }
 
-/* The Robots page (ADR 0016, step 7a). */
+/* The Robots page (ADR 0016, step 7a; as pictures since the maintainer's ask of 2026-12-30). */
 .robots-page {
+  /* A length being measured: the arrows in the pictures, and the one lit up on the drawing. */
+  --measure: #e6007a;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -4276,7 +4278,7 @@ dialog.blocklyDialog {
 
 .robots-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 25rem);
   gap: 1rem 1.5rem;
   align-items: start;
   width: 100%;
@@ -4285,20 +4287,8 @@ dialog.blocklyDialog {
   padding: 1rem;
 }
 
-.robots-picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.5rem 1rem;
-}
-
-.robots-choice {
-  margin-top: 0;
-  min-width: 14rem;
-}
-
-.robots-picker .button-row {
-  margin: 0;
+.robots-list > .notice {
+  margin: 0.75rem 0 0;
 }
 
 .robots-confirm {
@@ -4309,12 +4299,7 @@ dialog.blocklyDialog {
   font-weight: 600;
 }
 
-.robots-list > .notice {
-  margin: 0.75rem 0 0;
-}
-
 .robots-empty {
-  margin-top: 1rem;
   padding: 1.25rem;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -4331,28 +4316,588 @@ dialog.blocklyDialog {
   max-width: 62rem;
 }
 
+.robots-kept {
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* The robot that is open: its name, the others, and what to do with it. */
+.robot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--surface);
+  border: 3px solid #ff7a3d;
+  border-radius: 1.1rem;
+}
+
+.robot-name {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.robot-name > .panel-name {
+  width: 100%;
+  border-color: var(--border);
+  font-size: 1.15rem;
+}
+
+.robot-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.robot-tool {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.robot-tool:hover {
+  border-color: var(--muted);
+  background: var(--bg);
+}
+
+/* Something to press that opens the device's own list, which lies unseen over all of it. */
+.robot-pick {
+  min-width: 0;
+}
+
+.robot-pick-face {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.robot-pick-face > select {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.robot-pick-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  pointer-events: none;
+}
+
+.robot-pick-face > select:hover ~ .robot-pick-ring {
+  border-color: var(--muted);
+}
+
+.robot-pick-face > select[aria-invalid='true'] ~ .robot-pick-ring {
+  border: 2px solid var(--error-border);
+}
+
+.robot-pick-face > select:focus-visible ~ .robot-pick-ring,
+.robot-tab:focus-visible,
+.robot-tool:focus-visible,
+.robot-info:focus-visible,
+.robot-next:focus-visible,
+.robot-add:focus-visible,
+.robot-action:focus-visible,
+.robot-part-open:focus-visible,
+.measure-mark:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.robot-pick-mark {
+  display: grid;
+  color: var(--muted);
+}
+
+.robot-pick-mark .panel-lines {
+  width: 1rem;
+  height: 1rem;
+}
+
+.robot-choose {
+  justify-content: center;
+}
+
+/* The five pictures to choose what to describe. */
 .robot-form {
+  margin-top: 0.8rem;
+}
+
+.robot-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.robot-tab {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  margin-top: 1rem;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.6rem 0.1rem 0.55rem;
+  border: 3px solid transparent;
+  border-bottom: 0;
+  border-radius: 1.1rem 1.1rem 0 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
 }
 
-.robot-section {
-  margin: 0;
-  padding: 0.6rem 0.9rem 0.9rem;
+.robot-tab:hover {
+  color: var(--text);
+}
+
+.robot-tab[aria-pressed='true'] {
+  border-color: var(--tone);
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
+  color: var(--text);
 }
 
-.robot-section legend {
-  padding: 0 0.3rem;
+.robot-tab-picture {
+  position: relative;
+  display: block;
+}
+
+.robot-tab-word {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* On a tab's picture: how many are still to measure, all measured, or something to fix. */
+.robot-tab-mark {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.65rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.25rem;
+  border: 2px solid var(--surface);
+  border-radius: 1rem;
+  background: #ffc531;
+  color: #402b00;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.robot-tab-mark[data-mark='done'] {
+  background: #1a7f52;
+  color: #ffffff;
+}
+
+.robot-tab-mark[data-mark='wrong'] {
+  background: #c0342b;
+  color: #ffffff;
+}
+
+.robot-tab-mark .panel-lines {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.robot-panel {
+  padding: 0.7rem 0.9rem 0.9rem;
+  background: var(--surface);
+  border: 3px solid var(--tone);
+  border-radius: 0 0 1.1rem 1.1rem;
+}
+
+.robot-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.robot-panel-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.robot-to-do {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.7rem 0.15rem 0.5rem;
+  border-radius: 1rem;
+  background: #ffc531;
+  color: #402b00;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
-.robot-section-hint {
+.robot-to-do[data-done='true'] {
+  background: #1a7f52;
+  color: #ffffff;
+}
+
+.robot-to-do .panel-lines {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.robot-info {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.3rem -0.4rem -0.3rem auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.robot-info > .info-button {
+  width: 1.9rem;
+  height: 1.9rem;
   margin: 0;
+  font-size: 1.1rem;
+}
+
+.robot-info[aria-expanded='true'] > .info-button {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* The numbers to measure, each with its moving picture. */
+.measure-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.measure-cards[data-cards='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.measure-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.measure-card:focus-within {
+  border-color: var(--measure);
+}
+
+.measure-card-picture {
+  display: block;
+  cursor: pointer;
+}
+
+.measure-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 200 / 120;
+}
+
+.measure-card > .robot-number {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 0.6rem;
+  margin: 0;
+  padding: 0.45rem 0.6rem 0.55rem;
+}
+
+.measure-card .field-label {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.measure-card .robot-number-input {
+  width: 7.6rem;
+}
+
+.measure-card .field-input {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.5rem;
+  border-width: 2px;
+  border-radius: 0.65rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.measure-card .robot-unit {
+  min-width: 1.6rem;
+  font-size: 0.9rem;
+}
+
+.measure-card .field-problem,
+.measure-card .field-hint {
+  grid-column: 1 / -1;
+}
+
+/* Measured or not: over the picture, a ruler that becomes a tick. */
+.measure-mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  cursor: pointer;
+}
+
+.measure-mark > span {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #ffc531;
+  color: #402b00;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+
+.measure-mark[aria-pressed='true'] > span {
+  background: #1a7f52;
+  color: #ffffff;
+}
+
+.measure-mark .panel-lines {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.measure-card[data-left] {
+  border-color: #f0b429;
+  border-style: dashed;
+}
+
+.measure-card[data-left]:focus-within {
+  border-color: var(--measure);
+  border-style: solid;
+}
+
+/* A wheel's port: the whole card opens the list. */
+.robot-wheel-port > .robot-pick-face {
+  display: block;
+}
+
+.robot-wheel-port .robot-pick-ring {
+  inset: -2px;
+  border-color: transparent;
+  border-radius: 1rem;
+}
+
+.robot-wheel-port > .field-problem {
+  display: block;
+  padding: 0 0.6rem 0.5rem;
+}
+
+.robot-pick-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.7rem;
+  font-weight: 700;
+}
+
+.robot-pick-word .panel-lines {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--muted);
+}
+
+/* A group with a picture and a colour of its own under the first pictures. */
+.robot-group {
+  margin-top: 1.1rem;
+}
+
+.robot-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.45rem;
+  font-size: 1rem;
+}
+
+.robot-group > * + .panel-fold {
+  margin-top: 0.5rem;
+}
+
+.robot-panel > .robot-group:first-child {
+  margin-top: 0;
+}
+
+.robot-group + .measure-cards {
+  margin-top: 1.1rem;
+}
+
+.robot-group .field-input {
+  border-radius: 0.65rem;
+}
+
+/* One moving part, or one sensor: its picture, its name, its port, and a bin. */
+.robot-part {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin-bottom: 0.35rem;
+}
+
+.robot-part-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.robot-part-name > .panel-name {
+  width: 100%;
+  border-color: var(--border);
+}
+
+.robot-port-pick > .robot-pick-face {
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0 0.4rem;
+}
+
+.robot-port-badge {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: #22304a;
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.robot-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  border: 2px dashed var(--tone);
+  border-radius: 0.85rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.robot-add:disabled {
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.robot-sensor-box {
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 2px solid var(--border);
+  border-radius: 1rem;
+}
+
+.robot-sensor-box[data-open='true'] {
+  border-color: var(--tone);
+}
+
+.robot-sensor-box > .robot-part {
+  margin-bottom: 0;
+}
+
+.robot-part-open {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.robot-sensor-body {
+  padding: 0.5rem 0 0.2rem;
+}
+
+.robot-sensor-body[hidden] {
+  display: none;
+}
+
+.robot-sensor-picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.robot-chip-pick > .robot-pick-face {
+  gap: 0.5rem;
+  min-height: 3.1rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.robot-chip-pick .panel-lines {
+  color: var(--muted);
 }
 
 .robot-fields {
@@ -4360,140 +4905,6 @@ dialog.blocklyDialog {
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
   gap: 0 0.9rem;
   align-items: start;
-}
-
-.robot-measured {
-  display: grid;
-  gap: 0.75rem 1.1rem;
-  align-items: start;
-}
-
-.measure-pictures {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 11.5rem));
-  gap: 0.5rem;
-  margin-top: 0.6rem;
-}
-
-.measure-one {
-  grid-template-columns: minmax(0, 16rem);
-}
-
-.measure-picture {
-  margin: 0;
-  text-align: center;
-}
-
-.measure-picture svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-}
-
-.measure-picture figcaption {
-  margin-top: 0.2rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.measure-arrow line {
-  stroke: var(--text);
-  stroke-width: 1.4;
-}
-
-.measure-arrow .measure-arrow-guide,
-.measure-arrow-ground {
-  stroke: var(--muted);
-  stroke-width: 0.7;
-  stroke-dasharray: 3 3;
-}
-
-.measure-arrow-ground {
-  stroke-width: 1;
-  stroke-dasharray: none;
-}
-
-.measure-arrow circle,
-.measure-mark {
-  fill: var(--surface);
-  stroke: var(--text);
-  stroke-width: 1.2;
-}
-
-.measure-arrow text {
-  fill: var(--text);
-  font-size: 12px;
-  font-weight: 700;
-  text-anchor: middle;
-}
-
-/* The box being typed in: its arrow, and the number beside its words. */
-.measure-arrow[data-active] line {
-  stroke: var(--warn-border);
-  stroke-width: 2.6;
-}
-
-.measure-arrow[data-active] circle {
-  fill: var(--warn-border);
-  stroke: var(--warn-border);
-}
-
-.measure-arrow[data-active] text {
-  fill: var(--surface);
-}
-
-.measure-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-right: 0.3rem;
-  border: 1.5px solid var(--text);
-  border-radius: 50%;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.robot-number:focus-within .measure-mark {
-  color: var(--surface);
-  background: var(--warn-border);
-  border-color: var(--warn-border);
-}
-
-/* Room for the pictures beside the boxes: from here the section is wide enough for both. */
-@media (min-width: 70rem) {
-  .robot-measured {
-    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
-  }
-}
-
-.robot-fields > .button {
-  justify-self: start;
-  margin-top: 0.75rem;
-}
-
-.robot-name,
-.robot-notes,
-.robot-mirrored,
-.robot-motor-type,
-.robot-speed-mode,
-.robot-auto-speed,
-.robot-row {
-  grid-column: 1 / -1;
-}
-
-/* The arrow has room of its own, so a name need not leave it more. */
-.robot-fields select {
-  padding-right: 0.25rem;
-}
-
-/* Its names are longer than a port's: “SPIKE medium motor” was cut off. */
-.robot-motor-type {
-  max-width: 16rem;
 }
 
 .robot-number-input {
@@ -4513,32 +4924,32 @@ dialog.blocklyDialog {
   color: var(--muted);
 }
 
-.robot-mirrored,
-.robot-speed-mode {
-  margin: 0.6rem 0 0;
-  padding: 0;
-  border: 0;
+/* On to the next picture. */
+.robot-next {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: 1rem 0 0 auto;
+  padding: 0.3rem 0.8rem 0.3rem 1rem;
+  border: 2px solid var(--tone);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
 }
 
-.robot-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: 0 0.75rem;
-  align-items: end;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px dashed var(--border);
+.robot-next:hover {
+  background: var(--bg);
 }
 
-.robot-remove {
-  justify-self: start;
-  margin-top: 0.6rem;
+.robot-next > .panel-lines {
+  width: 1.1rem;
+  height: 1.1rem;
 }
 
-.robot-auto-speed {
-  margin: 0.6rem 0 0;
-  font-size: 0.9rem;
-}
-
+/* Beside the form: the robot as its numbers say, and what follows from it. */
 .robots-facts {
   position: sticky;
   top: 0.75rem;
@@ -4552,26 +4963,38 @@ dialog.blocklyDialog {
 }
 
 .robot-drawing {
-  width: 100%;
-  aspect-ratio: 1;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.6rem;
+  border-radius: 1.1rem;
+}
+
+.robot-drawing > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.robot-drawing > svg:first-child {
+  max-height: 21rem;
+}
+
+.robot-drawing > svg + svg {
+  max-height: 11rem;
+  border-top: 1px dashed var(--border);
 }
 
 .robot-turn-circle {
   fill: none;
   stroke: var(--muted);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 5;
-  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+  stroke-dasharray: 5 5;
 }
 
 .robot-body {
   fill: var(--code-active-line);
   stroke: var(--accent);
   stroke-width: 2;
-  vector-effect: non-scaling-stroke;
 }
 
 .robot-wheel {
@@ -4579,11 +5002,15 @@ dialog.blocklyDialog {
   opacity: 0.8;
 }
 
+.robot-ground {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
 .robot-axle {
   stroke: var(--muted);
   stroke-width: 1;
   stroke-dasharray: 3 3;
-  vector-effect: non-scaling-stroke;
 }
 
 .robot-pivot {
@@ -4598,47 +5025,167 @@ dialog.blocklyDialog {
   fill: var(--surface);
   stroke: var(--series-2, var(--accent));
   stroke-width: 2;
-  vector-effect: non-scaling-stroke;
 }
 
 .robot-sensor text,
-.robot-dimension {
+.robot-port-letter text,
+.measure-arrow text {
   fill: var(--text);
+  font-size: 13px;
   font-weight: 700;
   text-anchor: middle;
 }
 
-.robot-dimension {
-  fill: var(--muted);
-  font-weight: 600;
+.robot-port-letter rect {
+  fill: #22304a;
+  stroke: #ffffff;
+  stroke-width: 1.5;
 }
 
-.robot-numbers {
+.robot-port-letter text {
+  fill: #ffffff;
+  font-size: 16px;
+}
+
+.measure-arrow line {
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+
+.measure-arrow .measure-arrow-guide {
+  stroke-width: 0.9;
+  stroke-dasharray: 3 3;
+}
+
+.measure-arrow rect {
+  fill: var(--surface);
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+/* The box that is open. */
+.measure-arrow[data-active] line {
+  stroke: var(--measure);
+  stroke-width: 3.2;
+}
+
+.measure-arrow[data-active] .measure-arrow-guide {
+  stroke-width: 1.5;
+}
+
+.measure-arrow[data-active] rect {
+  fill: var(--measure);
+  stroke: var(--measure);
+}
+
+.measure-arrow[data-active] text {
+  fill: #ffffff;
+}
+
+.robot-numbers,
+.robot-rules {
+  padding: 0.6rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.1rem;
+}
+
+.robot-fact-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 0.75rem;
+  margin: 0 0 0.35rem;
+}
+
+.robot-fact {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.robot-fact dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.robot-fact dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.robot-fact dd strong {
+  color: var(--text);
+  font-size: 1.15rem;
+}
+
+.robot-fact-lines {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.3rem 0.75rem;
   margin: 0;
-  padding: 0.75rem 0.9rem;
   font-size: 0.9rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
 }
 
-.robot-numbers dt {
+.robot-fact-lines dt {
   color: var(--muted);
 }
 
-.robot-numbers dd {
+.robot-fact-lines dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
 
-.robot-rules {
-  padding: 0.25rem 0.9rem 0.9rem;
+/* A window to open, in its group's colour. */
+.robot-action {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 3px solid var(--tone);
+  border-radius: 1.1rem;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.robot-action:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+.robot-action:disabled {
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.robot-action:disabled .panel-picture {
+  background: var(--border);
+  color: var(--muted);
+}
+
+.robot-action > .panel-lines {
+  color: var(--muted);
+}
+
+.robot-actions {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.robot-rules-count[data-broken='true'] {
+  color: var(--error-text);
+  font-weight: 700;
 }
 
 .robot-heading input {
@@ -4695,19 +5242,266 @@ dialog.blocklyDialog {
   padding-left: 1.1rem;
 }
 
+/* How to measure: the tools are put down one after the other, then the length grows between them.
+   Every part takes the same time and begins and ends where it is still
+   (src/hooks/useMeasureMoves.ts). */
+@media (prefers-reduced-motion: no-preference) {
+  .measure-card[data-moving] .measure-scene {
+    animation: measure-round 4.4s linear infinite;
+  }
+
+  .measure-card[data-moving] [class^='m-'],
+  .robot-wheel-port:is(:hover, :focus-within) .m-cable {
+    animation: 4.4s ease-in-out infinite;
+    transform-box: fill-box;
+  }
+
+  .measure-card[data-moving] .m-left {
+    animation-name: measure-left;
+  }
+
+  .measure-card[data-moving] .m-right {
+    animation-name: measure-right;
+  }
+
+  .measure-card[data-moving] .m-down {
+    animation-name: measure-down;
+  }
+
+  .measure-card[data-moving] .m-up {
+    animation-name: measure-up;
+  }
+
+  .measure-card[data-moving] .m-wide {
+    animation-name: measure-wide;
+  }
+
+  .measure-card[data-moving] .m-tall {
+    animation-name: measure-tall;
+  }
+
+  .measure-card[data-moving] .m-show {
+    animation-name: measure-show;
+  }
+
+  .measure-card[data-moving] .m-drive {
+    animation-name: measure-drive;
+  }
+
+  .measure-card[data-moving] .m-turn {
+    transform-box: view-box;
+    animation-name: measure-turn;
+  }
+
+  .measure-card[data-moving] .m-needle {
+    transform-box: view-box;
+    animation-name: measure-needle;
+  }
+
+  .robot-wheel-port:is(:hover, :focus-within) .m-cable {
+    animation: measure-cable 0.9s linear infinite;
+  }
+}
+
+/* Its round, for the page to stop it at the end of. */
+@keyframes measure-round {
+  to {
+    outline-color: transparent;
+  }
+}
+
+@keyframes measure-left {
+  8%,
+  14% {
+    transform: translateX(-30px);
+  }
+
+  36% {
+    transform: none;
+  }
+}
+
+@keyframes measure-right {
+  8%,
+  14% {
+    transform: translateX(30px);
+  }
+
+  36% {
+    transform: none;
+  }
+}
+
+@keyframes measure-down {
+  8%,
+  14% {
+    transform: translateY(-34px);
+  }
+
+  36% {
+    transform: none;
+  }
+}
+
+@keyframes measure-up {
+  8%,
+  36% {
+    transform: translateY(26px);
+  }
+
+  54% {
+    transform: none;
+  }
+}
+
+@keyframes measure-wide {
+  6%,
+  56% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  58% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+
+  74% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes measure-tall {
+  6%,
+  56% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+
+  58% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+
+  74% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes measure-show {
+  6%,
+  48% {
+    opacity: 0;
+  }
+
+  58% {
+    opacity: 1;
+  }
+}
+
+/* A metre along the line, and a little to its side. */
+@keyframes measure-drive {
+  8%,
+  16% {
+    transform: translate(-128px, -38px) rotate(-16deg);
+  }
+
+  36% {
+    transform: translate(-64px, -31px) rotate(-6deg);
+  }
+
+  56% {
+    transform: none;
+  }
+}
+
+@keyframes measure-turn {
+  8%,
+  16% {
+    transform: rotate(-108deg);
+  }
+
+  52% {
+    transform: none;
+  }
+}
+
+@keyframes measure-needle {
+  8%,
+  32% {
+    transform: rotate(-88deg);
+  }
+
+  42% {
+    transform: rotate(18deg);
+  }
+
+  50% {
+    transform: rotate(-8deg);
+  }
+
+  58% {
+    transform: none;
+  }
+}
+
+@keyframes measure-cable {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
 @media (max-width: 48rem) {
   .robots-body {
     grid-template-columns: minmax(0, 1fr);
-    padding: 0.75rem 1rem;
+    padding: 0.75rem;
   }
 
   .robots-facts {
     position: static;
   }
 
-  .robots-choice {
-    min-width: 0;
-    flex: 1 1 100%;
+  .robot-tools {
+    flex-basis: 100%;
+  }
+
+  .robot-tool {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0.25rem 0.4rem;
+    font-size: 0.875rem;
+  }
+
+  .robot-tab {
+    padding: 0.5rem 0 0.45rem;
+    font-size: 0.8125rem;
+    letter-spacing: -0.01em;
+  }
+
+  .robot-panel {
+    padding: 0.6rem;
+  }
+
+  .measure-cards,
+  .measure-cards[data-cards='3'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  /* One word over its box: side by side they are too narrow. */
+  .measure-card > .robot-number {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.35rem 0.45rem 0.45rem;
+  }
+
+  .measure-card .field-label {
+    font-size: 0.95rem;
+  }
+
+  .measure-card .robot-number-input {
+    width: auto;
   }
 
   .robot-picker-name {
@@ -5487,23 +6281,6 @@ dialog.blocklyDialog {
 }
 
 /* The calibration helper on the Robots page (ADR 0016, section 3). */
-.robot-calibrate {
-  padding: 0.75rem 0.9rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
-}
-
-.robot-calibrate h2 {
-  margin: 0 0 0.3rem;
-  font-size: 1rem;
-}
-
-.robot-calibrate p {
-  margin: 0 0 0.6rem;
-  font-size: 0.9rem;
-}
-
 .dialog:has(.calibrate) {
   width: min(42rem, calc(100vw - 2rem));
 }
@@ -5584,10 +6361,6 @@ dialog.blocklyDialog {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 9rem));
   gap: 0.6rem;
-}
-
-.robot-fields > .way-open {
-  grid-column: 1 / -1;
 }
 
 .way-foot .calibrate-changes,

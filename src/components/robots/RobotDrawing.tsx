@@ -1,91 +1,178 @@
 'use client';
 
 import { useWords } from '@/hooks/useLocale';
-import type { RobotProfile } from '@/lib/robots/profile';
 import {
-  bodyBox,
-  boxLength,
-  boxWidth,
-  footprint,
-  turningRadius,
-  wheelBoxes,
-  type Box,
-} from '@/lib/robots/shape';
+  VIEW,
+  robotViews,
+  type Dimension,
+  type Measure,
+  type MeasureSection,
+} from '@/lib/robots/measures';
+import type { RobotProfile } from '@/lib/robots/profile';
+import { boxLength, boxWidth, footprint, turningRadius } from '@/lib/robots/shape';
+
+/** A length on the drawing: an arrow with a short line across each end, and its number. */
+function Arrow({
+  each,
+  active,
+  unknown,
+}: {
+  each: Dimension;
+  active: boolean;
+  /** Still to measure: a question mark for its number. */
+  unknown: boolean;
+}) {
+  const { from, to, label } = each;
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  // Across the arrow, 5 units each way.
+  const across = { x: (-(to.y - from.y) / length) * 5, y: ((to.x - from.x) / length) * 5 };
+  const text = unknown ? '?' : String(each.mm);
+  const width = Math.max(24, text.length * 8.2 + 12);
+  return (
+    <g
+      className="measure-arrow"
+      data-measure={each.id}
+      {...(active ? { 'data-active': 'true' } : {})}
+    >
+      {each.guides.map(([a, b], index) => (
+        <line key={index} className="measure-arrow-guide" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+      ))}
+      <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
+      {[from, to].map((end, index) => (
+        <line
+          key={`end-${index}`}
+          x1={end.x - across.x}
+          y1={end.y - across.y}
+          x2={end.x + across.x}
+          y2={end.y + across.y}
+        />
+      ))}
+      <rect x={label.x - width / 2} y={label.y - 10} width={width} height={20} rx={10} />
+      <text x={label.x} y={label.y + 5}>
+        {text}
+      </text>
+    </g>
+  );
+}
 
 /**
- * The robot from above, to scale (ADR 0016): the body, the wheels, the point it turns around, its
- * sensors with their ports' letters, and the circle it sweeps turning on the spot. Front is up. Drawn in millimetres: the
- * ROBOT frame's +x (forward) is up the screen and +y (left) is left.
+ * The robot as its numbers say, from above and from the side on one scale (ADR 0016): the body, the
+ * wheels, the point it turns around, its sensors with their ports' letters, and the circle it
+ * sweeps turning on the spot. Front is up. The lengths of the tab that is open are drawn on it, and
+ * the one whose box is open is lit up (src/lib/robots/measures.ts).
  */
-export function RobotDrawing({ robot }: { robot: RobotProfile }) {
+export function RobotDrawing({
+  robot,
+  section = null,
+  active = null,
+  sensorIndex = 0,
+  left = [],
+  ports = false,
+}: {
+  robot: RobotProfile;
+  section?: MeasureSection | null;
+  active?: Measure | null;
+  sensorIndex?: number;
+  /** The lengths still to measure. */
+  left?: readonly Measure[];
+  /** The wheels' ports, on the wheels. */
+  ports?: boolean;
+}) {
   const words = useWords();
-  const radius = turningRadius(robot);
-  const margin = 24;
-  const half = radius + margin;
-  // ROBOT frame (x forward, y left) to the drawing (x right, y down).
-  const rect = (box: Box) => ({
-    x: -box.maxY,
-    y: -box.maxX,
-    width: boxWidth(box),
-    height: boxLength(box),
-  });
-  const body = rect(bodyBox(robot));
-  const wheels = wheelBoxes(robot);
+  const { above, side } = robotViews(robot, section, sensorIndex);
   const outline = footprint(robot);
-  const font = Math.max(9, half / 16);
+  const arrows = (dimensions: readonly Dimension[]) =>
+    // The one that is lit lies over the others.
+    [...dimensions]
+      .sort((a, b) => Number(a.id === active) - Number(b.id === active))
+      .map((each) => (
+        <Arrow
+          key={each.id}
+          each={each}
+          active={each.id === active}
+          unknown={left.includes(each.id)}
+        />
+      ));
   return (
-    <svg
-      className="robot-drawing"
-      viewBox={`${-half} ${-half} ${2 * half} ${2 * half}`}
-      role="img"
-      aria-label={words('robots.drawing', {
-        name: robot.name,
-        width: Math.round(boxWidth(outline)),
-        length: Math.round(boxLength(outline)),
-        r: Math.round(radius),
-      })}
-      data-testid="robot-drawing"
-    >
-      <circle className="robot-turn-circle" cx={0} cy={0} r={radius} />
-      <rect className="robot-body" {...body} rx={4} />
-      <rect className="robot-wheel" {...rect(wheels.left)} rx={3} />
-      <rect className="robot-wheel" {...rect(wheels.right)} rx={3} />
-      {/* The axle and the point the robot turns around. */}
-      <line
-        className="robot-axle"
-        x1={-robot.wheels.trackMm / 2}
-        y1={0}
-        x2={robot.wheels.trackMm / 2}
-        y2={0}
-      />
-      <circle className="robot-pivot" cx={0} cy={0} r={Math.max(3, half / 60)} />
-      {/* Front. */}
-      <path
-        className="robot-front"
-        d={`M 0 ${body.y - 8 - font} l ${-font * 0.7} ${font} h ${font * 1.4} z`}
-      />
-      {robot.sensors.map((sensor, index) => (
-        <g
-          key={index}
-          className="robot-sensor"
-          transform={`translate(${-sensor.yMm} ${-sensor.xMm})`}
-        >
-          <circle r={font * 0.8} />
-          <text y={font * 0.35} fontSize={font}>
-            {sensor.port}
-          </text>
-        </g>
-      ))}
-      <text className="robot-dimension" x={0} y={-outline.minX + font * 1.6} fontSize={font}>
-        {words('check.mm', { n: Math.round(boxWidth(outline)) })}
-      </text>
-      <text
-        className="robot-dimension"
-        fontSize={font}
-        transform={`translate(${-outline.minY + font * 1.4} ${-(outline.maxX + outline.minX) / 2}) rotate(90)`}
+    <div className="robot-drawing">
+      <svg
+        viewBox={`0 0 ${VIEW} ${VIEW}`}
+        role="img"
+        aria-label={words('robots.drawing', {
+          name: robot.name,
+          width: Math.round(boxWidth(outline)),
+          length: Math.round(boxLength(outline)),
+          r: Math.round(turningRadius(robot)),
+        })}
+        data-testid="robot-drawing"
       >
-        {words('check.mm', { n: Math.round(boxLength(outline)) })}
-      </text>
-    </svg>
+        <circle
+          className="robot-turn-circle"
+          cx={above.pivot.x}
+          cy={above.pivot.y}
+          r={above.turnRadius}
+        />
+        <rect className="robot-body" {...above.body} rx={6} />
+        <path
+          className="robot-front"
+          d={`M ${above.front.x} ${above.front.y + 5} l -8 12 h 16 z`}
+        />
+        {(['left', 'right'] as const).map((which) => {
+          const wheel = above.wheels[which];
+          return (
+            <g key={which}>
+              <rect className="robot-wheel" {...wheel} rx={3} />
+              {ports && (
+                <g
+                  className="robot-port-letter"
+                  transform={`translate(${wheel.x + wheel.width / 2 + (which === 'left' ? -1 : 1) * (wheel.width / 2 + 17)} ${wheel.y + wheel.height / 2})`}
+                >
+                  <rect x={-12} y={-12} width={24} height={24} rx={6} />
+                  <text y={6}>{robot.drive[which]}</text>
+                </g>
+              )}
+            </g>
+          );
+        })}
+        {/* The axle and the point the robot turns around. */}
+        <line
+          className="robot-axle"
+          x1={above.wheels.left.x + above.wheels.left.width / 2}
+          y1={above.pivot.y}
+          x2={above.wheels.right.x + above.wheels.right.width / 2}
+          y2={above.pivot.y}
+        />
+        <circle className="robot-pivot" cx={above.pivot.x} cy={above.pivot.y} r={4} />
+        {arrows(above.dimensions)}
+        {above.sensors.map((sensor, index) => (
+          <g
+            key={index}
+            className="robot-sensor"
+            transform={`translate(${sensor.x} ${sensor.y})`}
+            {...(section === 'sensors' && index !== sensorIndex ? { opacity: 0.45 } : {})}
+          >
+            <circle r={9.5} />
+            <text y={4.6}>{sensor.letter}</text>
+          </g>
+        ))}
+      </svg>
+      {(section === 'body' || section === 'wheels') && (
+        <svg
+          viewBox={`0 0 ${VIEW} ${side.height}`}
+          aria-hidden="true"
+          focusable="false"
+          data-testid="robot-drawing-side"
+        >
+          <line className="robot-ground" x1={16} y1={side.ground} x2={VIEW - 16} y2={side.ground} />
+          <rect className="robot-body" {...side.body} rx={6} />
+          <path
+            className="robot-front"
+            d={`M ${side.body.x + side.body.width - 5} ${side.body.y + side.body.height / 2} l -12 -8 v 16 z`}
+          />
+          <circle className="robot-wheel" cx={side.wheel.x} cy={side.wheel.y} r={side.wheel.r} />
+          {arrows(side.dimensions)}
+        </svg>
+      )}
+    </div>
   );
 }

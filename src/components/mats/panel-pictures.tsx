@@ -42,7 +42,33 @@ export type PanelPictureName =
   | 'wobble'
   | 'place'
   | 'sure'
-  | 'down';
+  | 'down'
+  // The Robots page's (src/components/robots/).
+  | 'up'
+  | 'left'
+  | 'right'
+  | 'floor'
+  | 'sky'
+  | 'tick'
+  | 'copy'
+  | 'body'
+  | 'wheel'
+  | 'motor'
+  | 'motorLarge'
+  | 'motorSmall'
+  | 'claw'
+  | 'sensor'
+  | 'distance'
+  | 'touch'
+  | 'hub'
+  | 'mirrored'
+  | 'wrongWay'
+  | 'model'
+  | 'floorTest'
+  | 'size'
+  | 'turnRoom'
+  | 'oneTurn'
+  | 'more';
 
 const SOLID = { fill: 'currentColor' } as const;
 
@@ -182,6 +208,136 @@ const PICTURES: Readonly<Record<PanelPictureName, ReactNode>> = {
     </>
   ),
   down: <path d="M6 9.5l6 6 6-6" />,
+  up: <path d="M12 20V4M6.5 9.5L12 4l5.5 5.5" />,
+  left: <path d="M20 12H4M9.5 6.5L4 12l5.5 5.5" />,
+  right: <path d="M4 12h16M14.5 6.5L20 12l-5.5 5.5" />,
+  // Looking down at the floor, and up.
+  floor: <path d="M12 3v11.5M7.5 10L12 14.5l4.5-4.5M4 20h16" />,
+  sky: <path d="M12 21V9.5M7.5 14L12 9.5l4.5 4.5M4 4h16" />,
+  tick: <path d="M4.5 12.5l5 5L19.5 7" strokeWidth="3" />,
+  copy: (
+    <>
+      <rect x="8" y="8" width="12.5" height="12.5" rx="2.5" />
+      <path d="M16 4.5H6A2.5 2.5 0 0 0 3.5 7v9" />
+    </>
+  ),
+  // The robot's box, with its width and its height marked off.
+  body: (
+    <>
+      <rect x="8" y="3" width="13" height="12.5" rx="2" />
+      <path d="M8 20.5h13M8 18.7v3.6M21 18.7v3.6M3.5 3v12.5M1.7 3h3.6M1.7 15.5h3.6" />
+    </>
+  ),
+  wheel: (
+    <>
+      <circle cx="12" cy="12" r="9.3" strokeWidth="3" />
+      <circle cx="12" cy="12" r="2.2" {...SOLID} />
+      <path d="M12 5.5v3M12 15.5v3M5.5 12h3M15.5 12h3" />
+    </>
+  ),
+  motor: (
+    <>
+      <rect x="3" y="7" width="12" height="10" rx="2.5" />
+      <path d="M15 12h5M20 8.5v7M6.5 10.5v3M9.5 10.5v3" />
+    </>
+  ),
+  motorLarge: (
+    <>
+      <rect x="1.5" y="4" width="15.5" height="16" rx="3" />
+      <path d="M17 12h4.5M21.5 7v10M5.5 9v6M9 9v6M12.5 9v6" />
+    </>
+  ),
+  motorSmall: (
+    <>
+      <rect x="6" y="9" width="8" height="6.5" rx="1.8" />
+      <path d="M14 12.2h3.5M17.5 9.7v5" />
+    </>
+  ),
+  claw: (
+    <>
+      <path d="M12 21v-7M12 14L5.5 9.5V4l4 2.5M12 14l6.5-4.5V4l-4 2.5" />
+      <circle cx="12" cy="14" r="1.6" {...SOLID} />
+    </>
+  ),
+  // A colour sensor: its lens, and the light it throws on the floor.
+  sensor: (
+    <>
+      <rect x="5" y="2.5" width="14" height="9" rx="2.5" />
+      <circle cx="12" cy="7" r="1.7" {...SOLID} />
+      <path d="M9 14.5L6.5 21M12 14.5V21M15 14.5l2.5 6.5" />
+    </>
+  ),
+  distance: (
+    <>
+      <rect x="2" y="6" width="10" height="12" rx="2.5" />
+      <circle cx="7" cy="10" r="1.3" {...SOLID} />
+      <circle cx="7" cy="14.2" r="1.3" {...SOLID} />
+      <path d="M15.5 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11" />
+    </>
+  ),
+  touch: (
+    <>
+      <rect x="2" y="7" width="11" height="10" rx="2.5" />
+      <path d="M13 10h3.5v4H13M22 6.5v11" />
+    </>
+  ),
+  hub: (
+    <>
+      <rect x="4.5" y="2.5" width="15" height="19" rx="3" />
+      <path d="M8.5 6.5h7M8.5 10h7M8.5 13.5h7" strokeDasharray="0.1 3.45" strokeWidth="2.6" />
+      <circle cx="12" cy="18" r="1.2" {...SOLID} />
+    </>
+  ),
+  // Two motors that face away from each other.
+  mirrored: (
+    <>
+      <rect x="6.5" y="4" width="11" height="6" rx="1.5" />
+      <path d="M6.5 17.5a3 3 0 1 0-1 2.2M7.5 14.5l-.6 3.2-3-1" />
+      <path d="M17.5 17.5a3 3 0 1 1 1 2.2M16.5 14.5l.6 3.2 3-1" />
+    </>
+  ),
+  wrongWay: (
+    <>
+      <rect x="7.5" y="8" width="9" height="8" rx="2" {...SOLID} />
+      <path d="M12 6V1.8M9.5 4L12 1.5 14.5 4" strokeOpacity="0.55" />
+      <path d="M12 18v4.2M9.5 20l2.5 2.5 2.5-2.5" />
+    </>
+  ),
+  model: (
+    <path d="M3 9.5l9-4.5 9 4.5v8L12 22l-9-4.5zM3 9.5l9 4.5 9-4.5M12 14v8M8 7V4.2l4-2 4 2V7" />
+  ),
+  // Driven on the floor, and measured there.
+  floorTest: (
+    <>
+      <rect x="3" y="5" width="8" height="8" rx="2" {...SOLID} />
+      <path d="M14 9h7M18 6l3 3-3 3M3 19h18M3 17v4M21 17v4M9 17.7v2.6M15 17.7v2.6" />
+    </>
+  ),
+  size: (
+    <>
+      <rect x="7" y="3" width="14" height="14" rx="2" strokeDasharray="3 2.6" />
+      <path d="M7 21h14M3 3v14" />
+    </>
+  ),
+  turnRoom: (
+    <>
+      <circle cx="12" cy="12" r="9.8" strokeDasharray="3 2.7" />
+      <rect x="7.5" y="6.5" width="9" height="11" rx="2" {...SOLID} />
+    </>
+  ),
+  oneTurn: (
+    <>
+      <circle cx="8.5" cy="11" r="3" {...SOLID} />
+      <path d="M13.5 6.2A7 7 0 1 0 15.5 11M15.8 3.5l-2 3 3.3 1.3M3 21h18M18 18.3l3 2.7" />
+    </>
+  ),
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1.6" {...SOLID} />
+      <circle cx="12" cy="12" r="1.6" {...SOLID} />
+      <circle cx="19" cy="12" r="1.6" {...SOLID} />
+    </>
+  ),
 };
 
 /** The line drawing alone, in the colour of the words round it. */
