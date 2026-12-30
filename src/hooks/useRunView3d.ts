@@ -317,6 +317,7 @@ export function useRunView3d(
               },
             }
           : {}),
+        wanted: () => live,
       });
       if (!live) {
         view.dispose();
