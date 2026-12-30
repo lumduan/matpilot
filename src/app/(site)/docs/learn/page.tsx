@@ -34,8 +34,14 @@ export default function LearnDocs() {
           <strong>
             <Icon name="medal" /> Certificate
           </strong>{' '}
-          to print, with your name on it (the name stays in this browser). Nothing is locked: open
-          any level you like.
+          with your face and name on it (the name stays in this browser), to print or to save as a
+          picture. Nothing is locked: open any level you like.
+        </p>
+        <p>
+          Each unit has a little picture of its own, with its number. Beside the levels stands a
+          column of these pictures: press one to go to its unit. The ring round it fills as you pass
+          its levels. On a phone there is one round button at the bottom instead, which shows every
+          unit and project.
         </p>
         <p>
           You need no robot: <strong>Start</strong> opens level 1-1, and everything from unit 1 on
@@ -164,10 +170,16 @@ export default function LearnDocs() {
             Watch again, the hints, Watch how to pass and Set it up for real.
           </li>
           <li>
+            <strong>Stuck?</strong> Under the goal are four little pictures: <strong>Watch</strong>,{' '}
+            <strong>Hint</strong>, <strong>Think</strong> and <strong>Ask AI</strong>. What you
+            press opens under them. <strong>Think</strong> is grey until a run did not pass: press
+            it and it says so. On a phone they are buttons with their whole names, below the blocks.
+          </li>
+          <li>
             <strong>
-              <Icon name="eye" /> Watch how to pass
-            </strong>
-            , under the goal, shows the robot passing the level, small, on the level’s own mat: it
+              <Icon name="eye" /> Watch
+            </strong>{' '}
+            (Watch how to pass) shows the robot passing the level, small, on the level’s own mat: it
             drives a program that passes, again and again, so you can see what the goal means
             without reading it. It never shows that program, only the robot: the blocks are still
             yours to make. Pause stops it, and <strong>×</strong> puts it away. After a run that
@@ -194,19 +206,20 @@ export default function LearnDocs() {
             to it. Measure first, then type the number: no guessing.
           </li>
           <li>
-            <strong>Hints</strong> come one at a time. The last one nearly gives the answer.
+            <strong>Hints</strong> come one at a time, and the picture counts them. The last one
+            nearly gives the answer.
           </li>
           <li>
-            <strong>Help me think</strong>, on many of the levels, opens the thinking helper after a
-            run that did not pass. It asks you questions and points at a block or at a moment of
-            your own run, and never tells you the answer. It is a small program on this device and
-            sends nothing anywhere.
+            <strong>Think</strong> (Help me think), on many of the levels, opens the thinking helper
+            after a run that did not pass. It asks you questions and points at a block or at a
+            moment of your own run, and never tells you the answer. It is a small program on this
+            device and sends nothing anywhere.
           </li>
           <li>
-            <strong>Ask your own AI</strong> writes a question about the level for you to copy into
-            an AI app you choose. MatPilot sends nothing itself. After the thinking helper,{' '}
-            <strong>Take this to my own AI</strong> puts what you found together into the question,
-            in your own voice, for you to check and change.
+            <strong>Ask AI</strong> (Ask your own AI) writes a question about the level for you to
+            copy into an AI app you choose. MatPilot sends nothing itself. After the thinking
+            helper, <strong>Take this to my own AI</strong> puts what you found together into the
+            question, in your own voice, for you to check and change.
           </li>
           <li>
             <strong>Undo and Redo</strong>, the round arrows at the bottom of your blocks, take back
@@ -613,6 +626,13 @@ export default function LearnDocs() {
             <strong>Make a copy</strong> first, to keep theirs as it is.
           </li>
         </ol>
+        <p>
+          <strong>Share</strong> sends a level you have passed yourself to a friend: as a QR code to
+          scan, or as a link. The friend sees its mat and its goal, presses <strong>Play it</strong>
+          , and has it in their own browser. The level is in the link itself, your solution too,
+          packed so that nobody reads it by looking; nothing is uploaded. Anybody with the link can
+          play it, and changes you make later need a new link.
+        </p>
         <p>
           Levels you make stay in this browser, up to 50, as you make them. A file you load is
           checked first: a level that is not whole, or that offers a block MatPilot does not know,

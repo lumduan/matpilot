@@ -1,6 +1,6 @@
-// from: src/app/(site)/docs/teaching/page.tsx 18c6590ef2cf
+// from: src/app/(site)/docs/teaching/page.tsx 17e3dcac1549
 
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { DocsNext } from '../DocsNav';
 import { CoursePlan, MeetingPicture } from '../Teaching';
 
@@ -110,10 +110,11 @@ export default function TeachingDocsTh() {
             <strong>ทีละขั้น</strong> หลังรัน: หุ่นจะทำทีละบล็อก และบล็อกที่กำลังทำจะสว่างขึ้น ถามเด็กว่าเริ่มผิดที่บล็อกไหน
           </li>
           <li>
-            <strong>คำใบ้:</strong> ทีละข้อ ข้อสุดท้ายเกือบบอกคำตอบแล้ว
+            <strong>คำใบ้</strong> หนึ่งในสี่รูปเล็กใต้ <strong>ติดตรงไหน</strong>: ทีละข้อ
+            ข้อสุดท้ายเกือบบอกคำตอบแล้ว
           </li>
           <li>
-            <strong>ดูวิธีผ่านด่าน:</strong> หุ่นทำให้ดู โดยไม่แสดงบล็อก
+            <strong>ดูวิธี</strong> รูปแรกในสี่รูป: หุ่นทำให้ดู โดยไม่แสดงบล็อก
           </li>
           <li>ข้ามไปเล่นด่านถัดไปก่อน พรุ่งนี้จะง่ายขึ้น</li>
         </ol>
@@ -145,7 +146,7 @@ export default function TeachingDocsTh() {
             <Link href="/docs/learn#learners-title">เพราะอะไร และกู้คืนอย่างไร</Link>
           </li>
           <li>
-            บทที่เล่นครบแล้วมี<strong>เกียรติบัตร</strong>ให้พิมพ์ พร้อมชื่อของเด็ก
+            บทที่เล่นครบแล้วมี<strong>เกียรติบัตร</strong> ที่มีหน้าและชื่อของเด็ก ให้พิมพ์หรือส่งกลับบ้านเป็นรูป
           </li>
         </ul>
       </section>

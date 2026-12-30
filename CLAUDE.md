@@ -129,7 +129,7 @@ entry in [NOTICE](NOTICE).
     `verify-export.mjs` check 11 fails on syntax they cannot read; a regular expression that looks
     behind itself (`(?<!…)`) is one, and the build cannot rewrite it. What they read but do not
     have is stood in for by `src/lib/mats/older-browsers.ts` (pdf.js) and
-    `src/lib/blocks/older-browsers.ts` (Blockly in Firefox 115: `editor.ts` imports it first)
+    `src/lib/blocks/older-browsers.ts` (Blockly in Firefox 115: `editor.ts` imports it first).
   - `src/lib/monitor/`: stdout line splitting, the monitor log, and the plotter's parser and scale
   - `src/lib/program/`: example programs for the Program and Monitor page (each cited)
   - `src/lib/blocks/`: the block editor ([ADR 0008](docs/adr/0008-block-editor.md),
@@ -157,7 +157,8 @@ entry in [NOTICE](NOTICE).
     name), saved programs brought up to date as they open (`upgrade.ts`: when a block type is
     removed or renamed, convert it there so programs that used it still open), their picture fields
     (`fields/`), toolbox, themes, tabs (`tabs.ts`: tab names, and the registry that lets a block
-    see the other tabs), copy and paste between tabs (`clipboard.ts`), and the Python generator,
+    see the other tabs), a little picture before each category's name (`category-pictures.ts`, drawn
+    by `toolbox-category.ts`: **a new category needs one**, and the test says so), copy and paste between tabs (`clipboard.ts`), and the Python generator,
     which makes one file per tab with functions plus `setup.py`. A variable or a list may have a name
     in any language: its Python name is Blockly's, cut where the hub's compiler would refuse it
     (`python-names.ts`). Every Pybricks name a block generates
@@ -177,6 +178,8 @@ entry in [NOTICE](NOTICE).
     Add to the program (Blockly's `Gesture.doBlockClick` wrapped for a touch's tap only:
     `help/gesture.test.ts` names the Blockly internals it reads), the block menu has "What does
     this block do?" first, and a tip shows once; a mouse is unchanged.
+    On a phone a category's blocks stand in columns with their hint above them (`phone-flyout.ts`,
+    ADR 0008, amendment of 2026-12-30; `scripts/e2e/blocks_phone_columns.py`).
     A warning's bubble spaces its lines so Thai's marks never meet (`bubble-text.ts`, wrapping
     Blockly's `TextBubble.createTextFragments`; `bubble-text.test.ts` names what it wraps), and
     is in a normal weight on the Thai site (`globals.css`; ADR 0029, "Thai in the blocks' small
@@ -392,6 +395,13 @@ entry in [NOTICE](NOTICE).
     level also means retaking the README's infographic (`readme_pictures.py --only infographic`,
     which counts the levels on the built site) and changing the README's counts:
     `readme-numbers.test.ts` fails, naming which number moved, until both agree with the course.
+    **A new unit or project needs its little picture** in `src/components/learn/UnitPicture.tsx`
+    (`UnitPicture.test.ts`): the map's rows, the column of units beside it and the round button on a
+    phone (`UnitFinder.tsx`, `scripts/e2e/learn_find_unit.py`) show it.
+    **The four help tiles** (`HelpTile.tsx`, ADR 0022, proposed 2026-12-30): beside a level on a wide
+    window, Watch, Hint, Think and Ask AI are one row of pictures (`tile` on each of the parts), what a
+    press shows under all four (`.learn-help`: its wrappers are `display: contents`); in one column
+    they are the buttons they were. A new way out for a stuck child is a tile there, never a row.
     **Ask your own AI** (the maintainer's ask of 2026-12-24; `ask-ai/`): under a level's hints, on a
     unit's row and on a project's page, a text to copy to an AI app of the learner's own choice; the
     site connects to nothing. `prompt.ts` makes it from the level's data, the program in the words on
@@ -570,6 +580,24 @@ entry in [NOTICE](NOTICE).
     `src/lib/blocks/texts/th-quotes.json`** (`quotes.test.ts` names any that lacks it), and a
     Thai sentence naming a category outside a quote needs its English-blocks wording in
     `th-english-blocks.ts`.
+    **Thai addresses** ([ADR 0048](docs/adr/0048-thai-addresses.md)): the pages in `addresses.ts`
+    have a second address under `/th`, the same page built in Thai (`src/app/th/`,
+    `src/components/BuiltIn.tsx`; its title and description are in its `page.tsx`: **change them with
+    the English ones**). A tab opened at one stays in Thai (`LOCALE_TAB_KEY`), unless the reader chose
+    English. On those pages a link to a page of the site is `PageLink`, never `next/link`, and a
+    page's metadata takes `languagePair(path)` (`src/app/share.ts`). Code that asks which page it is
+    on reads `withoutLocale(usePathname())`. A new page a grown-up may look for: a line on the list
+    and a file in `src/app/th/`. `verify-export.mjs` check 13 and `scripts/e2e/thai_addresses.py` hold
+    it to this. An address in a video's description never changes.
+  - `src/lib/share/`: sharing by a link and a QR code
+    ([ADR 0042](docs/adr/0042-share-a-program-by-link.md)): what is packed and its limits (`pack.ts`,
+    `part.ts`), a program (`link.ts`, its words in `words.ts`), a level someone made (`level-link.ts`,
+    `level-words.ts`: **never change either table, links sent out are read with it**), the QR code
+    (`qr.ts`), the device's share sheet (`send.ts`); the hooks are in `useShare.ts`, a level's in
+    `useShareLevel.ts` (the Blocks page must not load it), and both dialogs are
+    `src/components/LinkDialog.tsx`. A new part of a made level goes into `leanLevel` in
+    `level-link.ts`, or a shared level loses it: `level-link.test.ts` compares every course level
+    after a link.
   - `src/lib/sound/`: the small sounds (the maintainer's ask of 2026-12-09), made as they play
     with the Web Audio API from oscillators and noise (`synth.ts`: no sound files, nothing
     fetched, nobody else's recording): which sound a change to the blocks makes
@@ -578,7 +606,7 @@ entry in [NOTICE](NOTICE).
     motors' speeds and whine during a run's playback (`motor.ts`, from the frames), the two
     switches kept in this browser, block sounds and motor sounds, both on until switched off
     (`settings.ts`), and the page's one AudioContext, made at the first press (`player.ts`,
-    a no-op where there is no Web Audio). The mouse coming onto a home page card ticks softly (the
+    a no-op where there is no Web Audio). The mouse coming onto a home page card, or one of the Learn map's two, ticks softly (the
     maintainer's ask of 2026-12-29: `playHover`, through `useHoverSound`; a mouse only, with the
     block sounds' switch, and never before the page's first press: the browsers' rule). The top
     bar's loudspeaker (`src/components/SoundMenu.tsx`) and the Motor sound button beside a run's
@@ -617,10 +645,16 @@ entry in [NOTICE](NOTICE).
     maintainer's ask of 2026-12-29: `LearnGo.tsx`, `LearnersPicker.tsx`): a new thing there is an icon
     and a word, words for grown-ups go in the box at the page's end, and **a new unit or project needs
     its one short line**, `unit.<id>.line` or `project.<id>.line`, in both tables.
+    A certificate saved as a picture is drawn again on a canvas (`src/lib/learn/certificate-picture.ts`,
+    `useCertificatePicture`): change it with `Certificate.tsx`.
   - `src/lib/backup/`: Back up everything and Restore (ADR 0031): one file with every learner's
     progress, made levels, robots, mats and paths, each part in its own file's format and read back
     by that file's reader. A new kind of work kept in the browser belongs in it; the stores are
     read and written by `src/hooks/backupWork.ts`, loaded only when used.
+  - `src/lib/problem-report.ts`: what "Something does not work" (Docs › For grown-ups, a link in the
+    footer) writes down for a person to send: the browser and the device's kind, never a name or a
+    program. MatPilot sends nothing: GitHub's own page opens with it filled in
+    (`useProblemReport`, `src/components/docs/ProblemReport.tsx`).
   - `src/lib/hosting/`: what the site's host needs besides the files
     ([ADR 0032](docs/adr/0032-cloudflare-pages.md)): the `_headers` file Cloudflare Pages reads,
     made by `scripts/pages-headers.mjs` from `docker/security-headers.conf` and nginx's cache rules
@@ -668,9 +702,15 @@ entry in [NOTICE](NOTICE).
   its colour in `globals.css`. They show above 75rem and in a phone's menu, by one rule for every page,
   since no bar may get another row because of them.
   `scripts/e2e/home_cards.py`.
+- `src/components/start/`: the drawn cards of a page with nothing on it yet (Robots, Mats; ADR 0016,
+  amendment of 2026-12-30): a choice is a picture, its button's name and one short line, never a
+  paragraph. `scripts/e2e/start_cards.py`.
 - `src/components/`, `src/app/`: UI only. A button's picture comes from `src/components/Icon.tsx` (SVG
   in `currentColor`), never an emoji: a system without an emoji font shows a box instead. They must not touch `navigator.bluetooth` (ESLint
   enforces this).
+- `src/app/error.tsx`: what a page that broke down shows, in the site's language, with the way back and a
+  backup of everything. It is in every page's scripts: import nothing big there.
+  `scripts/e2e/page_stopped.py`.
 - Pure logic goes behind functions with Vitest unit tests next to the source (`*.test.ts`). Mock
   `navigator` and GATT objects; never use real devices in unit tests.
 - The hub probe is **read-only**. Do not add GATT writes or `startNotifications()` to it. Only

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { useWords } from '@/hooks/useLocale';
 import { PLAN } from '@/lib/learn/plan';
 import { BlocksIcon, ChatIcon, PlayIcon, RobotIcon } from './icons';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { useHubProbe } from '@/hooks/useHubProbe';
 import { useWords } from '@/hooks/useLocale';
 import type { HubInfo, HubProbeState } from '@/lib/ble';

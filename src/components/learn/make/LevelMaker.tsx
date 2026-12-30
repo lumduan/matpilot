@@ -37,6 +37,7 @@ import {
 import { plainNamer, say } from '@/lib/learn/said';
 import { footprint } from '@/lib/robots/shape';
 import { ROUGH_OUTLINE } from '../SceneDrawing';
+import { ShareLevelButton } from '../ShareLevelButton';
 import { MatEditor } from './MatEditor';
 import {
   BlocksPanel,
@@ -224,6 +225,14 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
         >
           {words('make.save')}
         </button>
+        <ShareLevelButton
+          level={level}
+          outline={known}
+          className="button button-small"
+          onSave={() => setDialog('save')}
+          leaving={keepNow}
+          inMaker
+        />
         <button
           type="button"
           className="button button-small button-primary"

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import { ADDRESS_LOCALES, addressIn } from '@/lib/i18n/addresses';
 import { PROJECT_NAME } from '@/lib/project';
 
 /** The picture of a shared link (LINE, Facebook, a chat), 1200 × 630. */
-interface SharePicture {
+export interface SharePicture {
   readonly url: string;
   readonly alt: string;
 }
@@ -12,7 +13,7 @@ interface SharePicture {
  * and the CDN, which keep a picture by its address, fetch the new one: v2 (2026-12-08) is
  * square-safe.
  */
-const SITE_PICTURE: SharePicture = {
+export const SITE_PICTURE: SharePicture = {
   url: '/og-image.png?v=3',
   alt: 'MatPilot: code your robot, test it on a mat in 3D, and learn one level at a time.',
 };
@@ -33,12 +34,15 @@ const SITE_PICTURE: SharePicture = {
 export function shareCard(
   words: { readonly title?: string; readonly description?: string } = {},
   picture: SharePicture = SITE_PICTURE,
+  /** The card's language, as Open Graph writes one, when it is not English. */
+  locale?: 'th_TH',
 ): Pick<Metadata, 'openGraph' | 'twitter'> {
   return {
     openGraph: {
       type: 'website',
       siteName: PROJECT_NAME,
       url: './',
+      ...(locale && { locale }),
       ...words,
       images: [{ ...picture, width: 1200, height: 630 }],
     },
@@ -54,4 +58,20 @@ export const inBoth = (english: string, thai: string | undefined, between = ' ·
 export const projectPicture = (project: { id: string; title: string }): SharePicture => ({
   url: `/share/${project.id}.jpg`,
   alt: `${project.title}, a MatPilot project: its robot on its mat in 3D.`,
+});
+
+/**
+ * A page's address in each language, for search engines (ADR 0048): the same list on the English
+ * page and on its Thai twin, with English for every other language. They read the pairs here and
+ * in the sitemap; scripts/verify-export.mjs, check 13, holds the two together. It takes the place
+ * of the root layout's `alternates`, so it names the page's own address again.
+ */
+export const languagePair = (path: string): Pick<Metadata, 'alternates'> => ({
+  alternates: { canonical: './', languages: addressesOf(path) },
+});
+
+export const addressesOf = (path: string): Record<string, string> => ({
+  en: path,
+  ...Object.fromEntries(ADDRESS_LOCALES.map((locale) => [locale, addressIn(locale, path)])),
+  'x-default': path,
 });

@@ -1,3 +1,5 @@
+import { withoutLocale } from '@/lib/i18n/addresses';
+
 /**
  * The Docs pages, in reading order: the side menu and the "Next" links follow this list. `key`
  * names the page's words in the word tables (`docs.page.<key>.title` and `.about`, ADR 0029); the
@@ -87,6 +89,6 @@ export type DocHref = DocPage['href'];
 export const pageTitleKey = (page: DocPage) => `docs.page.${page.key}.title` as const;
 export const pageAboutKey = (page: DocPage) => `docs.page.${page.key}.about` as const;
 
-/** This address's page, without a trailing slash. */
+/** This address's page, without a trailing slash or a language (`/th/docs`, ADR 0048). */
 export const docsPath = (pathname: string | null) =>
-  (pathname ?? '/docs').replace(/\/$/, '') || '/docs';
+  withoutLocale(pathname ?? '/docs').replace(/\/$/, '') || '/docs';

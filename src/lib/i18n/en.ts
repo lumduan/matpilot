@@ -1052,6 +1052,14 @@ export const EN = {
   'notFound.try': 'Try {home}, {learn} or {docs}.',
   'notFound.home': 'the home page',
   'notFound.docs': 'the Docs',
+  'stopped.title': 'This page stopped working',
+  'stopped.kept': 'What you made is still on this device. Open the page again to go on.',
+  'stopped.again': 'Open it again',
+  'stopped.home': 'Home page',
+  'stopped.backup': 'Save my work as a file',
+  'stopped.saved': 'Saved “{file}”.',
+  'stopped.failed': 'The file could not be made. Your work is still on this device.',
+  'stopped.line': 'If it stops again, show a grown-up this line:',
 
   // --- The home page -------------------------------------------------------------------------
   'home.title': 'Build a robot, code it, watch it go',
@@ -1087,13 +1095,6 @@ export const EN = {
   'home.step4.button': 'Run',
   'home.blocksPage': 'The Blocks page',
   'home.blocksMore': 'More about blocks, with pictures',
-  'home.more': 'Robots and mats',
-  'home.robots':
-    'Tell MatPilot about your robot: its wheels, its motors and sensors. Measure it, or make it from a LEGO® model built in BrickLink Studio.',
-  'home.mats':
-    'Put a competition mat on the screen, place your robot on it, and try a program on the mat before the real run.',
-  'home.docsCard':
-    'Every page explained, with pictures: for children, and for the grown-ups helping.',
   'home.check': 'Check this computer and your hub',
   'home.checkText':
     'For grown-ups setting up. Write MicroPython yourself on {program}; testing with a real hub, the {test} walks through each check and makes a report.',
@@ -1101,6 +1102,9 @@ export const EN = {
   'home.checkTest': 'hardware test',
   'home.later':
     'Everything is in Thai now. The blocks start in English, as they always have: the Translate into Thai button beside them shows their words in Thai, and a program is the same in either language.',
+
+  // --- The Thai addresses (ADR 0048): what a page built in Thai says before it has started ------
+  'home.noScript': 'MatPilot needs JavaScript to be enabled.',
 
   // --- Step 4: the Robots and Mats pages (ADR 0029) ------------------------------------------
   'robots.load': 'Load',
@@ -1125,14 +1129,12 @@ export const EN = {
   'robots.exampleFailed':
     'The example robot could not be loaded ({error}). Check that you are online, then try again.',
   'robots.unknownError': 'unknown error',
-  'robots.emptyTitle': 'Describe your robot',
-  'robots.emptyText':
-    'Measure your robot and type in its size, its wheels, and which ports its motors and sensors use. MatPilot draws it to scale, works out how fast it drives and how much room it needs to turn, and checks it against competition rules. A block program can then use it, and later it runs on a mat.',
+  'robots.emptyTitle': 'Put your robot here',
   'robots.make': 'Make a robot',
+  'robots.makeLine': 'Measure it with a ruler',
   'robots.gettingExample': 'Getting the example…',
   'robots.tryExample': 'Try an example',
-  'robots.exampleHint':
-    'No robot to measure yet? {button} adds MatPilot’s claw robot, the one in the Learn course, so you can see what this page does.',
+  'robots.exampleLine': 'The claw robot from Learn',
   'robots.howToMeasure': 'How to measure',
   'robots.howToMeasureLabel': 'How to measure: {what}',
   'robots.portN': 'Port {port}',
@@ -1260,6 +1262,7 @@ export const EN = {
     'Built it in BrickLink Studio, the free LEGO® building program? Export it as an LDraw file, and MatPilot measures it: its size, its wheels, its motors and its sensors.',
   'robots.modelOpen': 'Open the LEGO® model…',
   'robots.modelMake': 'Make from a LEGO® model…',
+  'robots.modelMakeLine': 'A file from Studio, no measuring',
   'robots.floorTitle': 'Measure it on the floor',
   'robots.floorText':
     'Wheel sizes printed on the tyre and a gap measured with a ruler are close, not exact. Two short runs on the floor make them right, so the robot drives as far and turns as much as the program says.',
@@ -1734,6 +1737,7 @@ export const EN = {
     '{n} kinds of part are drawn as plain boxes of their size: MatPilot has the shapes of the SPIKE Prime and Technic parts only.',
   'model.3d.title': 'In 3D',
   'mats.add': 'Add a mat',
+  'mats.addLine': 'A PDF, a photo or a picture',
   'mats.loadTitle': 'Load a mat from this computer or from GitHub',
   'mats.saveTitle': 'Save this mat on this computer or on GitHub',
   'mats.saveDialog': 'Save this mat',
@@ -1741,10 +1745,7 @@ export const EN = {
   'mats.publicWarning':
     'A competition mat is the organiser’s work: keep it for your own team, in a private repository.',
   'mats.emptyTitle': 'Put your mat here',
-  'mats.emptyText':
-    'Add the mat’s PDF (the printing file a competition gives out) and MatPilot reads its real size from the file. A photo or a picture works too: you type its size. Then place a robot from the Robots page on it, measure distances, and mark the start area and the targets.',
-  'mats.exampleHint':
-    'No mat file? {button} adds Harbour Town, MatPilot’s own mat: a little town with roads, a black line and four coloured houses, as big as a competition table.',
+  'mats.exampleLine': 'Harbour Town, a little town with roads',
   'mats.fromBlocks': 'This is the program from the Blocks page.',
   'mats.backToBlocks': 'Back to the blocks',
   'mats.exampleAdded':
@@ -2385,6 +2386,8 @@ export const EN = {
   'learn.allPassed': 'You passed them all!',
   'learn.tryProjects': 'Try the projects next',
   'learn.grownUps': 'For grown-ups',
+  'learn.find': 'All units',
+  'learn.findAll': 'All units and projects',
   'learn.kept': 'Each learner’s stars and programs stay in this browser, on this computer.',
   'learn.save': 'Save stars as a file',
   'learn.load': 'Open stars from a file',
@@ -2627,7 +2630,7 @@ export const EN = {
   'own.unfinished': '“{title}” is not finished yet:',
   'own.finish': 'Finish it in the maker',
   'own.missing':
-    'This level is not in this browser. A level someone made is opened from its file: on the map, press Load a level, from this computer or from your team’s GitHub.',
+    'This level is not in this browser. Ask the one who made it to press Share, and to send you the link.',
   'own.madeBy': 'Made by {name}',
   'own.backToMaker': 'Back to the maker',
   'own.unproved': 'Its maker has not solved this level yet.',
@@ -2948,6 +2951,16 @@ export const EN = {
   'footer.about':
     '{name} is open-source software released under the MIT License. It runs in your browser, with no accounts, no cookies of its own and no analytics, and sends your work nowhere except to GitHub when you save or load there, and to the AI company an adult chose when you ask the AI helper. The licences of the software it uses are in {notice}.',
   'footer.privacy': 'Privacy: what stays on this device, and what leaves it',
+  'footer.problem': 'Something not working? Tell us',
+  'problem.did': 'What I did:',
+  'problem.wanted': 'What I expected:',
+  'problem.happened': 'What happened instead:',
+  'problem.github': 'Write it on GitHub',
+  'problem.copy': 'Copy it',
+  'problem.label': 'What to tell MatPilot’s maintainers',
+  'problem.copied': 'Copied. If GitHub’s page is empty, paste it there.',
+  'problem.copyFailed':
+    'This browser did not let the page copy: select the text above and copy it.',
 
   // --- Ask your own AI (2026-12-24): a ready-made text to copy to an AI app of one's own ---------
   // The site connects to nothing: `askAi.p.*` is the text (src/lib/learn/ask-ai/prompt.ts), the
@@ -3265,6 +3278,12 @@ export const EN = {
   'level.anotherHint': 'Another hint',
   'level.hintCount': '{which} ({n} of {of})',
   'level.hintN': 'Hint {n}:',
+  'help.title': 'Stuck?',
+  'help.watch': 'Watch',
+  'help.think': 'Think',
+  'help.ask': 'Ask AI',
+  'help.hintCount': 'Hint {n}/{of}',
+  'help.hintsShown': 'Every hint is shown',
   'level.next': 'Next: {n} {title}',
   'level.backToAll': 'Back to all levels',
   'cert.brand': '{name} · Learn',
@@ -3276,8 +3295,12 @@ export const EN = {
   'cert.stars': '{stars} of {most} stars, in {levels} levels',
   'cert.levels': "The unit's levels",
   'cert.print': 'Print',
+  'cert.picture': 'Save as a picture',
+  'cert.pictureSaved': 'Saved in Downloads.',
+  'cert.pictureFailed': 'This browser could not make the picture. Print works still.',
   'cert.close': 'Close',
-  'cert.private': 'The name stays in this browser: it is not sent anywhere.',
+  'cert.private':
+    'The name stays in this browser and the picture is made on this device: MatPilot sends neither anywhere.',
   'level.remix': 'Make your own version of this level',
   'level.chose': 'You chose {choice}:',
   'level.stoppedIn': 'the robot stopped in {zone}.',
@@ -4232,6 +4255,27 @@ export const EN = {
     'The blocks in this link could not be opened. They may be damaged, or made by a newer MatPilot: reload the page, then open the link again.',
   'share.oldBrowserOpen':
     'This browser is too old to open a program from a link. Update it, or ask for the program as a file.',
+  'share.send': 'Send to a friend',
+  'share.sendFailed': 'This device could not send it: copy the link.',
+  // A level someone made, as a link (src/lib/share/level-link.ts, ShareLevelButton.tsx,
+  // SharedLevelOffer.tsx).
+  'share.level.buttonTitle': 'Share this level: a link and a QR code',
+  'share.level.solveFirst':
+    'Pass your own level first. Then your friends know that it can be done.',
+  'share.level.finishFirst': 'Finish this level first.',
+  'share.level.holds': 'The link itself holds the level. Nothing is uploaded.',
+  'share.level.madeBy': 'The name {name} goes with it.',
+  'share.level.anybody': 'Anybody with the link can play it.',
+  'share.level.tooBigQr': 'This level is too big for a QR code: use the link.',
+  'share.level.tooBigLink': 'This level is too big for a link: save it as a file.',
+  'share.level.oldBrowserMake': 'This browser is too old to make a link: save the level as a file.',
+  'share.level.forYou': 'A level for you',
+  'share.level.keeps': 'It stays in Your levels, so you can play it again.',
+  'share.level.notNow': 'Not now',
+  'share.level.tooBigOpen': 'This link holds more than a MatPilot level can, so it was not opened.',
+  'share.level.oldBrowserOpen':
+    'This browser is too old to open a level from a link. Update it, or ask for the level as a file.',
+  'share.level.unfinished': 'The level in this link is not finished, so it cannot be played.',
   // --- end of Share ---
 } as const;
 

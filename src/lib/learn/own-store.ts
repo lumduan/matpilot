@@ -7,6 +7,7 @@
  */
 import { keptLevel, readOwnLevel } from './own-file';
 import { OWN_ID, fingerprint, provedBest, type OwnLevel } from './own-level';
+import type { WorkspaceState } from './program';
 import { say, type Said } from './said';
 
 export const OWN_LEVELS_KEY = 'matpilot.learn.own.v1';
@@ -48,7 +49,24 @@ export function withOwnLevel(levels: readonly OwnLevel[], level: OwnLevel): OwnL
 export const withoutOwnLevel = (levels: readonly OwnLevel[], id: string): OwnLevel[] =>
   levels.filter((each) => each.id !== id);
 
-/** Whether two levels are the same level: what decides a pass, the words, and the programs. */
+/**
+ * A program as two copies of a level are compared: without its blocks' ids and places, which a link
+ * to the level leaves out (../share/level-link.ts). A variable, which has a name, keeps its id: the
+ * blocks name it by that.
+ */
+const plainProgram = (state: WorkspaceState | null): string =>
+  JSON.stringify(state, (_, value: unknown) => {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return value;
+    if (typeof (value as { type?: unknown }).type !== 'string' || 'name' in value) return value;
+    return Object.fromEntries(
+      Object.entries(value).filter(([key]) => key !== 'id' && key !== 'x' && key !== 'y'),
+    );
+  });
+
+/**
+ * Whether two levels are the same level: what decides a pass, the words, and the programs. What
+ * another kind of level would use (a question, a guide's steps) says nothing about it.
+ */
 export function sameLevel(a: OwnLevel, b: OwnLevel): boolean {
   const words = (level: OwnLevel) =>
     JSON.stringify([
@@ -58,13 +76,13 @@ export function sameLevel(a: OwnLevel, b: OwnLevel): boolean {
       level.goal,
       level.hints,
       level.madeBy,
-      level.program,
+      plainProgram(level.program),
       // The versions' names and the question's words (their pieces and answer are in the
       // fingerprint).
       [level.label, ...level.trials.map((version) => version.label)],
-      level.prediction?.question ?? null,
+      level.kind === 'predict' ? (level.prediction?.question ?? null) : null,
       // A guide's steps are its words (D16); a recording and blocks of your own decide a pass.
-      level.steps,
+      level.kind === 'guide' ? level.steps : [],
     ]);
   return fingerprint(a) === fingerprint(b) && words(a) === words(b);
 }

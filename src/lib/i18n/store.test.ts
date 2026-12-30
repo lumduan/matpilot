@@ -1,13 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LOCALE_STORAGE_KEY } from './locales';
+import { LOCALE_STORAGE_KEY, LOCALE_TAB_KEY } from './locales';
 import { chooseLocaleHere, currentLocale, resetLocaleStore, subscribeLocale } from './store';
 
 /** A pretend page: its storage, its "storage" events, the device's time zone and languages. */
-function fakePage(timeZone = 'Asia/Bangkok') {
+function fakePage(timeZone = 'Asia/Bangkok', pathname = '/', tab = new Map<string, string>()) {
   const stored = new Map<string, string>();
   const storageListeners = new Set<(event: { key: string | null }) => void>();
   const reads = { storage: 0, timeZone: 0 };
   vi.stubGlobal('window', {
+    location: { pathname },
+    sessionStorage: {
+      getItem: (key: string) => tab.get(key) ?? null,
+      setItem: (key: string, value: string) => void tab.set(key, value),
+    },
     localStorage: {
       getItem: (key: string) => {
         reads.storage += 1;
@@ -81,5 +86,41 @@ describe('the language shown here, worked out once (the 2026-12-14 review, P3)',
     page.otherTab(null);
     expect(currentLocale()).toBe('th');
     expect(page.reads.storage).toBe(2);
+  });
+});
+
+describe('a tab opened at a Thai address (ADR 0048)', () => {
+  beforeEach(() => resetLocaleStore());
+
+  it('is in Thai on any device, and stays so on the pages with no Thai address', () => {
+    const tab = new Map<string, string>();
+    fakePage('Europe/London', '/th/learn/projects/lane-keeping', tab);
+    expect(currentLocale()).toBe('th');
+    expect(tab.get(LOCALE_TAB_KEY)).toBe('th');
+    // Another page loaded in the same tab.
+    resetLocaleStore();
+    fakePage('Europe/London', '/blocks', tab);
+    expect(currentLocale()).toBe('th');
+    // And a new tab.
+    resetLocaleStore();
+    fakePage('Europe/London', '/blocks');
+    expect(currentLocale()).toBe('en');
+  });
+
+  it('gives way to the language button', () => {
+    fakePage('Europe/London', '/th');
+    expect(currentLocale()).toBe('th');
+    chooseLocaleHere('en');
+    expect(currentLocale()).toBe('en');
+  });
+
+  it('is in Thai where storage is blocked too', () => {
+    fakePage('Europe/London', '/th');
+    Object.defineProperty(window, 'sessionStorage', {
+      get: () => {
+        throw new Error('blocked');
+      },
+    });
+    expect(currentLocale()).toBe('th');
   });
 });

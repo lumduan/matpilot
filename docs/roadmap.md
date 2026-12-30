@@ -1207,8 +1207,28 @@ The same day, the maintainer on the home page: too many words for children, who 
 picture. **Five picture cards** open the pages from there now, Learn first and widest: a big drawn
 picture, one word and one short line each. Drawn pictures were chosen over screenshots from a mockup,
 because they move when pointed at. Everything below the cards is as wide as they are, and the words for
-grown-ups come at the very end. The top bar keeps the pages in words, as the clips and the Docs'
-pictures show it (`src/components/home/`).
+grown-ups come at the very end. The top bar's pages carry the same colours, each with its little
+picture before its name (`src/components/home/`, `src/components/PageIcon.tsx`).
+
+### The ideas of 2026-12-30
+
+Eleven of one night's twelve ideas, each on its own draft until the maintainer's yes the next
+morning (the twelfth, a notice inside another app such as LINE, waits for a try on a phone):
+
+- **A stuck child:** on a wide window, Watch, Hint, Think and Ask AI are four little pictures in one
+  row ([ADR 0022](adr/0022-learn-course.md), “Four ways out, as pictures”).
+- **The way there:** every unit and project has a little picture; a column of them beside the map, or
+  one button on a phone, goes to any of them.
+- **Blocks:** a little picture before each category's name ([ADR 0010](adr/0010-simple-blocks.md)); on
+  a phone a category's blocks stand in columns, their hint above them
+  ([ADR 0008](adr/0008-block-editor.md)).
+- **The empty Robots and Mats pages** open with drawn cards ([ADR 0016](adr/0016-robots-and-mats.md)).
+- **Share:** a made level by a link or a QR code
+  ([ADR 0042](adr/0042-share-a-program-by-link.md), D9 to D16); a certificate as a picture
+  ([ADR 0031](adr/0031-learners-and-keeping-work.md)), with the learner's face on it.
+- **Arriving:** 18 pages at a Thai address, for search engines and the videos' links ([ADR 0048](adr/0048-thai-addresses.md)).
+- **Something does not work:** a box in the Docs writes down what to tell us, and sends nothing itself.
+- **Put right:** the 3D view draws itself again when a device gives its graphics back.
 
 ## Keeping this roadmap current
 

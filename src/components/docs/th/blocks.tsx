@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/blocks/page.tsx 45db953be802
+// from: src/app/(site)/docs/blocks/page.tsx 19c39d5fa558
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
@@ -32,7 +32,7 @@ export default function BlocksDocsTh() {
           alt="หน้าบล็อก พร้อมตัวเลขบนส่วนต่าง ๆ"
           marks={[
             { at: 'search', label: 'Search: พิมพ์คำ เช่น “รอ” หรือ “เลี้ยว”' },
-            { at: 'categories', label: 'หมวดบล็อก แตะหมวดหนึ่งเพื่อดูบล็อกในหมวดนั้น' },
+            { at: 'categories', label: 'หมวดบล็อก แต่ละหมวดมีรูปของตัวเอง แตะหมวดหนึ่งเพื่อดูบล็อกในหมวดนั้น' },
             {
               at: 'start',
               label: '“เมื่อโปรแกรมเริ่ม”: วางบล็อกของคุณไว้ใต้บล็อกนี้ ตามลำดับ',
@@ -696,6 +696,7 @@ export default function BlocksDocsTh() {
         <p>
           <strong>แชร์</strong> อยู่ข้าง <strong>บันทึก</strong> จะแสดงโปรแกรมเป็น QR code และเป็นลิงก์ เปิด QR
           code ให้ใหญ่ แล้วให้ทั้งห้องใช้แท็บเล็ตส่อง หรือกด <strong>คัดลอกลิงก์</strong> แล้ววางลิงก์ในข้อความ
+          บนมือถือหรือแท็บเล็ต กด <strong>ส่งให้เพื่อน</strong> จะเปิดรายการแอปของเครื่องให้เลือกส่ง
           คนที่เปิดลิงก์จะเห็นบล็อกเหมือนกัน ในเครื่องของเขาเอง และแก้ได้ในเครื่องนั้น ส่วนของคุณยังเหมือนเดิม
         </p>
         <ul className="doc-notes">

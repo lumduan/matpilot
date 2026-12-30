@@ -25,6 +25,7 @@ import { GRID_LINE_SEEN } from '@/lib/learn/scene';
 import { sceneCanvas } from '@/lib/learn/scene-picture';
 import { passLook, passTrial, type PassRun } from '@/lib/learn/watch';
 import type { RobotProfile } from '@/lib/robots/profile';
+import { HelpTile } from './HelpTile';
 
 /**
  * Watch how to pass (the maintainer's ask of 2026-12-17; src/lib/learn/watch.ts): under a level's
@@ -41,6 +42,7 @@ export const WatchToPass = memo(function WatchToPass({
   ready,
   open,
   onOpen,
+  tile = false,
   holdStill,
   versions,
   firstVersion,
@@ -53,6 +55,8 @@ export const WatchToPass = memo(function WatchToPass({
   open: boolean;
   /** The child shows the panel (its button), or puts it away. */
   onOpen: (open: boolean) => void;
+  /** One of the level's help tiles (./HelpTile.tsx), its panel under them. */
+  tile?: boolean;
   /** The child's own run is playing in the level's view: the panel holds still meanwhile. */
   holdStill: boolean;
   /** How many versions the level's mat has, and the first one's name as the page says it. */
@@ -62,7 +66,27 @@ export const WatchToPass = memo(function WatchToPass({
   const words = useWords();
   // Shown by its button (not by a run that failed, nor as it was left): it plays at once.
   const [pressed, setPressed] = useState(false);
+  const shut = () => {
+    setPressed(false);
+    onOpen(false);
+  };
+  const button = tile && (
+    <HelpTile
+      icon="eye"
+      word={words('help.watch')}
+      name={words('watch.title')}
+      tone="watch"
+      expanded={open}
+      onPress={() => {
+        if (open) return shut();
+        setPressed(true);
+        onOpen(true);
+      }}
+      testId="learn-watch-open"
+    />
+  );
   if (!open) {
+    if (button) return button;
     return (
       <button
         type="button"
@@ -78,18 +102,18 @@ export const WatchToPass = memo(function WatchToPass({
     );
   }
   return (
-    <OpenWatch
-      level={level}
-      course={course}
-      ready={ready}
-      pressed={pressed}
-      holdStill={holdStill}
-      onClose={() => {
-        setPressed(false);
-        onOpen(false);
-      }}
-      versions={versions > 1 ? { count: versions, first: firstVersion } : null}
-    />
+    <>
+      {button}
+      <OpenWatch
+        level={level}
+        course={course}
+        ready={ready}
+        pressed={pressed}
+        holdStill={holdStill}
+        onClose={shut}
+        versions={versions > 1 ? { count: versions, first: firstVersion } : null}
+      />
+    </>
   );
 });
 

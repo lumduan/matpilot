@@ -1,14 +1,14 @@
 /**
- * A long text made short enough to stand in an address, and back (ADR 0042, D2): the words table,
- * then the browser's own `CompressionStream`, then base64url, which holds only letters, digits,
- * `-` and `_`, so no app changes it on the way.
+ * A long text made short enough to stand in an address, and back (ADR 0042, D2): a words table
+ * (./words.ts for a program, ./level-words.ts for a made level), then the browser's own
+ * `CompressionStream`, then base64url, which holds only letters, digits, `-` and `_`, so no app
+ * changes it on the way.
  *
  * The format is `deflate`, which is DEFLATE in its zlib wrapping (RFC 1950): the wrapping ends
  * with a checksum the browser verifies, so a text cut short or changed is refused, never read as
  * another program. Every browser MatPilot supports has it: Chrome and Edge 80, Safari 16.4,
  * Firefox 113 (MDN's browser-compat-data, api/CompressionStream.json).
  */
-import { WORDS_1 } from './words';
 
 /** What a packed text can be refused for. */
 export type Unreadable = 'broken' | 'too-big' | 'no-streams';
@@ -86,10 +86,13 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> | null {
   }
 }
 
-/** JSON as it is packed: `text` must hold none of U+0000 to U+001F, as `JSON.stringify` gives it. */
-export async function pack(text: string): Promise<string> {
+/**
+ * JSON as it is packed with the table `table`, at most 32 pieces: `text` must hold none of U+0000
+ * to U+001F, as `JSON.stringify` gives it.
+ */
+export async function pack(text: string, table: readonly string[]): Promise<string> {
   let short = text;
-  WORDS_1.forEach((word, i) => {
+  table.forEach((word, i) => {
     short = short.replaceAll(word, String.fromCharCode(i));
   });
   const bytes = new TextEncoder().encode(short);
@@ -98,7 +101,11 @@ export async function pack(text: string): Promise<string> {
 }
 
 /** The text back, unless it is damaged or would be longer than `limit` characters. */
-export async function unpack(packed: string, limit: number): Promise<Unpacked> {
+export async function unpack(
+  packed: string,
+  limit: number,
+  table: readonly string[],
+): Promise<Unpacked> {
   if (!canPack()) return { ok: false, why: 'no-streams' };
   const bytes = fromBase64Url(packed);
   if (!bytes) return { ok: false, why: 'broken' };
@@ -114,12 +121,12 @@ export async function unpack(packed: string, limit: number): Promise<Unpacked> {
   // The words make it longer again: counted before any of it is made.
   let length = short.length;
   for (let i = 0; i < short.length; i += 1) {
-    const word = WORDS_1[short.charCodeAt(i)];
+    const word = table[short.charCodeAt(i)];
     if (word !== undefined) length += word.length - 1;
     if (length > limit) return { ok: false, why: 'too-big' };
   }
   return {
     ok: true,
-    text: short.replace(/[\u0000-\u001f]/g, (character) => WORDS_1[character.charCodeAt(0)]!),
+    text: short.replace(/[\u0000-\u001f]/g, (character) => table[character.charCodeAt(0)] ?? ''),
   };
 }

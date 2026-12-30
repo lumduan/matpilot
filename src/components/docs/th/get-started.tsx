@@ -1,6 +1,6 @@
-// from: src/app/(site)/docs/get-started/page.tsx af2274c36b28
+// from: src/app/(site)/docs/get-started/page.tsx 0d688edc8aa7
 
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { DocsNext } from '../DocsNav';
 import { Shot } from '../Shot';
 import { CableIcon, ComputerIcon, HubIcon } from '../icons';

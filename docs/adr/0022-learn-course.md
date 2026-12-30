@@ -974,6 +974,29 @@ sign that covered the robot. So:
 `scripts/e2e/learn_near_miss.py` checks it. The map's pictures of the levels were not taken again:
 at their size the grid is not seen.
 
+## Four ways out, as pictures (accepted 2026-12-30)
+
+A level's page opens with more to read than any other: about 1,300 letters and 49 controls in the
+first window. The ways out for a child who is stuck had grown one at a time, each a button with a
+long name on a row of its own: Watch how to pass, the hints, the thinking helper, Ask your own AI.
+
+Beside a level on a wide window they are one row of four little coloured pictures under "Stuck?",
+each with a short word: **Watch**, **Hint**, **Think**, **Ask AI** (`HelpTile.tsx`). The whole
+name is the tooltip and what a screen reader says. What a press shows stands under all four, whichever
+it is. The hints' picture counts them ("Hint 1/3"). Nothing is hidden or taken away: a helper that
+has to wait for a run is greyed, and says why when it is pressed.
+
+The column goes to what a press opened, the goal still in sight where there is room
+(`result-place.ts`). A run that does not pass opens the first by itself, as before: the goal, what
+the run was, the four pictures and the replay are in the window together at 1280 × 800.
+
+"Set up the real mat", which is for after the level, goes to the end of the column. In one column
+(a phone) nothing changes: there the story, the goal, the robot, Run and the blocks come first.
+
+The Docs and the how-to clip of the Learn page name the buttons by their long names: the pictures and
+the clip are made again if this is accepted. The 18 lesson clips never name or press them (searched
+in their captions and scripts); some show the old Hint button in the picture, and can stay.
+
 ## Consequences
 
 - New: `src/lib/learn/` (framework-agnostic), `src/hooks/useLearn.ts` and `useLevelEditor.ts`,
@@ -982,3 +1005,24 @@ at their size the grid is not seen.
   at the side (`toolbox`), and how big the blocks start (`startScale`). The Blocks page is
   unchanged.
 - No new origin, no server, no tracking. The course robot's file is served from this site.
+
+## Amendment (accepted 2026-12-30): a quick way to any unit on the map
+
+The map of the levels is some fifteen windows long on a computer and more on a phone. A child told
+"unit 9" by a clip, by a teacher or by the end of the last lesson had only the wheel.
+
+- **Every unit and every project has a little picture of its own** (`UnitPicture.tsx`): one thing
+  drawn in one of the home page's six colours, clear at 24 px. The levels' own pictures could not
+  serve: they are all a white mat with a robot, and look alike when small. The picture stands before
+  the unit's name on the map, with its number on it. `UnitPicture.test.ts` fails for a unit or
+  project without one.
+- **Beside the map**, where the window has room for it, a column of the units' pictures
+  (`UnitFinder.tsx`). A ring round each fills with the levels passed, green when all are; the unit
+  being read is marked. A button under the column shows every unit and project by name.
+- **On a phone, a tablet or a low window** one round button instead, at the lower right: it shows
+  the picture and number of the unit being read, and opens the same choice.
+- They are plain links to the headings: Back comes back, nothing is locked, and nothing says that a
+  child ought to be elsewhere.
+
+`scripts/e2e/learn_find_unit.py` checks both. The Learn how-to clip and the Docs' pictures of the map
+show it without the pictures and are made again if this is accepted.

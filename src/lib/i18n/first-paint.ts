@@ -15,10 +15,16 @@
  * English words; one that has (`pageStarted`) gets `WORDS_WAIT_MORE_MS` more for its Thai, which on
  * a slow phone comes a second after its scripts. English visitors get neither, and without
  * JavaScript there is no script to set it.
+ *
+ * A page built in Thai (`/th/…`, ADR 0048; its `<html lang>` says so) is the same the other way
+ * round: its words show at once, and only a reader who chose English with the language button waits
+ * for theirs.
  */
+import { ADDRESS_LOCALES } from './addresses';
 import {
   DEFAULT_LOCALE,
   LOCALE_STORAGE_KEY,
+  LOCALE_TAB_KEY,
   LOCALES,
   THAILAND_TIME_ZONE,
   type Locale,
@@ -59,20 +65,25 @@ const WORDS_FILES = Object.fromEntries(
  * against `chooseLocale` for every case. The site's CSP allows inline scripts (src/lib/csp.ts).
  */
 export const LOCALE_BOOT_SCRIPT = [
-  'try{var w=window,d=document.documentElement,l=null,s=null,z=null;',
+  // b: the language the page is built in; l: the one to show.
+  'try{var w=window,d=document.documentElement,b=d.lang,l=null,s=null,z=null;',
   `try{s=w.localStorage.getItem(${q(LOCALE_STORAGE_KEY)})}catch(e){}`,
   `if(${q(LOCALES)}.indexOf(s)>=0)l=s;else{`,
+  // The language of the address this tab was opened at (./addresses.ts).
+  `var a=${q(ADDRESS_LOCALES)},o=w.location.pathname.split("/")[1];`,
+  `if(a.indexOf(o)<0)try{o=w.sessionStorage.getItem(${q(LOCALE_TAB_KEY)})}catch(e){}`,
   'try{z=w.Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}',
   'var n=w.navigator.languages,f=String((n&&n[0])||"").toLowerCase();',
-  `l=z===${q(THAILAND_TIME_ZONE)}||f==="th"||f.indexOf("th-")===0?"th":${q(DEFAULT_LOCALE)}}`,
-  `if(l!==${q(DEFAULT_LOCALE)}){d.lang=l;d.setAttribute(${q(WORDS_WAIT_ATTRIBUTE)},"");`,
+  `l=a.indexOf(o)>=0?o:z===${q(THAILAND_TIME_ZONE)}||f==="th"||f.indexOf("th-")===0?"th":${q(DEFAULT_LOCALE)}}`,
+  `if(l!==b){d.lang=l;d.setAttribute(${q(WORDS_WAIT_ATTRIBUTE)},"");`,
   `var g=function(){d.removeAttribute(${q(WORDS_WAIT_ATTRIBUTE)})};`,
   `w.setTimeout(function(){d.getAttribute(${q(WORDS_WAIT_ATTRIBUTE)})===${q(STARTED)}`,
-  `?w.setTimeout(g,${WORDS_WAIT_MORE_MS}):g()},${WORDS_WAIT_MS});`,
+  `?w.setTimeout(g,${WORDS_WAIT_MORE_MS}):g()},${WORDS_WAIT_MS})}`,
   // The words themselves, asked for at once, to come after the page's scripts: first, they made a
-  // slow phone wait for them before it could start the page.
-  `var u=${q(WORDS_FILES)}[l],k;if(u.charAt(0)==="/"){k=document.createElement("link");`,
-  'k.rel="preload";k.as="script";k.fetchPriority="low";k.href=u;document.head.appendChild(k)}}',
+  // slow phone wait for them before it could start the page. A page built in Thai needs its Thai
+  // words to start, whatever it then shows (src/components/BuiltIn.tsx).
+  `var t=${q(WORDS_FILES)},u=t[l]||t[b],k;if(u&&u.charAt(0)==="/"){k=document.createElement("link");`,
+  'k.rel="preload";k.as="script";k.fetchPriority="low";k.href=u;document.head.appendChild(k)}',
   '}catch(e){}',
 ].join('');
 
