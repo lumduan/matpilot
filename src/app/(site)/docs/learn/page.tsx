@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { Shot } from '@/components/docs/Shot';
+import { ButtonPicture } from '@/components/ButtonPicture';
 import { Icon } from '@/components/Icon';
 import { PROJECT_NAME } from '@/lib/project';
 
@@ -327,7 +328,7 @@ export default function LearnDocs() {
           </li>
           <li>
             <strong>
-              <Icon name="python" /> Python
+              <ButtonPicture name="python" /> Python
             </strong>{' '}
             shows the Python your blocks make, beside them, as you change them. The real robot runs
             exactly this. <strong>Edit</strong> lets you change the Python yourself; then{' '}

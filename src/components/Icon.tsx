@@ -53,14 +53,6 @@ const PICTURES = {
       <path d="M9.25 3.75l3 3" />
     </>
   ),
-  /** 🐍: a snake, for Python. */
-  python: (
-    <>
-      <path d="M2 13.5c2 0 2-1.75 4-1.75s2 1.75 4 1.75 3-1.25 3-3c0-2.5-4-2-4-4.5 0-1.5 1.25-2.5 2.75-2.5" />
-      <ellipse cx="12.4" cy="3.75" rx="2" ry="1.7" {...FILLED} />
-      <path d="M14.4 3.75h1.1" strokeWidth="1" />
-    </>
-  ),
   /** 🏅: a medal on its ribbon. */
   medal: (
     <>
