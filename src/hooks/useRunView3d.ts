@@ -263,6 +263,7 @@ export function useRunView3d(
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
         ...(flags.length + dust.length > 0 ? { overlays: [...flags, ...dust] } : {}),
         ...drawing,
+        wanted: () => live,
       });
       if (!live) {
         view.dispose();

@@ -31,7 +31,7 @@ import {
 } from './run-camera';
 import type { ViewBox } from './sign-side';
 import { isStudioExport, libraryName } from './studio';
-import { NoWebGlError } from './view-error';
+import { NoWebGlError, ViewNotWantedError } from './view-error';
 
 export type { CameraView } from './run-camera';
 
@@ -444,13 +444,14 @@ const toThree = (p: Vec3): [number, number, number] => [p[0], p[2], -p[1]];
 /**
  * Draws `packed` (an LDraw text from ./pack.ts) on `canvas`, with the tags in `labels` (an
  * element over the canvas). Throws `NoWebGlError` (./view-error.ts) when the browser cannot draw
- * 3D.
+ * 3D, and `ViewNotWantedError` when, the model read, `wanted` says that the page has gone on.
  */
 export async function createModelView(
   canvas: HTMLCanvasElement,
   labels: HTMLElement,
   packed: string,
   ldconfigUrl: string,
+  wanted: () => boolean = () => true,
 ): Promise<ModelView> {
   const THREE = await import('three');
   const { LDrawLoader } = await import('three/addons/loaders/LDrawLoader.js');
@@ -487,6 +488,10 @@ export async function createModelView(
   await pageTurn();
   mergeStill(THREE, mergeGeometries, model);
   await pageTurn();
+  if (!wanted()) {
+    renderer.dispose();
+    throw new ViewNotWantedError();
+  }
 
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 2.2));
@@ -831,6 +836,11 @@ export interface RunViewSetup {
   readonly pixelRatio?: number;
   /** The whole-mat view's shadow map, pixels a side: 2048 when not given; fewer for a small view. */
   readonly shadowMapPx?: number;
+  /**
+   * Whether the page still wants this view: asked once, when the robots have been read. When it does
+   * not, nothing is drawn and `ViewNotWantedError` (./view-error.ts) is thrown.
+   */
+  readonly wanted?: () => boolean;
 }
 
 /** A picture laid flat on the mat over a rectangle (MAT frame, mm: its bottom-left corner). */
@@ -1331,6 +1341,10 @@ export async function createRunView(
   const modelGroup = main.model;
   const team = [main];
   for (let i = 0; i < (setup.partners ?? 0); i += 1) team.push(await makeRobot());
+  if (setup.wanted && !setup.wanted()) {
+    renderer.dispose();
+    throw new ViewNotWantedError();
+  }
   const stand = (group: InstanceType<typeof THREE.Group>, pose: RobotPose) => {
     group.position.set(pose.xMm, 0, -pose.yMm);
     group.rotation.y = (pose.headingDeg * Math.PI) / 180;
