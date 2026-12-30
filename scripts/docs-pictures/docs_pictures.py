@@ -1592,16 +1592,18 @@ def physics_pictures(page, pictures, base):
     page.wait(0.4)
 
 def grown_up_pictures(page, pictures, base):
-    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+    # A taller window: the settings' window, with its picture, shows whole down to its button.
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 1000, "deviceScaleFactor": 1, "mobile": False})
     open_blocks(page, base, python=False)
     page.click(by_testid("save"))
     page.until("!!document.querySelector('dialog[open]')")
-    page.eval("[...document.querySelectorAll('dialog[open] button')].find(b => /GitHub/.test(b.textContent) && !/Save to/.test(b.textContent)).click()")
+    page.click(by_testid("save-setup-github"))
     page.until(f"!!{by_testid('github-dialog')}?.open")
     page.wait(0.5)
     pictures.save("grown-ups-github", page, clip=union(page.rect(by_testid("github-dialog")), pad=0))
     page.eval(f"{by_testid('github-dialog')}.close()")
     page.wait(0.3)
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
 
     open_blocks(page, base, python=False)
     page.click(by_testid("toggle-ai"))

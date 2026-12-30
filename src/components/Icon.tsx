@@ -338,6 +338,21 @@ const PICTURES = {
       <path d="M8 10.25v-8.5M4.75 5 8 1.75 11.25 5" />
     </>
   ),
+  /** A box with a lid: a repository, where a team's files are. */
+  box: (
+    <>
+      <path d="M2.25 6v7.5h11.5V6" />
+      <rect x="1.5" y="2.5" width="13" height="3.5" rx="0.75" />
+      <path d="M6.25 8.75h3.5" />
+    </>
+  ),
+  /** A key: a token. */
+  key: (
+    <>
+      <circle cx="5" cy="11" r="3.25" />
+      <path d="M7.4 8.6l6.1-6.1M11 5l2 2M9 7l1.5 1.5" />
+    </>
+  ),
   /** An open folder: open a file. */
   folder: <path d="M1.75 12.75v-9.5h4.5l1.5 2h6.5v7.5z" />,
   /** A bin: remove. */

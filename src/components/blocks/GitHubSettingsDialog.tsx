@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
+import { TeamStrip } from '@/components/start/pictures';
 import type { GitHubStore } from '@/hooks/useGitHub';
 import { useLocale } from '@/hooks/useLocale';
 import {
@@ -97,9 +99,15 @@ export function GitHubSettingsDialog({
 
   return (
     <Dialog title={words('github.title')} onClose={onClose} testId="github-dialog">
+      <div className="team-strip" aria-hidden="true">
+        <TeamStrip />
+      </div>
+      <p className="team-strip-line">{words('files.keepPrograms')}</p>
       <form className="dialog-form" onSubmit={(event) => void submit(event)}>
         <label className="field">
-          <span className="field-label">{words('github.repository')}</span>
+          <span className="field-label field-label-picture">
+            <Icon name="box" /> {words('github.repository')}
+          </span>
           <input
             className="field-input"
             value={repository}
@@ -112,7 +120,9 @@ export function GitHubSettingsDialog({
           />
         </label>
         <label className="field">
-          <span className="field-label">{words('github.folder')}</span>
+          <span className="field-label field-label-picture">
+            <Icon name="folder" /> {words('github.folder')}
+          </span>
           <input
             className="field-input"
             value={folder}
@@ -125,7 +135,9 @@ export function GitHubSettingsDialog({
           <span className="field-hint">{words('github.folderHint')}</span>
         </label>
         <label className="field">
-          <span className="field-label">{words('github.author')}</span>
+          <span className="field-label field-label-picture">
+            <Icon name="person" /> {words('github.author')}
+          </span>
           <input
             className="field-input"
             value={author}
@@ -137,7 +149,9 @@ export function GitHubSettingsDialog({
           <span className="field-hint">{words('github.authorHint')}</span>
         </label>
         <label className="field">
-          <span className="field-label">{words('github.token')}</span>
+          <span className="field-label field-label-picture">
+            <Icon name="key" /> {words('github.token')}
+          </span>
           <input
             className="field-input"
             type="password"

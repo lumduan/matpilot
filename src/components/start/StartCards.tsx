@@ -10,8 +10,14 @@ import { START_PICTURES } from './pictures';
  * (../home/HomeCards.tsx): a picture, the button's own name and one short line. A child sees what
  * there is to choose without reading a paragraph; the clips under the cards explain the rest.
  */
-export function StartCards({ children }: { readonly children: ReactNode }) {
-  return <ul className="picture-cards start-cards">{children}</ul>;
+export function StartCards({
+  className = '',
+  children,
+}: {
+  readonly className?: string;
+  readonly children: ReactNode;
+}) {
+  return <ul className={`picture-cards start-cards ${className}`.trim()}>{children}</ul>;
 }
 
 export function StartCard({
