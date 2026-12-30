@@ -6410,6 +6410,29 @@ dialog.blocklyDialog {
   touch-action: none;
 }
 
+/* What is coming, until it is drawn (ADR 0056): it goes softly, and takes no touch meant for the view. */
+.mat-3d-first {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.mat-3d-first[data-gone='true'] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mat-3d-first {
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+}
+
 .mat-3d-note {
   position: absolute;
   top: 0.6rem;
@@ -14189,7 +14212,87 @@ g.mp-step-count text {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+.learn-loading > p {
+  margin: 0;
+}
+
+/* The blocks on their way (BlocksComing), one after another. */
+.blocks-coming path {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blocks-coming path {
+    animation: blocks-coming 3s ease-out infinite;
+  }
+
+  .blocks-coming g:nth-child(2) path {
+    animation-name: blocks-coming-second;
+  }
+
+  .blocks-coming g:nth-child(3) path {
+    animation-name: blocks-coming-third;
+  }
+}
+
+@keyframes blocks-coming {
+  0% {
+    transform: translateX(-12px);
+    opacity: 0;
+  }
+
+  12%,
+  85% {
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes blocks-coming-second {
+  0%,
+  18% {
+    transform: translateX(-12px);
+    opacity: 0;
+  }
+
+  30%,
+  85% {
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes blocks-coming-third {
+  0%,
+  36% {
+    transform: translateX(-12px);
+    opacity: 0;
+  }
+
+  48%,
+  85% {
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 /*

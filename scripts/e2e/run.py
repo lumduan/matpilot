@@ -83,6 +83,7 @@ CHECKS = {
     "learn_robot_file": 11,
     "learn_run_controls": 192,
     "learn_shower": 267,
+    "learn_slow_line": 60,
     "learn_start_keep": 180,
     "learn_step_through": 123,
     "learn_tables": 73,
