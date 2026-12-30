@@ -34,6 +34,7 @@ const VIEW = vi.hoisted(() => ({
   show() {},
   ruler() {},
   look() {},
+  tags() {},
   robotBox: () => null,
   dispose() {},
 }));
