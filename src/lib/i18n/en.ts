@@ -4337,6 +4337,75 @@ export const EN = {
   'compat.reason.inApp':
     'This page is open inside another app, whose own browser has no Web Bluetooth. Open MatPilot in Chrome to connect a hub.',
   // --- end of Opened inside another app ---
+
+  // --- MatPilot on paper (ADR 0053), printed from the Docs --------------------------------
+  // The words on the paper blocks are those of the blocks on the screen (src/lib/paper/words.test.ts).
+  'docs.page.onPaper.title': 'On paper',
+  'docs.page.onPaper.about':
+    'No computer? Cut out the blocks, and be the robot: four games to print, for three children at a time.',
+  'paper.card.start': 'when the program starts',
+  'paper.card.move': 'move',
+  'paper.card.square': 'square',
+  'paper.card.squares': 'squares',
+  'paper.card.turn': 'turn',
+  'paper.card.left': 'left 90°',
+  'paper.card.right': 'right 90°',
+  'paper.card.repeat': 'repeat',
+  'paper.card.times': 'times',
+  'paper.card.do': 'do',
+  'paper.card.if': 'if',
+  'paper.card.sees': 'sees',
+  'paper.card.blue': 'blue',
+  'paper.card.green': 'green',
+  'paper.card.else': 'else',
+  'paper.card.beep': 'beep',
+  'paper.card.wait': 'wait',
+  'paper.card.seconds': 'seconds',
+  'paper.robot.left': 'left',
+  'paper.robot.right': 'right',
+
+  'paper.sheet.cards1': 'Cards, sheet 1',
+  'paper.sheet.cards2': 'Cards, sheet 2',
+  'paper.sheet.floor': 'The floor',
+  'paper.sheet.things': 'The robot, and things to put down',
+  'paper.sheet.games1': 'Games 1 and 2',
+  'paper.sheet.games2': 'Games 3 and 4',
+  'paper.floor.bigger':
+    'A bigger floor? Draw the squares on the ground, and be the robot yourself.',
+  'paper.things.fold': 'Fold on the\nbroken lines.',
+  'paper.minutes': '{minutes} min',
+  'paper.game.robot': 'Be the robot',
+  'paper.game.robot.1': 'Lay it out like this.',
+  'paper.game.robot.2': 'One reads the cards.\nOne moves the robot.',
+  'paper.game.robot.3': 'Is it at the house?',
+  'paper.game.robot.then': 'Then: put the house somewhere else, and lay your own cards.',
+  'paper.game.mistake': 'Find the mistake',
+  'paper.game.mistake.1': 'Lay it out like this.\nOne card is wrong.',
+  'paper.game.mistake.2': 'Read and move.\nWhere does it go wrong?',
+  'paper.game.mistake.3': 'Change one card.\nTry again.',
+  'paper.game.mistake.then': 'Then: hide a mistake for a friend to find.',
+  'paper.game.fewest': 'The fewest cards',
+  'paper.game.fewest.1': 'Go to the house,\nnot over the flowers.',
+  'paper.game.fewest.2': 'Count the cards.\nCan you use fewer?',
+  'paper.game.fewest.3': 'Past the flags and back.\nTry “repeat”.',
+  'paper.game.fewest.then': 'Then: lay a floor for your friends. Who needs the fewest cards?',
+  'paper.game.colour': 'Blue or green?',
+  'paper.game.colour.1': 'Nobody knows which\ncolour lies there.',
+  'paper.game.colour.2': 'Blue card: blue house.\nGreen card: green house.',
+  'paper.game.colour.3': 'One program for both.\nThen turn the card over.',
+  'paper.game.colour.then': 'Then: a new rule! What should the robot do at a blue card?',
+
+  'paper.set.set': 'One set, for 3 children',
+  'paper.set.games': 'The games, in pictures',
+  'paper.sheets': '{count} sheets',
+  'paper.print': 'Print',
+  'paper.print.none':
+    'This browser cannot print. Open {address} in Chrome, Edge, Firefox or Safari.',
+  'paper.twin': 'The same puzzle on the screen',
+  'paper.twin.level': 'Level {number}',
+  'paper.answer': 'Possible answers',
+  'paper.answer.cards': '{count} cards',
+  // --- end of MatPilot on paper ---
 } as const;
 
 /** A key of the words' tables. */

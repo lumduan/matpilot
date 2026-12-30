@@ -2050,6 +2050,10 @@ code {
   --tone: #d9482b;
 }
 
+.toned-print {
+  --tone: #c2413a;
+}
+
 /* What the robot does, greens. */
 .toned-debug {
   --tone: #789414;
@@ -10022,6 +10026,247 @@ select:focus-visible ~ .panel-card-ring {
 
 .privacy-arrow {
   color: var(--muted);
+}
+
+/*
+ * MatPilot on paper (src/components/paper/, ADR 0053). The sheets are paper: white, with dark ink,
+ * in a dark theme too. On the screen each is a small picture; printed, one fills a sheet.
+ */
+.paper-sets {
+  margin: 1rem 0 1.25rem;
+}
+
+.paper-set {
+  margin-top: 0.8rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--neutral-border);
+  border-radius: 0.9rem;
+}
+
+.paper-set-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+}
+
+.paper-set-head strong {
+  font-size: 1.15rem;
+}
+
+.paper-set-head > span {
+  color: var(--muted);
+}
+
+.paper-set-head > button {
+  margin-left: auto;
+  font-size: 1.15rem;
+}
+
+.paper-set-sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 44%), 1fr));
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+}
+
+.paper-set-sheets .paper-sheet {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #8b949e;
+  border-radius: 0.2rem;
+  background: #ffffff;
+}
+
+.paper-games {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper-game {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--neutral-border);
+  border-radius: 0.9rem;
+}
+
+.paper-game h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.7rem;
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.paper-game h3 span {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.paper-frames {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 0.9rem;
+  margin: 0.8rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper-frames > li {
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.paper-frames svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.4rem;
+  border: 2px solid #1b1f24;
+  border-radius: 0.8rem;
+  background: #ffffff;
+}
+
+/* On a phone the words stand beside their picture: three pictures in one window. */
+@media (max-width: 480px) {
+  .paper-frames > li {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 0.8rem;
+    align-items: center;
+    text-align: left;
+  }
+
+  .paper-frames svg {
+    margin-bottom: 0;
+  }
+}
+
+.paper-after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem 2rem;
+}
+
+.paper-after p {
+  margin: 0 0 0.3rem;
+}
+
+.paper-after summary {
+  min-height: 2.75rem;
+  padding: 0.6rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.paper-answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.paper-answers figure {
+  width: min-content;
+  margin: 0;
+  padding: 0.5rem;
+  color: #1b1f24;
+  font-size: 0.9rem;
+  background: #ffffff;
+  border-radius: 0.5rem;
+}
+
+.paper-answers svg {
+  display: block;
+}
+
+.paper-twins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper-twins a {
+  display: block;
+  width: 9.5rem;
+  overflow: hidden;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  border: 2px solid var(--accent);
+  border-radius: 0.7rem;
+}
+
+.paper-twins img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.paper-twins span {
+  display: block;
+  padding: 0.4rem;
+}
+
+/* The card on the Teaching page that leads here. */
+.paper-card {
+  --card: #4b8b3b;
+  max-width: 24rem;
+}
+
+.paper-print {
+  display: none;
+}
+
+@page paper {
+  margin: 10mm;
+}
+
+/* While the page is open, printing prints its sheets and nothing else (src/hooks/usePaperPrint.ts). */
+@media print {
+  body.paper-page {
+    background: #ffffff;
+  }
+
+  body.paper-page > :not(.paper-print) {
+    display: none;
+  }
+
+  body.paper-page > .paper-print {
+    display: block;
+  }
+
+  .paper-print > div {
+    page: paper;
+    break-inside: avoid;
+  }
+
+  .paper-print > div + div {
+    break-before: page;
+  }
+
+  .paper-print .paper-sheet {
+    display: block;
+    width: 186mm;
+    height: 255mm;
+    margin: 0 auto;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
 
 /*

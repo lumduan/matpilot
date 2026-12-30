@@ -1,6 +1,6 @@
 'use client';
 
-// from: src/app/(site)/docs/page.tsx 22dbb59be74d
+// from: src/app/(site)/docs/page.tsx 29a24956eb24
 
 import { PageLink as Link } from '@/components/PageLink';
 import type { ReactNode } from 'react';
@@ -20,6 +20,7 @@ import {
   MatIcon,
   PlayIcon,
   RobotIcon,
+  ScissorsIcon,
 } from '../icons';
 
 /** Each page's picture on the cards, by its address. */
@@ -33,6 +34,7 @@ const ICONS: Readonly<Record<DocHref, ReactNode>> = {
   '/docs/mats': <MatIcon />,
   '/docs/lines-and-walls': <LineUpIcon />,
   '/docs/teaching': <BookIcon />,
+  '/docs/on-paper': <ScissorsIcon />,
   '/docs/grown-ups': <GrownUpIcon />,
   '/docs/privacy': <LockIcon />,
   '/docs/credits': <HeartIcon />,

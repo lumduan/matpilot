@@ -42,6 +42,7 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
   { href: '/docs/mats', label: 'Docs: Mats' },
   { href: '/docs/lines-and-walls', label: 'Docs: Lines and walls' },
   { href: '/docs/teaching', label: 'Docs: Teaching' },
+  { href: '/docs/on-paper', label: 'Docs: On paper' },
   { href: '/docs/grown-ups', label: 'Docs: For grown-ups' },
   { href: '/docs/privacy', label: 'Docs: Privacy' },
   { href: '/docs/credits', label: 'Docs: Credits' },

@@ -257,3 +257,11 @@ export const GlobeIcon = () => (
     <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" />
   </Icon>
 );
+
+export const ScissorsIcon = () => (
+  <Icon>
+    <circle cx="6" cy="6.5" r="2.8" />
+    <circle cx="6" cy="17.5" r="2.8" />
+    <path d="M8.3 8.2L20 17.5M8.3 15.8L20 6.5" />
+  </Icon>
+);

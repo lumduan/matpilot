@@ -50,6 +50,7 @@ PAGES = [
     ("/docs", ".docs-main h1"),
     ("/docs/get-started", ".docs-main h1"),
     ("/docs/teaching", ".docs-main h1"),
+    ("/docs/on-paper", ".docs-main h1"),
     ("/docs/grown-ups", ".docs-main h1"),
     ("/docs/privacy", ".docs-main h1"),
 ]

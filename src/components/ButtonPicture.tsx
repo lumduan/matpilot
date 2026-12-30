@@ -18,6 +18,7 @@ export const BUTTON_TONES = [
   'save',
   'share',
   'fresh',
+  'print',
   // What the robot does, greens.
   'debug',
   'start',
@@ -76,6 +77,14 @@ const PICTURES = {
   /** An empty page. */
   fresh: (
     <path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5zM13.5 3v5.5H19M12 11.5v6M9 14.5h6" />
+  ),
+  /** A printer, with the sheet coming out. */
+  print: (
+    <>
+      <path d="M7 8.5V3h10v5.5" />
+      <path d="M7 16.5H3.5v-6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v6H17z" {...SOLID} />
+      <path d="M7 14h10v7H7z" fill="#fff" stroke="currentColor" />
+    </>
   ),
   run: <path d="M7 4l13 8-13 8z" {...SOLID} />,
   stop: <rect x="5.5" y="5.5" width="13" height="13" rx="2" {...SOLID} />,

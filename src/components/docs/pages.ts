@@ -62,6 +62,13 @@ export const DOC_PAGES = [
       'For a class, a club or a family: a meeting in four steps, the course as a plan, and what to do when somebody is stuck.',
   },
   {
+    href: '/docs/on-paper',
+    key: 'onPaper',
+    title: 'On paper',
+    about:
+      'No computer? Cut out the blocks, and be the robot: four games to print, for three children at a time.',
+  },
+  {
     href: '/docs/grown-ups',
     key: 'grownUps',
     title: 'For grown-ups',

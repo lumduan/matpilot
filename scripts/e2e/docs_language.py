@@ -38,6 +38,7 @@ PAGES = [
     ("/docs/mats", "สนาม"),
     ("/docs/lines-and-walls", "เส้นและกำแพง"),
     ("/docs/teaching", "สอนด้วย MatPilot"),
+    ("/docs/on-paper", "เล่น MatPilot บนกระดาษ"),
     ("/docs/grown-ups", "สำหรับผู้ใหญ่"),
     ("/docs/privacy", "ความเป็นส่วนตัว"),
     ("/docs/credits", "เครดิต"),

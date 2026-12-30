@@ -74,5 +74,10 @@ export const HOST = {
   privacy: 'https://www.cloudflare.com/privacypolicy/',
 } as const;
 
+/** Studies of teaching without a computer (ADR 0053; read 2026-12-30). */
+export const UNPLUGGED = {
+  madrid: 'https://periodicos.univali.br/index.php/IJCThink/article/view/12415',
+} as const;
+
 /** MatPilot's own source. */
 export const MATPILOT_SOURCE = 'https://github.com/lumduan/matpilot';
