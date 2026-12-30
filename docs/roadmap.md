@@ -1251,6 +1251,9 @@ Twelve ideas of one night, each on its own draft until the maintainer's yes the 
   ([ADR 0050](adr/0050-not-tied-to-one-firmware.md)): MatPilot keeps its own copies of Pybricks 4.1.3
   and its source; an install page is prepared, not built; the same blocks run on a second board
   (milestone 25); and a small Rust workshop for the ESP32 is in a repository of its own.
+- **A level where 3D cannot be drawn, proposed 2026-12-30** ([ADR 0054](adr/0054-levels-without-3d.md)):
+  on a computer without a working graphics chip a Learn level, and "Watch how to pass", are drawn from
+  straight above in place of an empty view.
 
 ## Keeping this roadmap current
 

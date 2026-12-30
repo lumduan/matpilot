@@ -2,6 +2,8 @@
 
 import { useCallback, type ReactNode } from 'react';
 import { HubFaces } from '@/components/HubFace';
+import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
+import { ask3d } from '@/hooks/useFlatView';
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
 import { drawnModels } from '@/hooks/useModelView3d';
 import { useRunView3d, type LearnView } from '@/hooks/useRunView3d';
@@ -73,7 +75,7 @@ export function MatRun3d({
       : boxes.status === 'error'
         ? null
         : undefined;
-  const { canvasRef, state, robotBox } = useRunView3d(
+  const { canvasRef, canvasKey, state, robotBox } = useRunView3d(
     !waiting,
     result,
     mat,
@@ -112,6 +114,7 @@ export function MatRun3d({
     },
     [robotBox],
   );
+  const flat = state.status === 'ready' ? state.flat : null;
   // The flags shown visited, for the end-to-end checks (scripts/e2e/learn_visited_flags.py).
   const visitedIds = (learn?.flags?.zones ?? [])
     .filter((_, i) => (visited?.[i] ?? 0) > 0)
@@ -123,8 +126,14 @@ export function MatRun3d({
       data-testid="mat-3d"
       data-status={state.status}
       data-visited={learn?.flags ? visitedIds : undefined}
+      data-flat={flat ?? undefined}
     >
-      <canvas ref={canvasRef} className="mat-3d-canvas" aria-label={words('matrun.3d.label')} />
+      <canvas
+        key={canvasKey}
+        ref={canvasRef}
+        className="mat-3d-canvas"
+        aria-label={words(flat ? 'view.flat.label' : 'matrun.3d.label')}
+      />
       {(state.status === 'loading' || state.status === 'off') && (
         <p className="mat-3d-note">{words('matrun.3d.drawing')}</p>
       )}
@@ -133,12 +142,29 @@ export function MatRun3d({
           {sayPhrase(words, state.said)}
         </p>
       )}
-      {state.status === 'ready' && !state.model && (
+      {state.status === 'ready' && !state.model && !flat && (
         <p className="mat-3d-note" data-testid="mat-3d-box">
           {robot.model ? words('matrun.3d.modelFailed') : words('matrun.3d.noModel')}
         </p>
       )}
-      <span className="mat-3d-hint">{words('view.dragHint')}</span>
+      {flat ? (
+        <span className="mat-3d-hint mat-flat-hint" data-testid="mat-flat">
+          {words(flat === 'slow' ? 'view.flat.slow' : 'view.flat.no3d')}
+          {flat === 'slow' && (
+            <button
+              type="button"
+              className={`button button-small ${tonedClass('solid')}`}
+              onClick={ask3d}
+              data-testid="mat-flat-3d"
+            >
+              <ButtonPicture name="solid" />
+              3D
+            </button>
+          )}
+        </span>
+      ) : (
+        <span className="mat-3d-hint">{words('view.dragHint')}</span>
+      )}
       <HubFaces runs={[result, ...(partners ?? [])]} time={time} running={stepping} />
       {overlay && (
         <div className="mat-3d-sign" ref={placeSign}>

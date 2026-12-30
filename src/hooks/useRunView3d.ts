@@ -30,6 +30,7 @@ import { ghostAt, navTrace } from '@/lib/sim/nav-trace';
 import type { SimResult } from '@/lib/sim/runner';
 import { wheelsAt } from '@/lib/sim/wheels';
 import { drawnModels, fetchShape, loadShapes, type DrawnModel } from './useModelView3d';
+import { goFlat, SLOW_MS, useFlatWhy, type FlatWhy } from './useFlatView';
 import { poseAt } from './useMatRun';
 
 /**
@@ -108,7 +109,8 @@ function dustOverlay(
 export type RunView3dState =
   | { readonly status: 'off' }
   | { readonly status: 'loading' }
-  | { readonly status: 'ready'; readonly model: boolean }
+  // `flat`: drawn from straight above in place of 3D, and why (src/lib/ldraw/flat-view.ts).
+  | { readonly status: 'ready'; readonly model: boolean; readonly flat: FlatWhy | null }
   // Why it failed; the page says it in the site's language (src/components/mats/MatRun3d.tsx).
   | View3dFailure;
 
@@ -212,6 +214,9 @@ export function useRunView3d(
   const flagsDrawn = useRef(0);
   const dustDrawn = useRef(0);
   const [state, setState] = useState<RunView3dState>({ status: 'off' });
+  // Only a Learn level is drawn flat: the Mats page has a view from above of its own.
+  const flatWhy = useFlatWhy();
+  const flat = learn ? flatWhy : null;
   const waitsForBoxes =
     boxes === undefined && Boolean(robot?.model && !drawnModels.has(robot.model));
   // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
@@ -224,8 +229,14 @@ export function useRunView3d(
     let view: RunView | null = null;
     setState({ status: 'loading' });
     (async () => {
-      const [{ createRunView }, model] = await Promise.all([
-        import('@/lib/ldraw/view3d'),
+      const [make, model] = await Promise.all([
+        flat
+          ? Promise.all([import('@/lib/ldraw/flat-view'), import('@/lib/learn/robot-top')]).then(
+              ([{ createFlatView }, { robotTop }]) =>
+                (canvas: HTMLCanvasElement, setup: RunViewSetup) =>
+                  createFlatView(canvas, setup, robotTop(robot.id)),
+            )
+          : import('@/lib/ldraw/view3d').then(({ createRunView }) => createRunView),
         (async () => {
           const drawn = robot.model ? await drawnModel(robot.model, boxes) : null;
           if (!drawn) return null;
@@ -245,7 +256,7 @@ export function useRunView3d(
       const dust = dustOverlay(learn?.floor, result.frames, () => drawnTime.current);
       flagsDrawn.current = flags.length;
       dustDrawn.current = dust.length;
-      view = await createRunView(canvas, {
+      view = await make(canvas, {
         mat: { widthMm: mat.widthMm, heightMm: mat.heightMm, walls: mat.walls, picture },
         robot: {
           model,
@@ -269,6 +280,13 @@ export function useRunView3d(
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
         ...(flags.length + dust.length > 0 ? { overlays: [...flags, ...dust] } : {}),
         ...drawing,
+        ...(learn && !flat
+          ? {
+              onTimed: (ms: number) => {
+                if (ms > SLOW_MS) goFlat('slow');
+              },
+            }
+          : {}),
       });
       if (!live) {
         view.dispose();
@@ -276,9 +294,12 @@ export function useRunView3d(
       }
       viewRef.current = view;
       // The effect below draws the playhead once the view is ready.
-      setState({ status: 'ready', model: model !== null });
+      setState({ status: 'ready', model: model !== null, flat });
     })().catch((error: unknown) => {
-      if (live) setState(view3dFailure(error, 'run'));
+      if (!live) return;
+      const failure = view3dFailure(error, 'run');
+      if (learn && !flat) goFlat(failure.why);
+      else setState(failure);
     });
     return () => {
       live = false;
@@ -286,7 +307,20 @@ export function useRunView3d(
       viewRef.current = null;
       setState({ status: 'off' });
     };
-  }, [on, result, mat, robot, picture, boxes, waitsForBoxes, learn, partners, trace, drawing]);
+  }, [
+    on,
+    result,
+    mat,
+    robot,
+    picture,
+    boxes,
+    waitsForBoxes,
+    learn,
+    partners,
+    trace,
+    drawing,
+    flat,
+  ]);
 
   // The camera of a Learn level's view, once the view is ready and each time the child picks a
   // view, the one already chosen too.
@@ -351,5 +385,6 @@ export function useRunView3d(
     return (pose && viewRef.current?.robotBox(pose)) ?? null;
   }, [result, time]);
 
-  return { canvasRef, state, robotBox };
+  /** A canvas drawn on in 3D cannot be drawn on flat: the page makes a new one, by this key. */
+  return { canvasRef, canvasKey: flat ? 'flat' : '3d', state, robotBox };
 }
