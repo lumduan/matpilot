@@ -2368,6 +2368,21 @@ code {
   order: 100;
 }
 
+/* On a computer it keeps the corner even when a page's own buttons go on to a second row, as the
+   Blocks page's do (the maintainer's ask of 2026-12-30): each row leaves its room free. */
+@media (min-width: 48.01rem) {
+  .studio-bar {
+    position: relative;
+    padding-right: 5.5rem;
+  }
+
+  .studio-bar > .language-menu {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.75rem;
+  }
+}
+
 .language-button {
   display: inline-flex;
   align-items: center;

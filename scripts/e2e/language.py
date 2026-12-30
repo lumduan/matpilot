@@ -156,6 +156,23 @@ def first_view_checks(page, runs=1):
         page.send("Emulation.setScriptExecutionDisabled", {"value": False})
 
 
+# Where the button is in the bar, what it lies over there, and whether the page scrolls sideways.
+CORNER = """(() => {
+  const bar = document.querySelector('.studio-bar').getBoundingClientRect();
+  const button = document.querySelector('[data-testid=language-button]');
+  const r = button.getBoundingClientRect();
+  const over = [...document.querySelectorAll('.studio-bar button, .studio-bar a, .studio-bar summary, .studio-bar .status-pill')]
+    .filter((other) => other !== button && !button.parentElement.contains(other) && other.checkVisibility())
+    .filter((other) => {
+      const o = other.getBoundingClientRect();
+      return o.width > 1 && o.left < r.right && o.right > r.left && o.top < r.bottom && o.bottom > r.top;
+    })
+    .map((other) => other.textContent.trim() || other.dataset.testid);
+  return { top: Math.round(r.top - bar.top), right: Math.round(innerWidth - r.right), rows: Math.round(bar.height), over,
+           wide: document.documentElement.scrollWidth > innerWidth + 1 };
+})()"""
+
+
 def visit(page, path, time_zone, clear=False):
     page.send("Emulation.setTimezoneOverride", {"timezoneId": time_zone})
     page.go(f"{BASE}{path}")
@@ -311,6 +328,18 @@ def main():
 
         # --- A Thai visitor's first view, on a slow laptop (U7) ---------------------------------
         first_view_checks(page)
+
+        # --- A computer: always in the top right corner -----------------------------------------
+        for zone in ("UTC", "Asia/Bangkok"):
+            for path in ("/", "/docs", "/learn", "/learn/moves-1", "/learn/make", "/blocks", "/robot", "/mats"):
+                visit(page, path, zone, clear=True)
+                for width in (800, 1024, 1280, 1600, 1920):
+                    page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+                    page.wait(0.15)
+                    at = page.eval(CORNER)
+                    check(f"{path} {zone} {width}: the button keeps the top right corner, clear of the others",
+                          at and at["top"] <= 12 and at["right"] <= 30 and not at["over"] and not at["wide"], repr(at))
+        page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
 
         # --- A phone ----------------------------------------------------------------------------
         page.send("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True})
