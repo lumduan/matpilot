@@ -45,7 +45,7 @@ export const PICTURES = {
       upload: [65.3, 13.0],
       connect: [86.3, 13.5],
       devices: [37.1, 14.6],
-      view: [76.8, 5.0],
+      view: [76.3, 5.0],
       python: [88.0, 36.3],
       undo: [63.4, 32.8],
       save: [19.8, 13.0],

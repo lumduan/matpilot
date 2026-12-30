@@ -2,6 +2,7 @@
  * The bars' buttons (the maintainer's ask of 2026-12-30): every picture draws something, says
  * nothing of its own (the word beside it is the button's name), and can be seen on its colour.
  */
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
@@ -28,8 +29,18 @@ describe('a button’s picture', () => {
   it.each(BUTTON_PICTURES)('%s draws something, without words', (name) => {
     const html = renderToStaticMarkup(createElement(ButtonPicture, { name }));
     expect(html).toContain('aria-hidden="true"');
-    expect(html).toMatch(/<(path|rect|circle|ellipse)\b/);
+    expect(html).toMatch(/<(path|rect|circle|ellipse|img)\b/);
     expect(html).not.toMatch(/<(text|title)\b/);
+  });
+
+  it('Python’s is the Python Software Foundation’s own logo, unchanged, with its ™', () => {
+    const file = readFileSync(join(__dirname, '..', '..', 'public', 'python-logo.svg'));
+    expect(createHash('sha256').update(file).digest('hex')).toBe(
+      'baec8662a1461c2cacc326b54d2727cb2f1ce07ba02d00f5b826d035104f649f',
+    );
+    const html = renderToStaticMarkup(createElement(ButtonPicture, { name: 'python' }));
+    expect(html).toContain('src="/python-logo.svg"');
+    expect(/\.python-logo::after \{([^}]*)\}/.exec(css)?.[1]).toContain("content: '™'");
   });
 
   it.each(BUTTON_TONES)('%s has a colour its picture shows on', (tone) => {

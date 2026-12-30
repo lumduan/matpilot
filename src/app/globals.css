@@ -2196,6 +2196,29 @@ code {
   stroke-linejoin: round;
 }
 
+/* The Python logo on white, as it is drawn, with its ™ (ButtonPicture.tsx). */
+.python-logo {
+  flex: none;
+  display: inline-flex;
+  align-items: flex-end;
+}
+
+.python-logo .button-picture {
+  background: #ffffff;
+}
+
+.python-logo img {
+  display: block;
+  width: auto;
+  height: 1.25em;
+}
+
+.python-logo::after {
+  content: '™';
+  font-size: 0.55em;
+  line-height: 1;
+}
+
 .solid .button-picture {
   background: #ffffff;
   color: var(--solid, #1d7a43);
@@ -2226,7 +2249,8 @@ code {
 
 /* As the pages' pictures in the menu: only where there is room for them. */
 @media (48rem < width <= 75rem) {
-  .segmented .button-picture {
+  .segmented .button-picture,
+  .segmented .python-logo {
     display: none;
   }
 }

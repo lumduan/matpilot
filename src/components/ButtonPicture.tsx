@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 /**
@@ -182,12 +183,6 @@ const PICTURES = {
       <path d="M6.5 9l3 3-3 3M12.5 15.5h5" />
     </>
   ),
-  python: (
-    <>
-      <path d="M3 19.5c3 0 3-3 6-3s3 3 6 3 4.5-2 4.5-4.5c0-4-6-3-6-7C13.5 5.5 15.3 4 17.5 4" />
-      <ellipse cx="18.8" cy="5.3" rx="2.6" ry="2.1" {...SOLID} />
-    </>
-  ),
   /** Two blocks, one on the other. */
   blocks: (
     <>
@@ -214,14 +209,31 @@ const PICTURES = {
   film: <path d="M7.5 4.5v15l12-7.5z" {...SOLID} />,
 } satisfies Record<string, ReactNode>;
 
-export type ButtonPictureName = keyof typeof PICTURES;
+export type ButtonPictureName = keyof typeof PICTURES | 'python';
 
-export const BUTTON_PICTURES = Object.keys(PICTURES) as readonly ButtonPictureName[];
+export const BUTTON_PICTURES = [...Object.keys(PICTURES), 'python'] as readonly ButtonPictureName[];
 
 /** A button with a picture: its colour on its edge, and a little on its ground. */
 export const tonedClass = (tone: ButtonTone) => `toned toned-${tone}`;
 
+/**
+ * The Python logo, the maintainer's choice of 2026-12-30 (our own thin snake looked like a bean
+ * sprout). It is the Python Software Foundation's file, unchanged, with the ™ that its policy asks to
+ * go with the logo always (globals.css puts it there): https://www.python.org/psf/trademarks/. A
+ * drawing of our own made from it, or another colour, would need the Foundation's permission.
+ */
+function PythonLogo() {
+  return (
+    <span className="python-logo" aria-hidden="true">
+      <span className="button-picture">
+        <Image src="/python-logo.svg" alt="" width={111} height={135} unoptimized />
+      </span>
+    </span>
+  );
+}
+
 export function ButtonPicture({ name }: { readonly name: ButtonPictureName }) {
+  if (name === 'python') return <PythonLogo />;
   return (
     <span className="button-picture" aria-hidden="true">
       <svg viewBox="0 0 24 24" focusable="false">
