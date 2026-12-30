@@ -705,6 +705,10 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
     now teaches sharing by its QR code or link, and to look at a link before opening it
     ([ADR 0042](0042-share-a-program-by-link.md) D17), instead of sending a file. Their files are in
     `page-guides-2026-12-30`.
+  - The third time, that evening: the Mats page's panel and the Robots page as pictures, a coloured
+    picture on every button and the real parts on the blocks ([ADR 0016](0016-robots-and-mats.md)).
+    Mats and the two for Robots first, in `page-guides-2026-12-30b`; Blocks, Learn and the level
+    maker's follow.
 - **A still for each language** (2026-12-30): a page guide's still shows the site, so a Thai child saw
   an English page before pressing play. Each of these clips has two, `guide-<id>.en.jpg` and
   `guide-<id>.th.jpg` (`Lesson.showsSite`). The units' clips and the one about installing keep one:
