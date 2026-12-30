@@ -37,6 +37,9 @@ Everything for the first level is 1.4 MB, once: a browser keeps it, and the next
   browser tells its page; under 250 KB a second (2 Mbit/s) is slow. Where the device says that its
   line is slow or that data should be spared (`navigator.connection`, Chrome), it is believed. Files from
   the browser's own cache say nothing. Nothing is sent or kept.
+- **D6. A run waits for the view.** Run needs the blocks and the robot's program, not the view, so on such a
+  line a quick child could hear the motors and see Success over the still picture. The playback now begins
+  once the robot is drawn, or cannot be.
 
 ## Not chosen
 
@@ -45,5 +48,5 @@ Everything for the first level is 1.4 MB, once: a browser keeps it, and the next
   come some 2 s earlier at 400 kbit/s. It changes what the page keeps for each robot; worth doing if
   this is taken.
 
-**Tests:** `src/lib/slow-line.test.ts` and `scripts/e2e/learn_slow_line.py` (a phone at 1.6 Mbit/s, and a quick
-line).
+**Tests:** `src/lib/slow-line.test.ts` and `scripts/e2e/learn_slow_line.py` (a phone at 1.6 Mbit/s, a quick
+line, and a run whose view comes late).
