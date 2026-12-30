@@ -2104,9 +2104,9 @@ code {
   --tone: #5b5fe0;
 }
 
-/* A closer look at a run, purples. */
+/* A closer look at a run. The ruler is the one of the Mats page, brown as wood. */
 .toned-ruler {
-  --tone: #8b3ddb;
+  --tone: #b45309;
 }
 
 .toned-steps {
