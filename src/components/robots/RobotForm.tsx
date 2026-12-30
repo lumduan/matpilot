@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { selectWhole } from '@/components/select-whole';
 import { useToMeasure } from '@/hooks/useToMeasure';
 import { useWords } from '@/hooks/useLocale';
 import { useSaid } from '@/hooks/useSaid';
@@ -464,7 +465,7 @@ export function RobotForm({
                     value={motor.name}
                     maxLength={40}
                     aria-label={words('robots.name')}
-                    onFocus={(event) => event.target.select()}
+                    onFocus={(event) => selectWhole(event.target)}
                     onChange={(event) => change({ name: event.target.value })}
                     aria-invalid={problem(`motors.${index}.name`) ? true : undefined}
                   />

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import { selectWhole } from '@/components/select-whole';
 import { useWords } from '@/hooks/useLocale';
 
 /** How long after the last key a number that is not right yet is said to be wrong. */
@@ -74,7 +75,7 @@ export function NumberField({
           aria-invalid={message ? true : undefined}
           aria-describedby={message ? `${id}-problem` : undefined}
           onFocus={(event) => {
-            event.target.select();
+            selectWhole(event.target);
             onActive?.(true);
           }}
           onBlur={() => {

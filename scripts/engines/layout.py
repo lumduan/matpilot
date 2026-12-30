@@ -108,7 +108,7 @@ def file_name(*parts):
 class Walk:
     """One engine at one size: what every page and dialog looks like, and what went wrong on them."""
 
-    ran = False
+    ran, typed = False, ""
 
     def __init__(self, browser, engine, size, again=None):
         self.engine, (self.size, width, height) = engine, size
@@ -129,6 +129,7 @@ class Walk:
             for path, first in TABS:
                 self.open(path, first)
                 self.keep(" + ".join([path, *first]))
+            self.a_number()
             self.a_level()
         else:
             for name in again:
@@ -213,6 +214,13 @@ class Walk:
                     self.shut.append(name)
                 return
 
+    def a_number(self):
+        """A press on a number box and a new number: Safari's press puts the caret back as it ends."""
+        self.open("/robot")
+        self.page.locator('[data-testid="robot-width"]').click()
+        self.page.keyboard.type("81")
+        self.typed = self.page.locator('[data-testid="robot-width"]').input_value()
+
     def a_level(self):
         """The first level's run, as the page opens it: the engine, the worker and the result."""
         self.open("/learn/moves-1")
@@ -248,7 +256,8 @@ def look(engine, size, again=None):
         browser = (play.webkit if engine == "safari" else play.chromium).launch()
         walk = Walk(browser, engine, size, again)
         browser.close()
-    return {"found": walk.found, "errors": walk.errors, "short": walk.short, "shut": walk.shut, "ran": walk.ran}
+    return {"found": walk.found, "errors": walk.errors, "short": walk.short, "shut": walk.shut, "ran": walk.ran,
+            "typed": walk.typed}
 
 
 def only_in(one, other):
@@ -284,6 +293,8 @@ def main():
             told += [f"an error in Safari's engine — {error[:300]}" for error in dict.fromkeys(safari["errors"])]
             told += [f"opens nothing in Safari's engine — {button}" for button in safari["shut"]]
             told += [f"not finished in {SECONDS_A_PAGE} s — {page}" for page in chrome["short"] + safari["short"]]
+            if safari["typed"] != "81":
+                told.append(f"81 typed in the robot's Width gave {safari['typed'] or 'nothing'} in Safari's engine")
             if not safari["ran"]:
                 told.append("level 1-1 gave no result in Safari's engine")
             # Half of the dialogs missing would mean the walk itself broke, and its silence nothing.

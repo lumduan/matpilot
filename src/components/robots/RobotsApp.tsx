@@ -6,6 +6,7 @@ import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { PageGuide } from '@/components/PageGuide';
+import { selectWhole } from '@/components/select-whole';
 import { StudioBrand } from '@/components/StudioNav';
 import { StartCard, StartCards } from '@/components/start/StartCards';
 import { useGitHub } from '@/hooks/useGitHub';
@@ -144,7 +145,7 @@ export function RobotsApp() {
                   title={words('robots.kept')}
                   // One press selects the name that is there, as a number's box does: typing
                   // replaces it.
-                  onFocus={(event) => event.target.select()}
+                  onFocus={(event) => selectWhole(event.target)}
                   onChange={(event) => library.save({ ...robot, name: event.target.value })}
                   aria-invalid={nameProblem ? true : undefined}
                   data-testid="robot-name"
