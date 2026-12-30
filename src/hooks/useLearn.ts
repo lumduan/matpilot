@@ -362,6 +362,9 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   const [shownTrial, setShownTrial] = useState(0);
   const [time, setTimeState] = useState(0);
   const [playing, setPlaying] = useState(false);
+  /** The view has been drawn (or has failed): until then a run waits, so that nobody misses it. */
+  const [drawn, setDrawn] = useState(false);
+  const onDrawn = useCallback(() => setDrawn(true), []);
   /** How fast the run plays back: ½, 1 or 2 times as fast as the robot drove. */
   const [speed, setSpeed] = useState(1);
   const speedRef = useRef(1);
@@ -545,7 +548,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     [shownRun],
   );
   useEffect(() => {
-    if (!playing || !shownRun) return;
+    if (!playing || !drawn || !shownRun) return;
     let last = performance.now();
     const tick = (now: number) => {
       const until = Math.min(end, stopAt.current ?? end);
@@ -559,7 +562,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     };
     frame.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame.current);
-  }, [playing, shownRun, end, setTime]);
+  }, [playing, drawn, shownRun, end, setTime]);
 
   const still = useMemo(
     () => (robot ? standingStill(level, robot, trial) : null),
@@ -654,6 +657,10 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     time,
     end,
     playing,
+    /** The view tells that it has been drawn for the first time, or cannot be. */
+    onDrawn,
+    /** The playback goes on: it is playing, and there is a view to see it in. */
+    moving: playing && drawn,
     /** Playback finished (or was skipped): the verdict can show. */
     finished: state.kind === 'done' && !playing,
     replay: () => {

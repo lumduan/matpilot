@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { HubFaces } from '@/components/HubFace';
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
 import { drawnModels } from '@/hooks/useModelView3d';
@@ -52,6 +52,7 @@ export function MatRun3d({
   stepping = false,
   waiting = false,
   first,
+  onDrawn,
 }: {
   result: SimResult;
   mat: Mat;
@@ -78,6 +79,8 @@ export function MatRun3d({
   waiting?: boolean;
   /** A picture to show until the view is drawn for the first time. */
   first?: string;
+  /** Told once the view is drawn for the first time, or cannot be. */
+  onDrawn?: () => void;
 }) {
   const words = useWords();
   // The parts' sizes are loaded only here, and only for a robot made from a LEGO model that did not
@@ -111,6 +114,9 @@ export function MatRun3d({
   // Not again when another version of the mat is drawn: the picture is of the first one.
   const [came, setCame] = useState(false);
   if (!came && (state.status === 'ready' || state.status === 'error')) setCame(true);
+  useEffect(() => {
+    if (came) onDrawn?.();
+  }, [came, onDrawn]);
   // A sign goes where the robot is not, chosen once as it comes: it stays put while the view turns.
   const placeSign = useCallback(
     (holder: HTMLDivElement | null) => {

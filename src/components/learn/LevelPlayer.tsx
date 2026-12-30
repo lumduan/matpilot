@@ -133,8 +133,13 @@ import { hintsNow, judgedRight, keptJudgement } from '@/lib/learn/ai-answer';
 import { bringIntoWindow } from '@/lib/learn/in-view';
 import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
 
-/** The thinking helper (ADR 0039), loaded only on the levels that have it. */
-const ThinkingHelper = lazy(() => import('./ThinkingHelper'));
+/**
+ * The thinking helper (ADR 0039), loaded only on the levels that have it. On a line that drops it
+ * the level goes on without it.
+ */
+const ThinkingHelper = lazy(() =>
+  import('./ThinkingHelper').catch(() => ({ default: () => <></> })),
+);
 
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
@@ -983,7 +988,7 @@ export function LevelPlayer({
     () => (run.shown && done ? [run.shown, ...(partner ? run.partners : [])] : null),
     [run.shown, run.partners, partner, done],
   );
-  useMotorSound(soundRuns, run.time, run.playing);
+  useMotorSound(soundRuns, run.time, run.moving);
   // The flags the run visits fade as it plays (the check's own rule, src/lib/learn/check.ts), and
   // the first visit to one chimes: only as the run plays on, never when the time jumps or goes
   // back, and once for flags reached together.
@@ -1892,6 +1897,7 @@ export function LevelPlayer({
               visited={visited}
               stepping={stepping !== null && stepping.index < stepping.order.length}
               waiting={!blocksCame}
+              onDrawn={run.onDrawn}
               {...(place.picture ? { first: place.picture } : {})}
               overlay={
                 verdict &&
