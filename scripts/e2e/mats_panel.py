@@ -357,6 +357,29 @@ def two_sensors(page, name, width, height):
     tap(page, "mats-tab-path")
 
 
+def under_the_tabs(page, name, width, height):
+    """After a run its result is under Run and Send to Blocks: scrolled down to it, they go up past the
+    tabs, which stay in front and can be pressed."""
+    tap(page, "path-run")
+    page.until(f"!!{T('run-checks')}", timeout=90)
+    size(page, width, 520)
+    page.eval(f"{T('run-how')}.open = true")  # a longer result, so that there is room to scroll
+    page.wait(0.3)
+    tabs, foot = "document.querySelector('.mats-tabs')", "document.querySelector('.path-foot')"
+    # The foot holds to the panel's bottom until its own place comes: a few steps bring it to the tabs.
+    for _ in range(6):
+        page.eval(f"{SIDE}.scrollBy(0, {foot}.getBoundingClientRect().top - {tabs}.getBoundingClientRect().top)")
+        page.wait(0.1)
+    meet = page.eval(f"{foot}.getBoundingClientRect().top < {tabs}.getBoundingClientRect().bottom")
+    hidden = page.eval(f"""[...{tabs}.querySelectorAll('[role=tab]')].filter((tab) => {{ const b = tab.getBoundingClientRect();
+      return !tab.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); }}).map((tab) => tab.innerText)""")
+    page.shot().save(os.path.join(SHOTS, f"{name}-under-tabs.png"))
+    check(f"{name}: scrolled down to a run's result, the tabs stay in front of Run and Send to Blocks", meet and not hidden, [meet, hidden])
+    page.eval(f"{SIDE}.scrollTo(0, 0)")
+    size(page, width, height)
+    page.wait(0.3)
+
+
 def rgb(value):
     return [int(value[i:i + 2], 16) for i in (1, 3, 5)]
 
@@ -468,6 +491,9 @@ def panel(page, language, scheme, width, height):
     left = page.eval(f"{T('path-items')}.children.length")
     tap(page, "path-undo")
     check(f"{name}: the bin takes a move, and Undo brings it back", left == 4 and page.eval(f"{T('path-items')}.children.length") == 5, left)
+
+    if width > 700:
+        under_the_tabs(page, name, width, height)
 
     # --- Run
     tap(page, "mats-tab-run")

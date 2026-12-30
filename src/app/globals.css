@@ -3008,7 +3008,7 @@ code {
 /* The pages' little pictures are in a wide bar and in a phone's menu. Between them, on a tablet,
    they would cost the editors' bars another row, so the names stand alone there, on every page:
    the links stay in the same place whichever page is open. */
-@media (48rem < width <= 75rem) {
+@media (48rem < width <= 79rem) {
   .studio-nav .page-icon {
     display: none;
   }
@@ -7256,12 +7256,17 @@ dialog.blocklyDialog {
   }
 }
 
+.mats-side .button {
+  min-height: 2.75rem;
+}
+
 /* The side panel (the maintainer's ask of 2026-12-30: pictures a child knows at a look, with
-   colours; ADR 0016, "the side panel as pictures"). Its tabs: the mat, the path, a run. */
+   colours; ADR 0016, "the side panel as pictures"). Its tabs: the mat, the path, a run. In front of
+   .path-foot, which passes under them. */
 .mats-tabs {
   position: sticky;
   top: -0.75rem;
-  z-index: 3;
+  z-index: 4;
   display: grid;
   flex: none;
   grid-template-columns: repeat(3, minmax(0, 1fr));

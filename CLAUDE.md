@@ -718,7 +718,7 @@ entry in [NOTICE](NOTICE).
   Words for grown-ups go at the end of the page (`HomeAbout.tsx`), and all below the cards keeps their
   width. The top bar's pages carry the same colours, each with a little picture before its name
   (`src/components/PageIcon.tsx`, asked for the same day): a new page there needs its picture and
-  its colour in `globals.css`. They show above 75rem and in a phone's menu, by one rule for every page,
+  its colour in `globals.css`. They show above 79rem and in a phone's menu, by one rule for every page,
   since no bar may get another row because of them.
   `scripts/e2e/home_cards.py`.
 - `src/components/start/`: the drawn cards of a page with nothing on it yet (Robots, Mats; ADR 0016,
