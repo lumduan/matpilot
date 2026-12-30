@@ -2,8 +2,8 @@
 
 import { useState, type ReactNode } from 'react';
 import { Say } from '@/components/Say';
-import { BlockWordsButton } from '@/components/BlockWordsButton';
-import { useWordsAsBlocks, useWords } from '@/hooks/useLocale';
+import { Icon } from '@/components/Icon';
+import { useWords } from '@/hooks/useLocale';
 import { RunButtons } from './MatRunPanel';
 import type { PortName } from '@/lib/blocks/pybricks';
 import { phrase, sayPhrase } from '@/lib/i18n/phrase';
@@ -13,6 +13,7 @@ import type { PathDraft } from '@/lib/mats/path-edit';
 import {
   MAX_PATH_ITEMS,
   PATH_LIMITS,
+  itemPhrase,
   stepPhrase,
   type NewItemKind,
   type PathItem,
@@ -24,89 +25,27 @@ import {
   type LineEdge,
   type LineTarget,
 } from '@/lib/robots/line-program';
+import { PanelFold, PanelTile, PanelTool } from './panel-parts';
+import {
+  MOVE_PICTURES,
+  PANEL_COLOURS,
+  PanelLines,
+  PanelPicture,
+  pictureOfMove,
+} from './panel-pictures';
 
+/** The moves to add, three to a row: driving, what a line is for, the rest. */
 const ADD: readonly { readonly kind: NewItemKind; readonly label: WordKey }[] = [
   { kind: 'forward', label: 'path.bar.forward' },
   { kind: 'backward', label: 'path.bar.backward' },
   { kind: 'turn', label: 'path.bar.turn' },
-  { kind: 'wait', label: 'path.bar.wait' },
-  { kind: 'speed', label: 'path.bar.speed' },
   { kind: 'follow', label: 'path.bar.follow' },
   { kind: 'toLine', label: 'path.bar.toLine' },
   { kind: 'lineUp', label: 'path.bar.lineUp' },
   { kind: 'wall', label: 'path.bar.wall' },
+  { kind: 'speed', label: 'path.bar.speed' },
+  { kind: 'wait', label: 'path.bar.wait' },
 ];
-
-/** A small picture for each kind of move. */
-function MoveIcon({ item }: { item: PathItem }) {
-  const shape = (() => {
-    switch (item.kind) {
-      case 'point':
-        return (
-          <>
-            <circle cx="8" cy="7" r="3.2" />
-            <path d="M8 10.5v4" />
-          </>
-        );
-      case 'straight':
-        return item.mm < 0 ? <path d="M8 2v11M4 9l4 4 4-4" /> : <path d="M8 14V3M4 7l4-4 4 4" />;
-      case 'turn':
-        return item.degrees < 0 ? (
-          <path d="M12.5 12A5 5 0 1 0 4 5M4 1.5V5h3.5" />
-        ) : (
-          <path d="M3.5 12A5 5 0 1 1 12 5M12 1.5V5H8.5" />
-        );
-      case 'wait':
-        return (
-          <>
-            <circle cx="8" cy="8" r="6" />
-            <path d="M8 4.5V8l2.5 2" />
-          </>
-        );
-      case 'speed':
-        return (
-          <>
-            <path d="M2.5 12a5.5 5.5 0 1 1 11 0" />
-            <path d="M8 12l3-4.5" />
-          </>
-        );
-      case 'lineUp':
-        return (
-          <>
-            <path d="M1.5 2.5h13" strokeWidth="2.5" />
-            <rect x="4.5" y="6" width="7" height="8" rx="1" />
-          </>
-        );
-      case 'wall':
-        return (
-          <>
-            <path d="M1.5 14.5h13" strokeWidth="2.5" />
-            <rect x="4.5" y="4" width="7" height="8" rx="1" />
-          </>
-        );
-      case 'followBetween':
-      case 'follow':
-        return (
-          <>
-            <path d="M1.5 12c3 0 3-8 6.5-8s3.5 8 6.5 8" strokeWidth="2.5" opacity="0.35" />
-            <path d="M1.5 10c3 0 3-7 6.5-7s3.5 7 6.5 7" />
-          </>
-        );
-      case 'toLine':
-        return (
-          <>
-            <path d="M1.5 3h13" strokeWidth="2.5" />
-            <path d="M8 14.5V6.5M5 9.5l3-3 3 3" />
-          </>
-        );
-    }
-  })();
-  return (
-    <svg className="path-item-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      {shape}
-    </svg>
-  );
-}
 
 /** A number typed into a move: kept while typing, used when the box is left or Enter pressed. */
 function MoveNumber({
@@ -181,7 +120,7 @@ function Direction({
   );
 }
 
-/** One move in the list, with what can be changed about it. */
+/** What can be changed about a move, in a sentence with menus and boxes. */
 function MoveRow({
   item,
   number,
@@ -197,11 +136,8 @@ function MoveRow({
   sensorPorts: readonly PortName[];
   onChange: (item: PathItem) => void;
 }) {
-  // The moves' own words are the blocks' words, in the language the blocks are shown in (ADR
-  // 0029, D5 step 3 as amended); what is said about them is in the page's.
   const words = useWords();
-  const blockWords = useWordsAsBlocks();
-  const ways = [blockWords('path.forward'), blockWords('path.backward')] as const;
+  const ways = [words('path.forward'), words('path.backward')] as const;
   const sensorOn = (side: 'left' | 'right') =>
     words(side === 'left' ? 'path.sensorOnLeft' : 'path.sensorOnRight', { n: number });
   switch (item.kind) {
@@ -229,7 +165,6 @@ function MoveRow({
       return (
         <span className="path-item-words">
           <Say
-            words={blockWords}
             k="path.row.between"
             slots={{
               left: port(item.leftPort, 'left'),
@@ -245,8 +180,8 @@ function MoveRow({
                     }
                     data-testid="path-between-row-until"
                   >
-                    <option value="mm">{blockWords('path.row.for')}</option>
-                    <option value="cross">{blockWords('path.row.untilBoth')}</option>
+                    <option value="mm">{words('path.row.for')}</option>
+                    <option value="cross">{words('path.row.untilBoth')}</option>
                   </select>
                   {item.until === 'mm' && (
                     <>
@@ -259,7 +194,7 @@ function MoveRow({
                         onCommit={(mm) => onChange({ ...item, mm })}
                         testId="path-between-mm"
                       />{' '}
-                      mm
+                      {words('robots.unit.mm')}
                     </>
                   )}
                 </>
@@ -293,7 +228,6 @@ function MoveRow({
       return (
         <span className="path-item-words">
           <Say
-            words={blockWords}
             k="path.step.lineUp"
             slots={{
               way: (
@@ -316,7 +250,6 @@ function MoveRow({
       return (
         <span className="path-item-words">
           <Say
-            words={blockWords}
             k="path.row.wall"
             slots={{
               way: (
@@ -348,7 +281,6 @@ function MoveRow({
       return (
         <span className="path-item-words">
           <Say
-            words={blockWords}
             k="path.row.follow"
             slots={{
               port: (
@@ -376,7 +308,7 @@ function MoveRow({
                 >
                   {LINE_EDGES.map((edge) => (
                     <option key={edge} value={edge}>
-                      {blockWords(edge === 'LEFT' ? 'path.edge.left' : 'path.edge.right')}
+                      {words(edge === 'LEFT' ? 'path.edge.left' : 'path.edge.right')}
                     </option>
                   ))}
                 </select>
@@ -401,10 +333,10 @@ function MoveRow({
                     }}
                     data-testid="path-follow-row-until"
                   >
-                    <option value="mm">{blockWords('path.row.for')}</option>
+                    <option value="mm">{words('path.row.for')}</option>
                     {stopPorts.map((port) => (
                       <option key={port} value={`cross-${port}`}>
-                        {blockWords('path.row.untilSees', { port })}
+                        {words('path.row.untilSees', { port })}
                       </option>
                     ))}
                   </select>
@@ -419,7 +351,7 @@ function MoveRow({
                         onCommit={(mm) => onChange({ ...item, mm })}
                         testId="path-follow-mm"
                       />{' '}
-                      mm
+                      {words('robots.unit.mm')}
                     </>
                   )}
                 </>
@@ -434,7 +366,6 @@ function MoveRow({
       return (
         <span className="path-item-words">
           <Say
-            words={blockWords}
             k="path.step.toLine"
             slots={{
               way: (
@@ -473,7 +404,7 @@ function MoveRow({
                 >
                   {LINE_TARGETS.map((target) => (
                     <option key={target} value={target}>
-                      {blockWords(`path.target.${target}`)}
+                      {words(`path.target.${target}`)}
                     </option>
                   ))}
                 </select>
@@ -488,7 +419,6 @@ function MoveRow({
         <>
           <span className="path-item-words">
             <Say
-              words={blockWords}
               k="path.row.point"
               slots={{
                 n: number,
@@ -517,8 +447,7 @@ function MoveRow({
       return (
         <span className="path-item-words">
           <Say
-            words={blockWords}
-            k="path.step.straight"
+            k="path.row.straight"
             slots={{
               way: (
                 <Direction
@@ -549,13 +478,12 @@ function MoveRow({
       return (
         <span className="path-item-words">
           <Say
-            words={blockWords}
             k="path.step.turn"
             slots={{
               side: (
                 <Direction
                   backward={item.degrees < 0}
-                  words={[blockWords('path.edge.right'), blockWords('path.edge.left')]}
+                  words={[words('path.edge.right'), words('path.edge.left')]}
                   label={words('path.rightOrLeft', { n: number })}
                   onChange={(left) =>
                     onChange({ kind: 'turn', degrees: Math.abs(item.degrees) * (left ? -1 : 1) })
@@ -583,7 +511,6 @@ function MoveRow({
       return (
         <span className="path-item-words">
           <Say
-            words={blockWords}
             k="path.step.wait"
             slots={{
               s: (
@@ -604,7 +531,6 @@ function MoveRow({
       return (
         <span className="path-item-words">
           <Say
-            words={blockWords}
             k="path.step.speed"
             slots={{
               n: (
@@ -625,16 +551,15 @@ function MoveRow({
 }
 
 /**
- * The Mats page's Path tab (ADR 0016; its own tab and more moves since 2026-11-10): the list of
- * moves, made by tapping points on the mat (forward or backward) and by adding moves of its own
- * (forward, backward, turn, wait, speed), with exact numbers to type (the bar over the mat,
- * ./PathBar.tsx, changes the same moves with pictures), and what to do with them: run them on the
- * mat, or send them to the Blocks page as blocks.
+ * The Mats page's Path tab (ADR 0016; its own tab and more moves since 2026-11-10; pictures since
+ * 2026-12-30): how a tap on the mat drives, the moves to add, the list of moves, and what to do with
+ * them: run them on the mat, or send them to the Blocks page as blocks. A row says its move in a few
+ * words; pressing it opens the exact numbers to type, what it becomes in blocks and how sure it is.
+ * The bar over the mat (./PathBar.tsx) changes the same moves with pictures.
  */
 export function PathPanel({
   plan,
   draft,
-  ready,
   clickBackward,
   canUndo,
   sendFailed,
@@ -651,7 +576,7 @@ export function PathPanel({
   onRun,
   onStop,
   onSend,
-  onShowMat,
+  robotCard,
   sensorPorts,
   toLineWhy,
   wallWhy,
@@ -674,8 +599,6 @@ export function PathPanel({
   /** The robot's drift is on the Robots page, so how sure can be worked out. */
   driftKnown: boolean;
   draft: PathDraft;
-  /** A robot stands on the mat, so the path has a start. */
-  ready: boolean;
   /** Clicks on the mat add points the robot drives to backward. */
   clickBackward: boolean;
   canUndo: boolean;
@@ -696,99 +619,155 @@ export function PathPanel({
   onRun: () => void;
   onStop: () => void;
   onSend: () => void;
-  /** Opens the Mat tab, to choose and place the robot. */
-  onShowMat: () => void;
+  /** To choose a robot here, while none stands on the mat. */
+  robotCard: ReactNode;
   /** The run's result, when the path was run. */
   children?: ReactNode;
 }) {
   const words = useWords();
-  const blockWords = useWordsAsBlocks();
   const steps = plan?.steps ?? [];
   const items = draft.items;
   const selectedIndex = items.findIndex((each) => each.id === draft.selected);
   const full = items.length >= MAX_PATH_ITEMS;
+  /** The move whose row is open; one just added is only highlighted. */
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [showSure, setShowSure] = useState(false);
+  const whyOff = (kind: NewItemKind) =>
+    kind === 'wall'
+      ? wallWhy
+      : kind === 'lineUp'
+        ? lineUpWhy
+        : kind === 'toLine' || kind === 'follow'
+          ? toLineWhy
+          : null;
   return (
     <section
-      className="mats-section path-panel"
+      className="mats-section path-panel panel-stack"
       aria-label={words('mats.tab.path')}
       data-testid="path-panel"
     >
-      <div className="path-heading">
-        <h2 className="mats-heading">{words('mats.tab.path')}</h2>
-        {/* The list says the blocks' words, in their language. */}
-        <BlockWordsButton />
-      </div>
-      {!ready ? (
-        <p className="field-hint" data-testid="path-not-ready">
-          <Say
-            k="path.notReady"
-            slots={{
-              mat: (
-                <button type="button" className="link-button" onClick={onShowMat}>
-                  {words('mats.tab.mat')}
-                </button>
-              ),
-            }}
-          />
-        </p>
-      ) : (
-        <p className="field-hint" data-testid="path-hint">
-          {words('path.panelHint')}
-        </p>
-      )}
-      <div className="path-click" role="group" aria-label={words('path.clickHow')}>
-        <span className="field-label">{words('path.clickDrives')}</span>
-        <div className="segmented">
+      {robotCard}
+      <div role="group" aria-label={words('path.clickHow')}>
+        <h2 className="mats-heading">{words('path.clickDrives')}</h2>
+        <div className="panel-tiles panel-pair">
           {[false, true].map((backward) => (
-            <button
+            <PanelTile
               key={String(backward)}
-              type="button"
-              className="segmented-option"
-              aria-pressed={clickBackward === backward}
-              onClick={() => onClickBackward(backward)}
-              data-testid={backward ? 'path-click-backward' : 'path-click-forward'}
-            >
-              {backward ? words('path.bar.backward') : words('path.bar.forward')}
-            </button>
+              picture={backward ? 'backward' : 'forward'}
+              colour={backward ? PANEL_COLOURS.backward : PANEL_COLOURS.forward}
+              word={backward ? words('path.bar.backward') : words('path.bar.forward')}
+              pressed={clickBackward === backward}
+              onPress={() => onClickBackward(backward)}
+              testId={backward ? 'path-click-backward' : 'path-click-forward'}
+            />
           ))}
         </div>
       </div>
 
-      {items.length > 0 && (
+      <div role="group" aria-label={words('path.addMove')}>
+        <h2 className="mats-heading">
+          {words('path.addMove')}{' '}
+          <span className="panel-line">
+            {selectedIndex === -1 || selectedIndex === items.length - 1
+              ? words('path.atEnd')
+              : words('path.afterMove', { n: selectedIndex + 1 })}
+          </span>
+        </h2>
+        <div className="panel-tiles">
+          {ADD.map((each) => (
+            <PanelTile
+              key={each.kind}
+              picture={MOVE_PICTURES[each.kind].name}
+              colour={MOVE_PICTURES[each.kind].colour}
+              word={words(each.label)}
+              disabled={full || whyOff(each.kind) !== null}
+              title={whyOff(each.kind) ?? undefined}
+              onPress={() => onAdd(each.kind)}
+              testId={`path-add-${each.kind}`}
+            />
+          ))}
+        </div>
+        {full && <p className="field-hint">{words('path.full', { n: MAX_PATH_ITEMS })}</p>}
+      </div>
+
+      {items.length === 0 ? (
+        <p className="panel-line">{words('path.none')}</p>
+      ) : (
         <ol className="path-items" data-testid="path-items">
           {items.map((each, index) => {
             const selected = each.id === draft.selected;
+            const open = selected && each.id === openId;
             const planned = plan?.items[index];
             const blocks = plan
-              ? (planned?.steps ?? []).map((step) => sayPhrase(blockWords, stepPhrase(step)))
+              ? (planned?.steps ?? []).map((step) => sayPhrase(words, stepPhrase(step)))
               : null;
+            const unreliable = spread?.unreliable.get(index);
+            const resets =
+              planned?.resets && !unreliable
+                ? sayPhrase(words, phrase('path.resets', { what: planned.resets }))
+                : null;
+            const picture = pictureOfMove(each.item);
             return (
               <li
                 key={each.id}
                 className="path-item"
                 data-kind={each.item.kind}
                 data-selected={selected}
-                onFocus={(event) => {
-                  // Changing a move highlights it (the number button toggles it itself).
-                  const tag = (event.target as HTMLElement).tagName;
-                  if (!selected && (tag === 'INPUT' || tag === 'SELECT')) onSelect(each.id);
-                }}
                 data-testid="path-item"
               >
                 <button
                   type="button"
-                  className="path-item-number"
-                  aria-pressed={selected}
-                  aria-label={words(selected ? 'path.numberSelected' : 'path.numberSelect', {
-                    n: index + 1,
-                  })}
-                  onClick={() => onSelect(selected ? null : each.id)}
+                  className="path-item-open"
+                  aria-expanded={open}
+                  onClick={() => {
+                    setOpenId(open ? null : each.id);
+                    onSelect(open ? null : each.id);
+                  }}
                   data-testid="path-item-number"
                 >
-                  {index + 1}
+                  <span className="path-item-number">{index + 1}</span>
+                  <span className="path-item-picture">
+                    <PanelPicture name={picture.name} colour={picture.colour} size={34} />
+                    {/* The robot finds its place again here (ADR 0021); the row says how. */}
+                    {resets && (
+                      <span className="path-item-found" title={resets} aria-hidden="true">
+                        ✓
+                      </span>
+                    )}
+                  </span>
+                  <strong>{sayPhrase(words, itemPhrase(each.item, index + 1))}</strong>
                 </button>
-                <MoveIcon item={each.item} />
-                <span className="path-item-body">
+                <PanelTool
+                  picture="bin"
+                  label={words('path.remove', { n: index + 1 })}
+                  onPress={() => onRemove(each.id)}
+                  testId="path-item-remove"
+                />
+                {(unreliable ||
+                  (planned && (planned.problems.length > 0 || planned.notes.length > 0))) && (
+                  <div className="path-item-wide">
+                    {unreliable && (
+                      <span className="path-item-problem" data-testid="path-item-problem">
+                        {sayPhrase(words, unreliable)}
+                      </span>
+                    )}
+                    {planned?.notes.map((note) => (
+                      <span key={note.key} className="path-item-note" data-testid="path-item-note">
+                        {sayPhrase(words, note)}
+                      </span>
+                    ))}
+                    {planned?.problems.map((problem, n) => (
+                      <span
+                        key={`${n}-${problem.key}`}
+                        className="path-item-problem"
+                        data-testid="path-item-problem"
+                      >
+                        {sayPhrase(words, problem)}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className="path-item-wide path-item-body" hidden={!open}>
                   <MoveRow
                     item={each.item}
                     number={index + 1}
@@ -796,20 +775,9 @@ export function PathPanel({
                     sensorPorts={sensorPorts}
                     onChange={(item) => onChange(each.id, item)}
                   />
-                  {(each.item.kind === 'toLine' ||
-                    each.item.kind === 'follow' ||
-                    each.item.kind === 'lineUp' ||
-                    each.item.kind === 'followBetween' ||
-                    each.item.kind === 'wall') &&
-                    blocks && <span className="path-item-blocks">{blocks.join(' · ')}</span>}
-                  {planned?.resets && !spread?.unreliable.has(index) && (
+                  {resets && (
                     <span className="path-item-resets" data-testid="path-item-resets">
-                      {sayPhrase(words, phrase('path.resets', { what: planned.resets }))}
-                    </span>
-                  )}
-                  {spread?.unreliable.has(index) && (
-                    <span className="path-item-problem" data-testid="path-item-problem">
-                      {sayPhrase(words, spread.unreliable.get(index)!)}
+                      {resets}
                     </span>
                   )}
                   {spread?.moves[index] && (planned?.steps.length ?? 0) > 0 && (
@@ -820,179 +788,126 @@ export function PathPanel({
                       })}
                     </span>
                   )}
-                  {planned?.notes.map((note) => (
-                    <span key={note.key} className="path-item-note" data-testid="path-item-note">
-                      {sayPhrase(words, note)}
-                    </span>
-                  ))}
-                  {planned?.problems.map((problem, n) => (
-                    <span
-                      key={`${n}-${problem.key}`}
-                      className="path-item-problem"
-                      data-testid="path-item-problem"
-                    >
-                      {sayPhrase(words, problem)}
-                    </span>
-                  ))}
-                </span>
-                {selected && (
                   <span className="path-item-tools">
                     <button
                       type="button"
-                      className="icon-button"
+                      className="panel-tool"
                       disabled={index === 0}
                       onClick={() => onMove(each.id, -1)}
                       aria-label={words('path.up', { n: index + 1 })}
+                      title={words('path.up', { n: index + 1 })}
                       data-testid="path-item-up"
                     >
                       ↑
                     </button>
                     <button
                       type="button"
-                      className="icon-button"
+                      className="panel-tool"
                       disabled={index === items.length - 1}
                       onClick={() => onMove(each.id, 1)}
                       aria-label={words('path.down', { n: index + 1 })}
+                      title={words('path.down', { n: index + 1 })}
                       data-testid="path-item-down"
                     >
                       ↓
                     </button>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      onClick={() => onRemove(each.id)}
-                      aria-label={words('path.remove', { n: index + 1 })}
-                      data-testid="path-item-remove"
-                    >
-                      ✕
-                    </button>
                   </span>
-                )}
+                </div>
               </li>
             );
           })}
         </ol>
       )}
 
-      <div className="path-add" role="group" aria-label={words('path.addMove')}>
-        <span className="field-label">
-          {words('path.addMove')}{' '}
-          <span className="muted">
-            {selectedIndex === -1 || selectedIndex === items.length - 1
-              ? words('path.atEnd')
-              : words('path.afterMove', { n: selectedIndex + 1 })}
-          </span>
-        </span>
-        <div className="button-row">
-          {ADD.map((each) => (
-            <button
-              key={each.kind}
-              type="button"
-              className="button button-small"
-              disabled={
-                full ||
-                ((each.kind === 'toLine' || each.kind === 'follow') && toLineWhy !== null) ||
-                (each.kind === 'wall' && wallWhy !== null) ||
-                (each.kind === 'lineUp' && lineUpWhy !== null)
-              }
-              title={
-                each.kind === 'wall'
-                  ? (wallWhy ?? undefined)
-                  : each.kind === 'lineUp'
-                    ? (lineUpWhy ?? undefined)
-                    : each.kind === 'toLine' || each.kind === 'follow'
-                      ? (toLineWhy ?? undefined)
-                      : undefined
-              }
-              onClick={() => onAdd(each.kind)}
-              data-testid={`path-add-${each.kind}`}
-            >
-              + {words(each.label)}
-            </button>
-          ))}
-        </div>
-        {full && <p className="field-hint">{words('path.full', { n: MAX_PATH_ITEMS })}</p>}
-      </div>
-
       {items.length > 0 && (
         <div className="path-sure" data-testid="path-sure">
-          <h3 className="field-label">{words('path.howSure')}</h3>
-          {!driftKnown ? (
-            <p className="field-hint">
-              <Say
-                k="path.noDrift"
-                slots={{ button: <strong>{words('robots.help.floor')}</strong> }}
-              />
-            </p>
-          ) : !spread ? (
-            <p className="field-hint">{words('path.workingOut')}</p>
-          ) : (
-            <>
-              <p className="field-hint">{words('path.pretendRuns', { n: spread.runs })}</p>
-              <dl className="path-sure-compare">
-                <dt>
-                  {words(spread.resets === 1 ? 'path.withReset' : 'path.withResets', {
-                    n: spread.resets,
-                  })}
-                </dt>
-                <dd data-testid="path-sure-with">
-                  {words('check.mm', { n: Math.round(spread.end.withResets) })}
-                </dd>
-                <dt>{words('path.withoutResets')}</dt>
-                <dd data-testid="path-sure-without">
-                  {words('check.mm', { n: Math.round(spread.end.withoutResets) })}
-                </dd>
-              </dl>
-              <p className="field-hint">{words('path.withoutHint')}</p>
-            </>
-          )}
+          <PanelFold
+            picture="sure"
+            colour={PANEL_COLOURS.sure}
+            title={words('path.howSure')}
+            line={
+              <span data-testid="path-length">
+                {words(steps.length === 1 ? 'path.lengthOne' : 'path.lengthMany', {
+                  n: steps.length,
+                  mm: Math.round(plan?.lengthMm ?? 0),
+                })}
+              </span>
+            }
+            open={showSure}
+            onToggle={() => setShowSure(!showSure)}
+            testId="path-sure-open"
+          >
+            {!driftKnown ? (
+              <p className="field-hint">
+                <Say
+                  k="path.noDrift"
+                  slots={{ button: <strong>{words('robots.help.floor')}</strong> }}
+                />
+              </p>
+            ) : !spread ? (
+              <p className="field-hint">{words('path.workingOut')}</p>
+            ) : (
+              <>
+                <p className="field-hint">{words('path.pretendRuns', { n: spread.runs })}</p>
+                <dl className="path-sure-compare">
+                  <dt>
+                    {words(spread.resets === 1 ? 'path.withReset' : 'path.withResets', {
+                      n: spread.resets,
+                    })}
+                  </dt>
+                  <dd data-testid="path-sure-with">
+                    {words('check.mm', { n: Math.round(spread.end.withResets) })}
+                  </dd>
+                  <dt>{words('path.withoutResets')}</dt>
+                  <dd data-testid="path-sure-without">
+                    {words('check.mm', { n: Math.round(spread.end.withoutResets) })}
+                  </dd>
+                </dl>
+                <p className="field-hint">{words('path.withoutHint')}</p>
+              </>
+            )}
+          </PanelFold>
         </div>
       )}
-      {items.length > 0 && (
-        <p className="field-hint" data-testid="path-length">
-          {words(steps.length === 1 ? 'path.lengthOne' : 'path.lengthMany', {
-            n: steps.length,
-            mm: Math.round(plan?.lengthMm ?? 0),
-          })}
-        </p>
-      )}
-      <div className="button-row path-foot">
+      <div className="path-foot">
+        <div className="panel-go">
+          <PanelTool
+            picture="undo"
+            label={words('path.undo')}
+            disabled={!canUndo}
+            onPress={onUndo}
+            testId="path-undo"
+          />
+          <PanelTool
+            picture="bin"
+            label={words('path.clear')}
+            disabled={items.length === 0}
+            onPress={onClear}
+            testId="path-clear"
+          />
+          <RunButtons
+            running={running}
+            disabled={steps.length === 0 || settling}
+            className="button panel-run"
+            label={
+              <>
+                <Icon name="play" /> {words('path.runOnMat')}
+              </>
+            }
+            onRun={onRun}
+            onStop={onStop}
+            runTestId="path-run"
+            stopTestId="path-stop"
+          />
+        </div>
         <button
           type="button"
-          className="button button-small"
-          disabled={!canUndo}
-          onClick={onUndo}
-          data-testid="path-undo"
-        >
-          {words('path.undo')}
-        </button>
-        <button
-          type="button"
-          className="button button-small"
-          disabled={items.length === 0}
-          onClick={onClear}
-          data-testid="path-clear"
-        >
-          {words('path.clear')}
-        </button>
-        <RunButtons
-          running={running}
-          disabled={steps.length === 0 || settling}
-          className="button button-small"
-          label={words('path.runOnMat')}
-          onRun={onRun}
-          onStop={onStop}
-          runTestId="path-run"
-          stopTestId="path-stop"
-        />
-        <button
-          type="button"
-          className="button button-small button-primary"
+          className="button panel-send"
           disabled={steps.length === 0}
           onClick={onSend}
           data-testid="path-send"
         >
-          {words('path.send')}
+          <PanelLines name="blocks" /> {words('path.send')}
         </button>
       </div>
       {sendFailed && (

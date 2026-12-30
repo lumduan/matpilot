@@ -13,6 +13,7 @@ import {
   lineUpItem,
   planPath,
   pathProgram,
+  itemPhrase,
   stepPhrase,
   toLineItem,
   type PathItem,
@@ -652,5 +653,54 @@ describe('“Follow line” with two sensors, the line between them (ADR 0021, a
     expect(Math.abs(end.xMm - plan.end.xMm)).toBeLessThan(10);
     expect(Math.abs(end.yMm - plan.end.yMm)).toBeLessThan(2);
     expect(Math.abs(end.headingDeg - plan.end.headingDeg)).toBeLessThan(2);
+  });
+});
+
+describe('a move in a few words, as its row says it', () => {
+  const MOVES: readonly (readonly [PathItem, string, string])[] = [
+    [{ kind: 'point', xMm: 10, yMm: 20 }, 'Drive to point 2', 'วิ่งไปจุดที่ 2'],
+    [{ kind: 'point', xMm: 1, yMm: 2, backward: true }, 'Back up to point 2', 'ถอยไปจุดที่ 2'],
+    [{ kind: 'straight', mm: 300 }, 'Forward 300 mm', 'เดินหน้า 300 มม.'],
+    [{ kind: 'straight', mm: -80 }, 'Backward 80 mm', 'ถอยหลัง 80 มม.'],
+    [{ kind: 'turn', degrees: 90 }, 'Turn right 90°', 'เลี้ยวขวา 90°'],
+    [{ kind: 'turn', degrees: -45 }, 'Turn left 45°', 'เลี้ยวซ้าย 45°'],
+    [{ kind: 'wait', seconds: 1.5 }, 'Wait 1.5 s', 'รอ 1.5 วินาที'],
+    [{ kind: 'speed', percent: 40 }, 'Speed 40 %', 'ความเร็ว 40 %'],
+    [
+      { kind: 'toLine', port: 'D', target: 'LINE' },
+      'Forward until it sees the line',
+      'เดินหน้าจนเห็นเส้น',
+    ],
+    [
+      { kind: 'toLine', port: 'D', target: 'RED', backward: true },
+      'Backward until it sees red',
+      'ถอยหลังจนเห็นสีแดง',
+    ],
+    [
+      { kind: 'follow', port: 'D', edge: 'LEFT', until: 'mm', mm: 400, stopPort: 'C' },
+      'Follow the line 400 mm',
+      'ตามเส้นไป 400 มม.',
+    ],
+    [
+      { kind: 'followBetween', leftPort: 'D', rightPort: 'C', until: 'cross', mm: 400 },
+      'Follow the line to a crossing',
+      'ตามเส้นจนเจอเส้นขวาง',
+    ],
+    [{ kind: 'lineUp', leftPort: 'D', rightPort: 'C' }, 'Line up on the line', 'จัดตัวตรงเส้น'],
+    [
+      { kind: 'lineUp', leftPort: 'D', rightPort: 'C', backward: true },
+      'Line up on the line backward',
+      'ถอยจัดตัวตรงเส้น',
+    ],
+    [{ kind: 'wall', seconds: 1 }, 'Its back against the wall', 'ถอยชิดกำแพง'],
+    [{ kind: 'wall', seconds: 1, forward: true }, 'Its front against the wall', 'เดินหน้าชิดกำแพง'],
+  ];
+
+  it.each(MOVES)('%o', (item, inEnglish, inThai) => {
+    expect(english(itemPhrase(item, 2))).toBe(inEnglish);
+    // In the page's language, whichever the blocks are in.
+    for (const translated of [false, true]) {
+      expect(sayPhrase(wordsFor('th', translated), itemPhrase(item, 2))).toBe(inThai);
+    }
   });
 });

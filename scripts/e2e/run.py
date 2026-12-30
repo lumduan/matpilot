@@ -88,6 +88,7 @@ CHECKS = {
     "learn_watch": 187,
     "light_any_pixel": 96,
     "mats_first": 45,
+    "mats_panel": 60,
     "mats_stop": 60,
     "names_say_why": 144,
     "offline": 74,

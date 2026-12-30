@@ -295,7 +295,9 @@ entry in [NOTICE](NOTICE).
     mat, one set per robot; `path-edit.ts`: the list being edited and how it is
     kept per mat in this browser; `path-handles.ts`: the turn dial's and drive handle's
     arithmetic; the Blocks page adds them as blocks through `src/lib/blocks/incoming.ts`, and a
-    new kind of move needs its block there too).
+    new kind of move needs its block there too), and an area's colour for its picture, read from the
+    mat's own picture (`area-colour.ts`). The side panel's pictures and their colours are
+    `src/components/mats/panel-pictures.tsx`: a new tool, kind of area or move needs one there.
   - `src/lib/ldraw/`: a robot from its LEGO model ([ADR 0017](docs/adr/0017-lego-part-builder.md)):
     reading an LDraw `.ldr`/`.mpd` with its submodels (`model.ts`), BrickLink Studio's names for parts the LDraw library calls otherwise, each with its evidence, how to tell a Studio export, and the colours Studio gives the hub and motors (`studio.ts`: a name that means another part in LDraw changes only in a Studio export), every part's size from the size
     table and the SPIKE parts' facts (`parts.ts`: the motors' shafts, the sensors' fronts, the
@@ -576,8 +578,8 @@ entry in [NOTICE](NOTICE).
     problems, a run's review) is a `Phrase` (`phrase.ts`: a key and its values), said by the page:
     never a finished English string; tests read it with `english()`. What the simulation's worker
     runs imports `phrase` from `phrase-key.ts`: the word tables stay out of it (`page-imports.test.ts`). What names a block follows the
-    blocks' language: `useWordsAsBlocks()` for the page's words, `sentenceText()` for a sentence of
-    the blocks' code that quotes one (`src/lib/blocks/language.ts`).
+    blocks' language: `sentenceText()` for a sentence of the blocks' code that quotes one
+    (`src/lib/blocks/language.ts`); the Mats page's list of moves is in the page's (2026-12-30).
     What a run's check says is a `Said` (`src/lib/learn/said.ts`): a new message in `check.ts` is
     a `check.*` key in both tables, and a new thing on a mat needs its Thai name in
     `texts/th-labels.json` (`texts.test.ts` names any that lack one). **The blocks start in

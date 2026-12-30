@@ -4801,14 +4801,6 @@ dialog.blocklyDialog {
   border-bottom: 1px solid var(--border);
 }
 
-.mats-section > .field:first-child {
-  margin-top: 0;
-}
-
-.mats-section > .button {
-  margin-top: 0.6rem;
-}
-
 .mats-size {
   margin: 0.4rem 0 0;
   font-weight: 600;
@@ -4836,54 +4828,6 @@ dialog.blocklyDialog {
 .mats-heading {
   margin: 0 0 0.4rem;
   font-size: 0.95rem;
-}
-
-.path-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  margin-bottom: 0.4rem;
-}
-
-.path-heading > .mats-heading {
-  margin: 0;
-}
-
-.mats-areas {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mats-areas li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.35rem;
-  padding: 0.4rem;
-  border-radius: 0.4rem;
-}
-
-.mats-areas li[data-selected='true'] {
-  background: var(--bg);
-}
-
-.mats-areas li + li {
-  margin-top: 0.3rem;
-}
-
-.mats-areas .field-input {
-  padding: 0.3rem 0.45rem;
-}
-
-.mats-area-size {
-  grid-column: 1 / -1;
-  font-size: 0.8rem;
-}
-
-.mats-areas .button {
-  justify-self: start;
 }
 
 .mats-area-solid {
@@ -6142,110 +6086,745 @@ dialog.blocklyDialog {
   }
 }
 
-/* The side panel's tabs: the mat, the path, a run. */
+/* The side panel (the maintainer's ask of 2026-12-30: pictures a child knows at a look, with
+   colours; ADR 0016, "the side panel as pictures"). Its tabs: the mat, the path, a run. */
 .mats-tabs {
   position: sticky;
   top: -0.75rem;
-  z-index: 1;
-  display: flex;
+  z-index: 3;
+  display: grid;
   flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: -0.75rem -0.75rem 0;
-  border-width: 0 0 1px;
-  border-radius: 0;
+  border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
 
-.mats-tabs .segmented-option {
+/* Under a notice. */
+.mats-tabs:not(:first-child) {
+  margin-top: 0;
+}
+
+.mats-tab {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.55rem 0.2rem 0.4rem;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mats-tab[aria-pressed='true'] {
+  border-bottom-color: var(--tone);
+  color: var(--text);
+}
+
+/* What is chosen lies on a little of its own colour. */
+.mats-tab::before,
+.panel-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tone);
+  opacity: 0;
+}
+
+.mats-tab:hover::before,
+.panel-tile:hover:not(:disabled)::before {
+  opacity: 0.08;
+}
+
+.mats-tab[aria-pressed='true']::before,
+.panel-tile[aria-pressed='true']::before {
+  opacity: 0.16;
+}
+
+.mats-tab:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* A line drawing on a square of its colour (src/components/mats/panel-pictures.tsx). */
+.panel-picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: calc(var(--size) * 0.28);
+  background: var(--picture);
+  box-shadow: inset 0 0 0 1px rgba(100, 110, 120, 0.3);
+  color: var(--ink);
+}
+
+.panel-lines {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.panel-picture .panel-lines {
+  width: calc(var(--size) * 0.62);
+  height: calc(var(--size) * 0.62);
+}
+
+.panel-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.panel-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.panel-kinds {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.1rem;
+}
+
+.panel-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.45rem 0.1rem;
+  border: 2px solid transparent;
+  border-radius: 0.85rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.panel-tile::before {
+  border-radius: 0.7rem;
+}
+
+.panel-tile[aria-pressed='true'] {
+  border-color: var(--tone);
+}
+
+.panel-tile-word {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.panel-kinds .panel-tile {
+  border-radius: 0.7rem;
+  font-size: 0.8125rem;
+}
+
+.panel-kinds .panel-tile::before {
+  border-radius: 0.55rem;
+}
+
+.panel-tile:disabled {
+  color: var(--muted);
+  font-weight: 400;
+  cursor: not-allowed;
+}
+
+.panel-tile:disabled .panel-picture {
+  background: var(--border);
+  color: var(--muted);
+}
+
+.panel-tile:focus-visible,
+.panel-tool:focus-visible,
+.panel-fold:focus-visible,
+.panel-chip:focus-visible,
+.panel-kind:focus-visible,
+.path-item-open:focus-visible,
+a.panel-card:focus-visible,
+.panel-switch input:focus-visible,
+select:focus-visible ~ .panel-card-ring {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* How the chosen tool is used: a small moving picture, and a few words. */
+.tool-how {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.85rem;
+  background: var(--bg);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.tool-how > span {
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.tool-picture {
+  flex: none;
+  width: 8.4rem;
+  height: 4.5rem;
+}
+
+/* A small grey picture that does one thing: a bin, a pencil. */
+.panel-tool {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.panel-tool .panel-lines {
+  stroke-width: 2;
+}
+
+.panel-tool:hover:not(:disabled),
+.panel-tool[aria-expanded='true'] {
+  background: var(--neutral-bg);
+  color: var(--text);
+}
+
+.panel-tool:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* A name with what it is under it, beside a picture. */
+.panel-words {
   flex: 1;
-  padding: 0.55rem 0.5rem;
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.panel-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.panel-numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A card to choose from: the device's own list opens wherever it is pressed (a <select> lies over
+   the whole card, unseen). */
+.panel-card,
+.panel-mat-choice {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.panel-card {
+  gap: 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 3px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.panel-card-robot {
+  border-color: #ff7a3d;
+}
+
+.panel-card-program {
+  border-color: #8b3ddb;
+}
+
+.panel-card > select,
+.panel-mat-choice > select {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.panel-card > select:disabled,
+.panel-mat-choice > select:disabled {
+  cursor: default;
+}
+
+.panel-card-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 1rem;
+  pointer-events: none;
+}
+
+/* Over the list of the card it is in: a button of its own. */
+.panel-card > .panel-tool {
+  z-index: 2;
+}
+
+.panel-card-mark {
+  flex: none;
+  display: grid;
+  color: var(--muted);
+}
+
+.panel-mat-row {
+  display: flex;
+  align-items: center;
+}
+
+.panel-mat-choice {
+  flex: 1;
+  gap: 0.6rem;
+  min-height: 3rem;
+}
+
+.panel-mat {
+  flex: none;
+  border-radius: 0.35rem;
+  background: var(--border);
+}
+
+.mats-side .mats-section > .robot-checks {
+  margin: 0.6rem 0;
+}
+
+.mats-side .robot-checks li + li {
+  margin-top: 0.2rem;
+}
+
+.panel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.panel-chip {
+  flex: 1 1 8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel-chip:hover,
+.panel-chip[aria-expanded='true'] {
+  border-color: var(--muted);
+  background: var(--bg);
+}
+
+.panel-chip .panel-lines {
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--muted);
+}
+
+/* What a press on a row opens. */
+.panel-open {
+  margin: 0.35rem 0 0;
+  padding: 0.6rem;
+  border-radius: 0.85rem;
+  background: var(--bg);
+}
+
+.panel-open[hidden],
+.panel-folded[hidden],
+.path-item-body[hidden] {
+  display: none;
+}
+
+.panel-open > .field {
+  margin-top: 0;
+}
+
+.mats-pose > .field:nth-child(n + 3) {
+  margin-top: 0.5rem;
+}
+
+.panel-open > .panel-numbers {
+  margin: 0.55rem 0;
+}
+
+.panel-open > .panel-numbers:last-child {
+  margin-bottom: 0;
+}
+
+.panel-areas {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel-areas > li {
+  min-width: 0;
+  border-radius: 0.85rem;
+}
+
+.panel-areas > li[data-selected='true'] {
+  background: var(--bg);
+}
+
+.panel-area {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.panel-kind {
+  flex: none;
+  padding: 3px;
+  border: 0;
+  border-radius: 0.85rem;
+  background: none;
+  cursor: pointer;
+}
+
+.panel-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
+.panel-name:hover {
+  border-color: var(--border);
+}
+
+.panel-name:focus {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.panel-fold,
+.panel-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.2rem 0;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.panel-fold {
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+
+.panel-fold-mark {
+  flex: none;
+  display: grid;
+  color: var(--muted);
+}
+
+.panel-fold[aria-expanded='true'] .panel-fold-mark {
+  transform: rotate(180deg);
+}
+
+.panel-folded {
+  padding-top: 0.5rem;
+}
+
+.panel-folded > * + * {
+  margin-top: 0.6rem;
+}
+
+.panel-folded .button-small {
+  min-height: 2.75rem;
+}
+
+.panel-switch input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 3.25rem;
+  height: 1.875rem;
+  margin: 0;
+  border-radius: 1rem;
+  background: #8a96a3 radial-gradient(circle at 0.9375rem 50%, #ffffff 0.7rem, transparent 0.75rem);
+  cursor: pointer;
+}
+
+.panel-switch input:checked {
+  background: #1a7f52 radial-gradient(circle at 2.3125rem 50%, #ffffff 0.7rem, transparent 0.75rem);
+}
+
+.panel-stack > * + * {
+  margin-top: 0.85rem;
+}
+
+/* Run and Stop, big, on the Run tab and at the foot of the Path tab. */
+.panel-go {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.panel-go > .button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* A square and one word: never one above the other. */
+.panel-go > .button:not(.panel-run) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.panel-go > .panel-tool {
+  align-self: center;
+}
+
+.panel-go > .panel-run {
+  flex-grow: 3;
+  border-color: #1a7f52;
+  background: #1a7f52;
+  color: #ffffff;
+}
+
+.panel-send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3rem;
+  border-color: #8b3ddb;
+  border-radius: 0.85rem;
+  background: #8b3ddb;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.panel-go > .button:disabled,
+.panel-send:disabled {
+  border-color: var(--border);
+  background: var(--border);
+  color: var(--muted);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel-fold-mark {
+    transition: transform 0.15s;
+  }
+
+  .tool-robot {
+    animation: tool-robot 2.6s ease-in-out infinite;
+  }
+
+  .tool-drag {
+    animation: tool-drag 2.6s ease-in-out infinite;
+  }
+
+  .tool-grow {
+    animation: tool-grow 2.6s ease-in-out infinite;
+    transform-origin: 22px 14px;
+  }
+}
+
+@keyframes tool-robot {
+  0%,
+  12% {
+    transform: translate(0, 0);
+  }
+
+  62%,
+  88% {
+    transform: translate(60px, 14px);
+  }
+
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes tool-drag {
+  0%,
+  12% {
+    transform: translate(-66px, -28px);
+  }
+
+  62%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes tool-grow {
+  0%,
+  12% {
+    transform: scale(0.02);
+  }
+
+  62%,
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* The Path tab. */
-.path-click {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.6rem;
-  margin: 0.5rem 0;
-}
-
-.path-click .field-label,
-.path-add .field-label {
-  margin: 0;
-}
-
 .path-items {
   display: grid;
   gap: 0.3rem;
-  margin: 0.6rem 0;
+  margin-bottom: 0;
   padding: 0;
   list-style: none;
 }
 
 .path-item {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.4rem;
-  border: 1px solid var(--border);
-  border-radius: 0.45rem;
+  border: 2px solid transparent;
+  border-radius: 0.75rem;
   background: var(--bg);
 }
 
 .path-item[data-selected='true'] {
   border-color: var(--accent);
-  box-shadow: inset 3px 0 0 var(--accent);
 }
 
-.path-item-number {
-  display: inline-grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
-  border: 2px solid #6d28d9;
-  border-radius: 50%;
-  background: var(--surface);
+.path-item-open {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.2rem 0.2rem 0.2rem 0.3rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: none;
   color: var(--text);
   font: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  text-align: left;
   cursor: pointer;
 }
 
-/* The moves the mat shows with a number: the same purple as there. */
-.path-item:is([data-kind='point'], [data-kind='straight']) .path-item-number {
-  background: #6d28d9;
-  color: #fff;
+.path-item-number {
+  flex: none;
+  min-width: 1.1rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
-.path-item-number[aria-pressed='true'] {
-  outline: 3px solid #facc15;
-  outline-offset: 0;
+.path-item-picture {
+  position: relative;
+  flex: none;
+  display: grid;
 }
 
-.path-item-number:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 1px;
+/* The robot finds its place on the mat again there. */
+.path-item-found {
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: #1a7f52;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.path-item-icon {
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.path-item[data-kind='straight'] .path-item-icon,
-.path-item[data-kind='point'] .path-item-icon {
-  stroke: #6d28d9;
+.path-item-wide {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 0 0.45rem 0.45rem;
 }
 
 .path-item-body {
-  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   font-size: 0.9rem;
+}
+
+.path-item-body > :not(.path-item-tools, .path-item-words) {
+  flex: 1 0 100%;
 }
 
 .path-item-words {
@@ -6308,14 +6887,6 @@ dialog.blocklyDialog {
   font-variant-numeric: tabular-nums;
 }
 
-.path-sure {
-  display: grid;
-  gap: 0.35rem;
-  padding: 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-}
-
 .path-sure-compare {
   display: grid;
   grid-template-columns: auto auto;
@@ -6375,7 +6946,7 @@ dialog.blocklyDialog {
   padding: 0 0.4rem;
   border: 1px solid;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -6438,20 +7009,12 @@ dialog.blocklyDialog {
 
 .path-item-tools {
   display: flex;
-  gap: 0.1rem;
+  margin-left: auto;
 }
 
-.path-add {
-  margin: 0.4rem 0 0.6rem;
-}
-
-.path-add .button-row {
-  flex-wrap: wrap;
-  margin-top: 0.3rem;
-}
-
-.path-panel .button-row {
-  flex-wrap: wrap;
+.path-foot {
+  display: grid;
+  gap: 0.4rem;
 }
 
 /* The panel scrolls and its list grows with every point: Run it on the mat and Send to Blocks stay
@@ -6460,17 +7023,12 @@ dialog.blocklyDialog {
   .path-foot {
     position: sticky;
     bottom: -0.75rem;
-    z-index: 2;
+    z-index: 3;
     margin: 0 -0.75rem;
     padding: 0.6rem 0.75rem;
     background: var(--surface);
     border-top: 1px solid var(--border);
   }
-}
-
-/* Room between the last tick and Run. */
-.mats-section > .field-check + .button-row {
-  margin-top: 0.6rem;
 }
 
 .run-how {

@@ -1258,3 +1258,31 @@ for these two:
 
 `scripts/e2e/start_cards.py` checks the cards. The first seconds of the Robots and Mats how-to
 clips show the pages as they were: they are filmed again if this is accepted.
+
+## Amendment (proposed 2026-12-30): the side panel as pictures
+
+The Mats page's side panel (tabs Mat, Path and Run) was a form: menus, boxes and paragraphs. The
+maintainer asked for "pictures that are easy to understand, known at a look, with colours that go
+with the buttons made already", said yes to the layout of a clickable model, and corrected three
+things: each area's picture has the area's own colour, the robot that is dragged in the hint is the
+little drawn robot, and the moves have a colour for each group.
+
+- **Everything stays, with fewer words.** A tool, a move and a kind of area is a coloured picture
+  with one word under it (`src/components/mats/panel-pictures.tsx`, `panel-parts.tsx`). What is long
+  or in numbers opens when its row is pressed: the mat's name and exact size (the pencil), the
+  robot's place in numbers, an area's kind, numbers, shape and weight (its picture), the lines and
+  their readings, the competition rules, a move's numbers and its blocks, how sure the path is.
+- **An area's picture has the colour the mat has there** (`src/lib/mats/area-colour.ts`): the most
+  common clearly coloured shade of the mat's picture inside it, read again when the area or the mat
+  changes and never kept. On white, grey or black, the kind's own colour. Keep out is always the red
+  and white sign.
+- **The moves' colours by group:** driving blue, turning purple, the line's moves teal, the wall
+  brick, the speed yellow, waiting orange. The list draws a move as the button that added it.
+- **The robot can be chosen on every tab** while there is none, on a card.
+- **A move's row says it in a few words** ("Forward 300 mm"), in the page's language: a Thai page had
+  an English list, since the rows followed the blocks' language ([ADR 0029](0029-languages.md)).
+  "Translate into Thai" is no longer on this tab, where it would change nothing.
+- **Run is green, Stop red, Send to Blocks purple**; the bin, Undo and Clear are grey.
+
+**Tests:** `src/lib/mats/area-colour.test.ts`, `src/components/mats/panel-pictures.test.ts`,
+`src/lib/mats/path.test.ts` (the rows' words) and `scripts/e2e/mats_panel.py` in a browser.

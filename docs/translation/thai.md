@@ -298,9 +298,9 @@ values, said by the page in the language it shows; tests read its English with `
 - a run's review and its differences (`src/lib/sim/review.ts`), how a “real” robot drove
   (`describeDrift`), and why a run cannot start (`useMatRun`): `matrun.*`;
 - the Path tab: its problems, its notes, what a step resets (“✓ รีเซ็ต: …”) and how sure it is
-  (`src/lib/mats/path.ts`, `path-spread.ts`): `path.*`. **The rows and the block each step becomes
-  are in the blocks' language**, not the page's (`useWordsAsBlocks()` in `src/hooks/useLocale.ts`, or
-  `<Say words={blockWords}>`): a child finds that block on the Blocks page;
+  (`src/lib/mats/path.ts`, `path-spread.ts`): `path.*`. The rows and the block each step becomes
+  are in the page's language (until 2026-12-30 in the blocks', so a Thai page had an English list);
+  `path.step.*` keeps to the Thai blocks' own words, which a child finds on the Blocks page;
 - the LEGO model's notes, why it cannot be read, and the axle check (`src/lib/ldraw/`):
   `model.*`, with the parts' names in `part-names.ts`. A phrase used inside a sentence is said
   with a small first letter (`small: true`);

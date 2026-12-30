@@ -163,3 +163,48 @@ export function matPixels(
   context.drawImage(picture, 0, 0, width, height);
   return { width, height, data: context.getImageData(0, 0, width, height).data };
 }
+
+/** Across an area's picture: enough to tell its colour, and quick to read. */
+const AREA_SAMPLES = 40;
+
+/**
+ * An area of the mat, small, for its colour (./area-colour.ts): points of the picture as they are,
+ * not mixed with the ones beside them. `null` when nothing of the area is on the mat.
+ */
+export function areaPixels(
+  picture: ImageBitmap,
+  mat: { readonly widthMm: number; readonly heightMm: number },
+  area: {
+    readonly xMm: number;
+    readonly yMm: number;
+    readonly widthMm: number;
+    readonly heightMm: number;
+  },
+): { width: number; height: number; data: Uint8ClampedArray } | null {
+  const left = Math.max(0, area.xMm);
+  const right = Math.min(mat.widthMm, area.xMm + area.widthMm);
+  const bottom = Math.max(0, area.yMm);
+  const top = Math.min(mat.heightMm, area.yMm + area.heightMm);
+  if (right <= left || top <= bottom) return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = AREA_SAMPLES;
+  canvas.height = AREA_SAMPLES;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return null;
+  const across = picture.width / mat.widthMm;
+  const down = picture.height / mat.heightMm;
+  context.imageSmoothingEnabled = false;
+  context.drawImage(
+    picture,
+    left * across,
+    // The picture's first row is the mat's far edge.
+    (mat.heightMm - top) * down,
+    (right - left) * across,
+    (top - bottom) * down,
+    0,
+    0,
+    AREA_SAMPLES,
+    AREA_SAMPLES,
+  );
+  return context.getImageData(0, 0, AREA_SAMPLES, AREA_SAMPLES);
+}

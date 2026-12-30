@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { blocksTranslated, subscribeBlockWords } from '@/lib/i18n/block-words';
 import { holdWords, pageStarted, showWords } from '@/lib/i18n/first-paint';
-import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
+import type { Locale } from '@/lib/i18n/locales';
 import { chooseLocaleHere, currentLocale, shownLocale, subscribeLocale } from '@/lib/i18n/store';
 import { wordsFor, type Words } from '@/lib/i18n/words';
 import { BuiltLocale } from './builtLocale';
@@ -46,19 +46,6 @@ export function useLocale(): {
 
 /** The words of the language shown: `words('nav.learn')`. */
 export const useWords = (): Words => useLocale().words;
-
-/**
- * The words of the language the blocks are shown in: English until the "Translate into Thai"
- * button is pressed (src/lib/i18n/block-words.ts). For what is made of a block's own words outside
- * the editor, as the Mats page's list of moves. (`useBlockWords` gives a block's word for its English.)
- */
-export function useWordsAsBlocks(): Words {
-  const { locale, translated } = useLocale();
-  return useMemo(
-    () => wordsFor(translated ? locale : DEFAULT_LOCALE, translated),
-    [locale, translated],
-  );
-}
 
 /**
  * The page's language, once for the whole page (the root layout's `PageLanguage`): sets
