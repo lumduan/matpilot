@@ -6,6 +6,8 @@
   that day (PR #370, in with #382; released with #400).
   - ➡️ **Amendment 2026-12-29, accepted 2026-12-30:** a Learn level you made in a link, and the device's
     own share sheet (D9 to D16, the section at the end).
+  - ➡️ **Proposed 2026-12-31:** a learner's stars in a link, with a shorter writing of its own:
+    [ADR 0031](0031-learners-and-keeping-work.md), its amendment of that day (D6 to D14).
 - Date: 2026-12-26
 - Builds on:
   - [ADR 0011](0011-save-load-github.md): the program file, whose format and checks a link uses;

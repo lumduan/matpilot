@@ -42,6 +42,11 @@ PAGES = [
 ]
 # More tabs of a page above, whose buttons were pressed there: only looked at.
 TABS = [("/robot", ["robot-example", f"robot-tab-{tab}"]) for tab in ("wheels", "motors", "sensors", "more")]
+# A learner's stars from another device (ADR 0031, D11): what a phone's camera opens, then the window that
+# makes such a link. A browser where nobody has learned shows Keep, and one where a level was opened, as
+# above, asks whose they are: whichever is there is pressed.
+STARS = "/learn#stars=1.DBCBECCBD5CBw7MHn.z"
+TABS += [(STARS, []), (STARS, ["stars-keep", "stars-for-first", "stars-done", "learner-0", "learners-take"])]
 # Pixels a part may stand out further in WebKit than in Chromium: a letter's rounding, a border.
 SLACK = 5
 # More than any page needs, even on a slow machine. A page not finished by then is told, as a failure: a

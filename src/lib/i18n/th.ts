@@ -3980,6 +3980,29 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'share.level.unfinished': 'ด่านในลิงก์นี้ยังทำไม่เสร็จ จึงเล่นไม่ได้',
   // --- end of Share ---
 
+  // --- Stars taken to another device (ADR 0031, amendment of 2026-12-31; TakeStars.tsx, StarsOffer.tsx) ---
+  'stars.take': 'พาดาวไปเครื่องอื่น',
+  'stars.none': 'ยังไม่มีดาว ผ่านด่านให้ได้ก่อน',
+  'stars.mine': 'ดาวของฉันใน MatPilot',
+  'stars.point': 'ใช้กล้องของอีกเครื่องส่องที่ QR code',
+  'stars.goes': 'หน้าและดาวของคุณไปด้วย ส่วนโปรแกรมยังอยู่ในเครื่องนี้',
+  'stars.anybody': 'ใครที่มีลิงก์นี้ก็ดูดาวได้',
+  'stars.send': 'ส่งลิงก์',
+  'stars.title': 'ดาวจากอีกเครื่อง',
+  'stars.holds': 'ผ่าน {levels} ด่าน ได้ {stars} ดาว',
+  'stars.whose': 'ดาวพวกนี้ของใคร?',
+  'stars.keep': 'เก็บไว้ที่นี่',
+  'stars.gains': 'เพิ่มอีก {n} ดาว',
+  'stars.hasAll': 'มีครบแล้ว',
+  'stars.here': '{name} มีดาวพวกนี้ครบแล้ว',
+  'stars.someoneElse': 'เป็นดาวของคนอื่น',
+  'stars.stay': 'ดาวจะอยู่ในเบราว์เซอร์นี้ ถ้าคุณเล่นในเบราว์เซอร์อื่น ให้เปิดลิงก์นี้ที่นั่น',
+  'stars.unknown': 'มี {n} ด่านที่ MatPilot เครื่องนี้ยังไม่มี แต่เก็บดาวไว้ให้ด้วย',
+  'stars.kept': 'ตอนนี้ดาวอยู่กับ {name} แล้ว',
+  'stars.notKept': 'เบราว์เซอร์นี้เก็บดาวไว้ไม่ได้ ดาวยังอยู่ในลิงก์',
+  'stars.newer': 'ดาวพวกนี้มาจาก MatPilot รุ่นที่ใหม่กว่า โหลดหน้านี้ใหม่เพื่ออัปเดต แล้วเปิดลิงก์อีกครั้ง',
+  // --- end of Stars ---
+
   // --- Opened inside another app (ADR 0049; InAppNotice.tsx, RefusedFile.tsx) ---
   'inApp.label': 'MatPilot เปิดอยู่ในแอปอื่น',
   'inApp.stars': 'ดาวที่คุณได้ตรงนี้จะอยู่แค่ในแอปนี้',
