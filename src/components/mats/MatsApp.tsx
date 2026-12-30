@@ -17,6 +17,7 @@ import type { WordKey } from '@/lib/i18n/words';
 import { useMatRun } from '@/hooks/useMatRun';
 import { useMotorSound } from '@/hooks/useMotorSound';
 import { forgetMatPath, useMatPath } from '@/hooks/useMatPath';
+import { usePanelBelow } from '@/hooks/usePanelBelow';
 import { usePathPlan } from '@/hooks/usePathPlan';
 import { useMats, type MatDraft } from '@/hooks/useMats';
 import { useSendToBlocks } from '@/hooks/useIncomingBlocks';
@@ -45,6 +46,7 @@ import {
   lineUpItem,
   toLineItem,
   type NewItemKind,
+  type PathItem,
 } from '@/lib/mats/path';
 import { matPixels } from '@/lib/mats/picture';
 import { insertItem, moveItem, removeItem, updateItem } from '@/lib/mats/path-edit';
@@ -221,6 +223,7 @@ export function MatsApp() {
           ? lineUpItem(robot)
           : NEW_ITEMS[kind];
   const wallWhy = mat && !mat.walls ? words('mats.why.wall') : null;
+  const off = { toLineWhy, wallWhy, lineUpWhy };
   const { plan, spread, spreadFresh } = usePathPlan({
     robot,
     mat,
@@ -235,6 +238,15 @@ export function MatsApp() {
   };
   const selectedIndex = path.draft.items.findIndex((each) => each.id === path.draft.selected);
   const current = selectedIndex === -1 ? null : path.draft.items[selectedIndex]!;
+  /** The speed lever dragged: one change for Undo when it is let go. */
+  const slideMove = (item: PathItem, done: boolean) => {
+    if (!current) return;
+    path.drag((draft) => updateItem(draft, current.id, item), done);
+    setSendFailed(false);
+  };
+  // On a phone the panel is under the mat, and the moves are in a bar over the mat as well.
+  const panelBelow = usePanelBelow();
+  const chosenMove = useRef<HTMLDivElement>(null);
   /** Where the robot is before move `index`. */
   const poseBefore = (index: number) =>
     index > 0 ? plan?.items[index - 1]?.pose : (placement ?? undefined);
@@ -507,7 +519,7 @@ export function MatsApp() {
               {words('mats.busy')}
             </p>
           )}
-          {mat && sideTab === 'path' && (
+          {mat && sideTab === 'path' && panelBelow && (
             <PathBar
               ready={Boolean(robot && placement)}
               clickBackward={clickBackward}
@@ -517,9 +529,7 @@ export function MatsApp() {
               current={current}
               number={selectedIndex + 1}
               sensorPorts={sensorPorts}
-              toLineWhy={toLineWhy}
-              wallWhy={wallWhy}
-              lineUpWhy={lineUpWhy}
+              off={off}
               onClickBackward={setClickBackward}
               onAdd={(kind) => editPath((draft) => insertItem(draft, newItem(kind)))}
               onUndo={() => {
@@ -530,11 +540,7 @@ export function MatsApp() {
               onChange={(item) =>
                 current && editPath((draft) => updateItem(draft, current.id, item))
               }
-              onSlide={(item, done) => {
-                if (!current) return;
-                path.drag((draft) => updateItem(draft, current.id, item), done);
-                setSendFailed(false);
-              }}
+              onSlide={slideMove}
             />
           )}
           {mat && show3d && robot && run.state.kind === 'done' && (
@@ -590,7 +596,13 @@ export function MatsApp() {
                       )
                   : undefined
               }
-              onPlanMark={(id) => path.select(id)}
+              onPlanMark={(id) => {
+                path.select(id);
+                // Its card in the panel, which may be scrolled down its list of moves.
+                requestAnimationFrame(() =>
+                  chosenMove.current?.scrollIntoView({ block: 'nearest' }),
+                );
+              }}
               onPlanDrag={(id, at, done) => {
                 const point = path.draft.items.find((listed) => listed.id === id)?.item;
                 if (point?.kind !== 'point') return;
@@ -1020,9 +1032,10 @@ export function MatsApp() {
                   }}
                   robotCard={robot && placement ? null : robotCard}
                   sensorPorts={sensorPorts}
-                  toLineWhy={toLineWhy}
-                  wallWhy={wallWhy}
-                  lineUpWhy={lineUpWhy}
+                  off={off}
+                  chosenHere={!panelBelow}
+                  chosenRef={chosenMove}
+                  onSlide={slideMove}
                   spread={spreadFresh ? spread : null}
                   driftKnown={
                     robot !== null &&

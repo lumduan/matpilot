@@ -1,133 +1,91 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { Icon as NamedIcon } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
 import { useWords } from '@/hooks/useLocale';
 import type { PortName } from '@/lib/blocks/pybricks';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import type { ListedItem } from '@/lib/mats/path-edit';
 import { PATH_LIMITS, type NewItemKind, type PathItem } from '@/lib/mats/path';
 import { LINE_EDGES, LINE_TARGETS, type LineTarget } from '@/lib/robots/line-program';
+import { PanelTile, PanelTool } from './panel-parts';
+import { MOVE_PICTURES, PANEL_COLOURS, PanelPicture, pictureOfMove } from './panel-pictures';
 
-/** 24 × 24 line pictures for the bar. */
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <svg className="path-bar-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-      {children}
-    </svg>
-  );
+/**
+ * The moves to add, in the panel and in the bar over the mat, three to a row: driving, what a line
+ * is for, the rest. `title` says more when the mouse rests on one.
+ */
+export const MOVES_TO_ADD: readonly {
+  readonly kind: NewItemKind;
+  readonly label: WordKey;
+  readonly title: WordKey;
+}[] = [
+  { kind: 'forward', label: 'path.bar.forward', title: 'path.bar.forwardTitle' },
+  { kind: 'backward', label: 'path.bar.backward', title: 'path.bar.backwardTitle' },
+  { kind: 'turn', label: 'path.bar.turn', title: 'path.bar.turnTitle' },
+  { kind: 'follow', label: 'path.bar.follow', title: 'path.bar.followTitle' },
+  { kind: 'toLine', label: 'path.bar.toLine', title: 'path.bar.toLineTitle' },
+  { kind: 'lineUp', label: 'path.bar.lineUp', title: 'path.bar.lineUpTitle' },
+  { kind: 'wall', label: 'path.bar.wall', title: 'path.bar.wallTitle' },
+  { kind: 'speed', label: 'path.bar.speed', title: 'path.bar.speedTitle' },
+  { kind: 'wait', label: 'path.bar.wait', title: 'path.bar.waitTitle' },
+];
+
+/** Why some moves cannot be added now, each `null` when it can. */
+export interface MovesOff {
+  readonly toLineWhy: string | null;
+  readonly wallWhy: string | null;
+  readonly lineUpWhy: string | null;
 }
 
-const ICONS = {
-  toPoint: (
-    <Icon>
-      <circle cx="16" cy="7" r="3" />
-      <path d="M16 10v3M7 20V9M3.5 12.5 7 9l3.5 3.5" />
-    </Icon>
-  ),
-  backToPoint: (
-    <Icon>
-      <circle cx="16" cy="17" r="3" />
-      <path d="M16 14v-3M7 4v11M3.5 11.5 7 15l3.5-3.5" />
-    </Icon>
-  ),
-  forward: (
-    <Icon>
-      <path d="M12 20V5M6 10.5 12 4.5l6 6" />
-    </Icon>
-  ),
-  backward: (
-    <Icon>
-      <path d="M12 4v15M6 13.5l6 6 6-6" />
-    </Icon>
-  ),
-  turn: (
-    <Icon>
-      <path d="M5 13a7 7 0 1 0 2.3-5.2M7 3.5v4.5h4.5" />
-    </Icon>
-  ),
-  wait: (
-    <Icon>
-      <circle cx="12" cy="13" r="8" />
-      <path d="M12 8.5V13l3 2M9.5 2.5h5" />
-    </Icon>
-  ),
-  speed: (
-    <Icon>
-      <path d="M3.5 17a8.5 8.5 0 1 1 17 0" />
-      <path d="M12 17l4.5-6" />
-    </Icon>
-  ),
-  lineUp: (
-    <Icon>
-      <path d="M3 4.5h18" strokeWidth="3" />
-      <rect x="7" y="9" width="10" height="11" rx="1" />
-      <circle cx="9" cy="7.5" r="1.3" />
-      <circle cx="15" cy="7.5" r="1.3" />
-    </Icon>
-  ),
-  wall: (
-    <Icon>
-      <path d="M3 21h18" strokeWidth="3" />
-      <rect x="7" y="6" width="10" height="11" rx="1" />
-      <path d="M12 2.5v3" />
-    </Icon>
-  ),
-  follow: (
-    <Icon>
-      <path d="M3 19c4 0 4-13 9-13s5 13 9 13" strokeWidth="3.5" opacity="0.35" />
-      <path d="M3 16c4 0 4-11 9-11s5 11 9 11" />
-    </Icon>
-  ),
-  toLine: (
-    <Icon>
-      <path d="M3 4.5h18" strokeWidth="3" />
-      <path d="M12 21V9M7.5 13 12 8.5l4.5 4.5" />
-    </Icon>
-  ),
-  undo: (
-    <Icon>
-      <path d="M9 14 4 9l5-5" />
-      <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
-    </Icon>
-  ),
-  clear: (
-    <Icon>
-      <path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13" />
-    </Icon>
-  ),
-} as const;
+const whyOff = (kind: NewItemKind, off: MovesOff): string | null =>
+  kind === 'wall'
+    ? off.wallWhy
+    : kind === 'lineUp'
+      ? off.lineUpWhy
+      : kind === 'toLine' || kind === 'follow'
+        ? off.toLineWhy
+        : null;
 
-function BarButton({
-  icon,
-  label,
-  pressed,
+/** The moves to add, a picture each. */
+export function MoveTiles({
+  off,
   disabled,
-  onClick,
+  size,
+  onAdd,
   testId,
-  title,
 }: {
-  icon: ReactNode;
-  label: string;
-  pressed?: boolean;
-  disabled?: boolean;
-  onClick: () => void;
+  off: MovesOff;
+  /** None can be added now. */
+  disabled: boolean;
+  size?: number;
+  onAdd: (kind: NewItemKind) => void;
+  /** The tiles' test ids, before the move's kind. */
   testId: string;
-  title: string;
 }) {
+  const words = useWords();
+  return MOVES_TO_ADD.map(({ kind, label, title }) => (
+    <PanelTile
+      key={kind}
+      picture={MOVE_PICTURES[kind].name}
+      colour={MOVE_PICTURES[kind].colour}
+      word={words(label)}
+      disabled={disabled || whyOff(kind, off) !== null}
+      title={whyOff(kind, off) ?? words('path.addedAfter', { what: words(title) })}
+      {...(size ? { size } : {})}
+      onPress={() => onAdd(kind)}
+      testId={`${testId}-${kind}`}
+    />
+  ));
+}
+
+/** Why a picture above is grey, in words: a finger cannot rest on it as a mouse can. */
+export function MovesOffWhy({ off, testId }: { off: MovesOff; testId: string }) {
+  const why = [...new Set([off.toLineWhy, off.lineUpWhy, off.wallWhy].filter(Boolean))];
+  if (why.length === 0) return null;
   return (
-    <button
-      type="button"
-      className="path-bar-button"
-      aria-pressed={pressed}
-      disabled={disabled}
-      onClick={onClick}
-      title={title}
-      data-testid={testId}
-    >
-      {icon}
-      <span>{label}</span>
-    </button>
+    <p className="path-bar-hint" data-testid={testId}>
+      {why.join(' ')}
+    </p>
   );
 }
 
@@ -196,14 +154,12 @@ const asBetween = (item: PathItem): PathItem =>
       }
     : item;
 
-/** What the highlighted move is, and the pictures that change it. */
-function MoveControls({
-  current,
-  number,
-  sensorPorts,
-  onChange,
-  onSlide,
-}: {
+/**
+ * The highlighted move, and what changes it at a press: its picture, a drive's −10 and +10 mm, a
+ * turn's ready-made pies, a lever for the speed. In the panel beside the mat, or in the bar over it
+ * on a phone; the row in the list opens the numbers to type.
+ */
+export function MoveControls(props: {
   current: ListedItem | null;
   number: number;
   /** The robot's colour sensors that look down. */
@@ -213,14 +169,36 @@ function MoveControls({
   onSlide: (item: PathItem, done: boolean) => void;
 }) {
   const words = useWords();
-  const item = current?.item;
-  if (!item) {
+  if (!props.current) {
     return (
       <p className="path-bar-hint" data-testid="path-bar-hint">
         {words('path.tapHint')}
       </p>
     );
   }
+  const { name, colour } = pictureOfMove(props.current.item);
+  return (
+    <div className="path-chosen" data-testid="path-chosen">
+      <PanelPicture name={name} colour={colour} size={38} />
+      <MoveFields {...props} item={props.current.item} />
+    </div>
+  );
+}
+
+function MoveFields({
+  item,
+  number,
+  sensorPorts,
+  onChange,
+  onSlide,
+}: {
+  item: PathItem;
+  number: number;
+  sensorPorts: readonly PortName[];
+  onChange: (item: PathItem) => void;
+  onSlide: (item: PathItem, done: boolean) => void;
+}) {
+  const words = useWords();
   const sensorOn = (side: 'left' | 'right') =>
     words(side === 'left' ? 'path.sensorOnLeft' : 'path.sensorOnRight', { n: number });
   const twoNeeded = words('path.twoNeeded');
@@ -625,7 +603,7 @@ function MoveControls({
       return (
         <div className="path-controls" data-testid="path-controls" data-kind="straight">
           <span className="path-controls-what">
-            {number}. {item.mm < 0 ? ICONS.backward : ICONS.forward}
+            {number}.{' '}
             <strong data-testid="path-straight-readout">
               {words(item.mm < 0 ? 'path.mmBackward' : 'path.mmForward', { n: size })}
             </strong>
@@ -660,7 +638,7 @@ function MoveControls({
       return (
         <div className="path-controls" data-testid="path-controls" data-kind="wait">
           <span className="path-controls-what">
-            {number}. {ICONS.wait}
+            {number}.{' '}
             <strong data-testid="path-wait-readout">
               {words('path.waitS', { n: item.seconds })}
             </strong>
@@ -695,12 +673,11 @@ function MoveControls({
       return (
         <div className="path-controls" data-testid="path-controls" data-kind="speed">
           <span className="path-controls-what">
-            {number}. {ICONS.speed}
-            <strong data-testid="path-speed-readout">{item.percent} %</strong>
+            {number}. <strong data-testid="path-speed-readout">{item.percent} %</strong>
           </span>
           <label className="path-speed">
             <span aria-hidden="true" title={words('path.slow')}>
-              <NamedIcon name="turtle" />
+              <Icon name="turtle" />
             </span>
             <input
               type="range"
@@ -719,7 +696,7 @@ function MoveControls({
               data-testid="path-speed-lever"
             />
             <span aria-hidden="true" title={words('path.fast')}>
-              <NamedIcon name="rabbit" />
+              <Icon name="rabbit" />
             </span>
           </label>
           <span className="path-bar-hint">{words('path.speedHint')}</span>
@@ -730,11 +707,11 @@ function MoveControls({
 }
 
 /**
- * The bar over the mat on the Path tab (asked for on 2026-11-10: "make everything pictures, so
- * children see what it does"): how a tap on the mat drives, the moves to add, Undo and Clear; and
- * under it, the highlighted move with pictures that change it (a turn's pie and its ready-made
- * turns, a drive's length, a wait's seconds, a speed lever). The list on the Path tab edits the
- * same moves with numbers.
+ * The bar over the mat on a phone's Path tab (asked for on 2026-11-10: "make everything pictures, so
+ * children see what it does"): how a tap on the mat drives, the moves to add, Undo and Clear, and
+ * under them the highlighted move. A phone has the panel under the mat, out of sight while the mat
+ * is seen; on a computer the panel stands beside the mat with the same, and there is no bar (the
+ * maintainer's decision of 2026-12-30).
  */
 export function PathBar({
   ready,
@@ -745,9 +722,7 @@ export function PathBar({
   current,
   number,
   sensorPorts,
-  toLineWhy,
-  wallWhy,
-  lineUpWhy,
+  off,
   onClickBackward,
   onAdd,
   onUndo,
@@ -759,12 +734,7 @@ export function PathBar({
   ready: boolean;
   /** The robot's colour sensors that look down. */
   sensorPorts: readonly PortName[];
-  /** Why "To a line" cannot be added now, or `null`. */
-  toLineWhy: string | null;
-  /** Why "Wall" cannot be added now, or `null`. */
-  wallWhy: string | null;
-  /** Why "Line up" cannot be added now, or `null`. */
-  lineUpWhy: string | null;
+  off: MovesOff;
   clickBackward: boolean;
   canUndo: boolean;
   canClear: boolean;
@@ -781,111 +751,45 @@ export function PathBar({
   onSlide: (item: PathItem, done: boolean) => void;
 }) {
   const words = useWords();
-  const after = (what: WordKey) => words('path.addedAfter', { what: words(what) });
   return (
     <div className="path-bar" role="region" aria-label={words('path.tools')} data-testid="path-bar">
       <div className="path-bar-row">
         <div className="path-bar-group" role="group" aria-label={words('path.aTap')}>
-          <BarButton
-            icon={ICONS.toPoint}
-            label={words('path.bar.driveTo')}
+          <PanelTile
+            picture="toPoint"
+            colour={PANEL_COLOURS.forward}
+            word={words('path.bar.driveTo')}
             pressed={!clickBackward}
-            onClick={() => onClickBackward(false)}
             title={words('path.bar.driveToTitle')}
+            size={BAR_PICTURE}
+            onPress={() => onClickBackward(false)}
             testId="path-bar-to-point"
           />
-          <BarButton
-            icon={ICONS.backToPoint}
-            label={words('path.bar.backTo')}
+          <PanelTile
+            picture="backToPoint"
+            colour={PANEL_COLOURS.backward}
+            word={words('path.bar.backTo')}
             pressed={clickBackward}
-            onClick={() => onClickBackward(true)}
             title={words('path.bar.backToTitle')}
+            size={BAR_PICTURE}
+            onPress={() => onClickBackward(true)}
             testId="path-bar-back-to-point"
           />
         </div>
         <div className="path-bar-group" role="group" aria-label={words('path.addMove')}>
-          {(
-            [
-              ['forward', 'path.bar.forward', 'path.bar.forwardTitle'],
-              ['backward', 'path.bar.backward', 'path.bar.backwardTitle'],
-              ['turn', 'path.bar.turn', 'path.bar.turnTitle'],
-              ['wait', 'path.bar.wait', 'path.bar.waitTitle'],
-              ['speed', 'path.bar.speed', 'path.bar.speedTitle'],
-            ] as const
-          ).map(([kind, label, title]) => (
-            <BarButton
-              key={kind}
-              icon={ICONS[kind]}
-              label={words(label)}
-              disabled={!ready || full}
-              onClick={() => onAdd(kind)}
-              title={after(title)}
-              testId={`path-bar-add-${kind}`}
-            />
-          ))}
-        </div>
-        <div
-          className="path-bar-group path-bar-find"
-          role="group"
-          aria-label={words('path.findAgain')}
-        >
-          <BarButton
-            icon={ICONS.follow}
-            label={words('path.bar.follow')}
-            disabled={!ready || full || toLineWhy !== null}
-            onClick={() => onAdd('follow')}
-            title={toLineWhy ?? after('path.bar.followTitle')}
-            testId="path-bar-add-follow"
-          />
-          <BarButton
-            icon={ICONS.toLine}
-            label={words('path.bar.toLine')}
-            disabled={!ready || full || toLineWhy !== null}
-            onClick={() => onAdd('toLine')}
-            title={toLineWhy ?? after('path.bar.toLineTitle')}
-            testId="path-bar-add-toLine"
-          />
-          <BarButton
-            icon={ICONS.lineUp}
-            label={words('path.bar.lineUp')}
-            disabled={!ready || full || lineUpWhy !== null}
-            onClick={() => onAdd('lineUp')}
-            title={lineUpWhy ?? after('path.bar.lineUpTitle')}
-            testId="path-bar-add-lineUp"
-          />
-          <BarButton
-            icon={ICONS.wall}
-            label={words('path.bar.wall')}
-            disabled={!ready || full || wallWhy !== null}
-            onClick={() => onAdd('wall')}
-            title={wallWhy ?? after('path.bar.wallTitle')}
-            testId="path-bar-add-wall"
+          <MoveTiles
+            off={off}
+            disabled={!ready || full}
+            size={BAR_PICTURE}
+            onAdd={onAdd}
+            testId="path-bar-add"
           />
         </div>
         <div className="path-bar-group" role="group" aria-label={words('path.changeBack')}>
-          <BarButton
-            icon={ICONS.undo}
-            label={words('path.undo')}
-            disabled={!canUndo}
-            onClick={onUndo}
-            title={words('path.undoTitle')}
-            testId="path-bar-undo"
-          />
-          <BarButton
-            icon={ICONS.clear}
-            label={words('path.clear')}
-            disabled={!canClear}
-            onClick={onClear}
-            title={words('path.clearTitle')}
-            testId="path-bar-clear"
-          />
+          <PathUndo canUndo={canUndo} canClear={canClear} onUndo={onUndo} onClear={onClear} bar />
         </div>
       </div>
-      {ready && (toLineWhy || wallWhy || lineUpWhy) && (
-        <p className="path-bar-hint" data-testid="path-bar-why">
-          {[...new Set([toLineWhy, lineUpWhy, wallWhy].filter(Boolean))].join(' ')}
-        </p>
-      )}
+      {ready && <MovesOffWhy off={off} testId="path-bar-why" />}
       {ready ? (
         <MoveControls
           current={current}
@@ -898,5 +802,46 @@ export function PathBar({
         <p className="path-bar-hint">{words('path.placeFirst')}</p>
       )}
     </div>
+  );
+}
+
+/** A picture in the bar, in pixels: eleven of them in a row that a finger moves sideways. */
+const BAR_PICTURE = 34;
+
+/** Undo and Clear, in the bar and at the panel's foot. */
+export function PathUndo({
+  canUndo,
+  canClear,
+  onUndo,
+  onClear,
+  bar = false,
+}: {
+  canUndo: boolean;
+  canClear: boolean;
+  onUndo: () => void;
+  onClear: () => void;
+  bar?: boolean;
+}) {
+  const words = useWords();
+  const testId = bar ? 'path-bar' : 'path';
+  return (
+    <>
+      <PanelTool
+        picture="undo"
+        label={words('path.undo')}
+        title={words('path.undoTitle')}
+        disabled={!canUndo}
+        onPress={onUndo}
+        testId={`${testId}-undo`}
+      />
+      <PanelTool
+        picture="bin"
+        label={words('path.clear')}
+        title={words('path.clearTitle')}
+        disabled={!canClear}
+        onPress={onClear}
+        testId={`${testId}-clear`}
+      />
+    </>
   );
 }

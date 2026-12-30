@@ -699,6 +699,16 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
   - The first time, the same day: the home page became picture cards, so Blocks, Mats and the two for
     Robots were filmed again where they open matpilot.org. Those eight files are in
     `page-guides-2026-12-29b`; a file's own `release` in `clips.json` says where it is.
+  - The second time, 2026-12-30: the Learn map as picture cards, the coloured pictures in the menu and
+    the toolbox, the cards of an empty Robots or Mats page, and the drawn Save and Load windows
+    ([ADR 0011](0011-save-load-github.md)). All six were made again, and the one about your own level
+    now teaches sharing by its QR code or link, and to look at a link before opening it
+    ([ADR 0042](0042-share-a-program-by-link.md) D17), instead of sending a file. Their files are in
+    `page-guides-2026-12-30`.
+- **A still for each language** (2026-12-30): a page guide's still shows the site, so a Thai child saw
+  an English page before pressing play. Each of these clips has two, `guide-<id>.en.jpg` and
+  `guide-<id>.th.jpg` (`Lesson.showsSite`). The units' clips and the one about installing keep one:
+  their stills have no words.
 
 ## Consequences
 

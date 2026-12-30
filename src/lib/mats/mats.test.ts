@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { newRobot } from '../robots/profile';
+import { PALETTE } from '../palette';
 import {
+  MAT_FILE_VERSION,
   matData,
   matNameFromFileName,
   parseMatFile,
   readMat,
   serializeMatFile,
+  shownColour,
+  solidColours,
+  type AreaKind,
   type Mat,
 } from './mat';
 import { MM_PER_PT, pageSize, pixelsPerMm, trimBoxesInBytes } from './pdf-box';
@@ -111,6 +116,56 @@ describe('a mat', () => {
       message: /damaged/,
     });
     expect(readMat({ ...matData(MAT), widthMm: 20 })).toBeNull();
+  });
+
+  describe('with colours chosen for its areas', () => {
+    const area = MAT.areas[0]!;
+    const withColours: Mat = {
+      ...MAT,
+      areas: PALETTE.map((colour) => ({ ...area, id: `a-${colour}`, colour })),
+    };
+
+    it('keeps each by its name, in storage and in a file', () => {
+      expect(readMat(matData(withColours))).toEqual(withColours);
+      const text = serializeMatFile(withColours, '', 'application/pdf');
+      expect(parseMatFile(text)).toMatchObject({ ok: true, mat: withColours });
+      expect(text).toContain('"colour":"orange"');
+      expect(text).not.toMatch(/#[0-9a-f]{6}|rgb/);
+    });
+
+    it('goes back to the mat’s own colour, and is kept as if none was ever chosen', () => {
+      const back = { ...MAT, areas: [{ ...area, colour: undefined }] };
+      expect(serializeMatFile(back, '', '')).toBe(serializeMatFile(MAT, '', ''));
+      expect(readMat(matData(back))!.areas[0]).not.toHaveProperty('colour');
+    });
+
+    it('leaves out anything that is not one of the names, and opens the mat', () => {
+      for (const colour of [
+        '#f08022',
+        'Orange',
+        'url(//example.org/x)',
+        'red;fill:url(x)',
+        7,
+        {},
+      ]) {
+        const data = { ...matData(MAT), areas: [{ ...area, colour }] };
+        expect(readMat(data)).toEqual(MAT);
+      }
+    });
+
+    it('is a file the site from before areas had colours opens: its number is still 2', () => {
+      // That reader refuses a greater number, and passes over a field it does not know.
+      expect(MAT_FILE_VERSION).toBe(2);
+      expect(JSON.parse(serializeMatFile(withColours, '', '')).version).toBe(2);
+    });
+
+    it('is drawn on the mat, but Keep out in its own red; solid objects in 3D too', () => {
+      const kinds: readonly AreaKind[] = ['start', 'target', 'avoid', 'object', 'other'];
+      const areas = kinds.map((kind) => ({ ...area, id: kind, kind, colour: 'orange' as const }));
+      expect(areas.map(shownColour)).toEqual(['orange', 'orange', undefined, 'orange', 'orange']);
+      expect(solidColours({ ...MAT, areas })).toEqual({ object: 0xf08022 });
+      expect(solidColours(MAT)).toEqual({});
+    });
   });
 
   it('names a mat from its file', () => {

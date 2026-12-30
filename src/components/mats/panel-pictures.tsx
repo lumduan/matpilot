@@ -42,6 +42,9 @@ export type PanelPictureName =
   | 'wobble'
   | 'place'
   | 'sure'
+  | 'tick'
+  | 'toPoint'
+  | 'backToPoint'
   | 'down'
   // The Robots page's (src/components/robots/).
   | 'up'
@@ -49,7 +52,6 @@ export type PanelPictureName =
   | 'right'
   | 'floor'
   | 'sky'
-  | 'tick'
   | 'copy'
   | 'body'
   | 'wheel'
@@ -207,6 +209,22 @@ const PICTURES: Readonly<Record<PanelPictureName, ReactNode>> = {
       <path d="M8 12.3l2.8 2.8L16 9.5" />
     </>
   ),
+  tick: <path d="M5 12.5l4.8 4.8L19 7.5" strokeWidth="3.6" />,
+  // A tap on the mat: the place, and the robot going there forward or backing up to it.
+  toPoint: (
+    <>
+      <path d="M8 20S2.5 14.8 2.5 10a5.5 5.5 0 0 1 11 0C13.5 14.8 8 20 8 20z" />
+      <circle cx="8" cy="10" r="1.4" {...SOLID} />
+      <path d="M19 20V5M16 8.2l3-3.2 3 3.2" />
+    </>
+  ),
+  backToPoint: (
+    <>
+      <path d="M8 20S2.5 14.8 2.5 10a5.5 5.5 0 0 1 11 0C13.5 14.8 8 20 8 20z" />
+      <circle cx="8" cy="10" r="1.4" {...SOLID} />
+      <path d="M19 4v15M16 15.8l3 3.2 3-3.2" />
+    </>
+  ),
   down: <path d="M6 9.5l6 6 6-6" />,
   up: <path d="M12 20V4M6.5 9.5L12 4l5.5 5.5" />,
   left: <path d="M20 12H4M9.5 6.5L4 12l5.5 5.5" />,
@@ -214,7 +232,6 @@ const PICTURES: Readonly<Record<PanelPictureName, ReactNode>> = {
   // Looking down at the floor, and up.
   floor: <path d="M12 3v11.5M7.5 10L12 14.5l4.5-4.5M4 20h16" />,
   sky: <path d="M12 21V9.5M7.5 14L12 9.5l4.5 4.5M4 4h16" />,
-  tick: <path d="M4.5 12.5l5 5L19.5 7" strokeWidth="3" />,
   copy: (
     <>
       <rect x="8" y="8" width="12.5" height="12.5" rx="2.5" />

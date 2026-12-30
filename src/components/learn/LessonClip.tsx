@@ -207,7 +207,9 @@ export function ClipDialog({
             wanted={locale}
             getting={now.stage === 'getting' ? now : null}
             poster={
-              shown.source === 'saved' ? lessonFiles(lesson).thumb : lessonFiles(lesson).poster
+              shown.source === 'saved'
+                ? lessonFiles(lesson).thumb
+                : lessonFiles(lesson).poster[locale]
             }
             start={start}
             switchRef={switchRef}

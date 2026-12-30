@@ -1,9 +1,9 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { NumberField } from '@/components/robots/NumberField';
 import { useWords } from '@/hooks/useLocale';
-import { KEEP_OUT, areaColour } from '@/lib/mats/area-colour';
+import { areaColour, chosenColour, type PictureColour } from '@/lib/mats/area-colour';
 import {
   AREA_KINDS,
   SOLID_HEIGHT_MM,
@@ -15,13 +15,14 @@ import {
   type MatArea,
 } from '@/lib/mats/mat';
 import { areaPixels } from '@/lib/mats/picture';
+import { PALETTE, type PaletteColour } from '@/lib/palette';
 import { PanelTile, PanelTool } from './panel-parts';
-import { PanelPicture } from './panel-pictures';
+import { PanelLines, PanelPicture } from './panel-pictures';
 
 /**
- * The mat's areas on the Mat tab, a row each: a picture of its kind in the colour the mat has there,
- * its name, and a bin. Pressing the picture opens the five kinds, where the area is in numbers, and
- * for a solid object its shape and weight.
+ * The mat's areas on the Mat tab, a row each: a picture of its kind in its colour (the mat's own
+ * there, until another is chosen), its name, and a bin. Pressing the picture opens the five kinds,
+ * the colours, where the area is in numbers, and for a solid object its shape and weight.
  */
 export function AreaList({
   mat,
@@ -119,7 +120,11 @@ function AreaRow({
           }}
           data-testid="mat-area-open"
         >
-          <PanelPicture name={area.kind} colour={areaColour(pixels, area.kind)} size={38} />
+          <PanelPicture
+            name={area.kind}
+            colour={areaColour(pixels, area.kind, area.colour)}
+            size={38}
+          />
         </button>
         <input
           className="panel-name"
@@ -145,7 +150,7 @@ function AreaRow({
             <PanelTile
               key={value}
               picture={value}
-              colour={value === 'avoid' ? KEEP_OUT : areaColour(pixels, value)}
+              colour={areaColour(pixels, value, area.colour)}
               word={words(`mats.kind.${value}`)}
               pressed={area.kind === value}
               size={38}
@@ -156,6 +161,12 @@ function AreaRow({
             />
           ))}
         </div>
+        <AreaColours
+          chosen={area.colour}
+          fromMat={areaColour(pixels, area.kind === 'avoid' ? 'other' : area.kind)}
+          signOnly={area.kind === 'avoid'}
+          onChoose={(colour) => onChange({ colour })}
+        />
         <p className="panel-line panel-numbers">
           {words('mats.areaSize', {
             width: Math.round(widthMm),
@@ -172,6 +183,67 @@ function AreaRow({
         )}
       </div>
     </li>
+  );
+}
+
+/**
+ * An area's colour (the maintainer's ask of 2026-12-30: an area called "orange" came out green):
+ * first the one the mat has there, then the colours a level is made with (@/lib/palette). The chosen
+ * one has a ring and a tick, and its name is said. Keep out is a sign with its own two colours: the
+ * swatches are off, and say why.
+ */
+function AreaColours({
+  chosen,
+  fromMat,
+  signOnly,
+  onChoose,
+}: {
+  chosen: PaletteColour | undefined;
+  /** What the area has when none is chosen. */
+  fromMat: PictureColour;
+  signOnly: boolean;
+  onChoose: (colour: PaletteColour | undefined) => void;
+}) {
+  const words = useWords();
+  const name = (colour: PaletteColour | undefined) =>
+    colour ? words(`make.colour.${colour}`) : words('mats.colourFromMat');
+  return (
+    <div className="panel-colours" role="group" aria-label={words('make.colour')}>
+      <p className="panel-line" data-testid="mat-area-colour-name">
+        {signOnly ? (
+          words('mats.colourKeepOut')
+        ) : (
+          <>
+            {words('make.colour')}: <strong>{name(chosen)}</strong>
+          </>
+        )}
+      </p>
+      {[undefined, ...PALETTE].map((colour) => {
+        const { fill, ink } = colour ? chosenColour(colour) : fromMat;
+        const label = name(colour);
+        return (
+          <button
+            key={colour ?? 'mat'}
+            type="button"
+            className="panel-colour"
+            style={{ '--picture': fill, '--ink': ink } as CSSProperties}
+            aria-pressed={chosen === colour}
+            aria-label={label}
+            title={signOnly ? words('mats.colourKeepOut') : label}
+            disabled={signOnly}
+            onClick={() => onChoose(colour)}
+            data-testid={`mat-area-colour-${colour ?? 'mat'}`}
+          >
+            <span className="panel-colour-dot">{!colour && <PanelLines name="mat" />}</span>
+            {chosen === colour && (
+              <span className="panel-colour-tick">
+                <PanelLines name="tick" />
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

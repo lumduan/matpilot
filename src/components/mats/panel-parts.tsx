@@ -61,6 +61,7 @@ export function PanelTile({
 export function PanelTool({
   picture,
   label,
+  title = label,
   expanded,
   disabled = false,
   onPress,
@@ -68,6 +69,8 @@ export function PanelTool({
 }: {
   picture: PanelPictureName;
   label: string;
+  /** More than its name, when the mouse rests on it. */
+  title?: string;
   expanded?: boolean;
   disabled?: boolean;
   onPress: () => void;
@@ -78,7 +81,7 @@ export function PanelTool({
       type="button"
       className="panel-tool"
       aria-label={label}
-      title={label}
+      title={title}
       aria-expanded={expanded}
       disabled={disabled}
       onClick={onPress}
