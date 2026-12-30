@@ -1,6 +1,6 @@
 'use client';
 
-// from: src/components/docs/PybricksCredit.tsx 98df49b4f8fe
+// from: src/components/docs/PybricksCredit.tsx 6034616f2089
 
 import { MATPILOT_SOURCE, PYBRICKS } from '@/lib/links';
 import { HeartIcon } from '../icons';
@@ -40,7 +40,8 @@ export function PybricksCreditTh({ headingLevel = 2 }: { headingLevel?: 2 | 3 })
         </li>
       </ul>
       <p>
-        Pybricks ใช้ได้ฟรีสำหรับทุกคน และจะฟรีต่อไปได้ก็เพราะผู้สนับสนุน ถ้า MatPilot ช่วยทีมของคุณได้ โปรด{' '}
+        เฟิร์มแวร์และ Python ของ Pybricks ซึ่งเป็นส่วนที่ MatPilot ใช้ ฟรีสำหรับทุกคน และจะฟรีต่อไปได้ก็เพราะผู้สนับสนุน
+        ถ้า MatPilot ช่วยทีมของคุณได้ โปรด{' '}
         <a href={PYBRICKS.sponsor} target="_blank" rel="noopener">
           สนับสนุน Pybricks บน GitHub
         </a>{' '}

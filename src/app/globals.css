@@ -3213,6 +3213,24 @@ code {
   }
 }
 
+/* On a narrow phone the buttons stand a little closer: with their words and pictures, the Mats page's
+   and the language button share one row on the narrowest one too. */
+@media (max-width: 26rem) {
+  .studio-bar {
+    column-gap: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+
+  .studio-bar [class*='toned-'] {
+    gap: 0.2rem;
+    padding-inline: 0.35rem;
+  }
+
+  .studio-bar .language-button {
+    padding-inline: 0.45rem;
+  }
+}
+
 .monitor-output {
   font-family: var(--font-mono);
   font-size: 0.8rem;
