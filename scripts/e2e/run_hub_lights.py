@@ -189,7 +189,7 @@ def run_python(page, code):
 
 def view(page, three_d):
     if page.eval(f"!!{T('mat-3d')}") != three_d:
-        page.click(T("playback-3d"))
+        page.click(T("playback-3d" if three_d else "playback-above"))
     if three_d:
         page.until(f"['ready', 'error'].includes({T('mat-3d')}?.dataset.status)", timeout=120)
     page.wait(0.8)

@@ -1,5 +1,6 @@
 'use client';
 
+import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { useState } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
@@ -110,22 +111,24 @@ export function RobotsApp() {
           <PageGuide id="robots" as="bar" />
           <button
             type="button"
-            className="button button-small button-file"
+            className={`button button-small button-file ${tonedClass('load')}`}
             onClick={() => setDialog({ name: 'load', back: null })}
             title={words('robots.loadTitle')}
             data-testid="robot-load"
           >
-            {words('robots.load')}
+            <ButtonPicture name="load" />
+            <span className="button-text">{words('robots.load')}</span>
           </button>
           <button
             type="button"
-            className="button button-small button-file"
+            className={`button button-small button-file ${tonedClass('save')}`}
             disabled={!robot}
             onClick={() => setDialog({ name: 'save', back: null })}
             title={words('robots.saveTitle')}
             data-testid="robot-save"
           >
-            {words('robots.save')}
+            <ButtonPicture name="save" />
+            <span className="button-text">{words('robots.save')}</span>
           </button>
         </div>
         <LanguageMenu />

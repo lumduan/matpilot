@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { ConnectButton } from '@/components/hub/ConnectButton';
 import { DeviceBar } from '@/components/hub/DeviceBar';
 import { PageGuide } from '@/components/PageGuide';
@@ -39,7 +40,6 @@ import {
 } from '@/lib/blocks/program-robot';
 import { sameRobot, type RobotProfile } from '@/lib/robots/profile';
 import { useRobots } from '@/hooks/useRobots';
-import { Icon } from '@/components/Icon';
 import { WhyStopped } from '@/components/WhyStopped';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { hubDebugCopy, plainLineOfDebug, type HubDebugCopy } from '@/lib/debug/copy';
@@ -709,17 +709,18 @@ export function BlocksApp() {
     <div className="button-row">
       <button
         type="button"
-        className="button button-small"
+        className={`button button-small ${tonedClass('edit')}`}
         onClick={pythonEditing.start}
         disabled={!editorReady || running}
         title={words('blocks.editTitle')}
         data-testid="python-edit"
       >
+        <ButtonPicture name="edit" />
         {words('blocks.edit')}
       </button>
       <button
         type="button"
-        className="button button-small"
+        className={`button button-small ${tonedClass('copy')}`}
         onClick={copy}
         disabled={code === ''}
         title={
@@ -728,17 +729,19 @@ export function BlocksApp() {
             : words('blocks.copyPython')
         }
       >
+        <ButtonPicture name="copy" />
         {copied === 'ok' ? words('blocks.copied') : words('blocks.copy')}
       </button>
       <button
         type="button"
-        className="button button-small"
+        className={`button button-small ${tonedClass('program')}`}
         onClick={openInPythonEditor}
         disabled={code === '' || severalFiles}
         title={
           severalFiles ? words('blocks.programPageOneFile') : words('blocks.openInProgramTitle')
         }
       >
+        <ButtonPicture name="program" />
         {words('blocks.openInProgram')}
       </button>
     </div>
@@ -795,12 +798,13 @@ export function BlocksApp() {
             <button
               key={option}
               type="button"
-              className="segmented-option"
+              className={`segmented-option segmented-${option}`}
               aria-pressed={view === option}
               onClick={() => setView(option)}
               disabled={editing}
               data-testid={`view-${option}`}
             >
+              <ButtonPicture name={option} />
               {option === 'blocks' ? words('nav.blocks') : 'Python'}
             </button>
           ))}
@@ -809,30 +813,30 @@ export function BlocksApp() {
         <div className="studio-actions">
           <button
             type="button"
-            className="button button-small button-file"
+            className={`button button-small button-file ${tonedClass('load')}`}
             onClick={() => openDialog('load')}
             disabled={!editorReady || running || editing}
             title={words('files.loadTitle', { key: `${mod}O` })}
             data-testid="load"
           >
-            <FolderIcon />
+            <ButtonPicture name="load" />
             <span className="button-text">{words('files.load')}</span>
           </button>
           <button
             type="button"
-            className="button button-small button-file"
+            className={`button button-small button-file ${tonedClass('save')}`}
             onClick={() => openDialog('save')}
             disabled={!editorReady}
             title={words('files.saveTitle', { key: `${mod}S` })}
             data-testid="save"
           >
-            <SaveIcon />
+            <ButtonPicture name="save" />
             <span className="button-text">{words('files.save')}</span>
           </button>
           {/* A link and a QR code that hold the program (ADR 0042). */}
           <button
             type="button"
-            className="button button-small button-file"
+            className={`button button-small button-file ${tonedClass('share')}`}
             onClick={() => openDialog('share')}
             disabled={!editorReady || contents === 'empty'}
             title={
@@ -842,12 +846,12 @@ export function BlocksApp() {
             }
             data-testid="share"
           >
-            <Icon name="share" />
+            <ButtonPicture name="share" />
             <span className="button-text">{words('share.button')}</span>
           </button>
           <button
             type="button"
-            className="button button-small button-file"
+            className={`button button-small button-file ${tonedClass('fresh')}`}
             onClick={() => {
               if (window.confirm(words('blocks.startOverConfirm'))) {
                 editor.reset();
@@ -858,62 +862,66 @@ export function BlocksApp() {
             title={words('blocks.startOverTitle')}
             data-testid="start-over"
           >
-            <NewIcon />
+            <ButtonPicture name="fresh" />
             <span className="button-text">{words('level.startOver')}</span>
           </button>
           {running ? (
-            <button type="button" className="button button-stop button-run" onClick={runner.stop}>
-              <StopIcon />
+            <button
+              type="button"
+              className="button button-stop button-run solid"
+              onClick={runner.stop}
+            >
+              <ButtonPicture name="stop" />
               {words('blocks.stop')}
             </button>
           ) : (
             <button
               type="button"
-              className="button button-primary button-run"
+              className="button button-primary button-run solid"
               onClick={() => runner.mayStart() && send('run')}
               disabled={runBlocked}
               aria-disabled={runner.settling || undefined}
               data-testid="run"
             >
-              <PlayIcon />
+              <ButtonPicture name="run" />
               {words('level.run')}
             </button>
           )}
           {/* The same blocks in 3D on the Mats page: a program is tried before a hub is found. */}
           <button
             type="button"
-            className="button button-small button-file button-screen"
+            className={`button button-small button-file button-screen ${tonedClass('screen')}`}
             onClick={() => void tryOnScreen()}
             disabled={screenBlocked || gettingRobot}
             title={words('blocks.tryScreenTitle')}
             data-testid="try-on-screen"
           >
-            <Icon name="eye" />
+            <ButtonPicture name="screen" />
             <span className="button-text">{words('blocks.tryScreen')}</span>
           </button>
           {/* Upload only (the maintainer's ask of 2026-12-18): sent, not started. */}
           <button
             type="button"
-            className="button button-small button-file button-upload"
+            className={`button button-small button-file button-upload ${tonedClass('upload')}`}
             onClick={() => send('upload')}
             disabled={runBlocked || running}
             title={words('blocks.uploadTitle')}
             data-testid="upload"
           >
-            <Icon name="upload" />
+            <ButtonPicture name="upload" />
             <span className="button-text">{words('blocks.upload')}</span>
           </button>
           {/* Debug on the real hub (ADR 0036): beside Run and Upload, offered when Run is. */}
           <button
             type="button"
-            className="button button-run button-debug"
+            className={`button button-run button-debug ${tonedClass('debug')}`}
             onClick={() => runner.mayStart() && send('debug')}
             disabled={running || runBlocked}
             aria-disabled={runner.settling || undefined}
             title={words('debug.buttonTitle')}
             data-testid="debug"
           >
-            <Icon name="bug" />
+            <ButtonPicture name="debug" />
             <span className="button-text">{words('debug.button')}</span>
           </button>
           <ConnectButton
@@ -1664,101 +1672,6 @@ function CloseIcon() {
         strokeWidth="1.8"
         strokeLinecap="round"
       />
-    </svg>
-  );
-}
-
-function FolderIcon() {
-  return (
-    <svg
-      className="button-icon"
-      viewBox="0 0 16 16"
-      width="16"
-      height="16"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M1.75 4.25v8a1 1 0 0 0 1 1h10.5a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H8L6.5 3.25H2.75a1 1 0 0 0-1 1z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function SaveIcon() {
-  return (
-    <svg
-      className="button-icon"
-      viewBox="0 0 16 16"
-      width="16"
-      height="16"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M8 2v7.5M4.75 6.5 8 9.75l3.25-3.25M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function NewIcon() {
-  return (
-    <svg
-      className="button-icon"
-      viewBox="0 0 16 16"
-      width="16"
-      height="16"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M9.5 1.75H4a1 1 0 0 0-1 1v10.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V5.25zM9.5 1.75v3.5H13M8 7.5v4M6 9.5h4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function PlayIcon() {
-  return (
-    <svg
-      className="button-icon"
-      viewBox="0 0 16 16"
-      width="16"
-      height="16"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M5 3.5v9l7.5-4.5z" fill="currentColor" />
-    </svg>
-  );
-}
-
-function StopIcon() {
-  return (
-    <svg
-      className="button-icon"
-      viewBox="0 0 16 16"
-      width="16"
-      height="16"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <rect x="4" y="4" width="8" height="8" rx="1" fill="currentColor" />
     </svg>
   );
 }

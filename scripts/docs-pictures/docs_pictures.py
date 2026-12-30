@@ -1588,7 +1588,7 @@ def physics_pictures(page, pictures, base):
     })
 
     # Tidy up: back to the view from above, the box and the path removed.
-    page.click(by_testid("playback-3d"))
+    page.click(by_testid("playback-above"))
     page.click(by_testid("mats-tab-mat"))
     page.eval(f"[...{last}.querySelectorAll('button')].find(b => b.textContent.trim() === 'Remove').click()")
     page.wait(0.4)

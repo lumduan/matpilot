@@ -938,6 +938,9 @@ code {
 .segmented-option {
   font: inherit;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 0.9rem;
   padding: 0.3rem 0.9rem;
   border: 0;
@@ -2005,6 +2008,242 @@ code {
   background: var(--accent);
 }
 
+/*
+ * A picture and a colour for each button (the maintainer's asks of 2026-12-30;
+ * src/components/ButtonPicture.tsx): each has its own, and those that belong together have near
+ * ones. The picture stands on a square of the colour, the button's edge is in it and a little of it
+ * is on the ground. `solid` is a button filled with its colour (Run, Stop, Connect hub): its picture
+ * is on white.
+ */
+/* My work, yellow to red. */
+.toned-mat {
+  --tone: #d3dc2c;
+  --tone-ink: #402b00;
+}
+
+.toned-load {
+  --tone: #ffd034;
+  --tone-ink: #402b00;
+}
+
+.toned-save {
+  --tone: #ff9f33;
+  --tone-ink: #402b00;
+}
+
+.toned-share {
+  --tone: #ff8474;
+  --tone-ink: #402b00;
+}
+
+.toned-fresh {
+  --tone: #d9482b;
+}
+
+/* What the robot does, greens. */
+.toned-debug {
+  --tone: #789414;
+}
+
+.toned-start {
+  --tone: #4b9a2c;
+}
+
+.toned-robot {
+  --tone: #6a961b;
+}
+
+.toned-play {
+  --tone: #1f9d63;
+}
+
+.toned-upload {
+  --tone: #1f9d63;
+}
+
+/* Python, sea colours. */
+.toned-copy {
+  --tone: #129a7c;
+}
+
+.toned-python {
+  --tone: #0b8a86;
+}
+
+.toned-edit {
+  --tone: #0b858c;
+}
+
+.toned-program {
+  --tone: #0f6fa0;
+}
+
+/* Where it is watched, blues. */
+.toned-follow {
+  --tone: #13919c;
+}
+
+.toned-above {
+  --tone: #1a93c4;
+}
+
+.toned-screen {
+  --tone: #1a93c4;
+}
+
+.toned-whole {
+  --tone: #4d86c6;
+}
+
+.toned-solid {
+  --tone: #3b70d9;
+}
+
+/* What is heard. */
+.toned-sound {
+  --tone: #5b5fe0;
+}
+
+/* A closer look at a run, purples. */
+.toned-ruler {
+  --tone: #8b3ddb;
+}
+
+.toned-steps {
+  --tone: #b447c4;
+}
+
+/* How a page is used, and the hub's own. */
+.toned-help {
+  --tone: #e0457c;
+}
+
+.toned-hub {
+  --tone: #1f5fbf;
+}
+
+.toned,
+.button.solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.toned {
+  position: relative;
+  isolation: isolate;
+  border-color: var(--tone);
+}
+
+/* On `::after`: a small button's `::before` is the box a finger may tap (`--finger`, below). */
+.toned::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--tone);
+  opacity: 0.1;
+}
+
+.toned:hover:not(:disabled, [aria-disabled='true']) {
+  border-color: var(--tone);
+}
+
+.toned:hover:not(:disabled, [aria-disabled='true'])::after {
+  opacity: 0.22;
+}
+
+/* The one chosen of a few (from above or in 3D): more of its colour, and a ring of it. */
+.toned[aria-pressed='true'] {
+  box-shadow: 0 0 0 1px var(--tone);
+}
+
+.toned[aria-pressed='true']::after {
+  opacity: 0.28;
+}
+
+.button-picture {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  border-radius: 0.4em;
+  background: var(--tone);
+  color: var(--tone-ink, #ffffff);
+}
+
+.button-picture svg {
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.solid .button-picture {
+  background: #ffffff;
+  color: var(--solid, #1d7a43);
+}
+
+.button-stop.solid {
+  --solid: #b3261e;
+}
+
+.button-connect.solid {
+  --solid: #1f5fbf;
+}
+
+.segmented-blocks {
+  --tone: #8b3ddb;
+}
+
+.segmented-python {
+  --tone: #0b8a86;
+}
+
+/* Run is green on every page, as on the Blocks page. */
+.button.button-go {
+  background: var(--run-bg);
+  border-color: var(--run-bg);
+  color: var(--run-text);
+}
+
+/* As the pages' pictures in the menu: only where there is room for them. */
+@media (48rem < width <= 75rem) {
+  .segmented .button-picture {
+    display: none;
+  }
+}
+
+/* Between a phone's bar and a wide one, a button with a picture of its own (Load, Save) says its word
+   only as it is pointed at: with every word, the Mats page's own buttons need a second row. Not on
+   the Blocks page, whose buttons have a row to themselves. */
+@media (48rem < width <= 70rem) {
+  main:not(.studio) > .studio-bar > .studio-actions {
+    gap: 0.3rem;
+  }
+
+  main:not(.studio) > .studio-bar .button-file .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.playback-views {
+  display: flex;
+  gap: 0.3rem;
+}
+
 /* Load, Save and Start over: icon and word; the word hides on phones. */
 .button-file {
   display: inline-flex;
@@ -2366,6 +2605,41 @@ code {
   position: relative;
   flex: 0 0 auto;
   order: 100;
+}
+
+/* On a computer it keeps the corner even when a page's own buttons go on to a second row, as the
+   Blocks page's do (the maintainer's ask of 2026-12-30): each row leaves its room free. */
+@media (min-width: 48.01rem) {
+  .studio-bar {
+    position: relative;
+    /* The button in Thai, its place from the edge and 5 px: at 1024 px the Mats page has no more. */
+    padding-right: 4.95rem;
+  }
+
+  .studio-bar > .language-menu {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.75rem;
+  }
+}
+
+/* The Blocks page's first row has room for the pages, How to, its two views and this button; the
+   program's buttons are the second row, so nothing needs a room kept free. */
+@media (min-width: 56.01rem) {
+  .studio > .studio-bar {
+    padding-right: 0.75rem;
+  }
+
+  .studio > .studio-bar > .language-menu {
+    position: relative;
+    top: auto;
+    right: auto;
+  }
+
+  .studio > .studio-bar > .studio-actions {
+    order: 101;
+    flex: 1 0 100%;
+  }
 }
 
 .language-button {
@@ -2730,15 +3004,16 @@ code {
   }
 }
 
-/* Above that, the pictures have the status's room on the pages with buttons in the bar. */
-@media (70rem < width < 80rem) {
+/* Above that, the pictures have the status's room on the pages with buttons in the bar: the Blocks
+   page's first row holds How to and its two views as well, each with its picture. */
+@media (70rem < width < 86rem) {
   main > .studio-bar .status-pill {
     display: none;
   }
 }
 
 /* The level maker's bar has the most buttons. How to and Share get their room from the status; on
-   a smaller computer Share is its picture alone; on a tablet "All levels" is an arrow too, and the
+   a smaller computer Save and Share are their pictures alone; on a tablet "All levels" is an arrow too, and the
    buttons are a little narrower (scripts/e2e/page_guides.py, learn_share_level.py). The words are
    kept for a screen reader and in the titles. */
 .maker-back-mark {
@@ -2752,6 +3027,7 @@ code {
 }
 
 @media (48rem < width <= 81rem) {
+  .maker-save-word,
   .maker-bar .share-level-word {
     position: absolute;
     width: 1px;
@@ -6269,7 +6545,7 @@ dialog.blocklyDialog {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  width: min(42rem, calc(100% - 1.2rem));
+  width: min(54rem, calc(100% - 1.2rem));
   padding: 0.35rem 0.6rem;
   transform: translateX(-50%);
   background: var(--surface);
@@ -6287,6 +6563,13 @@ dialog.blocklyDialog {
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.playback-rabbit {
+  display: inline-flex;
+  margin-right: -0.25rem;
+  font-size: 1.15rem;
+  color: var(--muted);
 }
 
 .mat-playback-speed {
@@ -11534,10 +11817,6 @@ select:focus-visible ~ .panel-card-ring {
   gap: 0.35rem;
 }
 
-.page-guide svg {
-  color: var(--accent);
-}
-
 /* The lesson clip's player, in a dialog wide enough for the clip. Its own controls sit under the
    clip on a dark bar in both themes, as a video player's do: the sound is a separate element, so
    the browser's own controls could not drive it. */
@@ -13427,7 +13706,7 @@ select:focus-visible ~ .panel-card-ring {
   gap: 0.3rem;
 }
 
-.learn-cameras .button[aria-pressed='true'] {
+.learn-cameras .button[aria-pressed='true']:not(.toned) {
   border-color: var(--text);
   font-weight: 700;
 }

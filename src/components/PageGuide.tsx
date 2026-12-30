@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
+import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { Icon } from '@/components/Icon';
 import { ClipDialog } from '@/components/learn/LessonClip';
 import { useLocale } from '@/hooks/useLocale';
@@ -42,12 +43,13 @@ export function PageGuide({ id, as }: { id: PageGuideId; as: 'bar' | 'card' | 'l
       ) : (
         <button
           type="button"
-          className={as === 'bar' ? 'button button-small page-guide' : 'button page-guide'}
+          className={`button ${as === 'bar' ? 'button-small ' : ''}page-guide ${tonedClass('help')}`}
           onClick={() => setOpen(true)}
           title={`${title} (${time})`}
           data-testid={`page-guide-${id}`}
         >
-          <Icon name="clip" /> {words(as === 'bar' ? 'guide.bar' : 'guide.line')}
+          <ButtonPicture name="film" />
+          {words(as === 'bar' ? 'guide.bar' : 'guide.line')}
         </button>
       )}
       {open && <ClipDialog lesson={clip} title={title} onClose={() => setOpen(false)} />}

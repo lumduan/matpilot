@@ -725,7 +725,13 @@ entry in [NOTICE](NOTICE).
   amendment of 2026-12-30): a choice is a picture, its button's name and one short line, never a
   paragraph. `scripts/e2e/start_cards.py`.
 - `src/components/`, `src/app/`: UI only. A button's picture comes from `src/components/Icon.tsx` (SVG
-  in `currentColor`), never an emoji: a system without an emoji font shows a box instead. They must not touch `navigator.bluetooth` (ESLint
+  in `currentColor`), never an emoji: a system without an emoji font shows a box instead. The buttons
+  of the bars (a page's top bar, a run's playback, a level's row) take a picture and a colour from
+  `src/components/ButtonPicture.tsx` (the maintainer's asks of 2026-12-30): **every button has its own
+  colour, near those of the buttons it belongs with** (my work yellow to red, what the robot does
+  greens, where it is watched blues, …), the same on every page (`tonedClass`), and a view is
+  chosen from its pictures ("From above", "3D"), never one button that says 3D alone. The colour's
+  tint is on `::after`: a small button's `::before` is the room a finger may tap. They must not touch `navigator.bluetooth` (ESLint
   enforces this).
 - `src/app/error.tsx`: what a page that broke down shows, in the site's language, with the way back and a
   backup of everything. It is in every page's scripts: import nothing big there.
