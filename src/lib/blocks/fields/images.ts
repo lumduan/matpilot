@@ -8,9 +8,13 @@
  * LDraw library by scripts/part-pictures/.
  */
 
+/** What every picture's lines are drawn with. */
+const PEN =
+  'fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+
 const svg = (body: string, size = 24) =>
   `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" ${PEN}>${body}</svg>`,
   )}`;
 
 export interface Picture {
@@ -150,7 +154,7 @@ export function namedSwatch(of: Picture): Picture {
   if (of.swatch === undefined) return of;
   const width = Math.ceil(26 + nameWidth(of.alt) + 4);
   const src = `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="22" viewBox="0 0 ${width} 22"><g transform="scale(${22 / 24})" fill="none" stroke-linecap="round">${swatchBody(of.swatch)}</g><text x="26" y="16.6" font-family="system-ui, sans-serif" font-size="16" font-weight="600" fill="#fff">${escapeXml(of.alt)}</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="22" viewBox="0 0 ${width} 22"><g transform="scale(${22 / 24})" ${PEN}>${swatchBody(of.swatch)}</g><text x="26" y="16.6" font-family="system-ui, sans-serif" font-size="16" font-weight="600" fill="#fff">${escapeXml(of.alt)}</text></svg>`,
   )}`;
   return { ...of, src, width };
 }

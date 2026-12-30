@@ -58,6 +58,15 @@ describe('the colours’ names on the blocks (ADR 0052)', () => {
     }
   });
 
+  it('stand beside the same circle, "no colour" crossed out as ever', () => {
+    const lines = (picture: Picture) =>
+      / (fill="none" .*?)>(.*?)<\/(?:svg|g)>/.exec(decodeURIComponent(picture.src))!.slice(1);
+    const plain = circles('mp_sensor_color_is').map((each) => lines(each.picture));
+    switched.on = true;
+    expect(circles('mp_sensor_color_is').map((each) => lines(each.picture))).toEqual(plain);
+    expect(plain.at(-1)![1]).toContain('<path');
+  });
+
   it('are in the words the blocks speak', async () => {
     switched.on = true;
     expect(circles('mp_sensor_color_is').map((each) => each.said)).toEqual([
