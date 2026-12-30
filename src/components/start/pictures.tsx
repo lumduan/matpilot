@@ -280,14 +280,16 @@ export function TeamStrip() {
   return (
     <svg viewBox="0 0 480 112" focusable="false">
       <circle cx="240" cy="56" r="150" fill="#7d4bd3" />
-      <rect x="34" y="26" width="84" height="56" rx="8" fill="#22304a" />
-      <rect x="41" y="33" width="70" height="42" rx="3" fill="#ffc531" />
-      <path d="M22 86h108l-7 9H29z" fill="#c9d1da" />
-      <g transform="translate(76 54) scale(0.36)">
-        <Paper x={0} y={0} />
+      <g transform="translate(-10 0)">
+        <rect x="34" y="26" width="84" height="56" rx="8" fill="#22304a" />
+        <rect x="41" y="33" width="70" height="42" rx="3" fill="#ffc531" />
+        <path d="M22 86h108l-7 9H29z" fill="#c9d1da" />
+        <g transform="translate(76 54) scale(0.36)">
+          <Paper x={0} y={0} />
+        </g>
       </g>
       <path
-        d="M134 56h28M153 47l10 9-10 9M326 56h28M345 47l10 9-10 9"
+        d="M126 56h20M137 47l10 9-10 9M336 56h22M349 47l10 9-10 9"
         fill="none"
         stroke="#fff"
         strokeWidth="6"
@@ -297,7 +299,7 @@ export function TeamStrip() {
       <g transform="translate(100 -2) scale(0.9)">
         <Cloud />
       </g>
-      <g transform="translate(276 0) scale(0.8)">
+      <g transform="translate(296 -18) scale(0.72)">
         <Mate x={128} hair="#3b2314" shirt="#35b5e8" skin="#f3c9a5" />
         <Mate x={224} hair="#8a4b1f" shirt="#ec5a8d" skin="#f7d7bd" />
         <Mate x={176} hair="#22304a" shirt="#ffc531" skin="#c98d62" />

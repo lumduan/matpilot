@@ -81,7 +81,9 @@ def start(page, which, locale, github):
 
 def run(page):
     for which, (_, _, load, save, load_here, load_team, save_here, save_team) in PAGES.items():
-        for locale, width, height, dark in (("th", 1280, 800, True), ("en", 1280, 800, False), ("th", 390, 844, False)):
+        # Robots and Mats share their windows (src/components/files/): one look is enough for Robots.
+        looks = (("en", 1280, 800, False), ("th", 1280, 800, True), ("th", 390, 844, False))
+        for locale, width, height, dark in looks[:1] if which == "robots" else looks:
             size(page, width, height, dark)
             for github in (False, True):
                 name = f"{which}-{locale}-{width}-{'team' if github else 'alone'}"
