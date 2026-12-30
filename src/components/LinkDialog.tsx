@@ -131,11 +131,29 @@ export function LinkDialog({
                 data-testid="share-link"
               />
             )}
+            {share.kind === 'ready' && <LookFirst link={share.link} />}
             {children}
           </div>
         </div>
       )}
     </Dialog>
+  );
+}
+
+/**
+ * What the friend looks for before they open it, from a camera or a message (ADR 0042 D17): how the
+ * address starts, up to the first slash after the site's name, which is the part that says whose
+ * page it is. Taken from the link itself, so it is right on every host.
+ */
+function LookFirst({ link }: { readonly link: string }) {
+  const { words } = useLocale();
+  return (
+    <p className="share-look" data-testid="share-look">
+      <Icon name="eye" />
+      <span>
+        {words('share.look')} <strong>{new URL(link).origin}/</strong>
+      </span>
+    </p>
   );
 }
 

@@ -634,6 +634,12 @@ export default function LearnDocs() {
           play it, and changes you make later need a new link.
         </p>
         <p>
+          A friend whose computer has no camera uses the link. Before opening it, from a message or
+          a camera, look how it starts: a real one starts with{' '}
+          <strong>https://matpilot.org/</strong>, slash included, and playing a level never asks for
+          a password. If the start is different, or you do not know who sent it, ask a grown-up.
+        </p>
+        <p>
           Levels you make stay in this browser, up to 50, as you make them. A file you load is
           checked first: a level that is not whole, or that offers a block MatPilot does not know,
           is not opened. When it says its maker solved it, MatPilot runs its maker’s program on

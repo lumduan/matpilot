@@ -10707,6 +10707,23 @@ dialog.blocklyDialog {
   white-space: nowrap;
 }
 
+/* How the link starts, for the friend to look for before opening it. */
+.share-look {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.share-look svg {
+  flex: none;
+  margin-top: 0.2em;
+}
+
+.share-look strong {
+  color: var(--ok-text);
+  overflow-wrap: anywhere;
+}
+
 @media (min-width: 48rem) {
   .share:has(.share-code) {
     grid-template-columns: minmax(0, auto) minmax(15rem, 1fr);
