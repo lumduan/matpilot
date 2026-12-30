@@ -169,6 +169,7 @@ def swatches(page, name, language):
     reason = {"en": "Keep out: always the red and white sign", "th": "ห้ามเข้า: ใช้ป้ายแดงขาวเสมอ"}[language]
     check(f"{name}: Keep out stays the sign: its colours are off, and say why",
           sign == ["#ffffff", True, reason] and drawn(page, 1)["chosen"] is None and drawn(page, 1)["line"] == "rgb(200, 40, 40)", [sign, drawn(page, 1)])
+    page.shot().save(os.path.join(SHOTS, f"{name}-keep-out.png"))
     page.click(f"{row}.querySelector('[data-testid=mat-area-kind-target]')")
     page.wait(0.3)
     check(f"{name}: another kind has its orange again", page.eval(own) == "#f08022" and drawn(page, 1)["chosen"] == "orange")
