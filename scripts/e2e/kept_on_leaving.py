@@ -73,7 +73,7 @@ def links(page):
     for what, presses, turns in (("a tick", PRESS, True), ("two ticks", TWO, False)):
         was = ticked(page)
         page.eval(f"(async () => {{ {presses}; document.querySelector('header a[href=\"/robot\"], header a[href=\"/robot/\"]').click(); }})(); 0")
-        page.until(f"!!{T('robot-new')}", timeout=60)
+        page.until(f"!!{T('robots-empty')}", timeout=60)
         page.eval("document.querySelector('header a[href=\"/mats\"], header a[href=\"/mats/\"]').click()")
         ready(page)
         check(f"{what}, then a link at once, and back: kept", ticked(page) == (was != turns), [was, ticked(page)])
