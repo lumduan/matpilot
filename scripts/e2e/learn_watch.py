@@ -240,7 +240,10 @@ def challenge(page):
     check("1-10: Pause stops it", still and page.eval(f"{PANEL}.dataset.playing") == "false", repr(seen))
     check("1-10: the button then says Play", page.eval(f"{T('learn-watch-toggle')}.innerText.trim()") == "Play")
     page.click(T("learn-watch-toggle"))
-    check("1-10: Play plays it again", moves_on(page))
+    again = moves_on(page)
+    page.shot().save(os.path.join(SHOTS, "moves-10-played-again.png"))
+    check("1-10: Play plays it again", again,
+          page.eval(f"[{T('learn-watch-toggle')}.innerText.trim(), {PANEL}.dataset.playing, {PANEL}.dataset.holding, {TIME}, document.hidden]"))
     reload_level(page)
     check("1-10: after a reload it is still open", page.eval(f"!!{PANEL}"))
 

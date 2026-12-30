@@ -183,7 +183,10 @@ def one_size(page, width, height):
     settle(page)
     as_the_child_did(page)
     shot(page, f"{tag}-4-ruler-after-dragging")
-    tap(page, *middle(page))
+    # Those drags leave the view's middle on the mat's far edge itself. In a view 204.2 px high the
+    # middle lies between two pixels, one on the mat and one past it: the tap is 2 px nearer.
+    x, y = middle(page)
+    tap(page, x, y + 2)
     words = page.eval(MEASURE_WORDS)
     check(f"{tag}: after zooming out, turning down and dragging away, the middle of the view is on the mat",
           "now tap where to measure to" in words.lower(), words)

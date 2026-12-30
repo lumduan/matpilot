@@ -1244,6 +1244,9 @@ Twelve ideas of one night, each on its own draft until the maintainer's yes the 
 - **With it, accepted the same day:** the Robots page as tabs with moving pictures of how to measure
   ([ADR 0016](adr/0016-robots-and-mats.md), "the Robots page as pictures"), its Docs pictures and
   words made again. Still to do: parts of its two how-to clips, which show the old form.
+- **And in the blocks, accepted the same day:** the hub in the port picker and behind the lights, the
+  motors and the sensors look as the real parts do ([ADR 0010](adr/0010-simple-blocks.md), "as the real
+  parts look"). The Blocks page's how-to clip is filmed again with it.
 - **Not tied to one firmware, accepted the same day, started**
   ([ADR 0050](adr/0050-not-tied-to-one-firmware.md)): MatPilot keeps its own copies of Pybricks 4.1.3
   and its source; an install page is prepared, not built; the same blocks run on a second board

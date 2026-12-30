@@ -6612,10 +6612,10 @@ dialog.blocklyDialog {
 }
 
 /* Beside a narrow mat (a phone, and a tablet with the panel at its side) the seek bar takes a line of
-   its own above the rest, and Pause and Motor sound show their pictures only (their words are still
+   its own above the rest; on the narrowest the buttons show their pictures only (their words are still
    read out). In one line the bar was wider than a phone's screen, which made the whole page smaller,
    and on a tablet nothing was left of the seek bar. */
-@container mats-stage (max-width: 44rem) {
+@container mats-stage (max-width: 54rem) {
   .mat-playback {
     flex-wrap: wrap;
     justify-content: space-between;
@@ -6625,7 +6625,9 @@ dialog.blocklyDialog {
     flex-basis: 100%;
     order: -1;
   }
+}
 
+@container mats-stage (max-width: 44rem) {
   .mat-playback .button {
     min-width: 2.75rem;
     min-height: 2.75rem;
@@ -6646,7 +6648,7 @@ dialog.blocklyDialog {
   bottom: 3.6rem;
 }
 
-@container mats-stage (max-width: 44rem) {
+@container mats-stage (max-width: 54rem) {
   .mats-stage:has(.mat-playback) .mat-readout {
     bottom: 6.6rem;
   }

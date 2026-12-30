@@ -362,8 +362,7 @@ def under_the_tabs(page, name, width, height):
     tabs, which stay in front and can be pressed."""
     tap(page, "path-run")
     page.until(f"!!{T('run-checks')}", timeout=90)
-    size(page, width, 520)
-    page.eval(f"{T('run-how')}.open = true")  # a longer result, so that there is room to scroll
+    size(page, width, 440)  # a low window, so that the panel can be scrolled far enough
     page.wait(0.3)
     tabs, foot = "document.querySelector('.mats-tabs')", "document.querySelector('.path-foot')"
     # The foot holds to the panel's bottom until its own place comes: a few steps bring it to the tabs.
