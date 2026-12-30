@@ -102,7 +102,7 @@ export type PageGuideId = 'robots' | 'robots-model' | 'mats' | 'learn' | 'blocks
  * captions in the picture.
  */
 export const PAGE_GUIDES: Readonly<Record<PageGuideId, Lesson>> = {
-  robots: guide('robots', 423),
+  robots: guide('robots', 419.3),
   'robots-model': guide('robots-model', 310),
   mats: guide('mats', 342.4),
   learn: guide('learn', 299.4),

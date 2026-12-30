@@ -546,73 +546,73 @@
       "name": "guide-mats.en.jpg",
       "bytes": 91570,
       "sha256": "d4a07ce788e105465670d5fd37595bc0add704e4f731ce967ca7ee40fd7ac7a6",
-      "release": "page-guides-2026-12-30"
+      "release": "page-guides-2026-12-30b"
     },
     {
       "name": "guide-mats.en.mp4",
-      "bytes": 22805262,
-      "sha256": "390cb3e6321ee7cc5e8b853afe3f33b60d92509d7b2e51bf664eb81aa847190c",
-      "release": "page-guides-2026-12-30"
+      "bytes": 23257050,
+      "sha256": "87c75c23621606599b94ab5bb0a2541db8040581ae665722af1d7c32c1d28014",
+      "release": "page-guides-2026-12-30b"
     },
     {
       "name": "guide-mats.th.jpg",
       "bytes": 85819,
       "sha256": "9798b730d92de721abed51fa243017e716a012921254399d433612c3950440b9",
-      "release": "page-guides-2026-12-30"
+      "release": "page-guides-2026-12-30b"
     },
     {
       "name": "guide-mats.th.mp4",
-      "bytes": 22612205,
-      "sha256": "f0d0405f3014fbe6de6ff4d1599c2d2ca1981887a9dd736b28a0353a4bc4246f",
-      "release": "page-guides-2026-12-30"
+      "bytes": 23107434,
+      "sha256": "6ff8cbf47f1036f44f12ce9bd2938324b1043bd2515d9e648069bbb7de7a6b16",
+      "release": "page-guides-2026-12-30b"
     },
     {
       "name": "guide-robots-model.en.jpg",
-      "bytes": 108825,
-      "sha256": "00cbc6490b9078357cde5b79f80587b5e6b06a80edeaef5ac65de257998f2608",
-      "release": "page-guides-2026-12-30"
+      "bytes": 186805,
+      "sha256": "dbdc1b71a276113a9faaac54208d18d23a595334e18d25f7ff9422aecd4c794a",
+      "release": "page-guides-2026-12-30b"
     },
     {
       "name": "guide-robots-model.en.mp4",
-      "bytes": 17035515,
-      "sha256": "1c945a8bcc42fa9b180e91949d8d821f7d9459b9822770aea16eb77b98b40953",
-      "release": "page-guides-2026-12-30"
+      "bytes": 17437228,
+      "sha256": "f14b06358d84bd8a017c422b08ff25c3ada5c8a023957d0ae4b5bddc9e6b42d4",
+      "release": "page-guides-2026-12-30b"
     },
     {
       "name": "guide-robots-model.th.jpg",
-      "bytes": 102773,
-      "sha256": "ca57db9190c76bc23efdbd6ecc3ff02c9d7630130e828c425c818ed336784d4b",
-      "release": "page-guides-2026-12-30"
+      "bytes": 179061,
+      "sha256": "ddbb7dc5b0a286f349182768d11f5990d45a121355b5eda2545a125ec844aefd",
+      "release": "page-guides-2026-12-30b"
     },
     {
       "name": "guide-robots-model.th.mp4",
-      "bytes": 16579309,
-      "sha256": "e2c70d947319b5afaf399533365b9a8a24153d2f479001ab865516312d5d7505",
-      "release": "page-guides-2026-12-30"
+      "bytes": 16920820,
+      "sha256": "d397f4b8e707c9241f97acf7bc8a31d2455438b89e61530fb5fcb081327578a2",
+      "release": "page-guides-2026-12-30b"
     },
     {
       "name": "guide-robots.en.jpg",
-      "bytes": 65375,
-      "sha256": "394a5a3beb28d5b8233bc9c142961f3e926c211ba7c7315a5faae4b2f8a850c4",
-      "release": "page-guides-2026-12-30"
+      "bytes": 111395,
+      "sha256": "4bf03cfb3f914a84be879140abbe939f0d541f5b919db9917b95ee0edb2a62a0",
+      "release": "page-guides-2026-12-30b"
     },
     {
       "name": "guide-robots.en.mp4",
-      "bytes": 20966980,
-      "sha256": "0725d5c783d63a4b9d651eca0dc1d9673ee74857f4a3c4e83a781a57465134ea",
-      "release": "page-guides-2026-12-30"
+      "bytes": 24900399,
+      "sha256": "843f0013cf7cc5cf6a3ba40a9197ecb2be686a824e24b01f1d58d39f5408b777",
+      "release": "page-guides-2026-12-30b"
     },
     {
       "name": "guide-robots.th.jpg",
-      "bytes": 59829,
-      "sha256": "0e05fa30a004c7efb603c9796c417a3e9af5fac96bedd6e7b082d35e44e6e4ec",
-      "release": "page-guides-2026-12-30"
+      "bytes": 105793,
+      "sha256": "ee481b1540433e80e80a3934442c34b32039759323e3824d497218fd60e4cf3a",
+      "release": "page-guides-2026-12-30b"
     },
     {
       "name": "guide-robots.th.mp4",
-      "bytes": 20809099,
-      "sha256": "65cb94448ca64b09e0b37f4d705be6683433b413bf7f1b41d38aa49a10770bcc",
-      "release": "page-guides-2026-12-30"
+      "bytes": 24640015,
+      "sha256": "e52b9167d2831d898e413b74c0e47269a627865824101bec92769a0070435462",
+      "release": "page-guides-2026-12-30b"
     }
   ]
 }
