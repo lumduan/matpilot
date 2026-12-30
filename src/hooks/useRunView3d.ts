@@ -30,6 +30,7 @@ import { hubAt } from '@/lib/sim/hub-lights';
 import { ghostAt, navTrace } from '@/lib/sim/nav-trace';
 import type { SimResult } from '@/lib/sim/runner';
 import { wheelsAt } from '@/lib/sim/wheels';
+import { slowLine } from '@/lib/slow-line';
 import { drawnModels, fetchShape, loadShapes, type DrawnModel } from './useModelView3d';
 import { goFlat, SLOW_MS, useFlatWhy, type FlatWhy } from './useFlatView';
 import { useWords } from './useLocale';
@@ -156,15 +157,19 @@ function objectsAt(frames: readonly Frame[], t: number) {
   return frames[low]!.objects ?? null;
 }
 
-/** Loads what draws a run as the page opens, not only once its robot has loaded. */
-export function useRunViewSoon() {
+/**
+ * Loads what draws a run as the page opens, not only once its robot has loaded. On a slow line only
+ * once `ready`: what the page needs first would come later for it (ADR 0056).
+ */
+export function useRunViewSoon(ready = true) {
   useEffect(() => {
+    if (!ready && slowLine()) return;
     import('@/lib/ldraw/view3d')
       .then(({ loadRunParts }) => loadRunParts())
       .catch(() => {
         // The view asks for them again, and says so when they do not come.
       });
-  }, []);
+  }, [ready]);
 }
 
 /** The robot's model ready to draw: as it came, or packed here; `null` when it cannot be. */

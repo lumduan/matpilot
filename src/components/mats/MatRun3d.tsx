@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, type ReactNode } from 'react';
+import Image from 'next/image';
+import { useCallback, useState, type ReactNode } from 'react';
 import { HubFaces } from '@/components/HubFace';
 import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { ask3d } from '@/hooks/useFlatView';
@@ -15,6 +16,24 @@ import type { RobotProfile } from '@/lib/robots/profile';
 import type { SimResult } from '@/lib/sim/runner';
 import { useWords } from '@/hooks/useLocale';
 import { sayPhrase } from '@/lib/i18n/phrase';
+
+/**
+ * A picture of what is coming, where it will be (ADR 0056): a level's own from the map, 4 KB, there
+ * long before the robot's parts and what draws them. For the eye only.
+ */
+export function FirstPicture({ src, gone = false }: { src: string; gone?: boolean }) {
+  return (
+    <Image
+      src={src}
+      width={400}
+      height={250}
+      alt=""
+      loading="eager"
+      className="mat-3d-first"
+      data-gone={gone}
+    />
+  );
+}
 
 /**
  * A run on the mat in 3D (ADR 0020, step 13b), in place of the view from above while it is
@@ -36,6 +55,7 @@ export function MatRun3d({
   stepping = false,
   waiting = false,
   tags,
+  first,
 }: {
   result: SimResult;
   mat: Mat;
@@ -62,6 +82,8 @@ export function MatRun3d({
   waiting?: boolean;
   /** Words over things on the mat: the colours' names, when they are switched on. */
   tags?: readonly ViewTag[] | undefined;
+  /** A picture to show until the view is drawn for the first time. */
+  first?: string;
 }) {
   const words = useWords();
   // The parts' sizes are loaded only here, and only for a robot made from a LEGO model that did not
@@ -93,6 +115,9 @@ export function MatRun3d({
     stepping,
     tags,
   );
+  // Not again when another version of the mat is drawn: the picture is of the first one.
+  const [came, setCame] = useState(false);
+  if (!came && (state.status === 'ready' || state.status === 'error')) setCame(true);
   // A sign goes where the robot is not, chosen once as it comes: it stays put while the view turns.
   const placeSign = useCallback(
     (holder: HTMLDivElement | null) => {
@@ -134,6 +159,7 @@ export function MatRun3d({
         className="mat-3d-canvas"
         aria-label={words(flat ? 'view.flat.label' : 'matrun.3d.label')}
       />
+      {first && <FirstPicture src={first} gone={came} />}
       {(state.status === 'loading' || state.status === 'off') && (
         <p className="mat-3d-note">{words('matrun.3d.drawing')}</p>
       )}

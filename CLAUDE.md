@@ -695,6 +695,11 @@ entry in [NOTICE](NOTICE).
     footer) writes down for a person to send: the browser and the device's kind, never a name or a
     program. MatPilot sends nothing: GitHub's own page opens with it filled in
     (`useProblemReport`, `src/components/docs/ProblemReport.tsx`).
+  - `src/lib/slow-line.ts`: whether the page came over a slow line, from its own files' times (ADR 0056,
+    proposed 2026-12-31). On a level's page the blocks come first there: a new file that a level does
+    not need for its blocks waits for them (`useRunViewSoon`), and pages are fetched ahead through
+    `useAhead` only. The level's picture from the map stands where the robot will be (`FirstPicture`).
+    `scripts/e2e/learn_slow_line.py`.
   - `src/lib/hosting/`: what the site's host needs besides the files
     ([ADR 0032](docs/adr/0032-cloudflare-pages.md)): the `_headers` file Cloudflare Pages reads,
     made by `scripts/pages-headers.mjs` from `docker/security-headers.conf` and nginx's cache rules

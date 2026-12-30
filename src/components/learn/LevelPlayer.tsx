@@ -17,10 +17,11 @@ import {
 } from 'react';
 import { BlockCode } from '@/components/blocks/BlockCode';
 import { PythonEditPane } from '@/components/blocks/PythonEditPane';
-import { MatRun3d } from '@/components/mats/MatRun3d';
+import { FirstPicture, MatRun3d } from '@/components/mats/MatRun3d';
 import { RunTimeline } from './RunTimeline';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import { BlockWordsButton } from '@/components/BlockWordsButton';
+import { BlocksComing } from './BlocksComing';
 import { HubFace, isPictureWords } from '@/components/HubFace';
 import { Icon, type IconName } from '@/components/Icon';
 import { PageGuide } from '@/components/PageGuide';
@@ -30,6 +31,7 @@ import { ReadAloud } from '@/components/ReadAloud';
 import { MotorSoundToggle } from '@/components/SoundMenu';
 import { SwapLabel } from '@/components/SwapLabel';
 import { WhyStopped } from '@/components/WhyStopped';
+import { useAhead } from '@/hooks/useAhead';
 import { useBlockLanguage } from '@/hooks/useBlockLanguage';
 import { useColourTags } from '@/hooks/useColourTags';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
@@ -423,6 +425,11 @@ export interface LevelPlace {
   readonly line: string;
   /** The level's number in the course, "1-4"; `null` for a made level. */
   readonly number: string | null;
+  /**
+   * The level's picture on the map (public/learn-thumbs/), shown where the robot and its mat will be
+   * until they are drawn (ADR 0056); a made level has none.
+   */
+  readonly picture?: string;
   /** Where to go after a pass. */
   readonly next: PlaceLink;
   /** The top bar's link back. */
@@ -496,7 +503,6 @@ export function LevelPlayer({
     return missed ? sayIt(missed) : null;
   };
   const course = useCourseRobot(level.robot ?? 'claw');
-  useRunViewSoon();
   const robot = course.status === 'ready' ? course.robot : null;
   const { progress, loaded, update } = useLearnProgress();
   const mine = levelProgress(progress, level.id);
@@ -540,6 +546,9 @@ export function LevelPlayer({
   // is drawn, and stays.
   const [blocksCame, setBlocksCame] = useState(level.kind === 'guide');
   if (!blocksCame && editor.status !== 'loading') setBlocksCame(true);
+  // On a slow line what draws the robot comes after the blocks, and no other page is fetched ahead.
+  useRunViewSoon(blocksCame);
+  const ahead = useAhead(blocksCame);
   // The Python can be edited, into this level's blocks only (ADR 0022, 2026-12-08).
   const pythonEditing = usePythonEditing(editor);
   const editing = pythonEditing.active;
@@ -1683,10 +1692,15 @@ export function LevelPlayer({
   return (
     <main className="learn-level" data-testid="learn-level" data-level={level.id}>
       <header className="studio-bar">
-        <StudioBrand current="learn" heading={false} />
+        <StudioBrand current="learn" heading={false} ahead={ahead} />
         <div className="studio-actions">
           <PageGuide id="learn" as="bar" />
-          <Link href={place.back.href} className="button button-small" data-testid="learn-map-link">
+          <Link
+            href={place.back.href}
+            className="button button-small"
+            prefetch={ahead ? null : false}
+            data-testid="learn-map-link"
+          >
             <PlaceLabel link={place.back} />
           </Link>
         </div>
@@ -1882,6 +1896,7 @@ export function LevelPlayer({
               stepping={stepping !== null && stepping.index < stepping.order.length}
               waiting={!blocksCame}
               tags={tags}
+              {...(place.picture ? { first: place.picture } : {})}
               overlay={
                 verdict &&
                 done &&
@@ -1912,6 +1927,11 @@ export function LevelPlayer({
                 )
               }
             />
+          ) : place.picture ? (
+            <div className="mat-view mat-view-3d" data-testid="learn-first-picture">
+              <FirstPicture src={place.picture} />
+              <p className="mat-3d-note">{words('learn2d.loadingRobot')}</p>
+            </div>
           ) : (
             <p className="learn-loading">{words('learn2d.loadingRobot')}</p>
           )}
@@ -2187,7 +2207,10 @@ export function LevelPlayer({
           )}
 
           {editor.status === 'loading' && (
-            <p className="learn-loading">{words('learn2d.loadingBlocks')}</p>
+            <div className="learn-loading">
+              <BlocksComing />
+              <p>{words('learn2d.loadingBlocks')}</p>
+            </div>
           )}
           {editor.status === 'failed' && (
             <p className="notice notice-error" role="alert">
