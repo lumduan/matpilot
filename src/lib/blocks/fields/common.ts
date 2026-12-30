@@ -82,12 +82,19 @@ export function openPicker(field: Blockly.Field, content: HTMLElement, onHide?: 
   Blockly.DropDownDiv.setColour(primary, tertiary);
   const area = blockArea(field);
   // Never taller than the block area: it scrolls inside instead.
-  if (area) {
-    content.style.maxHeight = `${Math.max(160, Math.floor(area.height - 16))}px`;
+  const room = pickerRoom(field);
+  if (room !== null) {
+    content.style.maxHeight = `${room}px`;
     content.style.overflowY = 'auto';
   }
   Blockly.DropDownDiv.showPositionedByField(field, onHide);
   if (area) keepInside(area);
+}
+
+/** How high a picker for this field can be without scrolling; `null` without an editor. */
+export function pickerRoom(field: Blockly.Field): number | null {
+  const area = blockArea(field);
+  return area ? Math.max(160, Math.floor(area.height - 16)) : null;
 }
 
 /** The block area the drop-down is drawn in (Blockly puts it in the workspace's own div). */
@@ -291,11 +298,25 @@ const CSS = `
 .mp-pad-card[aria-pressed="true"] { background: rgba(0, 0, 0, 0.3); color: #fff; border-color: #fff; }
 .mp-pad-card-name { font-weight: 700; }
 .mp-matrix { display: flex; gap: 12px; justify-content: center; align-items: stretch; }
-.mp-matrix-grid {
-  display: grid; grid-template-columns: repeat(5, 36px); grid-auto-rows: 36px; gap: 6px;
-  padding: 9px; border-radius: 12px; background: rgba(0, 0, 0, 0.42); touch-action: none;
+.mp-matrix-window { overflow: hidden; }
+.mp-matrix-hub { position: relative; }
+.mp-matrix-hub::before {
+  content: ''; position: absolute; inset: 0; opacity: 0.5;
+  background: var(--hub) center / 100% 100% no-repeat;
 }
-.mp-matrix-cell { border: 0; padding: 0; border-radius: 7px; cursor: pointer; }
+.mp-matrix-grid {
+  position: absolute; display: grid; grid-template: repeat(5, 1fr) / repeat(5, 1fr);
+  touch-action: none;
+}
+/* A finger may press anywhere up to the next light. */
+.mp-matrix-cell {
+  position: relative; border: 0; padding: 0; min-width: 0; background: none; cursor: pointer;
+}
+.mp-matrix-cell::before {
+  content: ''; position: absolute; inset: 7%; border-radius: 5px;
+  background: linear-gradient(var(--light) 0 0), rgba(17, 24, 39, 0.72);
+}
+.mp-matrix-cell:focus-visible { z-index: 1; outline-offset: -1px; }
 .mp-matrix-levels {
   display: flex; flex-direction: column; gap: 3px; padding: 4px; width: 34px;
   border-radius: 10px; background: rgba(0, 0, 0, 0.3);

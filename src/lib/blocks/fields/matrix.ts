@@ -1,9 +1,10 @@
 /**
  * A picture for the hub's 5×5 lights: tap or drag over the lights to draw, pick a brightness on
- * the right. The block shows a small copy of the picture. The value is in ./matrix-value.ts.
+ * the right. The lights lie on a faint hub, where they are on the real one, so that one sees which
+ * way up the picture is (the maintainer's ask of 2026-12-30). The block shows a small copy. The value is in ./matrix-value.ts.
  */
 import * as Blockly from 'blockly/core';
-import { button, closePicker, htmlEl, openPicker, svgEl } from './common';
+import { button, closePicker, htmlEl, openPicker, pickerRoom, svgEl } from './common';
 import {
   BLANK_MATRIX,
   isMatrixValue,
@@ -14,6 +15,7 @@ import {
   SMILE_MATRIX,
 } from './matrix-value';
 import { blockText } from '../language';
+import { HUB_ASPECT, HUB_PICTURE, hubPlaces } from '../../hub/picture';
 
 const CELL = 5;
 const GAP = 1.5;
@@ -25,6 +27,41 @@ const lightColour = (level: number) =>
   level === 0
     ? 'rgba(255,255,255,0.13)'
     : `rgba(255,236,150,${0.3 + (0.7 * level) / MATRIX_LEVELS})`;
+
+const percent = (share: number) => `${(share * 100).toFixed(2)}%`;
+
+/** The hub's height, and the least at which the whole of it is shown. */
+const HUB_HEIGHT = { most: 400, least: 340 } as const;
+/** The title, the buttons under the lights and the space round them. */
+const AROUND = 88;
+/** The part of the hub that must be seen: from above its lights to under its button. */
+const SEEN = { from: 0.225, to: 0.875 } as const;
+
+/**
+ * How high the hub is drawn and which part of it shows, in `room` pixels: the whole hub, or, in a
+ * small block area such as a phone's, its lights, port letters and button at their full size, for
+ * a finger.
+ */
+export function hubWindow(room: number | null): { hub: number; from: number; shown: number } {
+  const free = room === null ? HUB_HEIGHT.most : room - AROUND;
+  if (free >= HUB_HEIGHT.least) {
+    const hub = Math.min(HUB_HEIGHT.most, free);
+    return { hub, from: 0, shown: hub };
+  }
+  const hub = HUB_HEIGHT.most;
+  return { hub, from: hub * SEEN.from, shown: hub * (SEEN.to - SEEN.from) };
+}
+
+/** Lays the grid of lights over the hub's own, in shares of the hub. */
+function placeOnHub(hub: HTMLElement, grid: HTMLElement): void {
+  const { width, light, across, down } = hubPlaces(0, 0, 1);
+  const first = light(0, 0);
+  hub.style.setProperty('--hub', `url(${HUB_PICTURE})`);
+  grid.style.left = percent((first.x - across / 2) / width);
+  grid.style.top = percent(first.y - down / 2);
+  grid.style.width = percent((across * MATRIX_SIZE) / width);
+  grid.style.height = percent(down * MATRIX_SIZE);
+}
 
 export class FieldMatrix extends Blockly.Field<string> {
   override SERIALIZABLE = true;
@@ -98,11 +135,19 @@ export class FieldMatrix extends Blockly.Field<string> {
     const root = htmlEl('div', { class: 'mp-picker mp-matrix-picker' });
     htmlEl('p', { class: 'mp-picker-title' }, root, 'Tap or drag over the lights to draw');
     const body = htmlEl('div', { class: 'mp-matrix' }, root);
+    const size = hubWindow(pickerRoom(this));
+    const view = htmlEl('div', { class: 'mp-matrix-window' }, body);
+    view.style.height = `${size.shown}px`;
+    const hub = htmlEl('div', { class: 'mp-matrix-hub' }, view);
+    hub.style.height = `${size.hub}px`;
+    hub.style.width = `${size.hub * HUB_ASPECT}px`;
+    hub.style.marginTop = `${-size.from}px`;
     const grid = htmlEl(
       'div',
       { class: 'mp-matrix-grid', role: 'group', 'aria-label': 'Hub lights, 5 by 5' },
-      body,
+      hub,
     );
+    placeOnHub(hub, grid);
     const cells: HTMLButtonElement[] = [];
     const levelsColumn = htmlEl(
       'div',
@@ -116,7 +161,7 @@ export class FieldMatrix extends Blockly.Field<string> {
       const cell = cells[index];
       if (!cell) return;
       const level = levels[index] ?? 0;
-      cell.style.background = lightColour(level);
+      cell.style.setProperty('--light', level > 0 ? lightColour(level) : 'transparent');
       cell.setAttribute('aria-pressed', String(level > 0));
       cell.setAttribute(
         'aria-label',

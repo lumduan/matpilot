@@ -22,6 +22,7 @@ export default defineConfig([
     '.next/**',
     'out/**',
     'out-help-pictures/**',
+    'out-part-pictures/**',
     'coverage/**',
     'next-env.d.ts',
     'public/vendor/**',

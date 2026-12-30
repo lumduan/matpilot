@@ -209,6 +209,12 @@ entry in [NOTICE](NOTICE).
     mark in every field and every part of the saved state of every block there is, found by
     asking the blocks, so a new block is covered with nothing to add. Keep the detailed blocks: the
     simple blocks sit beside them, not instead of them.
+  - `src/lib/hub/picture.ts`: the one picture of the SPIKE Prime hub and where its lights, button and
+    ports are in it, for whatever shows a hub (the port pickers, the light window, the help
+    pictures, a run's view; the maintainer's ask of 2026-12-30). It, and the motor and sensors on
+    the blocks (`PART_PICTURES` in `blocks/fields/images.ts`), are drawn from their LDraw parts by
+    `scripts/part-pictures/` into `public/parts/`: never draw a hub by hand, never show LEGO's logo,
+    and keep the sensors white, so that they are seen on a block's colour.
   - `src/lib/blocks/from-python/`: the Python of a tab turned back into its blocks
     ([ADR 0014](docs/adr/0014-python-editing-on-blocks-page.md)), and `python-editor.ts`, the
     editor for it (CodeMirror 6, loaded only when Edit is pressed). **Every block needs a reader

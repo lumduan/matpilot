@@ -2,8 +2,9 @@
 
 /**
  * The robot's hub drawn small: its 5 × 5 lights and its round button as the program shows them at a
- * moment of a run (src/lib/sim/hub-lights.ts). It has the shape of the hub in the blocks' help
- * pictures (src/lib/blocks/help/kit.ts, `hub`), so a child who has seen one knows the other.
+ * moment of a run (src/lib/sim/hub-lights.ts). It is the picture of the real hub that the blocks'
+ * help pictures and port pickers have too (src/lib/hub/picture.ts), so a child who has seen one
+ * knows the other.
  *
  * `HubFaces` lays one in a corner of a run's view, over it, when the program used its hub's lights;
  * in a team, one a robot. It only shows: a tap goes to the view under it.
@@ -11,9 +12,20 @@
 import { useWords } from '@/hooks/useLocale';
 import { buttonColour } from '@/lib/hub/button';
 import { LIGHTS_SIDE, lightShare, LIT_COLOUR } from '@/lib/hub/lights';
+import { HUB_PICTURE, hubPlaces } from '@/lib/hub/picture';
 import { hubAt, type HubMoment } from '@/lib/sim/hub-lights';
 import type { SimResult } from '@/lib/sim/runner';
 import { momentAt } from '@/lib/sim/stepping';
+
+const HEIGHT = 84;
+const HUB = hubPlaces(0, 0, HEIGHT);
+/** The 5 × 5 lights alone, with a little of the lid round them. */
+const LIGHTS_BOX = [
+  HUB.light(0, 0).x - HUB.across * 0.65,
+  HUB.light(0, 0).y - HUB.down * 0.65,
+  HUB.across * (LIGHTS_SIDE + 0.3),
+  HUB.down * (LIGHTS_SIDE + 0.3),
+].join(' ');
 
 /** One robot's hub, as a picture: the words beside it say the same to a screen reader. */
 export function HubFace({
@@ -30,30 +42,35 @@ export function HubFace({
   return (
     <svg
       className={className ? `hub-face ${className}` : 'hub-face'}
-      viewBox={lightsOnly ? '3 3 50 50' : '0 0 56 84'}
+      viewBox={lightsOnly ? LIGHTS_BOX : `0 0 ${HUB.width} ${HEIGHT}`}
       aria-hidden="true"
       data-testid="hub-face"
       data-lights={at.lights.join(' ')}
       data-button={at.button ?? ''}
     >
-      <rect x="1" y="1" width="54" height="82" rx="9" className="hub-face-body" />
-      {at.lights.map((percent, index) => (
-        <rect
-          key={index}
-          x={8 + (index % LIGHTS_SIDE) * 8.4}
-          y={8 + Math.floor(index / LIGHTS_SIDE) * 8.4}
-          width="6"
-          height="6"
-          rx="1.2"
-          className="hub-face-light"
-          style={percent > 0 ? { fill: LIT_COLOUR, opacity: lightShare(percent) } : undefined}
-        />
-      ))}
-      {colour && <circle cx="28" cy="66" r="10.5" fill={colour} opacity="0.35" />}
+      <image href={HUB_PICTURE} width={HUB.width} height={HEIGHT} />
+      {at.lights.map((percent, index) => {
+        const { x, y } = HUB.light(Math.floor(index / LIGHTS_SIDE), index % LIGHTS_SIDE);
+        return (
+          <rect
+            key={index}
+            x={x - HUB.lightWidth / 2}
+            y={y - HUB.lightHeight / 2}
+            width={HUB.lightWidth}
+            height={HUB.lightHeight}
+            rx="1.2"
+            className="hub-face-light"
+            style={percent > 0 ? { fill: LIT_COLOUR, opacity: lightShare(percent) } : undefined}
+          />
+        );
+      })}
+      {colour && (
+        <circle cx={HUB.button.x} cy={HUB.button.y} r="10.5" fill={colour} opacity="0.35" />
+      )}
       <circle
-        cx="28"
-        cy="66"
-        r="7"
+        cx={HUB.button.x}
+        cy={HUB.button.y}
+        r={HUB.button.r}
         className="hub-face-button"
         style={colour ? { fill: colour } : undefined}
       />

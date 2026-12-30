@@ -4420,6 +4420,12 @@ dialog.blocklyDialog {
   stroke: var(--border);
 }
 
+/* On the picture of the hub, which has a button of its own until this one lights. */
+.bh-hub-button {
+  --muted: transparent;
+  --border: #94a3b8;
+}
+
 .bh-speaker,
 .bh-note {
   fill: var(--text);
@@ -6408,21 +6414,14 @@ dialog.blocklyDialog {
  * the values of a step and in the list of what a program showed. It only shows, so a tap or a drag
  * goes to the view under it.
  */
-.hub-face-body {
-  fill: var(--surface);
-  stroke: var(--border);
-  stroke-width: 2;
-}
-
+/* On the hub's white lid, in light and dark alike. */
 .hub-face-light {
-  fill: var(--muted);
+  fill: #64748b;
   opacity: 0.18;
 }
 
 .hub-face-button {
-  fill: var(--muted);
-  stroke: var(--border);
-  stroke-width: 1.5;
+  fill: none;
 }
 
 .hub-faces {
