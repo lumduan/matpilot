@@ -89,6 +89,7 @@ CHECKS = {
     "learn_step_through": 123,
     "learn_tables": 73,
     "learn_take_stars": 90,
+    "learn_today": 60,
     "learn_visited_flags": 415,
     "learn_watch": 228,
     "learn_without_3d": 90,

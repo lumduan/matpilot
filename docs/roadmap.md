@@ -1254,6 +1254,8 @@ Twelve ideas of one night, each on its own draft until the maintainer's yes the 
 - **A level where 3D cannot be drawn, proposed 2026-12-30** ([ADR 0054](adr/0054-levels-without-3d.md)):
   on a computer without a working graphics chip a Learn level, and "Watch how to pass", are drawn from
   straight above in place of an empty view.
+- **Proposed, on a branch to be tried:** Today's level, a new small level every day, the same for every
+  child, made in the browser from the date ([ADR 0055](adr/0055-todays-level.md)).
 
 ## Keeping this roadmap current
 
