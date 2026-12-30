@@ -1,6 +1,7 @@
-// from: src/app/(site)/docs/learn/page.tsx 6ac7ee33d4ed
+// from: src/app/(site)/docs/learn/page.tsx 96bc0333e514
 
 import Link from 'next/link';
+import { ButtonPicture } from '@/components/ButtonPicture';
 import { Icon } from '@/components/Icon';
 import { BlockQuotes, Bk } from '../BlockQuotes';
 import { DocsNext } from '../DocsNav';
@@ -285,7 +286,7 @@ export default function LearnDocsTh() {
           </li>
           <li>
             <strong>
-              <Icon name="python" /> Python
+              <ButtonPicture name="python" /> Python
             </strong>{' '}
             แสดงโค้ด Python ที่บล็อกของคุณสร้างขึ้น อยู่ข้าง ๆ บล็อก และเปลี่ยนตามเมื่อคุณแก้บล็อก
             หุ่นจริงจะรันโค้ดนี้ตรงตามนี้เลย <strong>แก้ไข</strong> ให้คุณแก้ Python เอง แล้ว{' '}

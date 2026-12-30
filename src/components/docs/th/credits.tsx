@@ -94,7 +94,8 @@ export default function CreditsDocsTh() {
           LEGO® เป็นเครื่องหมายการค้าของกลุ่มบริษัท LEGO Group ซึ่งไม่ได้สนับสนุน อนุญาต หรือรับรองเว็บไซต์นี้ SPIKE,
           MINDSTORMS, Technic และ BrickLink เป็นเครื่องหมายการค้าของ LEGO Group, Xbox
           เป็นเครื่องหมายการค้าของ Microsoft Corporation, WRO เป็นเครื่องหมายการค้าของ World Robot Olympiad
-          Association ชื่ออื่น ๆ เช่น GitHub, Claude, OpenAI, DeepSeek, Chrome และ Edge
+          Association, “Python” และโลโก้ Python เป็นเครื่องหมายการค้าหรือเครื่องหมายการค้าจดทะเบียนของ Python
+          Software Foundation ชื่ออื่น ๆ เช่น GitHub, Claude, OpenAI, DeepSeek, Chrome และ Edge
           เป็นของเจ้าของแต่ละราย และใช้เพียงเพื่อบอกว่า MatPilot ใช้งานร่วมกับอะไรได้ MatPilot เป็นโครงการอิสระ
           ไม่ได้เกี่ยวข้อง ไม่ได้รับการสนับสนุน และไม่ได้รับการรับรองจากองค์กรเหล่านี้ หรือจากโครงการ Pybricks
         </p>
