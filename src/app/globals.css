@@ -7425,6 +7425,10 @@ dialog.blocklyDialog {
   .file-places .picture-card-word {
     align-self: end;
   }
+
+  .file-places .picture-card-word::after {
+    display: none;
+  }
 }
 
 /* The drawn pictures move while pointed at, or for a moment on a touch screen (useMovesInView).

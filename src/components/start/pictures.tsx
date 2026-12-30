@@ -176,7 +176,8 @@ function Paper({ x, y }: { x: number; y: number }) {
   );
 }
 
-/** A round button with an arrow, up or down, at (x, y). */
+/** A round button with an arrow, up or down, at (x, y): it tells opening from saving, so it stays in
+    the middle third, which a narrow card shows too. */
 function Arrow({ x, y, up }: { x: number; y: number; up: boolean }) {
   return (
     <g transform={`translate(${x} ${y})${up ? '' : ' rotate(180)'}`}>
@@ -204,7 +205,7 @@ function FolderPicture({ up }: { up: boolean }) {
         <Paper x={160} y={72} />
       </g>
       <path d="M66 92h188l-14 58a8 8 0 0 1-8 6H88a8 8 0 0 1-8-6z" fill="#2f7df6" />
-      <Arrow x={246} y={52} up={up} />
+      <Arrow x={204} y={44} up={up} />
     </svg>
   );
 }
@@ -313,11 +314,13 @@ function TeamPicture({ up }: { up: boolean }) {
       <circle cx="160" cy="60" r="112" fill="#7d4bd3" />
       <g className="move-bob">
         <Cloud />
+        <g transform="translate(160 31) scale(0.86)">
+          <Arrow x={0} y={0} up={up} />
+        </g>
       </g>
       <Mate x={84} hair="#3b2314" shirt="#35b5e8" skin="#f3c9a5" />
       <Mate x={160} hair="#22304a" shirt="#ffc531" skin="#c98d62" />
       <Mate x={236} hair="#8a4b1f" shirt="#ec5a8d" skin="#f7d7bd" />
-      <Arrow x={274} y={56} up={up} />
     </svg>
   );
 }
