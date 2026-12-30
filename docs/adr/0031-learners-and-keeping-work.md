@@ -324,7 +324,7 @@ _What this cannot do:_ a link with stars nobody earned can be made by hand, as a
 today. There is no account to check it against, and the stars are the child's own.
 
 **D10. Nothing is lost.** For each level the better result stays (`mergeProgress`, as for a progress
-file); the programs, the reasons, the name and the face here stay; no learner is removed. The same
+file); the programs, the reasons, and a name or a face chosen here stay; no learner is removed. The same
 link opened again changes nothing, and carrying stars there and back every day gives both devices
 the better of each level.
 
@@ -332,11 +332,14 @@ the better of each level.
 that came, in pictures and numbers. Then:
 
 - **nobody has learned here yet:** Keep them here, or Not now. The learner who was there gets the
-  face, so a new phone has no empty second learner;
+  stars, so a new phone has no empty second learner;
 - **others learn here:** "Whose stars are these?", each learner's face with the stars they would
   gain, the same face first, and A new learner;
 - **the learner with this face has them all:** it says so, and OK. They are someone else's asks after
   all: two children of a class can have the same ready face.
+
+A learner here who has chosen neither a name nor a face gets the face that came. The child finds
+themselves on the map, and the first device knows the face on the way back.
 
 A link holds no number that says which learner it is, so the page never says "this is Ploy" from it: the
 face and what they have already are enough, and the child decides. Until a button is pressed nothing

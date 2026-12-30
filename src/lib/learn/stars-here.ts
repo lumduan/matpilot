@@ -78,7 +78,8 @@ export interface StarsTaken {
 
 /**
  * The stars given to one learner; `null` when that learner is not here, or there is no room for a
- * new one. Somebody new gets the face that came; a learner who chose one here keeps it.
+ * new one. Somebody new gets the face that came, and so does a learner here who has chosen neither a
+ * name nor a face; one chosen here stays.
  */
 export function takeStars(
   here: Learners,
@@ -96,7 +97,8 @@ export function takeStars(
     id = to.learner;
     const mine = here.list.find((each) => each.id === id);
     if (!mine) return null;
-    if (came.face && !mine.face && whoseStars(here, progressHere, came).kind === 'fresh') {
+    const unnamed = !mine.face && mine.name.trim() === '';
+    if (came.face && unnamed && !sameFace(faceOf(mine), came.face)) {
       learners = withFace(here, id, came.face);
     }
     learners = { ...learners, current: id };

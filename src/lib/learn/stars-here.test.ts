@@ -176,6 +176,25 @@ describe('stars from another device', () => {
     expect(now.last).toBe('claw-1');
   });
 
+  it('gives their face to a learner who chose neither a name nor a face, and to nobody else', () => {
+    const one = (learner: { name: string; face?: Face }) => {
+      const phone = new Device({
+        list: [{ id: FIRST_LEARNER, ...learner }],
+        current: FIRST_LEARNER,
+      });
+      phone.kept.set(FIRST_LEARNER, pass(['moves-1', 1]));
+      expect(phone.whose(link).kind).toBe('ask');
+      phone.take(link, { learner: FIRST_LEARNER });
+      // On the way back the other device knows the face, and here the link is known again.
+      return { phone, face: phone.learners.list[0]!.face };
+    };
+    const unnamed = one({ name: '' });
+    expect(unnamed.face).toEqual(PLOY);
+    expect(unnamed.phone.whose(link).kind).toBe('here');
+    expect(one({ name: 'Ton' }).face).toBeUndefined();
+    expect(one({ name: '', face: TON }).face).toEqual(TON);
+  });
+
   it('counts what is new only, and a pass without a star as one', () => {
     const mine = pass(['moves-1', 2]);
     expect(starsGained(mine, pass(['moves-1', 1]))).toBe(0);

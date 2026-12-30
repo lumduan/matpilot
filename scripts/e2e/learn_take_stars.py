@@ -361,6 +361,13 @@ def not_kept(page, link):
           there(page, "stars-not-kept") and page.eval("location.hash").startswith("#stars="), text(page, "stars-offer"))
     check("and what was there is there", everything(page) == before)
     not_any_more(page, full)
+    offer(page, link)
+    page.click(T("stars-for-first"))
+    page.until(f"!!{T('stars-kept')}", 20)
+    kept = stored(page, PROGRESS)["levels"]
+    check("a learner with no name and no face of their own gets the face that came, and keeps the program there was",
+          [each.get("face") for each in stored(page, LEARNERS)["list"]] == [PLOY] and kept["claw-1"]["program"] == program(10)
+          and kept["claw-1"]["stars"] == 2 and kept["moves-1"]["stars"] == 3, repr(stored(page, LEARNERS)))
 
 
 def refused(page, link):
