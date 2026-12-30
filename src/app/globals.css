@@ -2368,6 +2368,41 @@ code {
   order: 100;
 }
 
+/* On a computer it keeps the corner even when a page's own buttons go on to a second row, as the
+   Blocks page's do (the maintainer's ask of 2026-12-30): each row leaves its room free. */
+@media (min-width: 48.01rem) {
+  .studio-bar {
+    position: relative;
+    /* The button in Thai, its place from the edge and 5 px: at 1024 px the Mats page has no more. */
+    padding-right: 4.95rem;
+  }
+
+  .studio-bar > .language-menu {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.75rem;
+  }
+}
+
+/* The Blocks page's first row has room for the pages, How to, its two views and this button; the
+   program's buttons are the second row, so nothing needs a room kept free. */
+@media (min-width: 56.01rem) {
+  .studio > .studio-bar {
+    padding-right: 0.75rem;
+  }
+
+  .studio > .studio-bar > .language-menu {
+    position: relative;
+    top: auto;
+    right: auto;
+  }
+
+  .studio > .studio-bar > .studio-actions {
+    order: 101;
+    flex: 1 0 100%;
+  }
+}
+
 .language-button {
   display: inline-flex;
   align-items: center;
