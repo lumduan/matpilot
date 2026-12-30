@@ -81,8 +81,8 @@ def size(page, width, height, less_motion=False, mobile=False):
         {"name": "prefers-reduced-motion", "value": "reduce" if less_motion else "no-preference"}]})
 
 
-def move(mm):
-    return {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
+def move(mm, direction="FORWARD"):
+    return {"type": "mp_move", "fields": {"DIRECTION": direction, "UNIT": "MM"},
             "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": mm}}}}}
 
 
@@ -251,21 +251,32 @@ def challenge(page):
 def holds_still(page):
     """The panel holds still while the child's own run plays, and plays on when it ends."""
     size(page, 1280, 800)
-    # A long drive, off the mat or into its wall: several seconds of the child's run to watch.
-    open_level(page, "moves-10", progress=kept("moves-10", "open", program(move(1500))))
+    # To and fro: several seconds of the child's run to watch.
+    open_level(page, "moves-10", progress=kept("moves-10", "open", program(*[
+        move(100, way) for way in ("FORWARD", "BACKWARD") * 4])))
     wait_playing(page)
     check("1-10 kept open: it plays", moves_on(page))
-    # The page itself notes the panel's time, ten times a second: on a slow machine the child's run is
-    # over before this script has asked twice.
-    page.eval(f"(() => {{ window.__held = []; setInterval(() => {{ if ({PANEL}?.dataset.holding === 'true') window.__held.push({TIME}); }}, 100); return true; }})()")
+    # The page itself notes when the hold begins and ends and every new time the panel shows: on a slow
+    # machine the child's run is over before this script has asked twice.
+    page.eval(f"""(() => {{
+      const panel = {PANEL};
+      const notes = (window.__notes = []);
+      new MutationObserver(() => notes.push([performance.now(), panel.dataset.holding === 'true', Number(panel.dataset.time)]))
+        .observe(panel, {{ attributes: true, attributeFilter: ['data-holding', 'data-time'] }});
+      return true;
+    }})()""")
     page.click(T("learn-run"))
     page.until(f"{PANEL}.dataset.holding === 'true'", timeout=240)
     page.until(f"{PANEL}.dataset.holding === 'false'", timeout=240)
-    held = page.eval("window.__held")
-    # A frame that was on its way when the hold began may still land: from the middle of it on, none.
-    rest = held[len(held) // 2:]
-    check("1-10: it holds still while the child's run plays", len(held) >= 20 and len(set(rest)) == 1,
-          f"{len(held)} looks, times {sorted(set(held))}")
+    notes = page.eval("window.__notes")
+    first = next(k for k, note in enumerate(notes) if note[1])
+    last = next(k for k in range(first, len(notes)) if not notes[k][1])
+    held = notes[last][0] - notes[first][0]
+    # The frame that was on its way when the hold began may still land (7 s later on a slow machine);
+    # a panel that played on would show many.
+    late = [(round(at - notes[first][0]), shown) for at, _, shown in notes[first + 1:last]]
+    check("1-10: it holds still while the child's run plays", held > 3000 and len(late) <= 1,
+          f"held {held:.0f} ms, new times in it {late}")
     check("1-10: when the child's run ends, it plays on", moves_on(page))
 
 
