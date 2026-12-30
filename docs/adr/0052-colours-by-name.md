@@ -70,7 +70,8 @@ information".
 1. **D1. One switch, "Colours' names" (ชื่อสี), off by default,** in the light or dark menu at the top
    of every page, under Light and Dark. No bar gets another button, and a grown-up who looks for
    "how the page looks" is there already. It is kept in this browser (`matpilot.colourNames.v1`).
-   Docs › Teaching names it, under "Before the first meeting".
+   The Docs name it twice: on their first page, where they explain that menu, and in Teaching, under
+   "Before the first meeting".
 2. **D2. On, a Learn mat says its colours** in all three views: a small word at each coloured area, and on
    each parcel whose colour says which one it is ("the blue parcel", or parcels of more than one
    colour). The word is always the same size however far the camera is, and goes with a parcel the
@@ -92,8 +93,8 @@ information".
 
 ## What stays as it was
 
-- With the switch off, every page is as it was, but for the switch in its menu and one line in the
-  Docs.
+- With the switch off, every page is as it was, but for the switch in its menu and a sentence on two
+  pages of the Docs.
 - "Watch how to pass" is a small view with no names, and the Mats page's 3D run has none: its mats are
   the children's own pictures.
 - The hub's light, in a run's view, is not named: the block that sets it is.

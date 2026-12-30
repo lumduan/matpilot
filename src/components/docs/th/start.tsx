@@ -1,6 +1,6 @@
 'use client';
 
-// from: src/app/(site)/docs/page.tsx 22dbb59be74d
+// from: src/app/(site)/docs/page.tsx 3f56824346db
 
 import { PageLink as Link } from '@/components/PageLink';
 import type { ReactNode } from 'react';
@@ -73,6 +73,7 @@ export default function DocsHomeTh() {
       <p>
         ปุ่มกลมข้างลำโพงบนแถบด้านบนใช้เลือกให้ MatPilot สว่างหรือมืด ตัวเลือกแรกคืออัตโนมัติ
         ซึ่งจะสว่างหรือมืดตามที่ตั้งไว้ในคอมพิวเตอร์ แท็บเล็ต หรือโทรศัพท์ของคุณ และเบราว์เซอร์นี้จะจำตัวเลือกของคุณไว้
+        ในเมนูเดียวกันมี <strong>ชื่อสี</strong> ซึ่งเขียนชื่อสีไว้บนสนามของด่านและบนบล็อก สำหรับคนที่แยกบางสีไม่ออก
       </p>
       <DocsNext from="/docs" />
     </>
