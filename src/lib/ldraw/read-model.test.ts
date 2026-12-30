@@ -124,19 +124,32 @@ describe('a packed LEGO model read for the 3D view', () => {
     expect(made).toHaveLength(new Set(made).size);
   });
 
-  it('lets the page have a turn while it reads', async () => {
-    const text = await packed(clawBot());
-    const loader = await newLoader();
+  /** How often the page gets a turn when `msPerLook` pass between two looks at the clock. */
+  async function turnsOfThePage(msPerLook: number) {
+    let clock = 0;
+    const now = vi.spyOn(performance, 'now').mockImplementation(() => (clock += msPerLook));
     let turns = 0;
-    let reading = true;
-    const count = () => {
-      turns += 1;
-      if (reading) setImmediate(count);
-    };
-    setImmediate(count);
-    await readPackedModel(loader, text);
-    reading = false;
-    expect(turns).toBeGreaterThan(5);
+    const Channel = MessageChannel;
+    vi.stubGlobal(
+      'MessageChannel',
+      class {
+        constructor() {
+          turns += 1;
+          return new Channel();
+        }
+      },
+    );
+    await readPackedModel(await newLoader(), await packed(clawBot()));
+    now.mockRestore();
+    return turns;
+  }
+
+  it('lets the page have a turn between two parts when they take long', async () => {
+    expect(await turnsOfThePage(1000)).toBeGreaterThan(40);
+  });
+
+  it('goes on without a stop when they do not', async () => {
+    expect(await turnsOfThePage(0)).toBe(0);
   });
 
   it('knows the insides of the loader it uses', async () => {
