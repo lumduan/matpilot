@@ -84,8 +84,10 @@ describe('the lesson clips (ADR 0030)', () => {
       expect(LESSONS).not.toContain(clip);
       expect(UNITS.map((unit) => unit.id)).not.toContain(clip.unit);
       expect(lessonFileNames(clip)).toEqual([
+        // Each language's still shows the page in that language (2026-12-30).
+        `guide-${id}.en.jpg`,
         `guide-${id}.en.mp4`,
-        `guide-${id}.jpg`,
+        `guide-${id}.th.jpg`,
         `guide-${id}.th.mp4`,
       ]);
       expect(clip.seconds).toBeGreaterThan(60);
@@ -97,7 +99,7 @@ describe('the lesson clips (ADR 0030)', () => {
     expect(lessonFiles({ unit: 'moves', key: 'u01-moves', seconds: 158.7 })).toEqual({
       // One file per language, the clip with its voice in it (D5, 2026-12-18 ~19:00).
       video: { en: '/lessons/u01-moves.en.mp4', th: '/lessons/u01-moves.th.mp4' },
-      poster: '/lessons/u01-moves.jpg',
+      poster: { en: '/lessons/u01-moves.jpg', th: '/lessons/u01-moves.jpg' },
       thumb: '/lesson-thumbs/u01-moves.webp',
       captions: { en: '/lessons/u01-moves.en.vtt', th: '/lessons/u01-moves.th.vtt' },
     });
@@ -109,7 +111,7 @@ describe('the lesson clips (ADR 0030)', () => {
         // The clips stay out of the offline copy; the map's picture is in it.
         expect(keepsOffline(files.video[locale])).toBe(false);
       }
-      expect(keepsOffline(files.poster)).toBe(false);
+      for (const locale of LOCALES) expect(keepsOffline(files.poster[locale])).toBe(false);
       expect(keepsOffline(files.thumb)).toBe(true);
     }
   });
