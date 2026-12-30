@@ -239,8 +239,8 @@ def main():
         check("Bangkok: the level's own words are in Thai (ADR 0029 step 2): its title, goal and hint",
               all(THAI(x) for x in (title, goal.replace("เป้าหมาย", ""), hint.replace("คำใบ้", ""))),
               f"{title} / {goal} / {hint}")
-        check("Bangkok: the hint button counts in Thai",
-              "จาก" in (text(page, T("learn-hint-button")) or ""), text(page, T("learn-hint-button")))
+        named = page.eval(f"{T('learn-hint-button')}.getAttribute('aria-label')") or ""
+        check("Bangkok: the hint button counts in Thai", "จาก" in named, named)
         # The level's own program does not reach the house: what the check says is in Thai (step 2b).
         page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", timeout=120)
         page.click(T("learn-run"))

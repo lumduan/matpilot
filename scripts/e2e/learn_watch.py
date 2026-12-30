@@ -179,15 +179,17 @@ def run_and_wait(page):
 def ordinary(page):
     size(page, 1280, 800)
     open_level(page, "moves-5")
-    check("1-5: the button is right after the goal",
-          page.eval(f"{T('learn-goal')}.nextElementSibling === {BUTTON}"))
+    check("1-5: the button is the first of the help tiles, right after the goal",
+          page.eval(f"{T('learn-goal')}.nextElementSibling.querySelector('button') === {BUTTON}"))
     check("1-5: the panel is not shown at first", page.eval(f"{PANEL} === null"))
     check("1-5: the button says Watch how to pass",
-          page.eval(f"{BUTTON}.innerText.trim()") == "Watch how to pass")
+          page.eval(f"{BUTTON}.innerText.trim()") == "Watch"
+          and page.eval(f"{BUTTON}.getAttribute('aria-label')") == "Watch how to pass")
     page.shot().save(os.path.join(SHOTS, "moves-5-closed.png"))
     page.click(BUTTON)
     check("1-5: pressed, the panel is in its place",
-          page.eval(f"{T('learn-goal')}.nextElementSibling === {PANEL}") and page.eval(f"{BUTTON} === null"))
+          page.eval(f"{T('learn-goal')}.nextElementSibling === {PANEL}.parentElement")
+          and page.eval(f"{BUTTON}.getAttribute('aria-expanded')") == "true")
     wait_playing(page)
     check("1-5: the robot plays", moves_on(page))
     program_hidden(page, "1-5")
@@ -195,7 +197,7 @@ def ordinary(page):
           page.eval(f"getComputedStyle({PANEL}.querySelector('canvas')).pointerEvents") == "none")
     page.click(T("learn-watch-close"))
     check("1-5: × puts it away: the button is back",
-          page.eval(f"{PANEL} === null") and page.eval(f"!!{BUTTON}"))
+          page.eval(f"{PANEL} === null") and page.eval(f"{BUTTON}.getAttribute('aria-expanded')") == "false")
     reload_level(page)
     check("1-5: after a reload it is still put away", page.eval(f"{PANEL} === null && !!{BUTTON}"))
 
@@ -212,7 +214,11 @@ def challenge(page):
     page.until(f"!!{PANEL}", timeout=30)
     check("1-10: the run that did not pass opened the panel, right after what it was",
           page.eval(f"{T('learn-goal')}.nextElementSibling === {T('learn-result')}")
-          and page.eval(f"{T('learn-result')}.nextElementSibling === {PANEL}"))
+          and page.eval(f"{T('learn-result')}.nextElementSibling === {PANEL}.parentElement"))
+    check("1-10: the column went to it, the result still in sight",
+          page.eval(f"""(() => {{ const column = {T('learn-goal')}.parentElement.getBoundingClientRect();
+            const inside = (e) => {{ const r = e.getBoundingClientRect(); return r.top >= column.top - 2 && r.bottom <= column.bottom + 2; }};
+            return inside({T('learn-result')}) && inside({PANEL}); }})()"""))
     wait_playing(page)
     check("1-10: it plays", moves_on(page))
     page.shot().save(os.path.join(SHOTS, "moves-10-after-fail.png"))
@@ -321,7 +327,9 @@ def less_motion(page):
 def thai(page):
     size(page, 1280, 800)
     open_level(page, "moves-5", locale="th")
-    check("Thai: the button says ดูวิธีผ่านด่าน", page.eval(f"{BUTTON}.innerText.trim()") == "ดูวิธีผ่านด่าน")
+    check("Thai: the button says ดูวิธี, and is called ดูวิธีผ่านด่าน",
+          page.eval(f"{BUTTON}.innerText.trim()") == "ดูวิธี"
+          and page.eval(f"{BUTTON}.getAttribute('aria-label')") == "ดูวิธีผ่านด่าน")
     page.click(BUTTON)
     wait_playing(page)
     check("Thai: the title is ดูวิธีผ่านด่าน",
@@ -333,6 +341,9 @@ def other_levels(page):
     size(page, 1280, 800)
     for level, label in (("sensors-1", "3-1"), ("claw-4", "7-4"), ("team-1", "15-1"), ("controller-1", "8-1")):
         open_level(page, level, progress=kept(level, "open"))
+        # Left open last time, under a long story: it plays once it is in view.
+        page.until(f"!!{PANEL}", timeout=60)
+        page.eval(f"{PANEL}.scrollIntoView({{ block: 'nearest' }})")
         wait_playing(page)
         check(f"{label}: the robot plays", moves_on(page))
         program_hidden(page, label)

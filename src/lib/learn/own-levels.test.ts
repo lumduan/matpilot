@@ -16,6 +16,7 @@ import { movingGeometry } from '../ldraw/moving';
 import { robotFromModel } from '../ldraw/robot-from-model';
 import { realBoxTable } from '../ldraw/test-models';
 import { footprint } from '../robots/shape';
+import { packLevel, unpackLevel } from '../share/level-link';
 import { loadRapier } from '../sim/expect-runs';
 import { runProgram, type LoadMicroPython } from '../sim/runner';
 import {
@@ -380,6 +381,25 @@ describe('a loaded level’s proof, run again (ADR 0023 D11)', () => {
         why: 'its solution is not its starting program',
         whySaid: { key: 'own.proof.notStart' },
       });
+    },
+    RUNS_MS,
+  );
+});
+
+describe('a level from a link, its solution run here (ADR 0042, amended 2026-12-29)', () => {
+  it(
+    'is solved when that solution passes, whatever the link was made from, and else is not',
+    async () => {
+      const course = levelById('moves-2')!;
+      const level = remixOf(course, 'own-link0001', NOW);
+      const from = async (solution: WorkspaceState) => {
+        const made = await packLevel({ ...level, solution, provedFor: fingerprint(level) });
+        const opened = await unpackLevel(made.ok ? made.packed : '');
+        if (!opened.ok) throw new Error(opened.message);
+        return checkProof(opened.level, runner);
+      };
+      expect(await from(solutionWorkspace(course))).toEqual({ kind: 'held', blocks: course.best });
+      expect((await from(programWorkspace([move(10)]))).kind).toBe('failed');
     },
     RUNS_MS,
   );

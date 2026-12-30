@@ -3,48 +3,73 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type { Refusal } from '@/lib/blocks/program-file';
 import type { Said } from '@/lib/learn/said';
-import {
-  SHARE_QR_MAX_VERSION,
-  packProgram,
-  shareLink,
-  sharedPart,
-  unpackProgram,
-  type SharedProgram,
-} from '@/lib/share/link';
+import { packProgram, shareLink, sharedPart, unpackProgram } from '@/lib/share/link';
+import { SHARE_QR_MAX_VERSION } from '@/lib/share/part';
 import { qrCode, type QrCode } from '@/lib/share/qr';
+import { canSend, send } from '@/lib/share/send';
 
-/** A program's link and its QR code (`null`: too big for one), or why there is no link. */
+/** A link and its QR code (`null`: too big for one), or why there is no link. */
 export type ShareState =
   | { readonly kind: 'making' }
   | { readonly kind: 'ready'; readonly link: string; readonly code: QrCode | null }
   | { readonly kind: 'refused'; readonly refusal: Refusal };
 
-/**
- * Makes the link to a program (ADR 0042) from its file's text. The link opens the page it is made
- * on: this site, wherever it is served from.
- */
-export function useShareLink(fileText: () => string): ShareState {
+type MadeLink = { readonly ok: true; readonly link: string } | Refusal;
+
+/** Makes a link (ADR 0042) with `make`, once for each `make` it is given. */
+export function useMadeLink(make: () => Promise<MadeLink>): ShareState {
   const [state, setState] = useState<ShareState>({ kind: 'making' });
   useEffect(() => {
     let live = true;
-    void packProgram(fileText()).then((made) => {
+    void make().then((made) => {
       if (!live) return;
-      if (!made.ok) {
-        setState({ kind: 'refused', refusal: made });
-        return;
-      }
-      const { origin, pathname } = window.location;
-      const link = shareLink(`${origin}${pathname}`, made.packed);
-      setState({ kind: 'ready', link, code: qrCode(link, SHARE_QR_MAX_VERSION) });
+      setState(
+        made.ok
+          ? { kind: 'ready', link: made.link, code: qrCode(made.link, SHARE_QR_MAX_VERSION) }
+          : { kind: 'refused', refusal: made },
+      );
     });
     return () => {
       live = false;
     };
-  }, [fileText]);
+  }, [make]);
   return state;
 }
 
-/** Hears that this page took the shared program out of its address: no event says so. */
+/**
+ * Makes the link to a program from its file's text. The link opens the page it is made on: this
+ * site, wherever it is served from.
+ */
+export function useShareLink(fileText: () => string): ShareState {
+  return useMadeLink(
+    useCallback(async () => {
+      const made = await packProgram(fileText());
+      if (!made.ok) return made;
+      const { origin, pathname } = window.location;
+      return { ok: true, link: shareLink(`${origin}${pathname}`, made.packed) };
+    }, [fileText]),
+  );
+}
+
+/**
+ * The device's own share sheet for a link (src/lib/share/send.ts), or `null` where the browser has
+ * none. `refused`: the last press did not open it.
+ */
+export function useSend(
+  title: string,
+  url: string | null,
+): { readonly send: () => void; readonly refused: boolean } | null {
+  const [refused, setRefused] = useState(false);
+  const press = useCallback(() => {
+    if (url === null) return;
+    // In the press itself: the browser opens the sheet for nothing else.
+    void send(navigator, { title, url }).then((how) => setRefused(how === 'refused'));
+  }, [title, url]);
+  if (url === null || !canSend(navigator, { title, url })) return null;
+  return { send: press, refused };
+}
+
+/** Hears that this page took what was shared out of its address: no event says so. */
 const addressListeners = new Set<() => void>();
 
 function subscribe(listener: () => void): () => void {
@@ -57,28 +82,25 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-const readPart = () => sharedPart(window.location.hash);
+/** What a page's address can bring: how it is found there, and how it is read. */
+export interface SharedKind<T extends { readonly ok: true }> {
+  readonly find: (hash: string) => string | null;
+  readonly read: (part: string) => Promise<T | Refusal>;
+}
 
-/** The address without the shared program, so that a reload does not open it again. */
-function clearAddress(): void {
-  if (readPart() === null) return;
+/** The address without what was shared, so that a reload does not open it again. */
+function clearAddress(find: (hash: string) => string | null): void {
+  if (find(window.location.hash) === null) return;
   // `null`, not the page's own state: Next.js then takes the address on as its own.
   window.history.replaceState(null, '', window.location.pathname + window.location.search);
   for (const listener of [...addressListeners]) listener();
 }
 
-export interface SharedOffer {
-  readonly name: string;
-  /** A program file, for the editor to open with a file's checks. */
-  readonly text: string;
-}
-
-/**
- * The program that came with the page's address (ADR 0042): offered until the page opens it or
- * puts it away, or refused, in words. Reading it changes nothing and never runs it.
- */
-export function useSharedProgram(): {
-  readonly offered: SharedOffer | null;
+export interface Shared<T> {
+  /** What came: offered until the page opens it or puts it away. */
+  readonly offered: T | null;
+  /** It is there, and still being read. */
+  readonly reading: boolean;
   readonly refused: Said | null;
   /** It was opened, or put away. */
   readonly done: () => void;
@@ -86,37 +108,64 @@ export function useSharedProgram(): {
   readonly refuse: (said: Said) => void;
   /** Puts the refusal away. */
   readonly dismiss: () => void;
-} {
-  const part = useSyncExternalStore(subscribe, readPart, () => null);
-  const [read, setRead] = useState<{ part: string; program: SharedProgram } | null>(null);
+}
+
+/**
+ * What came with the page's address (ADR 0042): offered until the page opens it or puts it away, or
+ * refused, in words. Reading it changes nothing and never runs it.
+ */
+export function useShared<T extends { readonly ok: true }>(kind: SharedKind<T>): Shared<T> {
+  const part = useSyncExternalStore(
+    subscribe,
+    () => kind.find(window.location.hash),
+    () => null,
+  );
+  const [read, setRead] = useState<{ part: string; found: T | Refusal } | null>(null);
   const [refused, setRefused] = useState<Said | null>(null);
-  const refuse = useCallback((said: Said) => {
-    setRefused(said);
-    clearAddress();
-  }, []);
+  const refuseIt = useCallback(
+    (said: Said) => {
+      setRefused(said);
+      clearAddress(kind.find);
+    },
+    [kind],
+  );
   useEffect(() => {
     if (part === null) return;
     let live = true;
-    void unpackProgram(part).then((program) => {
+    void kind.read(part).then((found) => {
       if (!live) return;
-      setRead({ part, program });
-      if (program.ok) setRefused(null);
-      else refuse(program.said);
+      setRead({ part, found });
+      if (found.ok) setRefused(null);
+      else refuseIt(found.said);
     });
     return () => {
       live = false;
     };
-  }, [part, refuse]);
+  }, [part, kind, refuseIt]);
   const done = useCallback(() => {
     setRead(null);
-    clearAddress();
-  }, []);
+    clearAddress(kind.find);
+  }, [kind]);
   const dismiss = useCallback(() => setRefused(null), []);
+  const here = read && read.part === part ? read.found : null;
   return {
-    offered: read && read.part === part && read.program.ok ? read.program : null,
+    offered: here?.ok ? here : null,
+    reading: part !== null && here === null,
     refused,
     done,
-    refuse,
+    refuse: refuseIt,
     dismiss,
   };
 }
+
+export interface SharedOffer {
+  readonly ok: true;
+  readonly name: string;
+  /** A program file, for the editor to open with a file's checks. */
+  readonly text: string;
+}
+
+const PROGRAM: SharedKind<SharedOffer> = { find: sharedPart, read: unpackProgram };
+
+/** The program that came with the page's address. */
+export const useSharedProgram = () => useShared(PROGRAM);

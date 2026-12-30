@@ -94,6 +94,9 @@ On the pull request CI also uses the built site in a browser, as a child would
 python3 scripts/e2e/run.py out
 ```
 
+It also looks at every page and dialog in Safari's engine beside Chrome's
+([scripts/engines/](scripts/engines/README.md)): `scripts/engines/run.sh out`, which needs Docker.
+
 Open the pull request against the `dev` branch, not `main`. A merge into `dev` goes to the dev
 site, https://dev.matpilot.pages.dev; `dev` is merged into `main` (matpilot.org) once the
 maintainer has tried it there ([ADR 0032](docs/adr/0032-cloudflare-pages.md) D6).

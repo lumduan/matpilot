@@ -10,7 +10,8 @@ import {
   WORDS_WAIT_MORE_MS,
   WORDS_WAIT_MS,
 } from './first-paint';
-import { chooseLocale, LOCALE_STORAGE_KEY } from './locales';
+import { addressLocale } from './addresses';
+import { chooseLocale, LOCALE_STORAGE_KEY, LOCALE_TAB_KEY } from './locales';
 
 /** A pretend `<html>`: its attributes and `lang`. */
 function fakeRoot(lang = 'en') {
@@ -29,17 +30,29 @@ interface Device {
   readonly saved?: string | null | Error;
   readonly timeZone?: string | null | Error;
   readonly languages?: readonly string[] | null;
+  /** The page's address, and the language kept for the tab. */
+  readonly path?: string;
+  readonly tab?: string | null | Error;
 }
 
 /** The head script run as the browser runs it, on a pretend device; what it did to `<html>`. */
 function boot(
-  { saved = null, timeZone = 'UTC', languages = ['en-US'] }: Device,
+  { saved = null, timeZone = 'UTC', languages = ['en-US'], path = '/', tab = null }: Device,
   script = LOCALE_BOOT_SCRIPT,
+  /** The language the page is built in. */
+  built = 'en',
 ) {
   const links: Record<string, string>[] = [];
-  const root = fakeRoot();
+  const root = fakeRoot(built);
   const timers: { run: () => void; ms: number }[] = [];
   vi.stubGlobal('window', {
+    location: { pathname: path },
+    sessionStorage: {
+      getItem: (key: string) => {
+        if (tab instanceof Error) throw tab;
+        return key === LOCALE_TAB_KEY ? tab : null;
+      },
+    },
     localStorage: {
       getItem: (key: string) => {
         if (saved instanceof Error) throw saved;
@@ -83,6 +96,11 @@ describe('the head script that decides the language before the page is drawn', (
         null,
       ]) {
         devices.push({ saved, timeZone, languages });
+        // The same devices at a Thai address, and in a tab opened at one (ADR 0048).
+        devices.push({ saved, timeZone, languages, path: '/th/learn' });
+        for (const tab of ['th', 'xx', new Error('blocked')]) {
+          devices.push({ saved, timeZone, languages, path: '/this', tab });
+        }
       }
     }
   }
@@ -93,6 +111,8 @@ describe('the head script that decides the language before the page is drawn', (
       const { root, timers } = boot(device);
       const expected = chooseLocale({
         saved: device.saved instanceof Error ? null : device.saved,
+        opened:
+          addressLocale(device.path ?? '/') ?? (device.tab instanceof Error ? null : device.tab),
         timeZone: device.timeZone instanceof Error ? null : device.timeZone,
         languages: device.languages,
       });
@@ -142,6 +162,26 @@ describe('the head script that decides the language before the page is drawn', (
     // Not for English, nor on the dev server, which names no file.
     expect(boot({}, built).links).toEqual([]);
     expect(boot({ timeZone: 'Asia/Bangkok' }).links).toEqual([]);
+  });
+
+  it('leaves a page built in Thai as it is, on any device (ADR 0048)', () => {
+    const file = '/_next/static/chunks/words.js';
+    const script = LOCALE_BOOT_SCRIPT.replaceAll(wordsFile('th'), file);
+    for (const device of [{}, { timeZone: 'Asia/Bangkok' }, { saved: 'th' }]) {
+      const { root, timers, links } = boot({ ...device, path: '/th' }, script, 'th');
+      expect(root.lang).toBe('th');
+      expect(root.hasAttribute(WORDS_WAIT_ATTRIBUTE)).toBe(false);
+      expect(timers).toEqual([]);
+      // It starts once its Thai words are in, so they are asked for at once.
+      expect(links.map((link) => link.href)).toEqual([file]);
+    }
+  });
+
+  it('hides its Thai from a reader who chose English, until the English is there', () => {
+    const { root, timers } = boot({ saved: 'en', path: '/th' }, LOCALE_BOOT_SCRIPT, 'th');
+    expect(root.lang).toBe('en');
+    expect(root.hasAttribute(WORDS_WAIT_ATTRIBUTE)).toBe(true);
+    expect(timers.map((timer) => timer.ms)).toEqual([WORDS_WAIT_MS]);
   });
 
   it('never stops the page, whatever the browser lacks', () => {

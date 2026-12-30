@@ -38,9 +38,22 @@ export function translate(
   const text = translated
     ? own
     : (language?.withEnglishBlocks[key] ?? asBlocksShown(locale, false, own));
-  return text.replace(/\{([a-zA-Z]+)\}/g, (whole, name: string) =>
-    name in values ? String(values[name]) : whole,
+  return text.replace(/\{([a-zA-Z]+)\}/g, (whole, name: string, at: number) =>
+    name in values ? apart(text[at - 1], String(values[name]), text[at + whole.length]) : whole,
   );
+}
+
+const THAI = /[\u0e01-\u0e4e]/;
+const LATIN = /[a-z]/i;
+
+/**
+ * Thai puts no space between words, but one around a word in English letters: a name a child gave
+ * in English ("หยุดใน Green area") does not run into the Thai beside it.
+ */
+function apart(before: string | undefined, value: string, after: string | undefined): string {
+  const start = before && THAI.test(before) && LATIN.test(value.charAt(0)) ? ' ' : '';
+  const end = after && THAI.test(after) && LATIN.test(value.charAt(value.length - 1)) ? ' ' : '';
+  return `${start}${value}${end}`;
 }
 
 export type Words = (key: WordKey, values?: Readonly<Record<string, string | number>>) => string;

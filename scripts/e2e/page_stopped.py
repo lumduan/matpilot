@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""A page that breaks down (src/app/error.tsx), in a real Chrome.
+
+Without it Next.js shows its own page: "This page couldn't load", in English only. The page is made to
+break down here by one browser call that throws while the page is drawn; nothing of the site is changed.
+
+- a level's page that breaks down says so in the language of the site, in Thai and in English, at
+  1280 and at 390 pixels, and nothing runs past the edge;
+- "Open it again" opens the page, and the program kept in it is there;
+- "Save my work as a file" gives the backup, with the learner's progress in it;
+- the line for a screenshot says what went wrong; the way home leads home.
+
+    python3 scripts/e2e/page_stopped.py http://127.0.0.1:3399
+"""
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs-pictures"))
+import docs_pictures as dp  # noqa: E402
+
+BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://127.0.0.1:3399"
+SHOTS = os.environ.get("E2E_SHOTS")
+SAYS = {
+    "en": ("This page stopped working", "Open it again", "Saved “"),
+    "th": ("หน้านี้หยุดทำงาน", "เปิดอีกครั้ง", "บันทึก “"),
+}
+LEVEL = "moves-1"
+PROGRAM = {"blocks": {"languageVersion": 0, "blocks": [{"type": "mp_program", "x": 40, "y": 40, "next": {"block": {
+    "type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
+    "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 321}}}}}}}]}, "robotPorts": 2}
+PROGRESS = {"levels": {LEVEL: {"passed": True, "stars": 2, "blocks": 1, "program": PROGRAM}}}
+# A level's page asks the browser whether to move less, as it is drawn: here the question throws,
+# while the tab's "break" is set.
+BREAK = """(() => {
+  const ask = window.matchMedia.bind(window);
+  window.matchMedia = (query) => {
+    if (sessionStorage.getItem('break') && /reduced-motion/.test(query)) throw new Error('broken for the check');
+    return ask(query);
+  };
+})();"""
+STOPPED = dp.by_testid("page-stopped")
+failed = []
+
+
+def check(name, ok, detail=""):
+    print(f"{'PASS' if ok else 'FAIL'} {name}{'' if ok else f' — {detail}'}", flush=True)
+    if not ok:
+        failed.append(name)
+
+
+def window(page, width, height=800):
+    page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
+
+
+def shot(page, name):
+    if SHOTS:
+        page.shot().save(os.path.join(SHOTS, f"{name}.png"))
+
+
+def stopped(page, locale, width, folder):
+    title, again, saved = SAYS[locale]
+    name = f"{locale} at {width}"
+    window(page, width)
+    page.go(BASE + "/robots.txt")
+    page.eval(f"(localStorage.setItem('matpilot.locale.v1', {json.dumps(locale)}), sessionStorage.setItem('break', '1'), "
+              f"localStorage.setItem('matpilot.learn.progress.v1', {json.dumps(json.dumps(PROGRESS))}))")
+    page.go(f"{BASE}/learn/{LEVEL}")
+    page.until(f"!!{STOPPED} && !document.documentElement.hasAttribute('data-words-wait')", 30)
+    page.wait(0.3)
+    shot(page, f"{locale}-{width}")
+    text = page.eval(f"{STOPPED}.innerText")
+    check(f"{name}: the page says it stopped, in the site's language", title in text and again in text and "couldn’t load" not in text, text)
+    check(f"{name}: the line for a screenshot says what went wrong",
+          page.eval(f"{dp.by_testid('page-stopped-line')}.textContent") == "Error: broken for the check", text)
+    edge = page.eval("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    small = page.eval(f"[...{STOPPED}.querySelectorAll('button, a')].map((b) => b.getBoundingClientRect().height)")
+    check(f"{name}: nothing runs past the edge, and the buttons are big enough to tap", edge <= 0 and min(small) >= 36, (edge, small))
+
+    for old in glob.glob(os.path.join(folder, "*")):
+        os.remove(old)
+    page.click(dp.by_testid("page-stopped-backup"))
+    page.until(f"{STOPPED}.querySelector('[role=status]').innerText.includes({json.dumps(saved)})", 30)
+    for _ in range(50):
+        files = [f for f in glob.glob(os.path.join(folder, "*")) if not f.endswith(".crdownload")]
+        if files:
+            break
+        page.wait(0.1)
+    with open(files[0], encoding="utf-8") as kept:
+        text = kept.read()
+    check(f"{name}: the backup is a file with the program in it", "321" in text and LEVEL in text, text[:200])
+
+    page.eval("sessionStorage.removeItem('break')")
+    page.click(dp.by_testid("page-stopped-again"))
+    page.until("!!document.querySelector('[data-testid=learn-level] .blocklyDraggable')", 60)
+    check(f"{name}: opened again, the level is there with its program",
+          page.eval("[...document.querySelectorAll('.blocklyDraggable')].some((b) => b.textContent.includes('321'))"))
+
+    page.eval("sessionStorage.setItem('break', '1')")
+    page.go(f"{BASE}/learn/{LEVEL}")
+    page.until(f"!!{STOPPED} && !document.documentElement.hasAttribute('data-words-wait')", 30)
+    page.click(dp.by_testid("page-stopped-home"))
+    page.until("location.pathname === '/' && !!document.querySelector('.home-card, .home-cards')", 30)
+    check(f"{name}: the way home leads home", True)
+
+
+def main():
+    chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
+    port = int(os.environ.get("E2E_PORT", "9391"))
+    if SHOTS:
+        os.makedirs(SHOTS, exist_ok=True)
+    profile, folder = tempfile.mkdtemp(prefix="page-stopped-e2e-"), tempfile.mkdtemp(prefix="page-stopped-files-")
+    browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
+                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "about:blank"],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        page = dp.open_page(port)
+        page.send("Page.addScriptToEvaluateOnNewDocument", {"source": BREAK})
+        page.send("Page.setDownloadBehavior", {"behavior": "allow", "downloadPath": folder})
+        for locale, width in (("en", 1280), ("th", 390)):
+            stopped(page, locale, width, folder)
+    finally:
+        dp.stop_browser(browser)
+        shutil.rmtree(profile, ignore_errors=True)
+        shutil.rmtree(folder, ignore_errors=True)
+    print(f"\n{len(failed)} failed")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

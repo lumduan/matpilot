@@ -86,6 +86,10 @@ the browser, the page's words come from the chosen language's table. A Thai visi
 English words for a moment while the page starts. Separate Thai addresses (for search engines)
 can come later, if wanted, without changing the tables.
 
+> ➡️ **Proposed 2026-12-29: Thai addresses for the pages a parent or a teacher looks for**, `/th`,
+> `/th/learn`, the projects and five Docs pages, built in Thai from the same tables:
+> [ADR 0048](0048-thai-addresses.md). The addresses here stay as they are.
+
 > ➡️ **Amended 2026-12-15: a Thai visitor no longer sees the English first** (U7 of the review
 > of 2026-12-14, which the maintainer asked to be done that night: "คนไทยเห็นภาษาอังกฤษก่อน 4.7
 > วินาที บนเครื่องช้า แล้วทั้งหน้าค่อยเปลี่ยนเป็นไทย", a Thai visitor saw English for 4.7 s on a
@@ -170,7 +174,7 @@ their Thai words ([docs/translation/thai-blocks.md](../translation/thai-blocks.m
 
 Still English in Thai mode, and why (the full list is in thai.md, "Not yet the same everywhere"):
 the detail of a damaged level file; what the browser, the hub, MicroPython or GitHub say; the hardware test's report, written for
-`docs/compatibility.md`; page metadata and `<noscript>` (D4); and the Docs' screenshots, which
+`docs/compatibility.md`; page metadata (D4; ➡️ in Thai at the Thai addresses of [ADR 0048](0048-thai-addresses.md), proposed); and the Docs' screenshots, which
 show the English site. (➡️ The path list, the path plan's notes, the ruler, the LEGO model's notes
 and axle check, the balance text, a run's review, `useMatRun`'s messages and the Python editor's
 problems were on this list; they are Thai since 2026-12-28 at the latest. How: thai.md.)

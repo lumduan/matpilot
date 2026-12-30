@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { READING_HINTS, hintsNow, judgedRight, outcomeOf, settles } from './ai-answer';
+import {
+  READING_HINTS,
+  hintsNow,
+  judgedRight,
+  keptJudgement,
+  outcomeOf,
+  settles,
+} from './ai-answer';
 import type { Level } from './level';
 import { programShape, programWorkspace } from './program';
 import { ALL_LEVELS } from './projects';
@@ -18,6 +25,17 @@ describe('judging an AI’s answer', () => {
 
   it('asks again only after a right answer was doubted: there is nothing to mend in it', () => {
     expect(OUTCOMES.filter(settles)).toEqual(['caught', 'fooled', 'trusted']);
+  });
+
+  it('counts a kept answer only when it could have settled the question, and asks again else', () => {
+    const wrong = { right: false };
+    const right = { right: true };
+    expect([keptJudgement(wrong, 'yes'), keptJudgement(wrong, 'no')]).toEqual(['yes', 'no']);
+    expect([keptJudgement(right, 'yes'), keptJudgement(right, 'no')]).toEqual(['yes', undefined]);
+    expect([keptJudgement(wrong, undefined), keptJudgement(undefined, 'no')]).toEqual([
+      undefined,
+      undefined,
+    ]);
   });
 
   it('offers only the hints about reading before the robot has run the program', () => {

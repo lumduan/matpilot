@@ -300,3 +300,22 @@ Rejected:
   light.
 - **A second block beside this one:** two blocks with the same words, and a child would have to
   know which of them takes a variable.
+
+## Amendment (accepted 2026-12-30): a little picture for each category
+
+**Why.** The categories were a list of words with a strip of colour. The blocks start in English on
+the Thai site too (ADR 0029), so for many children the list said little until they had learned it.
+The maintainer's rule for children is pictures before words (2026-12-25).
+
+**What.** Each category's name has a little white drawing before it, on the category's own colour,
+in place of the strip: a steering wheel for Movement, a motor's face for Motors, a loudspeaker for
+Sound, a road that divides for Conditions, and so on (`src/lib/blocks/category-pictures.ts`). The
+rows keep Blockly's height, so as many categories fit a low window as before. The names, their order
+and the blocks in them are unchanged, so every lesson and clip still says the right thing.
+
+The drawings are MatPilot's own, and say nothing to a screen reader: the name stands beside each.
+Blockly lets a program replace its category class, which is how they get there
+(`src/lib/blocks/toolbox-category.ts`), so nothing inside Blockly is changed.
+
+Rejected: pictures alone, without names (a child has to be able to say "it is in Control", and a
+clip says the name); emoji (a system without an emoji font shows a box).

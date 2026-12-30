@@ -1,7 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { outcomeOf, settles, type JudgeOutcome, type Judgement } from '@/lib/learn/ai-answer';
+import {
+  keptJudgement,
+  outcomeOf,
+  settles,
+  type JudgeOutcome,
+  type Judgement,
+} from '@/lib/learn/ai-answer';
 import type { Level } from '@/lib/learn/level';
 import { withJudged, type Progress } from '@/lib/learn/progress';
 import type { LevelRunState } from './useLearn';
@@ -34,10 +40,11 @@ export interface Judging {
 export function useJudgement(
   level: Level,
   run: { readonly state: LevelRunState; readonly finished: boolean },
-  kept: Judgement | undefined,
+  inProgress: Judgement | undefined,
   update: (change: (progress: Progress) => Progress) => void,
 ): Judging {
   const answer = level.aiAnswer ?? null;
+  const kept = keptJudgement(level.aiAnswer, inProgress);
   /** What the child said, and the run there was then: an older run is not what it is about. */
   const [given, setGiven] = useState<{ said: Judgement; before: LevelRunState } | null>(null);
   const [again, setAgain] = useState(false);

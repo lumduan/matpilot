@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { languagePair } from '@/app/share';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { CoursePlan, MeetingPicture } from '@/components/docs/Teaching';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
+  ...languagePair('/docs/teaching'),
   title: `Teaching – Docs – ${PROJECT_NAME}`,
   description:
     'For teachers, parents and club leaders: a robot programming meeting in four steps, the whole course as a plan, and what to do when somebody is stuck. Free, in English and Thai.',
@@ -116,10 +118,12 @@ export default function TeachingDocs() {
             it is doing lights up. Ask at which block it goes wrong.
           </li>
           <li>
-            <strong>Hint:</strong> one at a time. The last one nearly gives the answer.
+            <strong>Hint</strong>, one of the four little pictures under <strong>Stuck?</strong>:
+            one at a time. The last one nearly gives the answer.
           </li>
           <li>
-            <strong>Watch how to pass:</strong> the robot does it, and the blocks are not shown.
+            <strong>Watch</strong>, the first of them: the robot does it, and the blocks are not
+            shown.
           </li>
           <li>Leave it, and play the next one. It is easier tomorrow.</li>
         </ol>
@@ -152,7 +156,8 @@ export default function TeachingDocs() {
             <Link href="/docs/learn#learners-title">why, and how to restore</Link>.
           </li>
           <li>
-            A finished unit has a <strong>Certificate</strong> to print, with the child’s name.
+            A finished unit has a <strong>Certificate</strong>, with the child’s face and name, to
+            print or to send home as a picture.
           </li>
         </ul>
       </section>

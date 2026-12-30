@@ -4,10 +4,14 @@
 // file is asked for only once the scripts run: on a slow phone the Blocks page's Thai came a second
 // later. The build gives the file a name of its own each time, so it can only be written afterwards.
 //
+// And in the pages built in such a language (`/th/…`, ADR 0048), `<html lang>`: the root layout is
+// one for the whole site and cannot know which page it is drawn for. The head script reads there
+// what language the page is built in.
+//
 // Not the Learn levels' own words, which are more: asked for at once as well, they kept the page's
 // scripts waiting, and the level's Thai came later (measured 2026-12-28).
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 
 const OUT_DIR = 'out';
 const CHUNKS = join(OUT_DIR, '_next', 'static', 'chunks');
@@ -27,9 +31,18 @@ for (const language of LANGUAGES) {
   }
   const place = `%words:${language}%`;
   let pages = 0;
+  let own = 0;
   for (const file of files) {
     const path = join(OUT_DIR, file);
-    const text = readFileSync(path, 'utf8');
+    let text = readFileSync(path, 'utf8');
+    if (
+      file === `${language}.html` ||
+      (file.startsWith(`${language}${sep}`) && file.endsWith('.html'))
+    ) {
+      if (!text.includes('<html lang="en">')) throw new Error(`${path} has no <html lang="en">`);
+      text = text.replace('<html lang="en">', `<html lang="${language}">`);
+      own += 1;
+    }
     if (!text.includes(place)) {
       if (file.endsWith('.html')) throw new Error(`${path} has no place for the ${language} words`);
       continue;
@@ -37,5 +50,5 @@ for (const language of LANGUAGES) {
     writeFileSync(path, text.replaceAll(place, `/_next/static/chunks/${holding[0]}`));
     if (file.endsWith('.html')) pages += 1;
   }
-  console.log(`Words in ${language}: ${holding[0]}, named in ${pages} pages.`);
+  console.log(`Words in ${language}: ${holding[0]}, named in ${pages} pages; ${own} built in it.`);
 }

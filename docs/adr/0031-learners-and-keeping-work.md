@@ -235,3 +235,15 @@ same turn, on the database already open: a browser lets nothing more run after t
 - Brothers and sisters, or a class on one computer, keep their own stars and programs.
 - One file carries everything to another computer, or back after a browser was cleared.
 - `scripts/e2e/learn_start_keep.py` checks it in a browser.
+
+## The learner's face on the certificate (accepted 2026-12-30)
+
+- **The certificate shows the drawn face** of the learner whose browser it is, over the name typed on
+  it, on the screen and in print. A child chose that face; the paper on the wall is theirs.
+- **The map's two cards tick softly** when the mouse comes onto them, as the home page's cards do
+  (`useHoverSound`: a mouse only, with the block sounds' switch, never before the page's first press).
+- **The certificate is also saved as a picture** (`src/lib/learn/certificate-picture.ts`,
+  `useCertificatePicture`): a phone has no printer at hand, and a family passes a picture on. It is
+  drawn in the browser from what the certificate shows. A phone or tablet opens its own Share sheet,
+  where a person keeps it or chooses whom to send it to; a computer saves it in Downloads. MatPilot
+  sends nothing, and the note under the buttons says so.

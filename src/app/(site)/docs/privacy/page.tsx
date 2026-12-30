@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { languagePair } from '@/app/share';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { PrivacyPicture } from '@/components/docs/PrivacyPicture';
 import { HOST, MATPILOT_SOURCE } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
+  ...languagePair('/docs/privacy'),
   title: `Privacy – Docs – ${PROJECT_NAME}`,
   description:
     'For parents and teachers: what MatPilot keeps in the browser, the few moments when something leaves the device, and how to delete it. No accounts, no adverts, no tracking.',
