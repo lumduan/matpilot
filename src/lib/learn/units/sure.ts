@@ -394,6 +394,7 @@ const cornerRoad = {
   program: [],
   goals: [{ kind: 'robot-inside', zone: 'garage' }],
   best: 8,
+  par: true,
   hints: [
     'Start as in Into the corner (9-7): square up on the wall behind, drive out a little, turn right, and square up on the wall to the left. Then the robot’s middle is about 90 mm from the left wall and 220 mm up, facing right.',
     'The road starts 400 mm from the left wall. Drive to it, turn so the robot faces up the road, and let the follow block take it round the bend to the line.',
@@ -555,6 +556,7 @@ const levels: Level[] = [
       { kind: 'avoid', zone: 'block' },
     ],
     best: 6,
+    par: true,
     hints: [
       'Which block makes the robot so slow? Look at the first one.',
       'Make the number in “set movement speed” much bigger. It makes the turns faster too.',

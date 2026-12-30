@@ -311,6 +311,7 @@ const levels: Level[] = [
     program: [],
     goals: [BEHIND, NO_BUMP],
     best: 4,
+    par: true,
     hints: [
       '“start moving forward”, then wait, then stop.',
       'Put “distance sensor F is closer than 100 mm” into “wait until”.',

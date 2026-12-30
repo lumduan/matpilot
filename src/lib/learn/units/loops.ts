@@ -115,6 +115,7 @@ const levels: Level[] = [
     program: [repeat(3, [move(550), turn(-90)])],
     goals: [{ kind: 'robot-in', zone: 'depot' }, { kind: 'avoid', zone: 'park' }, LOOP],
     best: 3,
+    par: true,
     hints: [
       'Run it and count the sides the robot drives.',
       'Going all the way round takes as many sides as the park has.',

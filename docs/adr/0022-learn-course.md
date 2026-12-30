@@ -800,6 +800,32 @@ found shorter programs than their `best`):
   stars, and the page says "a short program for this level", never "as few as it can take". The
   maintainer approved this on 2026-12-24.
 
+**A search for shorter programs (proposed 2026-12-30).** The check of straight drives above cannot see a
+block that a solution could do without. A search now runs every program one step shorter than a level's
+solution: one block left out, the inside of a block without the block, or one block after an "if" in
+place of the same block in each of its ways. Of the levels it ran, 54 pass with one of those, where
+the page said "as few as it can take":
+
+| What is not needed                                | Levels                                                                                 |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| The same block at the end of both ways of an "if" | 13 levels, 3-2 the first: “move 300 mm” can stand once, after the "if"                 |
+| A good habit                                      | "stop" as the last block (most in unit 12), "set lines to 0" (unit 6), the claw's zero |
+| A small move that makes the way surer             | units 3 and 4: 30 mm on at a crossing before the turn                                  |
+| Something the level is about                      | 2-3 (four turns on the spot end in the depot too), 9-12 (without the wall), others     |
+
+- **They are open levels with a par** (`Level.par`), so the page says "a short program for this level".
+  Nothing else changes: the same blocks, hints, mats and number for three stars, and a shorter program
+  earns three stars as before.
+- _Not chosen:_ lowering `best`. A child who builds what the last hint says would get two stars, and
+  "stop" at the end would cost one.
+- **Left to decide:** whether the levels of the last row should ask for what they teach, as units 5 and 11
+  were made to on 2026-12-13.
+- `levels.test.ts` keeps it so: a level called "the fewest" may not have the same block at the end or the
+  start of both ways of an "if" (always checked), and `SHORTER_LEVELS='^<level>$'` runs the whole search
+  for a new level. It cannot prove a number the fewest; it finds what is one step away. Predict levels
+  are left out (their program is given), and so are levels driven by a controller. Project 6's third
+  level was not run: its runs are too long for it.
+
 ## The level page's run controls: Start over with Undo, and Stop (2026-12-15)
 
 The maintainer asked for two items of the review of 2026-12-14 to be fixed that night (their

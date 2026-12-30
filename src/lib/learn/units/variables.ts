@@ -193,6 +193,7 @@ const levels: Level[] = [
       },
     ],
     best: 11,
+    par: true,
     hints: [
       'At the end of the street the sensor sees only the white mat. Look at the card at the start, before the robot moves.',
       '“set card to (colour sensor D colour)” first. At the end, ask: is card = blue?',
@@ -294,6 +295,7 @@ const levels: Level[] = [
       },
     ],
     best: 14,
+    par: true,
     hints: [
       'Start with count = 0. Three times: drive 150 mm to the next place, and if D sees blue, add 1 to count.',
       'After the loop, ask “count > 1”: that is two or more.',
@@ -381,6 +383,7 @@ const levels: Level[] = [
       },
     ],
     best: 8,
+    par: true,
     hints: [
       'Each time round: drive until the sensor sees a line, count it, and drive a little on, off the line, so the next look does not see the same line again.',
       'Start with lines = 0. The loop stops when lines = 3.',
@@ -435,6 +438,7 @@ const levels: Level[] = [
       },
     ],
     best: 8,
+    par: true,
     hints: [
       'Before the robot has seen any line, how many lines has it counted?',
       'The loop ends when “lines” is 3. Starting at 1, it needs only two more lines.',
@@ -483,6 +487,7 @@ const levels: Level[] = [
       },
     ],
     best: 12,
+    par: true,
     hints: [
       'Drive 150 mm: colour sensor D is over the first card. Remember its colour there, before driving on.',
       'The robot drives over the second card too, but “first” does not change unless a block sets it again.',
@@ -595,6 +600,7 @@ const levels: Level[] = [
       },
     ],
     best: 8,
+    par: true,
     hints: [
       'On the way: repeat until D sees red, take one 20 mm step and add 1 to “steps”.',
       'On the way back, a repeat block can take “steps” in its number’s place: it then goes round that many times.',
@@ -650,6 +656,7 @@ const levels: Level[] = [
       },
     ],
     best: 10,
+    par: true,
     hints: [
       'Counting is “Count the blue cards” again: start with count = 0, and three times: drive 150 mm, and if D sees blue, add 1 to count.',
       'Then turn up the hill. Going up one house is “move 150 mm”, and a repeat block can take “count” in its number’s place, as in “Back where you started”: it then goes round count times.',
@@ -699,6 +706,7 @@ const levels: Level[] = [
       goals: sameGoals(first, second),
     })),
     best: 14,
+    par: true,
     hints: [
       'At the first card (150 mm from the start), remember its colour in “first”. At the second card (300 mm further), D sees the second colour.',
       'Over the second card, compare: is first = (colour sensor D colour)? The “=” block can take a variable on one side and what the sensor sees now on the other.',
