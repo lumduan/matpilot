@@ -95,7 +95,7 @@ CHECKS = {
     "names_say_why": 153,
     "offline": 77,
     "page_guides": 50,
-    "page_stopped": 15,
+    "page_stopped": 25,
     "robots_camera": 148,
     "robots_hub_ports": 183,
     "robots_measure": 92,

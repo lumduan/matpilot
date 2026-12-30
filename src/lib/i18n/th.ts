@@ -74,6 +74,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'blocks.openInProgramConfirm':
     'เปิด Python นี้ในหน้า Program & Monitor ไหม?\n\nโปรแกรมที่อยู่ในหน้านั้นจะถูกแทนที่ บล็อกของคุณยังอยู่ที่นี่ และเมื่อออกจากหน้านี้ ฮับจะถูกตัดการเชื่อมต่อ',
   'blocks.aiLoading': 'กำลังโหลดผู้ช่วย AI…',
+  'blocks.aiFailed': 'โหลดผู้ช่วย AI ไม่ได้ ลองโหลดหน้านี้ใหม่',
   'blocks.fromLearn': 'จากหน้าเรียน: “{name}” เปิดที่นี่เพื่อรันบนหุ่นจริง ถ้ากดเลิกทำ จะได้โปรแกรมที่เปิดอยู่ตอนนี้คืนมา',
   'blocks.openedFromLearn': 'เปิด “{name}” จากหน้าเรียนแล้ว เชื่อมต่อฮับ แล้วกด Run',
   'blocks.openIt': 'เปิดเลย',

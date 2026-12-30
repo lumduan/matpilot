@@ -131,8 +131,13 @@ import { hintsNow, judgedRight, keptJudgement } from '@/lib/learn/ai-answer';
 import { bringIntoWindow } from '@/lib/learn/in-view';
 import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
 
-/** The thinking helper (ADR 0039), loaded only on the levels that have it. */
-const ThinkingHelper = lazy(() => import('./ThinkingHelper'));
+/**
+ * The thinking helper (ADR 0039), loaded only on the levels that have it. On a line that drops it
+ * the level goes on without it.
+ */
+const ThinkingHelper = lazy(() =>
+  import('./ThinkingHelper').catch(() => ({ default: () => <></> })),
+);
 
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
