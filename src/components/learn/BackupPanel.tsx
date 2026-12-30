@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
 import { useBackup, type RestoreReport } from '@/hooks/useBackup';
 import { useLearners } from '@/hooks/useLearners';
@@ -23,13 +23,14 @@ type State =
   | { readonly kind: 'failed'; readonly why: string };
 
 /**
- * Back up everything and Restore (ADR 0031, D5), beside the Learn progress file: one file with
+ * Back up and Restore (ADR 0031, D5), two small buttons at the Learn map's top, after `children`,
+ * and under them what they say: one file with
  * the learners' progress (one learner's, or everyone's), the levels made here, the robots, the
  * mats and their paths, and the programs of the Blocks page and the Program & Monitor page. A file
  * opened is read part by part and summed up before anything is restored; restoring adds what is
  * missing and deletes nothing.
  */
-export function BackupPanel() {
+export function BackupPanel({ children }: { readonly children?: ReactNode }) {
   const backup = useBackup();
   const learners = useLearners();
   const words = useWords();
@@ -46,7 +47,9 @@ export function BackupPanel() {
   const save = async (scope: 'current' | 'all') => {
     setState({ kind: 'busy', text: words('backup.saving') });
     try {
-      setState({ kind: 'saved', file: await backup.save(scope) });
+      const file = await backup.save(scope);
+      // Null: the page is inside another app, and a window says so.
+      setState(file === null ? { kind: 'idle' } : { kind: 'saved', file });
     } catch (error) {
       setState({ kind: 'failed', why: error instanceof Error ? error.message : String(error) });
     }
@@ -76,10 +79,12 @@ export function BackupPanel() {
 
   return (
     <div className="learn-backup" data-testid="learn-backup">
-      <div className="learn-progress-file">
+      <div className="learn-tools">
+        {children}
         <button
           type="button"
-          className="button button-small"
+          className="learn-tool"
+          title={words('backup.saveTitle')}
           onClick={() =>
             learners.list.length > 1 ? setState({ kind: 'whose' }) : void save('all')
           }
@@ -90,12 +95,13 @@ export function BackupPanel() {
         </button>
         <button
           type="button"
-          className="button button-small"
+          className="learn-tool"
+          title={words('backup.restoreTitle')}
           onClick={() => picker.current?.click()}
           disabled={busy || !learners.loaded}
           data-testid="backup-restore"
         >
-          {words('backup.restore')}
+          <Icon name="folder" /> {words('backup.restore')}
         </button>
         <input
           ref={picker}
@@ -109,7 +115,6 @@ export function BackupPanel() {
           data-testid="backup-input"
         />
       </div>
-      <p className="field-hint">{words('backup.about')}</p>
       {state.kind === 'whose' && (
         <div className="notice learn-backup-choice" data-testid="backup-whose">
           <p>{words('backup.whose')}</p>
@@ -279,7 +284,7 @@ function WaitingProgram({
   id: string;
   text: string;
   onOpen?: () => Promise<boolean>;
-  onSave: () => Promise<string>;
+  onSave: () => Promise<string | null>;
 }) {
   const words = useWords();
   const router = useRouter();
@@ -288,7 +293,10 @@ function WaitingProgram({
     if (await onOpen?.()) router.push('/blocks');
     else setNote(words('backup.notHanded'));
   };
-  const save = async () => setNote(words('backup.savedPart', { file: await onSave() }));
+  const save = async () => {
+    const file = await onSave();
+    setNote(file === null ? null : words('backup.savedPart', { file }));
+  };
   return (
     <div className="notice learn-backup-choice" data-testid={id}>
       <p>{text}</p>

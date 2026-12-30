@@ -33,11 +33,26 @@ export default function RobotsDocs() {
         </p>
         <Shot
           name="robots-page"
-          alt="The Robots page: a robot's numbers on the left, its drawing and facts on the right."
+          alt="The Robots page: the Body tab with a picture of how to measure each length, and on the right the robot drawn to scale with the same lengths on it."
           marks={[
-            { at: 'choice', label: 'Your robots. New makes another one.' },
-            { at: 'name', label: 'Its name, size and wheels, in millimetres.' },
-            { at: 'drawing', label: 'The robot drawn to scale, seen from above.' },
+            {
+              at: 'choice',
+              label: 'Your robots: the arrow opens another one, New robot makes one.',
+            },
+            {
+              at: 'tabs',
+              label:
+                'What to describe, one tab at a time. The yellow number: how many lengths are still to measure.',
+            },
+            {
+              at: 'card',
+              label: 'A length to measure: the picture shows how, and the number goes under it.',
+            },
+            {
+              at: 'drawing',
+              label:
+                'The robot drawn to scale, from above and from the side. The length whose box is open lights up.',
+            },
             { at: 'model', label: 'Make it from a LEGO® model (below).' },
             { at: 'calibrate', label: 'Measure it on the floor with the hub.' },
             { at: 'save', label: 'Save it as a file, or on your team’s GitHub.' },
@@ -49,29 +64,40 @@ export default function RobotsDocs() {
         <h2 id="measure-title">Measure it with a ruler</h2>
         <ul className="doc-notes">
           <li>
-            <strong>Wheel size</strong>: the first number printed on the tyre, such as 56 for the
-            SPIKE Prime wheel (56 mm across).
+            <strong>Wheel diameter</strong>: the first number printed on the tyre, such as 56 for
+            the SPIKE Prime wheel (56 mm across).
           </li>
           <li>
-            <strong>Track</strong>: from the middle of one wheel to the middle of the other. With a
-            ruler, measure from the left side of one wheel to the left side of the other: it is just
-            as far.
+            <strong>Axle track</strong>: from the middle of one wheel to the middle of the other.
+            With a ruler, measure from the left side of one wheel to the left side of the other: it
+            is just as far.
           </li>
           <li>
-            <strong>Ports</strong>: which port each motor and sensor is plugged into. Say which
-            wheel motor is on the left. A sensor block you add on the Blocks page takes its port
-            from here; with two colour sensors, the one you put on the robot’s left. A motor block
-            takes the motor that is not a wheel (the claw), never a wheel, and a block’s port picker
-            names each port by what you say here (“F: left colour sensor”). Moved a cable to another
-            port? Change it here, then press <strong>Update</strong> beside the robot on the Blocks
-            page: it offers to move the program’s blocks to the new port.
+            <strong>Ports</strong>: which port each motor and sensor is plugged into, on the{' '}
+            <strong>Motors</strong> and <strong>Sensors</strong> tabs. Say which wheel motor is on
+            the left. A sensor block you add on the Blocks page takes its port from here; with two
+            colour sensors, the one you put on the robot’s left. A motor block takes the motor that
+            is not a wheel (the claw), never a wheel, and a block’s port picker names each port by
+            what you say here (“F: left colour sensor”). Moved a cable to another port? Change it
+            here, then press <strong>Update</strong> beside the robot on the Blocks page: it offers
+            to move the program’s blocks to the new port.
           </li>
         </ul>
         <p>
-          On the Robots page, every box to measure has a number, and the small pictures beside the
-          boxes show what that number measures: press in a box and its arrow lights up. The{' '}
-          <strong>i</strong> beside <strong>Body</strong> and <strong>Wheels</strong> shows how to
-          measure, with pictures. The same help is here.
+          The Robots page has five tabs: <strong>Body</strong>, <strong>Wheels</strong>,{' '}
+          <strong>Motors</strong>, <strong>Sensors</strong> and <strong>More</strong>.{' '}
+          <strong>Next</strong> goes on to the next one. Each length to measure has a picture of how
+          to measure it. Point at the picture, or press in the box under it, and it moves; on a
+          phone or a tablet the pictures move by themselves, one after the other.
+        </p>
+        <p>
+          A new robot starts with numbers that are not yours yet. Each length you have not measured
+          has a yellow ruler, and its tab says how many are left. Type the number you measured, or
+          press the ruler if the number there is right already.
+        </p>
+        <p>
+          The <strong>i</strong> at the top of a tab says more. For the body and the wheels, the
+          same help is here.
         </p>
         <h3 id="measure-body-title">How to measure the body</h3>
         <MeasureHelp topic="body" />
@@ -86,7 +112,7 @@ export default function RobotsDocs() {
         <p>
           The robot backs up when the program says forward, or turns left when it says right: a
           cable is in the other motor’s port, or the other motor is mounted turned round. You do not
-          have to work out which. In <strong>Drive motors</strong>, press{' '}
+          have to work out which. On the <strong>Motors</strong> tab, press{' '}
           <strong>It drives the wrong way?…</strong>, watch the robot do two short moves, and press
           the picture of what it really did. MatPilot says what is the other way round, and{' '}
           <strong>Put it right</strong> changes it.
@@ -143,8 +169,8 @@ export default function RobotsDocs() {
           MatPilot also adds up the robot’s weight from its parts: LEGO Education’s figure for the
           hub, BrickLink’s catalogue for the motors, the sensors, the wheels and the common beams (a
           general guide), and a guess by size for the rest. A robot with no weight yet takes it. A
-          kitchen scale is better: weigh the robot and type its weight under <strong>More</strong>{' '}
-          on the Robots page, and it stays.
+          kitchen scale is better: weigh the robot and type its weight under <strong>Mass</strong>{' '}
+          on the <strong>More</strong> tab, and it stays.
         </p>
         <p>
           It also shows where that weight is, and whether the robot will stand, before you build it.

@@ -150,3 +150,18 @@ maintainer asked for the changes below, which replace decision 6.
   While closed, their buttons show how many lines arrived and whether the plot has new values.
 - **A device bar above the blocks** shows what is plugged into each port, with live values
   ([ADR 0009](0009-live-device-values.md)).
+
+## Amendment, 2026-12-30: a category's blocks on a phone, in columns (accepted 2026-12-30)
+
+On a phone the categories are a row above the program, and Blockly lays all of a category's blocks
+in one row under them, its hints in that row too. At 390 wide, ten of the nineteen categories that
+have blocks opened with a sentence and not one whole block; Movement and Motors were two of them.
+
+- **A hint stands above its own blocks**, and blocks that are low stand under one another, in columns
+  as high as half the program's window (`src/lib/blocks/phone-flyout.ts`, over Blockly's own flyout:
+  only where things stand changes, so dragging down still takes a block out and dragging sideways
+  still scrolls). Movement shows three whole blocks at once instead of none.
+- **Advanced opens in the same row** as the other categories. Its six groups stood under one another
+  and took 130 px of the program's height for as long as it was open.
+- A Learn level on a phone keeps its one row: its few blocks are always open, over the program.
+- Nothing changes on a wider window.

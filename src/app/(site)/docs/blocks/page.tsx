@@ -31,7 +31,10 @@ export default function BlocksDocs() {
           alt="The Blocks page, with numbers on its parts."
           marks={[
             { at: 'search', label: 'Search: type a word, such as “wait” or “turn”.' },
-            { at: 'categories', label: 'The block categories. Tap one to see its blocks.' },
+            {
+              at: 'categories',
+              label: 'The block categories, each with its picture. Tap one to see its blocks.',
+            },
             {
               at: 'start',
               label: '“when the program starts”: put your blocks under it, in order.',
@@ -687,8 +690,10 @@ export default function BlocksDocs() {
         <p>
           <strong>Share</strong>, beside <strong>Save</strong>, shows the program as a QR code and
           as a link. Show the code big, for a class to point its tablets at, or press{' '}
-          <strong>Copy link</strong> and paste the link into a message. Whoever opens it sees the
-          same blocks, on their own computer, and can change them there: yours stay as they are.
+          <strong>Copy link</strong> and paste the link into a message. On a phone or tablet,{' '}
+          <strong>Send to a friend</strong> opens the device’s own list of apps. Whoever opens it
+          sees the same blocks, on their own computer, and can change them there: yours stay as they
+          are.
         </p>
         <ul className="doc-notes">
           <li>
@@ -699,6 +704,12 @@ export default function BlocksDocs() {
           <li>
             A link never runs anything, and never replaces your own program without asking: when you
             have one, press <strong>Open it</strong>, and Undo brings yours back.
+          </li>
+          <li>
+            A computer has no camera? Send its user the link. Teach everybody to look before they
+            open one, from a message or a camera: a real one starts with{' '}
+            <strong>https://matpilot.org/</strong>, slash included. Opening a program never asks for
+            a password. If the start is different, or you do not know who sent it, ask a grown-up.
           </li>
           <li>
             The link holds the program as it was when you made it. Changed it since? Share it again.

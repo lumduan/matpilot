@@ -48,7 +48,7 @@ export default function MatsDocs() {
           marks={[
             { at: 'add', label: 'Add a mat, and Load or Save one.' },
             { at: 'robot', label: 'Your robot on the mat: drag it, or turn it by its handle.' },
-            { at: 'pose', label: 'Or type where it stands and which way it faces.' },
+            { at: 'pose', label: 'Its place in numbers: press it to type where it stands.' },
             { at: 'tools', label: 'Move, Ruler and Area.' },
             { at: 'tabs', label: 'Mat, Path and Run: what the panel shows.' },
           ]}
@@ -71,12 +71,29 @@ export default function MatsDocs() {
             <strong>Area</strong>: mark the start area and the targets, one rectangle at a time. The
             first one is the start area, and the robot goes and stands in it.
           </li>
+        </ul>
+        <p>
+          Each area has a row under <strong>Areas</strong>. Press its picture to open it, and
+          choose:
+        </p>
+        <ul className="doc-notes">
+          <li>
+            what it is: <strong>Start area</strong>, <strong>Target</strong>,{' '}
+            <strong>Keep out</strong>, <strong>Solid object</strong> or <strong>Other</strong>;
+          </li>
+          <li>
+            its colour: <strong>From the mat</strong>, the colour the mat has there, or one of
+            seven. Keep out is always the red and white sign.
+          </li>
+        </ul>
+        <p>Two more rows:</p>
+        <ul className="doc-notes">
           <li>
             <strong>Lines on this mat</strong>: the line the colour sensor looks for, picked on the
             mat and measured on the real one.
           </li>
           <li>
-            <strong>Walls round the mat</strong>: whether the mat lies against walls, as on a
+            <strong>Walls round the mat</strong>: on when the mat lies against walls, as on a
             competition table.
           </li>
         </ul>
@@ -89,21 +106,24 @@ export default function MatsDocs() {
       <section className="doc-section" aria-labelledby="path-title">
         <h2 id="path-title">Make a path</h2>
         <p>
-          Open the <strong>Path</strong> tab: a bar of pictures appears over the mat.
+          Open the <strong>Path</strong> tab. Every move is a picture there. On a phone the pictures
+          are in a bar over the mat too, so you see the mat while you press them.
         </p>
         <ol className="doc-numbered">
           <li>
-            With <strong>Drive to</strong> on, tap on the mat where the robot should go, point by
-            point. It turns to face each point, then drives straight to it. Drag a point’s number to
-            move it.
+            Under <strong>Tap on the mat, and the robot goes</strong>, press{' '}
+            <strong>Forward</strong> (<strong>Drive to</strong> in a phone’s bar). Then tap on the
+            mat where the robot should go, point by point. It turns to face each point, then drives
+            straight to it. Drag a point’s number to move it.
           </li>
           <li>
-            With <strong>Back up to</strong> on, the robot turns its back to the point and reverses
-            there. The mat shows that part in orange.
+            With <strong>Backward</strong> there (<strong>Back up to</strong> on a phone), the robot
+            turns its back to the point and reverses there. The mat shows that part in orange.
           </li>
           <li>
-            <strong>Forward</strong>, <strong>Backward</strong>, <strong>Turn</strong>,{' '}
-            <strong>Wait</strong> and <strong>Speed</strong> add a move after the picked one.
+            Under <strong>Add a move</strong>, <strong>Forward</strong>, <strong>Backward</strong>,{' '}
+            <strong>Turn</strong>, <strong>Speed</strong> and <strong>Wait</strong> add a move after
+            the chosen one. What you can change about it is right under the pictures.
             <ul className="doc-notes">
               <li>
                 A turn puts a round handle around the robot: drag it, and a faint robot turns with
@@ -118,9 +138,10 @@ export default function MatsDocs() {
             </ul>
           </li>
           <li>
-            The list on the Path tab shows every move in order, with boxes to type exact numbers.
-            Tap a move’s number to pick it: new moves go after it, and the faint robot shows where
-            the robot is then. <strong>Undo</strong> takes the last change back.
+            The list shows every move in order. Press a move to choose it and open it: there are
+            boxes for exact numbers, and ↑ and ↓ to change the order. New moves go after the chosen
+            one, and the faint robot shows where the robot is then. The round arrow at the bottom,{' '}
+            <strong>Undo</strong>, takes the last change back.
           </li>
           <li>
             <strong>Run it on the mat</strong> to watch it. <strong>Send to Blocks</strong> makes it
@@ -131,14 +152,14 @@ export default function MatsDocs() {
         </ol>
         <Shot
           name="mats-path"
-          alt="The Path tab: the bar of pictures over the mat, a path with a part backed up in orange, and a turn's round handle around the robot."
+          alt="The Path tab: the moves as pictures, a path on the mat with a part backed up in orange, and a turn's round handle around the robot."
           marks={[
-            { at: 'tap', label: 'Drive to, or Back up to: what a tap on the mat does.' },
-            { at: 'add', label: 'Add a move: forward, backward, turn, wait or speed.' },
+            { at: 'tap', label: 'Forward or Backward: how the robot goes where you tap.' },
+            { at: 'add', label: 'Add a move: press its picture.' },
             { at: 'turns', label: 'Pictures of turns: tap one.' },
             { at: 'dial', label: 'Or drag the round handle: the angle shows on the mat.' },
             { at: 'back', label: 'A part driven backward.' },
-            { at: 'list', label: 'Every move, with exact numbers.' },
+            { at: 'list', label: 'Every move in order: press one for its exact numbers.' },
           ]}
         />
         <p>
@@ -153,12 +174,11 @@ export default function MatsDocs() {
           A robot that only drives and turns ends a little off, and more with every metre and every
           turn. Competition robots find their place again on the way: they drive until a colour
           sensor sees a line, follow the line, or square up on the wall, and carry on from there.
-          The last group on the Path tab’s bar does the same, and the mat shows where the robot
-          stops.
+          Four of the Path tab’s pictures do the same, and the mat shows where the robot stops.
         </p>
         <Shot
           name="mats-lines"
-          alt="The Path tab with a move that drives to the line: where it stops on the mat, and the move in the list with what it resets."
+          alt="The Path tab with a move that drives to the line: where it stops on the mat, and the move opened in the list with what it resets."
           marks={[
             { at: 'follow', label: 'Follow line: along the line, with one sensor or two.' },
             { at: 'toline', label: 'To a line: drive until a colour sensor sees the line.' },
@@ -177,9 +197,11 @@ export default function MatsDocs() {
       <section className="doc-section" aria-labelledby="run-title">
         <h2 id="run-title">Try a program on the mat</h2>
         <p>
-          On the <strong>Run</strong> tab, choose the program from the Blocks page and press Run.
-          MatPilot runs it on the screen, without a hub: the robot drives, its colour sensor reads
-          the mat, and you can play it back, faster or slower. A long run takes a moment to work
+          The <strong>Run</strong> tab has your program from the Blocks page ready; the folder
+          beside it opens one from a file. Press <strong>Run on the mat</strong>. MatPilot runs it
+          on the screen, without a hub: the robot drives, its colour sensor reads the mat, and you
+          can play it back, faster or slower. Watch it <strong>From above</strong> or in{' '}
+          <strong>3D</strong>: press the picture on the play bar. A long run takes a moment to work
           out: <strong>Stop</strong>, beside Run, ends it at once. Under them,{' '}
           <strong>What is real in this run?</strong> opens to say what the run copies from a real
           robot and what it leaves out.
@@ -200,8 +222,8 @@ export default function MatsDocs() {
         </p>
         <p>
           <strong>Drive like a real robot.</strong> A run on the screen is exact: the robot goes
-          exactly where its wheels take it. Tick <strong>Drive like a real robot</strong> on the Run
-          tab, and each Run is another robot that is a little off, as real ones are: it drives a
+          exactly where its wheels take it. Turn on <strong>Drive like a real robot</strong> on the
+          Run tab, and each Run is another robot that is a little off, as real ones are: it drives a
           little further or not as far, turns a little more or less, and drifts to one side. How
           much comes from the robot’s drift on the Robots page; where it was not measured, MatPilot
           takes a typical 10 mm per metre and 2° per 90° turn, and says so. The wheels still say
@@ -221,9 +243,9 @@ export default function MatsDocs() {
         <ol className="doc-numbered">
           <li>
             On the <strong>Mat</strong> tab, choose <strong>Area</strong> and drag a rectangle where
-            the thing stands. In the list of areas, make it a <strong>Solid object</strong>, then
-            give it a shape (box, cylinder or ball), a height and a weight. Weigh it on a kitchen
-            scale.
+            the thing stands. Under <strong>Areas</strong>, press its picture and then{' '}
+            <strong>Solid object</strong>, and give it a shape (box, cylinder or ball), a height and
+            a weight. Weigh it on a kitchen scale.
           </li>
           <li>
             With a weight, the robot pushes it. Leave the weight empty, or tick{' '}
@@ -231,9 +253,9 @@ export default function MatsDocs() {
             a model screwed down.
           </li>
           <li>
-            On the <strong>Run</strong> tab, <strong>Physics: solid objects and stalls</strong> is
-            on. Run the program as usual. The walls, the fixed objects and anything the robot cannot
-            push stop it, and it squares up against a flat side it pushes into.
+            On the <strong>Run</strong> tab, <strong>Physics</strong> is on. Run the program as
+            usual. The walls, the fixed objects and anything the robot cannot push stop it, and it
+            squares up against a flat side it pushes into.
           </li>
           <li>
             Where something stops the robot, its wheels stop and its motors stall, as on the hub. So
@@ -247,9 +269,9 @@ export default function MatsDocs() {
             target.
           </li>
           <li>
-            Press <strong>3D</strong> on the play bar to watch the run in 3D. The robot is its LEGO
-            model if it was made from one on the Robots page, and a box if not. Drag to turn it,
-            scroll to zoom; <strong>From above</strong> goes back.
+            Press the <strong>3D</strong> picture on the play bar to see the robot stand on the mat.
+            It is its LEGO model if it was made from one on the Robots page, and a box if not. Drag
+            to turn the view, scroll to zoom; <strong>From above</strong>, beside it, goes back.
           </li>
         </ol>
         <Shot
@@ -257,7 +279,8 @@ export default function MatsDocs() {
           alt="The Mat tab with a box drawn on the mat, made a solid object of 120 g."
           marks={[
             { at: 'object', label: 'The box, drawn with the Area tool.' },
-            { at: 'kind', label: 'Make it a solid object.' },
+            { at: 'kind', label: 'Press the area’s picture, then Solid object.' },
+            { at: 'colour', label: 'Its colour on the mat: From the mat, or one of seven.' },
             { at: 'shape', label: 'Its shape and height.' },
             { at: 'weight', label: 'Its weight, from a kitchen scale.' },
             { at: 'fixed', label: 'Fixed: the robot cannot move it.' },
@@ -276,7 +299,7 @@ export default function MatsDocs() {
           name="mats-3d"
           alt="The same run in 3D: the robot pushing the box along the mat."
           marks={[
-            { at: 'button', label: '3D, or back to the view from above.' },
+            { at: 'button', label: 'How to watch: From above, or in 3D.' },
             { at: 'robot', label: 'The robot and the box, half way through the run.' },
           ]}
         />

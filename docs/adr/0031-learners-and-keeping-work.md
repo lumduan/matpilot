@@ -88,6 +88,9 @@ What the review found in the code:
 
 ### D4. Learners: "Who is learning?" on the Learn map
 
+➡️ How it looks and what a learner holds changed on 2026-12-29: a drawn face and a name, and a menu
+("Pictures at the top of the map", below). Whose progress is whose is as decided here.
+
 - A row of buttons, one per learner, the one learning pressed; **Add a learner**, **Rename** and
   **Remove** for the one learning. Remove asks first (the browser's confirm, as the Blocks page's
   Start over does) and deletes that learner's stars and programs from this computer; it is greyed,
@@ -110,6 +113,7 @@ What the review found in the code:
 
 ### D5. Back up everything, and Restore
 
+- ➡️ Since 2026-12-29 two small buttons, **Back up** and **Restore**; what they do is unchanged.
 - Beside the progress file on the Learn map: **Back up everything** and **Restore from a
   backup**. With more than one learner, Back up asks whose stars go in it: **Only <name>** or
   **Every learner**. The rest of what the computer keeps always goes in.
@@ -173,6 +177,9 @@ computer with the file lost it.
 
 ## On a phone the files are under one line (proposed 2026-12-27)
 
+➡️ SUPERSEDED on 2026-12-29 by "Pictures at the top of the map", below: the buttons are small enough
+to stay in sight on a phone, and the note about the Thai words is gone from this page.
+
 On a phone the four buttons and their words stood between a child and the first level, nearly two
 screens down. In one column (`ONE_COLUMN`) they are under **Keep my work as a file**, closed until
 pressed; with them the count of levels passed, whose words are about the file. The note about the
@@ -181,6 +188,36 @@ Thai words is on a phone's first visit only (`useSeenBefore`). A wide window is 
 A maintainer's rule is that a control is always seen, never hidden until it works. This line keeps
 to its reason: the buttons are not hidden because they cannot work now, and the line that opens
 them says what they are for.
+
+## Pictures at the top of the map, and learners with faces (2026-12-29)
+
+The maintainer opened the Learn page and found too many words on it: much of it could be pictures,
+or an icon and one small word, as the page has its own How to clip by now. They asked too for
+learners to have drawn faces to choose from, which children and grown-ups like. Two mockups were
+made; they chose version A, picture cards, on 2026-12-29.
+
+- **Two pictures to press** (`LearnGo.tsx`): the next level's own 3D picture, which Start or Carry on
+  opens, with how many levels are passed; and Make a level, a drawing (`MakeLevelPicture.tsx`). When
+  every level is passed the big one leads to the projects.
+- **A learner is a name and a drawn face** (`src/lib/learn/faces.ts`, `LearnerFace.tsx`): five
+  choices, hair, an extra, skin, hair colour and background, kept as those five and never as a
+  picture. MatPilot's own drawings; no photo can be used, and nothing is sent anywhere. Twelve ready
+  ones, or one of the child's own (`LearnerDialog.tsx`). A learner from before gets a face that
+  stays the same for them until they choose. The name may be empty. A backup carries the faces; a
+  learner who is here already keeps the face they have here.
+- **The one learning has a menu** on their own face: Change face or name, Save stars as a file, Open
+  stars from a file, Remove (greyed, with its reason, while there is only one). So D4's rule that a
+  control is always seen holds for what is pressed often; what is one learner's own is one press
+  away, behind three dots.
+- At most eight faces are shown, the one learning always among them; the others are behind "+4".
+- **Your levels**, **Back up** and **Restore** are an icon and a word each, in one row with the faces.
+- **Each unit says one short line**, `unit.<id>.line` in the word tables (`project.<id>.line` for a
+  project on the map); the longer text stays on certificates, in Ask your own AI and on the
+  project's page. Ask your own AI is a small button at the end of each unit's title.
+- **The words for grown-ups are at the page's end**: what a level is, that projects do not count, where
+  the stars are kept, and what a backup holds.
+
+`scripts/e2e/learn_start_keep.py` and `learn_phone.py` check it.
 
 ## Kept when the page is left at once (2026-12-29)
 
@@ -198,3 +235,15 @@ same turn, on the database already open: a browser lets nothing more run after t
 - Brothers and sisters, or a class on one computer, keep their own stars and programs.
 - One file carries everything to another computer, or back after a browser was cleared.
 - `scripts/e2e/learn_start_keep.py` checks it in a browser.
+
+## The learner's face on the certificate (accepted 2026-12-30)
+
+- **The certificate shows the drawn face** of the learner whose browser it is, over the name typed on
+  it, on the screen and in print. A child chose that face; the paper on the wall is theirs.
+- **The map's two cards tick softly** when the mouse comes onto them, as the home page's cards do
+  (`useHoverSound`: a mouse only, with the block sounds' switch, never before the page's first press).
+- **The certificate is also saved as a picture** (`src/lib/learn/certificate-picture.ts`,
+  `useCertificatePicture`): a phone has no printer at hand, and a family passes a picture on. It is
+  drawn in the browser from what the certificate shows. A phone or tablet opens its own Share sheet,
+  where a person keeps it or chooses whom to send it to; a computer saves it in Downloads. MatPilot
+  sends nothing, and the note under the buttons says so.

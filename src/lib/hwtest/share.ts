@@ -1,6 +1,6 @@
 /**
- * Getting the report out of the browser without a server: copy it to the clipboard, or save it
- * as a text file generated in the page.
+ * Getting the report out of the browser without a server: copying it to the clipboard. (Saving it
+ * as a file is src/hooks/downloadFile.ts, as for every other file.)
  */
 
 export interface ClipboardNavigatorLike {
@@ -22,19 +22,4 @@ export async function copyText(
   } catch {
     return false;
   }
-}
-
-/** Saves `text` as a UTF-8 text file through a temporary `blob:` link. */
-export function downloadText(fileName: string, text: string, doc: Document = document): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
-  const link = doc.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.rel = 'noopener';
-  link.style.display = 'none';
-  doc.body.append(link);
-  link.click();
-  link.remove();
-  // Revoking immediately can cancel the download in some browsers.
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

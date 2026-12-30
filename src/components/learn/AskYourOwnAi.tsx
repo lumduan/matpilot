@@ -26,6 +26,7 @@ import type { WorkspaceState } from '@/lib/learn/program';
 import { placeOf, type Place } from '@/lib/learn/cards';
 import { say } from '@/lib/learn/said';
 import { shownLevel, shownProject } from '@/lib/learn/texts';
+import { HelpTile } from './HelpTile';
 
 /**
  * Ask your own AI (the maintainer's ask of 2026-12-24): a ready-made text about the level, the
@@ -273,6 +274,7 @@ export function AskYourOwnAi({
   predicted,
   programOf,
   told = null,
+  tile = false,
   ref,
 }: {
   readonly level: Level;
@@ -289,6 +291,8 @@ export function AskYourOwnAi({
   readonly programOf: (who: 'A' | 'B') => WorkspaceState;
   /** What the learner found with the thinking helper, in their own voice (../coach/tell.ts). */
   readonly told?: string | null;
+  /** One of the level's help tiles (./HelpTile.tsx). */
+  readonly tile?: boolean;
   /** To open it from the thinking helper. */
   readonly ref?: Ref<AskHandle>;
 }) {
@@ -351,14 +355,25 @@ export function AskYourOwnAi({
   useImperativeHandle(ref, () => ({ open }));
   return (
     <div className="ask-ai-row">
-      <button
-        type="button"
-        className="button button-small ask-ai-open"
-        onClick={open}
-        data-testid="ask-ai-open"
-      >
-        <Icon name="ask" /> {words('askAi.open')}
-      </button>
+      {tile ? (
+        <HelpTile
+          icon="ask"
+          word={words('help.ask')}
+          name={words('askAi.open')}
+          tone="ask"
+          onPress={open}
+          testId="ask-ai-open"
+        />
+      ) : (
+        <button
+          type="button"
+          className="button button-small ask-ai-open"
+          onClick={open}
+          data-testid="ask-ai-open"
+        >
+          <Icon name="ask" /> {words('askAi.open')}
+        </button>
+      )}
       {asked && (
         <LevelAskDialog
           asked={asked}
@@ -493,7 +508,14 @@ function LevelAskDialog({
 }
 
 /** On a unit's row of the map and on a project's page: a text about the idea of the whole of it. */
-export function AskAboutPlace({ place }: { readonly place: Place }) {
+export function AskAboutPlace({
+  place,
+  short = false,
+}: {
+  readonly place: Place;
+  /** On the map: a small button with a word or two; its whole name for a screen reader. */
+  readonly short?: boolean;
+}) {
   const words = useWords();
   const projectTexts = useProjectTexts();
   const [open, setOpen] = useState(false);
@@ -506,15 +528,16 @@ export function AskAboutPlace({ place }: { readonly place: Place }) {
       ? `${words('level.unit', { n: place.unit.number })} · ${name}`
       : `${words('level.project', { n: place.project.number })} · ${name}`;
   return (
-    <div className="ask-ai-row">
+    <div className={short ? 'ask-ai-row ask-ai-short' : 'ask-ai-row'}>
       <button
         type="button"
-        className="button button-small ask-ai-open"
+        className={short ? 'learn-tool ask-ai-open' : 'button button-small ask-ai-open'}
         aria-label={words('askAi.openFor', { title: name })}
+        title={short ? words('askAi.open') : undefined}
         onClick={() => setOpen(true)}
         data-testid={`ask-ai-open-${id}`}
       >
-        <Icon name="ask" /> {words('askAi.open')}
+        <Icon name="ask" /> <span>{words(short ? 'askAi.short' : 'askAi.open')}</span>
       </button>
       {open && (
         <AskDialog<'place'>

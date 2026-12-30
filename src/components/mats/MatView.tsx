@@ -5,15 +5,17 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
 import { useWords } from '@/hooks/useLocale';
 import { contains, type Point, type Polygon } from '@/lib/geometry/rect';
-import type { Mat, MatArea, MatPlacement } from '@/lib/mats/mat';
+import { shownColour, type Mat, type MatArea, type MatPlacement } from '@/lib/mats/mat';
 import { driveFromHandle, turnOnDial } from '@/lib/mats/path-handles';
 import { normalHeading, robotOnMat, sensorOnMat } from '@/lib/mats/pose';
+import { paletteHex } from '@/lib/palette';
 import type { RobotProfile } from '@/lib/robots/profile';
 import type { Frame } from '@/lib/sim/engine';
 import { solidFootprint, type Solid } from '@/lib/physics/world';
@@ -647,29 +649,37 @@ export function MatView({
             <line key={`y${y}`} x1={0} y1={H - y} x2={W} y2={H - y} />
           ))}
         </g>
-        {mat.areas.map((area) => (
-          <g
-            key={area.id}
-            className="mat-area"
-            data-kind={area.kind}
-            data-selected={area.id === selectedArea}
-            data-testid="mat-area"
-          >
-            <rect
-              x={area.xMm}
-              y={H - area.yMm - area.heightMm}
-              width={area.widthMm}
-              height={area.heightMm}
-            />
-            <text
-              x={area.xMm + px(4)}
-              y={H - area.yMm - area.heightMm + font * 1.2}
-              fontSize={font}
+        {mat.areas.map((area) => {
+          const colour = shownColour(area);
+          const box = {
+            x: area.xMm,
+            y: H - area.yMm - area.heightMm,
+            width: area.widthMm,
+            height: area.heightMm,
+          };
+          return (
+            <g
+              key={area.id}
+              className="mat-area"
+              data-kind={area.kind}
+              data-colour={colour}
+              data-selected={area.id === selectedArea}
+              style={colour && ({ '--area': paletteHex(colour) } as CSSProperties)}
+              data-testid="mat-area"
             >
-              {area.name || area.kind}
-            </text>
-          </g>
-        ))}
+              {/* Under a chosen colour's outline: a pale one is seen on a white mat too. */}
+              {colour && <rect className="mat-area-under" {...box} />}
+              <rect {...box} />
+              <text
+                x={area.xMm + px(4)}
+                y={H - area.yMm - area.heightMm + font * 1.2}
+                fontSize={font}
+              >
+                {area.name || area.kind}
+              </text>
+            </g>
+          );
+        })}
         {drawing && (
           <rect
             className="mat-drawing"
@@ -892,11 +902,18 @@ export function MatView({
                   yMm: pose.yMm,
                   turnDeg: pose.turnDeg,
                 });
+                const area = mat.areas.find((each) => each.id === solid.id);
+                const colour = area && shownColour(area);
+                const look = {
+                  'data-colour': colour,
+                  style: colour && ({ '--area': paletteHex(colour) } as CSSProperties),
+                };
                 return f.round ? (
-                  <circle key={solid.id} cx={f.cx} cy={H - f.cy} r={f.halfL} />
+                  <circle key={solid.id} cx={f.cx} cy={H - f.cy} r={f.halfL} {...look} />
                 ) : (
                   <rect
                     key={solid.id}
+                    {...look}
                     x={f.cx - f.halfL}
                     y={H - f.cy - f.halfW}
                     width={f.halfL * 2}

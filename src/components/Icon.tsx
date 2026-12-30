@@ -221,6 +221,13 @@ const PICTURES = {
       <circle cx="8" cy="8" r="2.25" />
     </>
   ),
+  /** A signpost: a hint, the way to go. */
+  hint: (
+    <>
+      <path d="M8 1.5v13M5.5 14.5h5" />
+      <path d="M3.5 3h7.25l2.25 2-2.25 2H3.5z" {...FILLED} />
+    </>
+  ),
   /** A light bulb: the thinking helper (ADR 0039). */
   think: (
     <>
@@ -330,6 +337,58 @@ const PICTURES = {
       <path d="M1.75 9.5v4.25h12.5V9.5" />
       <path d="M8 10.25v-8.5M4.75 5 8 1.75 11.25 5" />
     </>
+  ),
+  /** A box with a lid: a repository, where a team's files are. */
+  box: (
+    <>
+      <path d="M2.25 6v7.5h11.5V6" />
+      <rect x="1.5" y="2.5" width="13" height="3.5" rx="0.75" />
+      <path d="M6.25 8.75h3.5" />
+    </>
+  ),
+  /** A key: a token. */
+  key: (
+    <>
+      <circle cx="5" cy="11" r="3.25" />
+      <path d="M7.4 8.6l6.1-6.1M11 5l2 2M9 7l1.5 1.5" />
+    </>
+  ),
+  /** An open folder: open a file. */
+  folder: <path d="M1.75 12.75v-9.5h4.5l1.5 2h6.5v7.5z" />,
+  /** A bin: remove. */
+  bin: <path d="M2.75 4.5h10.5M6 4.5V2.5h4v2M4.25 4.5l.6 9h6.3l.6-9M6.75 7.25v3.5M9.25 7.25v3.5" />,
+  /** Three dots: there is more here. */
+  dots: (
+    <>
+      <circle cx="3.25" cy="8" r="1.4" {...FILLED} />
+      <circle cx="8" cy="8" r="1.4" {...FILLED} />
+      <circle cx="12.75" cy="8" r="1.4" {...FILLED} />
+    </>
+  ),
+  /** Four squares: every unit of the Learn map, to choose from. */
+  grid: (
+    <>
+      <rect x="2" y="2" width="5" height="5" rx="1.2" />
+      <rect x="9" y="2" width="5" height="5" rx="1.2" />
+      <rect x="2" y="9" width="5" height="5" rx="1.2" />
+      <rect x="9" y="9" width="5" height="5" rx="1.2" />
+    </>
+  ),
+  /** A smiling face: a learner's face and name. */
+  smile: (
+    <>
+      <circle cx="8" cy="8" r="6.25" />
+      <path d="M5.5 9.5c1.5 1.75 3.5 1.75 5 0M6 6.25v.1M10 6.25v.1" />
+    </>
+  ),
+  /** A flag on its pole: the levels made here. */
+  flag: <path d="M3.75 14.25V2.25M3.75 2.5h8.5l-2 3 2 3h-8.5" />,
+  /** A filled star: levels passed. */
+  star: (
+    <path
+      d="M8 1.25l2 4.4 4.8.55-3.55 3.25.95 4.75L8 11.85 3.8 14.2l.95-4.75L1.2 6.2 6 5.65z"
+      {...FILLED}
+    />
   ),
   /** A box with an arrow going in: a backup of everything (ADR 0031). */
   backup: (

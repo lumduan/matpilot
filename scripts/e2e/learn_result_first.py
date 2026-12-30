@@ -4,7 +4,7 @@ in headless Chromium, at 1280 × 800 and 390 × 844, in English and Thai (src/li
 
 - beside the robot (a laptop), before a run: nothing under the goal but what was there;
 - after an error, a run that missed its goal, and a pass: the result is the next thing under the
-  goal, before Watch how to pass, the real mat, the hints and Ask your own AI, on the page as for the
+  goal, before the four help tiles and the real mat, on the page as for the
   eye, and all of it (what to try, the way to the next level) is in the window without scrolling;
 - the robot, Run and the blocks do not move, nor does the window; only the level's own column
   scrolls, also back up from the hints;
@@ -42,7 +42,7 @@ PASSES = program(turn(-45), move(570, "b-move"))
 # Every part of the level's column, by name, with where it is: in the page's own order.
 COLUMN = """(() => {
   const named = { 'learn-story': 'story', 'learn-goal': 'goal', 'learn-result': 'result',
-    'learn-real-mat': 'mat', 'learn-hints': 'hints', 'learn-ai': 'asked' };
+    'learn-real-mat': 'mat', 'learn-help': 'help', 'learn-ai': 'asked' };
   const of = (el) => Object.keys(named).filter((name) => el.classList.contains(name)).map((name) => named[name])[0]
     ?? (/^learn-watch/.test(el.dataset.testid ?? '') ? 'watch' : el.getAttribute('role') === 'alert' ? 'alert' : null);
   return [...document.querySelector('.learn-brief').children].map((el) => {
@@ -91,7 +91,7 @@ def shot(page, name):
     page.shot().save(os.path.join(SHOTS, f"{name}.png"))
 
 
-def first_under_goal(page, where, after=("watch", "mat", "hints")):
+def first_under_goal(page, where, after=("help", "mat")):
     """The result is the next thing under the goal, on the page and for the eye."""
     parts = page.eval(COLUMN)
     names = [each["part"] for each in parts]
@@ -100,7 +100,7 @@ def first_under_goal(page, where, after=("watch", "mat", "hints")):
     if place > 0:
         gap = parts[place]["top"] - parts[place - 1]["bottom"]
         check(f"{where}: right under it", 0 <= gap <= 16, gap)
-    check(f"{where}: Watch how to pass, the real mat and the hints come after it",
+    check(f"{where}: the help tiles and the real mat come after it",
           all(name in names and names.index(name) > place for name in after), names)
     check(f"{where}: the eye meets them in the page's order", parts == sorted(parts, key=lambda each: each["top"]), parts)
     check(f"{where}: Ask your own AI comes after it",
@@ -118,7 +118,7 @@ def laptop(page, locale, theme):
     page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", timeout=180)
     page.wait(1.0)
     before, right = order(page), page.eval(RIGHT)
-    check(f"{where}: before a run, nothing new under the goal", before == ["story", "goal", "watch", "mat", "hints"], before)
+    check(f"{where}: before a run, nothing new under the goal", before == ["story", "goal", "help", "mat"], before)
     shot(page, f"{where.replace(' ', '-')}-before")
 
     # 1. It stopped with an error.

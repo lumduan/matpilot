@@ -107,8 +107,18 @@ def run_and_wait(page):
 
 
 def into_view(page, selector_js):
-    page.eval(f"{selector_js}.scrollIntoView({{ block: 'center' }})")
-    page.wait(0.3)
+    """In view, standing still, and nothing over it: after a run a phone's page is still gliding to
+    the result, for longer on a slow machine, and a press then would miss."""
+    was = None
+    for _ in range(60):
+        page.eval(f"{selector_js}.scrollIntoView({{ block: 'center', behavior: 'instant' }})")
+        page.wait(0.15)
+        now = page.eval(f"""(() => {{ const el = {selector_js}, r = el.getBoundingClientRect();
+          const over = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return [Math.round(r.top), !!over && (el.contains(over) || over.contains(el))]; }})()""")
+        if now == was and now[1]:
+            return
+        was = now
 
 
 def open_dialog(page, button=OPEN):
@@ -185,8 +195,8 @@ def no_names(page, name):
 def before_a_run(page):
     size(page, 1280, 900)
     open_level(page, "moves-2", blocks=program(move(100)))
-    check("1-2: the button is with the hints", page.eval(f"!!{OPEN}.closest('.learn-hints')"))
-    check("1-2: it says Ask your own AI", page.eval(f"{OPEN}.innerText.trim()") == "Ask your own AI")
+    check("1-2: the button is with the other ways out, the help tiles", page.eval(f"!!{OPEN}.closest('.learn-help')"))
+    check("1-2: it says Ask your own AI", page.eval(f"{OPEN}.getAttribute('aria-label') ?? {OPEN}.innerText.trim()") == "Ask your own AI")
     check("1-2: it is 44 px high", page.rect(OPEN)[3] >= 44)
     into_view(page, OPEN)
     shot(page, "level-button")
@@ -374,7 +384,7 @@ def thai(page):
         name = f"Thai, {width} px{', dark' if dark else ''}"
         size(page, width, 844 if width == 390 else 740, dark, mobile=True)
         open_level(page, "moves-2", "th", program(move(100)))
-        check(f"{name}: the button is in Thai", page.eval(f"{OPEN}.innerText.trim()") == "คัดลอกไปถาม AI ที่คุณใช้")
+        check(f"{name}: the button is in Thai", page.eval(f"{OPEN}.getAttribute('aria-label') ?? {OPEN}.innerText.trim()") == "คัดลอกไปถาม AI ที่คุณใช้")
         run_and_wait(page)
         into_view(page, OPEN)
         shot(page, f"level-button-th-{width}{'-dark' if dark else ''}")

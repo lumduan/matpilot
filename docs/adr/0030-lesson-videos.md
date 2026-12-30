@@ -690,8 +690,25 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
   their captions are in the picture, and D8's saving does not offer them.
 - **Their files** are in a release of their own, `page-guides-2026-12-29`: 15 files, 1280 × 720, under
   Pages' 25 MiB each. The full-size films stay with the maintainer.
+- **A sixth, about making your own level** (the maintainer's choice of the next one, 2026-12-29):
+  behind How to on the level maker's page, `/learn/make`. It starts at "Make a level" beside Start,
+  the short way the maintainer asked for with it ([ADR 0023](0023-make-your-own-level.md)). Its three
+  files are in the same release.
 - **To keep right:** they show MatPilot's own pages, so a change to what a clip presses or reads means
   that clip is made again, in a new release.
+  - The first time, the same day: the home page became picture cards, so Blocks, Mats and the two for
+    Robots were filmed again where they open matpilot.org. Those eight files are in
+    `page-guides-2026-12-29b`; a file's own `release` in `clips.json` says where it is.
+  - The second time, 2026-12-30: the Learn map as picture cards, the coloured pictures in the menu and
+    the toolbox, the cards of an empty Robots or Mats page, and the drawn Save and Load windows
+    ([ADR 0011](0011-save-load-github.md)). All six were made again, and the one about your own level
+    now teaches sharing by its QR code or link, and to look at a link before opening it
+    ([ADR 0042](0042-share-a-program-by-link.md) D17), instead of sending a file. Their files are in
+    `page-guides-2026-12-30`.
+- **A still for each language** (2026-12-30): a page guide's still shows the site, so a Thai child saw
+  an English page before pressing play. Each of these clips has two, `guide-<id>.en.jpg` and
+  `guide-<id>.th.jpg` (`Lesson.showsSite`). The units' clips and the one about installing keep one:
+  their stills have no words.
 
 ## Consequences
 

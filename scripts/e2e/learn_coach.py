@@ -196,6 +196,15 @@ FIELD = """(() => [...document.querySelectorAll('.learn-workspace .blocklyBlockC
   .find((el) => el.textContent.replace(/\\s/g, ' ').trim() === %s && !el.closest('.blocklyFlyout')))()"""
 
 
+def soon(page, expression, timeout=8):
+    """Whether it comes true in that time: a slow machine's page answers late, and is still right."""
+    try:
+        page.until(expression, timeout=timeout)
+    except TimeoutError:
+        return False
+    return True
+
+
 def turn_to(page, old, new, side=None, degrees=None):
     """Turns a turn block another way, as a child does: "right 45°" is pressed, then ↶ left or a
     number of degrees in its picker. `old` and `new` are what the block shows."""
@@ -212,7 +221,7 @@ def turn_to(page, old, new, side=None, degrees=None):
         page.send("Input.insertText", {"text": str(degrees)})
     key(page, "Escape")
     page.wait(0.4)
-    return page.eval(f"!!{FIELD % json.dumps(new)}")
+    return soon(page, f"!!{FIELD % json.dumps(new)}")
 
 
 LEFT = 0
@@ -338,7 +347,7 @@ def take_to_ai(page, name, says):
 
 def before_a_run(page, name, says):
     check(f"{name}: the button is there before a run, greyed, with why as its tooltip",
-          says["ask"] in text(page, "coach-ask") and attr(page, "coach-ask", "aria-disabled") == "true"
+          says["ask"] in (attr(page, "coach-ask", "aria-label") or text(page, "coach-ask")) and attr(page, "coach-ask", "aria-disabled") == "true"
           and says["press"] in (attr(page, "coach-ask", "title") or ""), attr(page, "coach-ask", "title"))
     check(f"{name}: and it says so nowhere until it is pressed", text(page, "coach-off") == "")
     press(page, "coach-ask")
@@ -559,6 +568,7 @@ def other_ways(page):
     check("faster than the search: it says that it is still trying", keys(page) == ["first", "unsure", "trying"] and stage(page) == "wait", keys(page))
     shot(page, "trying")
     check("a block is changed while it tries", turn_to(page, "right 90°", "right 80°", degrees=80))
+    soon(page, f"{T('coach-talk')}.dataset.stage === 'over'")
     made = page.eval("window.__made")
     check("it says so and stops at once", keys(page)[-1] == "changed" and stage(page) == "over" and page.eval("window.__alive") == 0 and made < 40,
           (keys(page), made))

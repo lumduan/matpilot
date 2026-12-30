@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { languagePair } from '@/app/share';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { PrivacyPicture } from '@/components/docs/PrivacyPicture';
 import { HOST, MATPILOT_SOURCE } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
+  ...languagePair('/docs/privacy'),
   title: `Privacy – Docs – ${PROJECT_NAME}`,
   description:
     'For parents and teachers: what MatPilot keeps in the browser, the few moments when something leaves the device, and how to delete it. No accounts, no adverts, no tracking.',
@@ -62,8 +64,8 @@ export default function PrivacyDocs() {
             Programs, robots and mats, with the picture, PDF or LEGO® model they were made from.
           </li>
           <li>
-            Each learner’s name, stars and level programs, what they wrote to the thinking helper,
-            and the levels you made.
+            Each learner’s name, drawn face, stars and level programs, what they wrote to the
+            thinking helper, and the levels you made.
           </li>
           <li>Choices, such as the language, and the results of the hardware test.</li>
           <li>
@@ -145,13 +147,13 @@ export default function PrivacyDocs() {
         <h2 id="delete-title">Keep a copy, or delete it</h2>
         <ul className="doc-notes">
           <li>
-            <strong>A copy:</strong> <strong>Back up everything</strong>, on{' '}
-            <Link href="/learn">Learn</Link>, puts the learners, levels, robots, mats, and the
-            programs on the Blocks page and the Program &amp; Monitor page in one file. Settings are
-            not in it, nor your GitHub token or AI key.
+            <strong>A copy:</strong> <strong>Back up</strong>, on <Link href="/learn">Learn</Link>,
+            puts the learners, levels, robots, mats, and the programs on the Blocks page and the
+            Program &amp; Monitor page in one file. Settings are not in it, nor your GitHub token or
+            AI key.
           </li>
           <li>
-            <strong>One learner:</strong> on Learn, press the name, then <strong>Remove</strong>. It
+            <strong>One learner:</strong> on Learn, press the face, then <strong>Remove</strong>. It
             works when there are two learners or more.
           </li>
           <li>

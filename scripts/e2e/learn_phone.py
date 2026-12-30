@@ -5,7 +5,9 @@ headless Chromium that says it is Chrome on Android, 390x844, touch, in Thai:
 - the pages' menu closes when a page is chosen in it, and nothing covers the new page;
 - the home page has one line for parents, with its link to For grown-ups;
 - a tap a little beside a small button still presses it, and never one meant for its neighbour;
-- on the Learn map Start, and once a level was run Carry on, is right under the title;
+- on the Learn map Start, and once a level was run Carry on, is a picture to press at its very top;
+  who is learning and the files' small buttons are under it, all a finger tall, and choosing a face
+  does not bring the keyboard up;
 - in Learn level 1-1 a swipe up that starts on the 3D view scrolls the page, one that starts
   sideways turns the view, and two fingers zoom it;
 - the one-time tip about the blocks waits until the blocks are in the window;
@@ -212,6 +214,9 @@ def taps(page):
     page.eval("localStorage.clear()")
 
 
+TOP = ["learn-continue", "learn-make-level", "learners", "learn-go-own", "backup-save", "backup-restore"]
+
+
 def learn_map(page):
     for width, height in ((360, 740), (390, 844)):
         phone(page, width, height)
@@ -223,53 +228,33 @@ def learn_map(page):
             page.go(BASE + "/learn")
             page.until(f"!!{T('learn-continue')} && !document.documentElement.hasAttribute('data-words-wait')", 30)
             page.wait(0.5)
-            words = page.eval(f"{T('learn-continue')}.textContent.trim()")
-            gap = page.eval(f"{T('learn-continue')}.getBoundingClientRect().top - document.querySelector('.learn-intro h2').getBoundingClientRect().bottom")
-            box = page.rect(T("learn-continue"))
-            order = in_order(page, ["learn-continue", "learners", "learn-files-open"])
-            check(f"the Learn map at {width} px: {words} is right under the title, before the rest",
-                  words.startswith(button) and 0 <= gap <= 20 and box[3] >= 44 and in_window(page, T("learn-continue")) and order == [], [words, gap, box, order])
+            words = page.eval(f"{T('learn-continue-word')}.textContent.trim()")
+            gap = page.eval(f"{T('learn-continue')}.getBoundingClientRect().top - document.querySelector('.studio-bar').getBoundingClientRect().bottom")
+            order = in_order(page, TOP)
+            check(f"the Learn map at {width} px: {words} is a picture to press at the very top, before the rest",
+                  words == button and 0 <= gap <= 24 and in_window(page, T("learn-continue")) and order == [], [words, gap, order])
+            small = page.eval("[...document.querySelectorAll('.learn-intro a, .learn-intro button')].filter((el) => el.checkVisibility())"
+                              ".map((el) => [el.dataset.testid, el.getBoundingClientRect().height]).filter(([, tall]) => tall < 44)")
+            check(f"everything to press there is a finger tall ({width} px, {words})", small == [], small)
             check(f"and nothing there is wider than the phone ({words})", page.eval("document.documentElement.scrollWidth <= innerWidth"))
+            down = page.eval(f"{T('learn-bubble-moves-1')}.getBoundingClientRect().top + scrollY")
+            print(f"     level 1-1 is {down:.0f} px down ({width} px, {words})")
             shot(page, f"map-{width}-{'carry-on' if stored else 'start'}")
-            files(page, width, words)
+        page.click(T("learners-add"))
+        page.until(f"!!{T('learner-dialog')}", 5)
+        page.wait(0.3)
+        check(f"choosing a face does not bring the keyboard up ({width} px)", page.eval("document.activeElement?.className") == "face-choice",
+              page.eval("document.activeElement?.outerHTML.slice(0, 120)"))
+        check(f"and the faces fit the phone ({width} px)", page.eval(
+            f"(() => {{ const d = {T('learner-dialog')}; return d.scrollWidth <= d.clientWidth && d.getBoundingClientRect().right <= innerWidth; }})()"))
+        shot(page, f"map-faces-{width}")
     phone(page, 1180, 820)
-    page.wait(0.5)
-    order = in_order(page, ["learners", "learn-count", "learn-continue", *FILES[1:]])
-    check("the Learn map in a wide window: the button and the files are where they were, with no line to press",
-          order == [] and not page.eval(f"{T('learn-files-open')}.checkVisibility()"), order)
-
-
-FILES = ["learn-count", "learn-save-progress", "learn-load-progress", "backup-save", "backup-restore"]
-
-
-def files(page, width, words):
-    """On a phone the files are under one line: closed first, open at a press, closed at another. And
-    the note about the Thai words is there on the first visit, gone on the next."""
-    note = "!!document.querySelector('[data-testid=language-note]')"
-    seen = f"{json.dumps(FILES)}.filter(id => document.querySelector(`[data-testid=\"${{id}}\"]`)?.checkVisibility())"
-    bar = T("learn-files-open")
-    first = page.eval("document.querySelector('[data-testid=learn-bubble-moves-1]')?.getBoundingClientRect().top + scrollY")
-    closed = page.eval(seen)
-    tall = page.rect(bar)[3]
-    check(f"the files are under one line, a finger tall, closed ({width} px, {words})",
-          closed == [] and tall >= 44 and page.eval(f"{bar}.getAttribute('aria-expanded')") == "false", [closed, tall])
-    page.eval(f"{bar}.click()")
-    page.wait(0.2)
-    order = in_order(page, ["learn-files-open", *FILES])
-    check("a press opens it, every button right under it",
-          order == [] and page.eval(f"{bar}.getAttribute('aria-expanded')") == "true"
-          and page.eval("document.documentElement.scrollWidth <= innerWidth"), order)
-    shot(page, f"map-files-{width}")
-    page.eval(f"{bar}.click()")
-    page.wait(0.2)
-    check("another press closes it", page.eval(seen) == [], page.eval(seen))
-    was = page.eval(note)
     page.go(BASE + "/learn")
-    page.until(f"!!{T('learn-continue')} && !document.documentElement.hasAttribute('data-words-wait')", 30)
+    page.until(f"!!{T('learn-continue')}", 30)
     page.wait(0.5)
-    again = page.eval("document.querySelector('[data-testid=learn-bubble-moves-1]')?.getBoundingClientRect().top + scrollY")
-    check("what is in Thai is said on the first visit only", was and not page.eval(note), [was, page.eval(note)])
-    print(f"     level 1-1 is {first:.0f} px down on the first visit, {again:.0f} on the next ({width} px)" if first and again else f"     no bubble {first} {again}")
+    order = in_order(page, TOP[2:])
+    check("the Learn map in a wide window: the two pictures side by side, then the same row", order == []
+          and page.eval(f"{T('learn-continue')}.getBoundingClientRect().top === {T('learn-make-level')}.getBoundingClientRect().top"), order)
 
 
 def level(page):
@@ -441,12 +426,18 @@ def column(page):
 
 
 def loading(page):
-    """Run is right under the robot: it stays where it is while the robot is still on its way."""
+    """Run is right under the robot: it stays where it is while the robot is still on its way. The
+    robot's file is held back until the page has been seen waiting for it: a quick computer had the
+    robot before the first frame, and there was nothing to compare (2026-12-30)."""
     note = """(() => { window.__run = []; const look = () => {
       const run = document.querySelector('[data-testid=learn-run]');
       if (run && document.querySelector(".learn-body[data-columns='1']") && !document.documentElement.hasAttribute('data-words-wait'))
         window.__run.push([!!document.querySelector('.learn-stage > .learn-loading'), Math.round(run.getBoundingClientRect().top)]);
-      requestAnimationFrame(look); }; look(); })()"""
+      requestAnimationFrame(look); }; look();
+      const real = window.fetch.bind(window), start = performance.now();
+      const seen = () => window.__run.filter((r) => r[0]).length >= 3 || performance.now() - start > 10000;
+      const waited = () => new Promise((go) => { const ask = () => (seen() ? go() : setTimeout(ask, 50)); ask(); });
+      window.fetch = (what, how) => (String(what).endsWith('.pack.json') ? waited().then(() => real(what, how)) : real(what, how)); })()"""
     kept = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": note})
     page.go(BASE + "/learn/moves-1")
     page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", 120)
@@ -495,7 +486,7 @@ def turned(page):
     page.wait(1.0)
     shot(page, "turned")
     check("turned to a wide window: the wide level, with the same robot and blocks",
-          page.eval(f"!{T('learn-under')} && !!document.querySelector('.learn-brief .learn-hints') && !!document.querySelector('.learn-stage .learn-cameras')"
+          page.eval(f"!{T('learn-under')} && !!document.querySelector('.learn-brief .help-tile') && !!document.querySelector('.learn-stage .learn-cameras')"
                     f" && {T('learn-workspace')}.dataset.kept === 'yes' && document.querySelector('.learn-stage .mat-3d-canvas').dataset.kept === 'yes'"))
 
 

@@ -577,6 +577,15 @@ From the library ("The LDraw Parts Library", https://www.ldraw.org/legal-info):
     come out, where the colour, distance and force sensors' fronts are and
     which way they look, and the sizes of wheels 39367p01 and 49295p01.
 
+  public/parts/*.webp and src/lib/hub/picture.ts
+    Changed: pictures of the hub (45601c01, 45601p01), the large motor (54675)
+    and the colour, distance and force sensors (37308, 37316, 37312), authored
+    by Philippe Hurbain, CC BY 4.0, drawn from their files by
+    scripts/part-pictures/. The LEGO logo moulded into the parts is left out,
+    the sensors' black backs are nearly white, and the lit lights are orange.
+    The places of the hub's lights, buttons and ports in its picture are worked
+    out from the same files.
+
 ==============================================================================
 Rapier, deterministic build (npm package @dimforge/rapier3d-deterministic-compat,
 redistributed unmodified)

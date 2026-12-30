@@ -1,14 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
-import { LanguageNote } from '@/components/LanguageNote';
 import { useLearnProgress } from '@/hooks/useLearn';
 import { useWords } from '@/hooks/useLocale';
-import { useOneColumn } from '@/hooks/useOneColumn';
 import { useSaid } from '@/hooks/useSaid';
 import type { WordKey } from '@/lib/i18n/words';
 import { lessonFor } from '@/lib/learn/lessons/lessons';
@@ -25,38 +22,33 @@ import { BackupPanel } from './BackupPanel';
 import { BuildingGuide } from './BuildingGuide';
 import { ColourSensorsChoice } from './ColourSensorsChoice';
 import { Certificate, type CertificateOf } from './Certificate';
+import { LearnGo } from './LearnGo';
 import { LearnersPicker } from './LearnersPicker';
 import { LessonClip, LessonTile } from './LessonClip';
 import { LevelBubble, UnitProgress } from './MapParts';
-import { MakeLevelShortcut } from './MakeLevelShortcut';
 import { OwnLevels } from './OwnLevels';
+import { UnitFinder } from './UnitFinder';
+import { UnitPicture } from './UnitPicture';
 import { ProjectRow, projectCertificate } from './ProjectRow';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 import { useSavedLessons } from '@/hooks/useLessonSource';
-import { useSeenBefore } from '@/hooks/useSeenBefore';
-
-/** That a phone's map has said which words are in Thai: it says so on a first visit only. */
-const LANGUAGE_NOTE_KEY = 'matpilot.learn.languageNote.v1';
 
 /**
  * The Learn course's map (ADR 0022): its units in order, each level a bubble with its stars, and
- * the next level to do marked. Every level can be opened; nothing is locked. Who is learning, each
- * with their own progress, and the backup of everything are at its top (ADR 0031). Each unit's
- * row starts with its lesson clip, to watch first (ADR 0030), which is not a level and is counted
+ * the next level to do marked. Every level can be opened; nothing is locked. At its top, pictures and
+ * hardly a word (the maintainer's ask of 2026-12-29): the next level and Make a level as two cards
+ * (LearnGo), who is learning, each with their own progress, and the backup of everything (ADR
+ * 0031); the words for grown-ups are at its end. Each unit's row starts with its lesson clip, to watch first (ADR 0030), which is not a level and is counted
  * nowhere. After the units, the projects (ADR 0033 D1), counted apart from the course, then Your
  * levels (ADR 0023).
  */
 export function LearnMap() {
   const { progress, loaded, saveFile, loadFile, learner } = useLearnProgress();
   const words = useWords();
-  const oneColumn = useOneColumn();
   const sayIt = useSaid();
   const levelTexts = useLevelTexts();
   const projectTexts = useProjectTexts();
-  // On a phone: whether the line for the work's files is open.
-  const [filesOpen, setFilesOpen] = useState(false);
-  const noteSeen = useSeenBefore(LANGUAGE_NOTE_KEY, oneColumn);
   const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null);
   // The unit's or project's id whose certificate is open.
   const [certificate, setCertificate] = useState<string | null>(null);
@@ -124,13 +116,6 @@ export function LearnMap() {
   // A project's level played last says Carry on in its project, not here (D4).
   const last = progress.last === undefined ? null : findCard(progress.last);
   const begun = passed > 0 || (progress.last !== undefined && !(last && inAProject(last)));
-  // On a phone right under the title, on the page itself too: it was 300 px down, under the
-  // learners and the count, though it is what a child comes for (proposed 2026-12-26).
-  const startLink = current && (
-    <Link href={`/learn/${current}`} className="button button-primary" data-testid="learn-continue">
-      {begun ? words('learn.carryOn') : words('learn.start')}
-    </Link>
-  );
   return (
     <main className="learn-map" data-testid="learn-map">
       <header className="studio-bar">
@@ -140,73 +125,35 @@ export function LearnMap() {
         </div>
         <LanguageMenu />
       </header>
+      <UnitFinder progress={progress} projectTexts={projectTexts} />
       <div className="learn-map-body">
-        <section className="learn-intro" data-columns={oneColumn ? 1 : 2}>
-          <h2>{words('learn.title')}</h2>
-          {oneColumn && (
-            <div className="learn-go">
-              {startLink}
-              <MakeLevelShortcut />
-            </div>
-          )}
-          <p>{words('learn.intro')}</p>
-          {!(oneColumn && noteSeen) && <LanguageNote />}
-          <LearnersPicker />
-          {/* On a phone the files are under one line, which a press opens: four buttons and their
-              words stood between a child and the first level (proposed 2026-12-27). A wide window
-              shows them as before; until the page wakes up a phone keeps the line's room. */}
-          <button
-            type="button"
-            className="learn-files-open"
-            aria-expanded={filesOpen}
-            aria-controls="learn-files"
-            onClick={() => setFilesOpen(!filesOpen)}
-            data-testid="learn-files-open"
-          >
-            <span aria-hidden="true" className="learn-files-mark" />
-            {words('learn.files')}
-          </button>
-          <div id="learn-files" className="learn-files" data-open={filesOpen}>
-            <p className="field-hint" data-testid="learn-count">
-              {words('learn.count', { passed, total: LEVELS.length })}
-            </p>
-            {!oneColumn && (
-              <div className="learn-go">
-                {startLink}
-                <MakeLevelShortcut />
-              </div>
-            )}
-            <div className="learn-progress-file">
-              <button
-                type="button"
-                className="button button-small"
-                onClick={saveFile}
-                disabled={!loaded}
-                data-testid="learn-save-progress"
-              >
-                {words('learn.save')}
-              </button>
-              <button
-                type="button"
-                className="button button-small"
-                onClick={() => picker.current?.click()}
-                disabled={!loaded}
-                data-testid="learn-load-progress"
-              >
-                {words('learn.load')}
-              </button>
-              <input
-                ref={picker}
-                type="file"
-                accept=".json,application/json"
-                hidden
-                onChange={(event) => {
-                  void openFile(event.target.files?.[0]);
-                  event.target.value = '';
-                }}
-                data-testid="learn-progress-input"
-              />
-            </div>
+        <section className="learn-intro">
+          <h2 className="visually-hidden">{words('learn.title')}</h2>
+          <LearnGo
+            next={current === null ? null : findCard(current)}
+            begun={begun}
+            passed={passed}
+            loaded={loaded}
+            levelTexts={levelTexts}
+          />
+          <div className="learn-strip">
+            <LearnersPicker onSave={saveFile} onLoad={() => picker.current?.click()} />
+            <BackupPanel>
+              <a href="#your-levels" className="learn-tool" data-testid="learn-go-own">
+                <Icon name="flag" /> {words('own.title')}
+              </a>
+            </BackupPanel>
+            <input
+              ref={picker}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              onChange={(event) => {
+                void openFile(event.target.files?.[0]);
+                event.target.value = '';
+              }}
+              data-testid="learn-progress-input"
+            />
             {fileNote && (
               <p
                 className={`notice ${fileNote.ok ? 'notice-ok' : 'notice-error'}`}
@@ -216,7 +163,6 @@ export function LearnMap() {
                 {fileNote.text}
               </p>
             )}
-            <BackupPanel />
           </div>
         </section>
         {UNITS.map((unit) => (
@@ -225,48 +171,50 @@ export function LearnMap() {
             className={`learn-unit-row${unit.optional ? ' learn-unit-optional' : ''}`}
             aria-labelledby={`unit-${unit.id}`}
           >
-            <h3 id={`unit-${unit.id}`}>
-              <span className="learn-unit-number">{unit.number}</span>{' '}
-              {words(`unit.${unit.id}.title` as WordKey)}
-              {unit.optional && (
-                <span className="learn-unit-progress" data-testid={`learn-optional-${unit.id}`}>
-                  {words('learn.optional')}
-                </span>
-              )}
-              {unit.levels.length > 0 && (
-                <UnitProgress
-                  done={
-                    unitResult(
-                      progress,
-                      unit.levels.map((level) => level.id),
-                    ).passed
-                  }
-                  of={unit.levels.length}
-                />
-              )}
-              {unitResult(
-                progress,
-                unit.levels.map((level) => level.id),
-              ).done && (
-                <button
-                  type="button"
-                  className="button button-small learn-certificate-open"
-                  onClick={() => setCertificate(unit.id)}
-                  data-testid={`learn-certificate-${unit.id}`}
-                >
-                  <Icon name="medal" /> {words('learn.certificate')}
-                </button>
-              )}
-            </h3>
-            <p className="learn-unit-about">{words(`unit.${unit.id}.about` as WordKey)}</p>
-            <AskAboutPlace place={{ kind: 'unit', unit }} />
+            <div className="learn-unit-head">
+              <h3 id={`unit-${unit.id}`}>
+                <span className="learn-unit-mark">
+                  <UnitPicture of={unit.id} />
+                  <span className="learn-unit-number">{unit.number}</span>
+                </span>{' '}
+                {words(`unit.${unit.id}.title` as WordKey)}
+                {unit.optional && (
+                  <span className="learn-unit-progress" data-testid={`learn-optional-${unit.id}`}>
+                    {words('learn.optional')}
+                  </span>
+                )}
+                {unit.levels.length > 0 && (
+                  <UnitProgress
+                    done={
+                      unitResult(
+                        progress,
+                        unit.levels.map((level) => level.id),
+                      ).passed
+                    }
+                    of={unit.levels.length}
+                  />
+                )}
+                {unitResult(
+                  progress,
+                  unit.levels.map((level) => level.id),
+                ).done && (
+                  <button
+                    type="button"
+                    className="button button-small learn-certificate-open"
+                    onClick={() => setCertificate(unit.id)}
+                    data-testid={`learn-certificate-${unit.id}`}
+                  >
+                    <Icon name="medal" /> {words('learn.certificate')}
+                  </button>
+                )}
+              </h3>
+              <AskAboutPlace place={{ kind: 'unit', unit }} short />
+            </div>
+            <p className="learn-unit-about">{words(`unit.${unit.id}.line` as WordKey)}</p>
             {unit.optional && (
               <div className="learn-optional-start">
-                <p className="learn-optional-note" data-testid={`learn-optional-note-${unit.id}`}>
-                  <Icon name="robot" /> {words('learn.optionalNote')}
-                </p>
-                <BuildingGuide />
-                <ColourSensorsChoice />
+                <BuildingGuide short />
+                <ColourSensorsChoice short />
               </div>
             )}
             {unit.levels.length === 0 && !lessonFor(unit.id) ? (
@@ -300,7 +248,7 @@ export function LearnMap() {
           data-testid="learn-projects"
         >
           <h2 id="learn-projects-title">{words('learn.projects.title')}</h2>
-          <p className="learn-projects-intro">{words('learn.projects.intro')}</p>
+          <p className="learn-projects-intro">{words('learn.projects.line')}</p>
           {PROJECTS.map((project) => (
             <ProjectRow
               key={project.id}
@@ -314,6 +262,18 @@ export function LearnMap() {
           ))}
         </section>
         <OwnLevels progress={progress} />
+        <section
+          className="learn-grown-ups"
+          aria-labelledby="learn-grown-ups-title"
+          data-testid="learn-grown-ups"
+        >
+          <h2 id="learn-grown-ups-title">{words('learn.grownUps')}</h2>
+          <p>{words('learn.intro')}</p>
+          <p>{words('learn.projects.intro')}</p>
+          <p>
+            {words('learn.kept')} {words('backup.about')}
+          </p>
+        </section>
         {/* The map shows LEGO® robots, WRO-style tables and the Xbox controller: whose marks. */}
         <p className="muted">{words('footer.trademarks')}</p>
       </div>

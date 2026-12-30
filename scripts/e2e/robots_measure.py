@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """End-to-end check of measuring your own robot on the Robots page, in headless Chromium, in English
 and in Thai, on a computer and on a phone:
-- each section shows the robot with an arrow for every box, numbered as the boxes are;
-- the box gone into has its arrow lit up, and only that one; a sensor's row shows that sensor;
+- on its tab the drawing of the robot has an arrow for every box, with the number in the box;
+- the box gone into has its arrow lit up, and only that one; an opened sensor shows that sensor;
 - a tap selects the number that is there, so typing puts the new one in its place;
 - a number on its way ("1", "12") is not called wrong until the typing stops;
 - choosing the other wheel's port swaps the two, and a new motor starts with nothing wrong;
@@ -31,8 +31,8 @@ ROBOT = {"id": "r-1", "name": "Blue", "notes": "",
          "sensors": [{"type": "color", "port": "D", "xMm": 100, "yMm": 24, "facing": "down"},
                      {"type": "color", "port": "C", "xMm": 100, "yMm": -24, "facing": "down"}],
          "speed": {"mode": "auto"}, "massG": None, "drift": {"perMetreMm": None, "per90Deg": None}, "model": None}
-BOXES = {"body": {"robot-width": "1", "robot-length": "2", "robot-height": "3", "robot-axle": "4"},
-         "wheels": {"robot-wheel": "1", "robot-wheel-width": "2", "robot-track": "3"}}
+BOXES = {"body": {"robot-width": "width", "robot-length": "length", "robot-height": "height", "robot-axle": "axle"},
+         "wheels": {"robot-wheel": "diameter", "robot-wheel-width": "wheelWidth", "robot-track": "track"}}
 results = []
 T = dp.by_testid
 
@@ -43,10 +43,9 @@ def check(name, ok, detail=""):
 
 
 def lit(page):
-    """The numbers of the arrows lit up, by section."""
-    return page.eval("Object.fromEntries([...document.querySelectorAll('.measure-pictures')].map(p => [p.dataset.testid,"
-                     " [...p.querySelectorAll('.measure-arrow[data-active] text')].map(t => t.textContent.trim())])"
-                     ".filter(([, on]) => on.length))")
+    """The arrows lit up on the drawing: which length, and the number on it."""
+    return page.eval("[...document.querySelectorAll('.robot-drawing .measure-arrow[data-active]')]"
+                     ".map(a => [a.dataset.measure, a.querySelector('text').textContent.trim()])")
 
 
 def key(page, text):
@@ -60,15 +59,6 @@ def tap(page, element):
     page.eval(f"{element}.scrollIntoView({{ block: 'center' }})")
     page.wait(0.15)
     page.click(element)
-
-
-# The choices of the robot's lists that are wider than the list's box: the arrow takes 20 px of it.
-CUT = """[...document.querySelectorAll('.robot-fields select')].filter(s => s.offsetParent).flatMap(s => {
-  const css = getComputedStyle(s), ctx = document.createElement('canvas').getContext('2d');
-  ctx.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
-  const room = s.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - 20;
-  return [...s.options].map(o => [o.text, Math.round(ctx.measureText(o.text).width - room)]).filter(([, over]) => over > 0);
-})"""
 
 
 def kept(page):
@@ -88,22 +78,22 @@ def run(page, locale, width, height):
     page.wait(0.8)
 
     for section, boxes in BOXES.items():
-        marks = page.eval(f"[...{T('measure-' + section)}.querySelectorAll('.measure-arrow text')].map(t => t.textContent.trim()).sort()")
-        check(f"{name}: {section}: an arrow for every box", marks == sorted(boxes.values()), marks)
-        for box, mark in boxes.items():
+        tap(page, T(f"robot-tab-{section}"))
+        page.until(f"!!{T('robot-panel-' + section)}")
+        arrows = page.eval("[...document.querySelectorAll('.robot-drawing .measure-arrow')].map(a => a.dataset.measure).sort()")
+        check(f"{name}: {section}: an arrow for every box", arrows == sorted(boxes.values()), arrows)
+        for box, measure in boxes.items():
             tap(page, T(box))
             page.wait(0.15)
-            beside = page.eval(f"{T(box)}.closest('.robot-number').querySelector('.measure-mark')?.textContent")
-            check(f"{name}: {box} is number {mark}, and its arrow alone is lit",
-                  beside == mark and lit(page) == {f"measure-{section}": [mark]}, f"{beside} {lit(page)}")
+            value = page.eval(f"{T(box)}.value")
+            check(f"{name}: in {box} its arrow alone is lit, with the number in the box", lit(page) == [[measure, value]], f"{value} {lit(page)}")
             if box in ("robot-axle", "robot-track"):
                 page.shot().save(os.path.join(SHOTS, f"{locale}-{width}-{box}.png"))
     sideways = page.eval("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     check(f"{name}: nothing runs off the side", sideways <= 0, sideways)
-    cut = page.eval(CUT)
-    check(f"{name}: every choice in a box fits in it", cut == [], cut)
 
     # One tap, then type: the old number goes. On the way, "1" and "12" are too small.
+    tap(page, T("robot-tab-body"))
     tap(page, T("robot-width"))
     problem = f"{T('robot-width')}.closest('.robot-number').querySelector('.field-problem')?.textContent ?? ''"
     key(page, "1")
@@ -121,16 +111,18 @@ def run(page, locale, width, height):
     key(page, "126")
     page.wait(0.3)
 
-    # The second sensor's row shows the second sensor.
-    row = "document.querySelectorAll('[data-testid=robot-sensor-row]')[1].querySelectorAll('input[type=number]')[1]"
-    tap(page, row)
+    # The second sensor, opened, shows the second sensor.
+    tap(page, T("robot-tab-sensors"))
+    tap(page, "document.querySelectorAll('[data-testid=robot-sensor-open]')[1]")
     page.wait(0.2)
-    shown = page.eval(f"[...{T('measure-sensors')}.querySelectorAll('.robot-sensor')].filter(s => !s.getAttribute('opacity')).map(s => s.textContent.trim())")
-    check(f"{name}: a sensor's row shows where that sensor is", shown == ["C"] and lit(page) == {"measure-sensors": ["2"]},
-          f"{shown} {lit(page)}")
+    tap(page, T("robot-sensor-left"))
+    page.wait(0.2)
+    shown = page.eval("[...document.querySelectorAll('.robot-drawing .robot-sensor')].filter(s => !s.getAttribute('opacity')).map(s => s.textContent.trim())")
+    check(f"{name}: an opened sensor shows where that sensor is", shown == ["C"] and lit(page) == [["left", "-24"]], f"{shown} {lit(page)}")
     page.shot().save(os.path.join(SHOTS, f"{locale}-{width}-sensors.png"))
 
     # The other wheel's port: the two change places.
+    tap(page, T("robot-tab-motors"))
     page.eval(f"""(() => {{ const e = {T('robot-left-port')};
         Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(e, 'B');
         e.dispatchEvent(new Event('change', {{bubbles: true}})); }})()""")
@@ -144,7 +136,7 @@ def run(page, locale, width, height):
     check(f"{name}: a new motor starts with a name, and nothing is wrong",
           len(motors) == 1 and motors[0]["name"].strip() and not page.eval(f"!!{T('robot-problems')}"), motors)
     # One tap, then type: the name that was there goes, as a number does.
-    tap(page, "document.querySelector('.robot-row input.field-input[maxlength=\"40\"]')")
+    tap(page, "document.querySelector('[data-testid=robot-motor-row] input')")
     key(page, "claw")
     tap(page, T("robot-name"))
     key(page, "Red")

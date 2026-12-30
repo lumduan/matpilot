@@ -34,8 +34,14 @@ export default function LearnDocs() {
           <strong>
             <Icon name="medal" /> Certificate
           </strong>{' '}
-          to print, with your name on it (the name stays in this browser). Nothing is locked: open
-          any level you like.
+          with your face and name on it (the name stays in this browser), to print or to save as a
+          picture. Nothing is locked: open any level you like.
+        </p>
+        <p>
+          Each unit has a little picture of its own, with its number. Beside the levels stands a
+          column of these pictures: press one to go to its unit. The ring round it fills as you pass
+          its levels. On a phone there is one round button at the bottom instead, which shows every
+          unit and project.
         </p>
         <p>
           You need no robot: <strong>Start</strong> opens level 1-1, and everything from unit 1 on
@@ -65,12 +71,13 @@ export default function LearnDocs() {
         </p>
         <Shot
           name="learn-map"
-          alt="The Learn page: who is learning, the progress and backup buttons, unit 0 marked optional, and the First moves unit: its lesson clip first, then its levels as pictures of their mats in 3D, the first one marked as the next to do."
+          alt="The Learn page: two pictures to press, level 1-1 to start and Make a level, then who is learning, each a drawn face and a name, unit 0 marked for children with a robot, and the First moves unit: its lesson clip first, then its levels as pictures of their mats in 3D, the first one marked as the next to do."
           marks={[
             { at: 'learners', label: 'Who is learning: each learner has their own stars.' },
             {
               at: 'continue',
-              label: 'Start at level 1-1, or carry on from the level played last.',
+              label:
+                'Press the picture: start at level 1-1, or carry on from the level played last.',
             },
             { at: 'lesson', label: 'The unit’s lesson clip: watch it first.' },
             {
@@ -85,37 +92,38 @@ export default function LearnDocs() {
       <section className="doc-section" aria-labelledby="learners-title">
         <h2 id="learners-title">Who is learning, and keeping it safe</h2>
         <p>
-          Brothers and sisters, or a class, can share one computer.{' '}
-          <strong>Who is learning?</strong>, at the top of the Learn page, has a button for each
-          learner: press yours before you play. Each learner has their own stars and the programs
-          they left in the levels, and their name goes on their certificates.{' '}
-          <strong>Add a learner</strong> adds one, <strong>Rename</strong> changes the name of the
-          one pressed, and <strong>Remove</strong> deletes their stars and programs from this
-          computer, after asking. Learners are names on this computer only: no account, and nothing
-          is sent anywhere.
+          Brothers and sisters, or a class, can share one computer. At the top of the Learn page
+          each learner has a drawn face and a name: press yours before you play. Each learner has
+          their own stars and the programs they left in the levels, and their name goes on their
+          certificates. The round <strong>+</strong> adds a learner: choose one of the twelve faces,
+          or <strong>Make my own</strong>, and type a name, or leave it empty. With more than eight
+          learners, press <strong>+4</strong>, or the number it shows, to see the others.
+        </p>
+        <p>
+          Press your own face once more for your menu: <strong>Change face or name</strong>,{' '}
+          <strong>Save stars as a file</strong> and <strong>Open stars from a file</strong>, and{' '}
+          <strong>Remove</strong>, which deletes your stars and programs from this computer, after
+          asking. A learner is a name and a drawn face on this computer only: no photo, no account,
+          and nothing is sent anywhere.
         </p>
         <p>
           Everything stays in this browser, and a browser can lose it: a private window forgets it
           when it closes, and a computer that clears its browsing data clears it too.{' '}
-          <strong>Back up everything</strong> saves one file with the learners’ stars and programs,
-          your own levels, the robots, mats and paths made on the other pages, and the programs on
-          the Blocks page and the Program &amp; Monitor page. Settings are not in it, nor your
-          GitHub token or AI key. With more than one learner, it asks whether the file is for the
-          one pressed or for everyone. <strong>Restore from a backup</strong> opens such a file,
-          here or on another computer: it says what the file holds first, then adds what is missing.
-          A learner with the same name keeps the better of each level, and nothing here is deleted.
-          If the Blocks page already has a program of yours, the one in the backup does not replace
-          it: <strong>Open it on the Blocks page</strong> asks there first, and{' '}
+          <strong>Back up</strong> saves one file with the learners’ stars and programs, your own
+          levels, the robots, mats and paths made on the other pages, and the programs on the Blocks
+          page and the Program &amp; Monitor page. Settings are not in it, nor your GitHub token or
+          AI key. With more than one learner, it asks whether the file is for the one pressed or for
+          everyone. <strong>Restore</strong> opens such a file, here or on another computer: it says
+          what the file holds first, then adds what is missing. A learner with the same name keeps
+          the better of each level, and nothing here is deleted. If the Blocks page already has a
+          program of yours, the one in the backup does not replace it:{' '}
+          <strong>Open it on the Blocks page</strong> asks there first, and{' '}
           <strong>Save it as a file</strong> keeps it for later.
         </p>
         <p>
           If the browser will not keep your work, a notice at the bottom of the page says so and
           what to do: save your work as a file, or open MatPilot in a normal window instead of a
           private one.
-        </p>
-        <p>
-          On a phone the buttons for these files are under one line,{' '}
-          <strong>Keep my work as a file</strong>: press it to open them.
         </p>
       </section>
 
@@ -162,10 +170,16 @@ export default function LearnDocs() {
             Watch again, the hints, Watch how to pass and Set it up for real.
           </li>
           <li>
+            <strong>Stuck?</strong> Under the goal are four little pictures: <strong>Watch</strong>,{' '}
+            <strong>Hint</strong>, <strong>Think</strong> and <strong>Ask AI</strong>. What you
+            press opens under them. <strong>Think</strong> is grey until a run did not pass: press
+            it and it says so. On a phone they are buttons with their whole names, below the blocks.
+          </li>
+          <li>
             <strong>
-              <Icon name="eye" /> Watch how to pass
-            </strong>
-            , under the goal, shows the robot passing the level, small, on the level’s own mat: it
+              <Icon name="eye" /> Watch
+            </strong>{' '}
+            (Watch how to pass) shows the robot passing the level, small, on the level’s own mat: it
             drives a program that passes, again and again, so you can see what the goal means
             without reading it. It never shows that program, only the robot: the blocks are still
             yours to make. Pause stops it, and <strong>×</strong> puts it away. After a run that
@@ -192,19 +206,20 @@ export default function LearnDocs() {
             to it. Measure first, then type the number: no guessing.
           </li>
           <li>
-            <strong>Hints</strong> come one at a time. The last one nearly gives the answer.
+            <strong>Hints</strong> come one at a time, and the picture counts them. The last one
+            nearly gives the answer.
           </li>
           <li>
-            <strong>Help me think</strong>, on many of the levels, opens the thinking helper after a
-            run that did not pass. It asks you questions and points at a block or at a moment of
-            your own run, and never tells you the answer. It is a small program on this device and
-            sends nothing anywhere.
+            <strong>Think</strong> (Help me think), on many of the levels, opens the thinking helper
+            after a run that did not pass. It asks you questions and points at a block or at a
+            moment of your own run, and never tells you the answer. It is a small program on this
+            device and sends nothing anywhere.
           </li>
           <li>
-            <strong>Ask your own AI</strong> writes a question about the level for you to copy into
-            an AI app you choose. MatPilot sends nothing itself. After the thinking helper,{' '}
-            <strong>Take this to my own AI</strong> puts what you found together into the question,
-            in your own voice, for you to check and change.
+            <strong>Ask AI</strong> (Ask your own AI) writes a question about the level for you to
+            copy into an AI app you choose. MatPilot sends nothing itself. After the thinking
+            helper, <strong>Take this to my own AI</strong> puts what you found together into the
+            question, in your own voice, for you to check and change.
           </li>
           <li>
             <strong>Undo and Redo</strong>, the round arrows at the bottom of your blocks, take back
@@ -333,8 +348,8 @@ export default function LearnDocs() {
           <li>
             Your progress and your programs stay in this browser. Nothing is sent anywhere, and no
             account is needed. <strong>Start over</strong> puts a level’s own program back.{' '}
-            <strong>Save progress to a file</strong>, on the Learn page, keeps it safe;{' '}
-            <strong>Load progress from a file</strong> brings it to another computer or browser.
+            <strong>Save stars as a file</strong>, in your menu on the Learn page, keeps it safe;{' '}
+            <strong>Open stars from a file</strong> brings it to another computer or browser.
             Loading keeps, for each level, the better of the two: nothing is lost.
           </li>
         </ul>
@@ -611,6 +626,19 @@ export default function LearnDocs() {
             <strong>Make a copy</strong> first, to keep theirs as it is.
           </li>
         </ol>
+        <p>
+          <strong>Share</strong> sends a level you have passed yourself to a friend: as a QR code to
+          scan, or as a link. The friend sees its mat and its goal, presses <strong>Play it</strong>
+          , and has it in their own browser. The level is in the link itself, your solution too,
+          packed so that nobody reads it by looking; nothing is uploaded. Anybody with the link can
+          play it, and changes you make later need a new link.
+        </p>
+        <p>
+          A friend whose computer has no camera uses the link. Before opening it, from a message or
+          a camera, look how it starts: a real one starts with{' '}
+          <strong>https://matpilot.org/</strong>, slash included, and playing a level never asks for
+          a password. If the start is different, or you do not know who sent it, ask a grown-up.
+        </p>
         <p>
           Levels you make stay in this browser, up to 50, as you make them. A file you load is
           checked first: a level that is not whole, or that offers a block MatPilot does not know,

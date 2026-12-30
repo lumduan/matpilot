@@ -1,16 +1,16 @@
 'use client';
 
-import Link from 'next/link';
+import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { useRouter } from 'next/navigation';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
 import { PageGuide } from '@/components/PageGuide';
 import { NumberField } from '@/components/robots/NumberField';
 import { Icon } from '@/components/Icon';
-import { Say } from '@/components/Say';
 import { StudioBrand } from '@/components/StudioNav';
+import { StartCard, StartCards } from '@/components/start/StartCards';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useWords } from '@/hooks/useLocale';
 import { useSaid } from '@/hooks/useSaid';
@@ -18,6 +18,7 @@ import type { WordKey } from '@/lib/i18n/words';
 import { useMatRun } from '@/hooks/useMatRun';
 import { useMotorSound } from '@/hooks/useMotorSound';
 import { forgetMatPath, useMatPath } from '@/hooks/useMatPath';
+import { usePanelBelow } from '@/hooks/usePanelBelow';
 import { usePathPlan } from '@/hooks/usePathPlan';
 import { useMats, type MatDraft } from '@/hooks/useMats';
 import { useSendToBlocks } from '@/hooks/useIncomingBlocks';
@@ -26,18 +27,12 @@ import { useTryOnScreen } from '@/hooks/useTryOnScreen';
 import { MAT_FILES } from '@/lib/github/files';
 import { useRobots } from '@/hooks/useRobots';
 import {
-  AREA_KINDS,
   DEFAULT_MAT_NAME,
   MAT_NAME_MAX_LENGTH,
   MatError,
-  SOLID_HEIGHT_MM,
-  SOLID_MASS_G,
-  SOLID_SHAPES,
-  areaSolid,
   cleanMatName,
   newAreaId,
   type AreaKind,
-  type AreaSolid,
   type Mat,
   type MatArea,
   type MatPlacement,
@@ -52,6 +47,7 @@ import {
   lineUpItem,
   toLineItem,
   type NewItemKind,
+  type PathItem,
 } from '@/lib/mats/path';
 import { matPixels } from '@/lib/mats/picture';
 import { insertItem, moveItem, removeItem, updateItem } from '@/lib/mats/path-edit';
@@ -67,6 +63,7 @@ import { robotProblems } from '@/lib/robots/profile';
 import { RULES_PROFILES } from '@/lib/robots/rules';
 import { HubFaces } from '@/components/HubFace';
 import { AddMatDialog } from './AddMatDialog';
+import { AreaList } from './AreaList';
 import { MatRunPanel, PATH_RUN_NAME, PlaybackBar, RunSummary } from './MatRunPanel';
 import { MatLines } from './MatLines';
 import { MatRun3d } from './MatRun3d';
@@ -75,10 +72,18 @@ import { navTrace } from '@/lib/sim/nav-trace';
 import { MeasureLineDialog } from './MeasureLineDialog';
 import { PathBar } from './PathBar';
 import { PathPanel } from './PathPanel';
+import { PanelFold, PanelSwitch, PanelTile, PanelTool, RobotCard, SmallMat } from './panel-parts';
+import {
+  PANEL_COLOURS,
+  PanelLines,
+  PanelPicture,
+  ToolPicture,
+  type PanelPictureName,
+} from './panel-pictures';
 import { LanguageMenu } from '@/components/LanguageMenu';
 
 const TOOLS: readonly {
-  readonly value: Exclude<MatTool, 'path'>;
+  readonly value: Exclude<MatTool, 'path' | 'pick'>;
   readonly label: WordKey;
   readonly hint: WordKey;
 }[] = [
@@ -89,15 +94,21 @@ const TOOLS: readonly {
 
 /** The side panel's tabs: the mat and its robot, the path, a program's run. */
 type SideTab = 'mat' | 'path' | 'run';
-const SIDE_TABS: readonly { readonly value: SideTab; readonly label: WordKey }[] = [
-  { value: 'mat', label: 'mats.tab.mat' },
-  { value: 'path', label: 'mats.tab.path' },
-  { value: 'run', label: 'mats.tab.run' },
+const SIDE_TABS: readonly {
+  readonly value: SideTab;
+  readonly label: WordKey;
+  readonly picture: PanelPictureName;
+}[] = [
+  { value: 'mat', label: 'mats.tab.mat', picture: 'mat' },
+  { value: 'path', label: 'mats.tab.path', picture: 'path' },
+  { value: 'run', label: 'mats.tab.run', picture: 'play' },
 ];
 const SIDE_TAB_KEY = 'matpilot.mats.side.v1';
 const SIDE_TAB_VALUES = SIDE_TABS.map((each) => each.value);
 
 const round = (value: number) => Math.round(value * 10) / 10;
+/** A mat's side in whole millimetres, as people write it: 2,362. */
+const whole = (value: number) => Math.round(value).toLocaleString('en');
 
 /**
  * The Mats page (ADR 0016, step 7b): add a mat from a PDF or a picture at real size, mark its
@@ -119,9 +130,14 @@ export function MatsApp() {
   const library = useRobots();
   const [draft, setDraft] = useState<MatDraft | null>(null);
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
-  const [tool, setTool] = useState<Exclude<MatTool, 'path'>>('move');
+  const [tool, setTool] = useState<(typeof TOOLS)[number]['value']>('move');
   const [sideTab, setSideTab] = useStoredState<SideTab>(SIDE_TAB_KEY, 'mat', SIDE_TAB_VALUES);
   const [selectedArea, setSelectedArea] = useState<string | null>(null);
+  /** What the Mat tab shows more of: an area's row, the mat's name, the robot's place, the rules. */
+  const [openArea, setOpenArea] = useState<string | null>(null);
+  const [editMat, setEditMat] = useState(false);
+  const [showPose, setShowPose] = useState(false);
+  const [showRules, setShowRules] = useState(false);
   const [dragging, setDragging] = useState<MatPlacement | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const addInput = useRef<HTMLInputElement>(null);
@@ -208,6 +224,7 @@ export function MatsApp() {
           ? lineUpItem(robot)
           : NEW_ITEMS[kind];
   const wallWhy = mat && !mat.walls ? words('mats.why.wall') : null;
+  const off = { toLineWhy, wallWhy, lineUpWhy };
   const { plan, spread, spreadFresh } = usePathPlan({
     robot,
     mat,
@@ -222,6 +239,15 @@ export function MatsApp() {
   };
   const selectedIndex = path.draft.items.findIndex((each) => each.id === path.draft.selected);
   const current = selectedIndex === -1 ? null : path.draft.items[selectedIndex]!;
+  /** The speed lever dragged: one change for Undo when it is let go. */
+  const slideMove = (item: PathItem, done: boolean) => {
+    if (!current) return;
+    path.drag((draft) => updateItem(draft, current.id, item), done);
+    setSendFailed(false);
+  };
+  // On a phone the panel is under the mat, and the moves are in a bar over the mat as well.
+  const panelBelow = usePanelBelow();
+  const chosenMove = useRef<HTMLDivElement>(null);
   /** Where the robot is before move `index`. */
   const poseBefore = (index: number) =>
     index > 0 ? plan?.items[index - 1]?.pose : (placement ?? undefined);
@@ -326,16 +352,11 @@ export function MatsApp() {
     setNotice(null);
     const standing = usable.find((each) => each.id === robotId) ?? onIt;
     try {
-      const added = await mats.addExample(standing);
+      await mats.addExample(standing);
+      const added = words('mats.exampleAdded');
       setNotice({
         kind: 'ok',
-        text: words('mats.exampleAdded', {
-          width: Math.round(added.widthMm),
-          height: Math.round(added.heightMm),
-          robot: standing
-            ? words('mats.exampleRobot', { name: standing.name })
-            : words('mats.exampleNoRobot'),
-        }),
+        text: standing ? `${added} ${words('mats.exampleRobot', { name: standing.name })}` : added,
       });
     } catch (reason) {
       setNotice({
@@ -398,12 +419,16 @@ export function MatsApp() {
         : {};
     change({ areas: [...mat.areas, area], ...standsIn });
     setSelectedArea(area.id);
+    // Its row opens: which kind of area it is comes next.
+    setOpenArea(area.id);
     // One rectangle a press, as in a drawing program: the next drag moves the robot or the mat.
     setTool('move');
   };
   const setArea = (id: string, next: Partial<MatArea>) =>
     mat &&
     change({ areas: mat.areas.map((area) => (area.id === id ? { ...area, ...next } : area)) });
+
+  const robotCard = <RobotCard robots={usable} robot={robot} onChoose={chooseRobot} />;
 
   return (
     <main className="mats-page">
@@ -413,32 +438,35 @@ export function MatsApp() {
           <PageGuide id="mats" as="bar" />
           <button
             type="button"
-            className="button button-small button-primary"
+            className={`button button-small ${tonedClass('mat')}`}
             onClick={() => addInput.current?.click()}
             disabled={mats.status !== 'ready' || mats.busy}
             data-testid="mat-add"
           >
+            <ButtonPicture name="addMat" />
             {words('mats.add')}
           </button>
           <button
             type="button"
-            className="button button-small button-file"
+            className={`button button-small button-file ${tonedClass('load')}`}
             onClick={() => setDialog({ name: 'load', back: null })}
             disabled={mats.status !== 'ready' || mats.busy}
             title={words('mats.loadTitle')}
             data-testid="mat-load"
           >
-            {words('robots.load')}
+            <ButtonPicture name="load" />
+            <span className="button-text">{words('robots.load')}</span>
           </button>
           <button
             type="button"
-            className="button button-small button-file"
+            className={`button button-small button-file ${tonedClass('save')}`}
             disabled={!mat || mats.busy}
             onClick={() => setDialog({ name: 'save', back: null })}
             title={words('mats.saveTitle')}
             data-testid="mat-save"
           >
-            {words('robots.save')}
+            <ButtonPicture name="save" />
+            <span className="button-text">{words('robots.save')}</span>
           </button>
           <input
             ref={addInput}
@@ -470,31 +498,23 @@ export function MatsApp() {
           {mats.status === 'ready' && !mat && (
             <div className="mats-empty" data-testid="mats-empty">
               <h2>{words('mats.emptyTitle')}</h2>
-              <p>{words('mats.emptyText')}</p>
-              <div className="button-row">
-                <button
-                  type="button"
-                  className="button button-primary"
-                  onClick={() => addInput.current?.click()}
-                >
-                  {words('mats.add')}
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => void tryExample()}
-                  disabled={mats.busy}
-                  data-testid="mat-example"
-                >
-                  {words('robots.tryExample')}
-                </button>
-              </div>
-              <p className="field-hint">
-                <Say
-                  k="mats.exampleHint"
-                  slots={{ button: <strong>{words('robots.tryExample')}</strong> }}
+              <StartCards>
+                <StartCard
+                  picture="sheet"
+                  word={words('mats.add')}
+                  line={words('mats.addLine')}
+                  onPress={() => addInput.current?.click()}
+                  testId="mat-add-card"
                 />
-              </p>
+                <StartCard
+                  picture="town"
+                  word={words('robots.tryExample')}
+                  line={words('mats.exampleLine')}
+                  onPress={() => void tryExample()}
+                  disabled={mats.busy}
+                  testId="mat-example"
+                />
+              </StartCards>
               <PageGuide id="mats" as="card" />
             </div>
           )}
@@ -503,7 +523,7 @@ export function MatsApp() {
               {words('mats.busy')}
             </p>
           )}
-          {mat && sideTab === 'path' && (
+          {mat && sideTab === 'path' && panelBelow && (
             <PathBar
               ready={Boolean(robot && placement)}
               clickBackward={clickBackward}
@@ -513,9 +533,7 @@ export function MatsApp() {
               current={current}
               number={selectedIndex + 1}
               sensorPorts={sensorPorts}
-              toLineWhy={toLineWhy}
-              wallWhy={wallWhy}
-              lineUpWhy={lineUpWhy}
+              off={off}
               onClickBackward={setClickBackward}
               onAdd={(kind) => editPath((draft) => insertItem(draft, newItem(kind)))}
               onUndo={() => {
@@ -526,11 +544,7 @@ export function MatsApp() {
               onChange={(item) =>
                 current && editPath((draft) => updateItem(draft, current.id, item))
               }
-              onSlide={(item, done) => {
-                if (!current) return;
-                path.drag((draft) => updateItem(draft, current.id, item), done);
-                setSendFailed(false);
-              }}
+              onSlide={slideMove}
             />
           )}
           {mat && show3d && robot && run.state.kind === 'done' && (
@@ -586,7 +600,13 @@ export function MatsApp() {
                       )
                   : undefined
               }
-              onPlanMark={(id) => path.select(id)}
+              onPlanMark={(id) => {
+                path.select(id);
+                // Its card in the panel, which may be scrolled down its list of moves.
+                requestAnimationFrame(() =>
+                  chosenMove.current?.scrollIntoView({ block: 'nearest' }),
+                );
+              }}
               onPlanDrag={(id, at, done) => {
                 const point = path.draft.items.find((listed) => listed.id === id)?.item;
                 if (point?.kind !== 'point') return;
@@ -653,17 +673,23 @@ export function MatsApp() {
           )}
           {mat && (
             <>
-              <div className="mats-tabs segmented" role="group" aria-label={words('mats.show')}>
+              <div className="mats-tabs" role="group" aria-label={words('mats.show')}>
                 {SIDE_TABS.map((each) => (
                   <button
                     key={each.value}
                     type="button"
-                    className="segmented-option"
+                    className="mats-tab"
+                    style={{ '--tone': PANEL_COLOURS[each.value] } as CSSProperties}
                     aria-pressed={sideTab === each.value}
                     onClick={() => setSideTab(each.value)}
                     data-testid={`mats-tab-${each.value}`}
                   >
-                    {words(each.label)}
+                    <PanelPicture
+                      name={each.picture}
+                      colour={PANEL_COLOURS[each.value]}
+                      size={30}
+                    />
+                    <span>{words(each.label)}</span>
                   </button>
                 ))}
               </div>
@@ -671,22 +697,22 @@ export function MatsApp() {
                 <>
                   {/* The tools first: Area was below the window's edge on a small screen. */}
                   <section className="mats-section" aria-label={words('mats.tools')}>
-                    <div className="segmented" role="group" aria-label={words('mats.tool')}>
+                    <div className="panel-tiles" role="group" aria-label={words('mats.tool')}>
                       {TOOLS.map((each) => (
-                        <button
+                        <PanelTile
                           key={each.value}
-                          type="button"
-                          className="segmented-option"
-                          aria-pressed={tool === each.value}
-                          onClick={() => setTool(each.value)}
-                          data-testid={`mat-tool-${each.value}`}
-                        >
-                          {words(each.label)}
-                        </button>
+                          picture={each.value}
+                          colour={PANEL_COLOURS[each.value]}
+                          word={words(each.label)}
+                          pressed={tool === each.value}
+                          onPress={() => setTool(each.value)}
+                          testId={`mat-tool-${each.value}`}
+                        />
                       ))}
                     </div>
-                    <p className="field-hint">
-                      {words(TOOLS.find((each) => each.value === tool)!.hint)}
+                    <p className="tool-how">
+                      <ToolPicture tool={tool} />
+                      <span>{words(TOOLS.find((each) => each.value === tool)!.hint)}</span>
                     </p>
                     {rules?.startAreaMm && !start && (
                       <p className="field-hint">
@@ -694,67 +720,64 @@ export function MatsApp() {
                       </p>
                     )}
                   </section>
-                  <section className="mats-section">
-                    <label className="field">
-                      <span className="field-label">{words('mats.mat')}</span>
-                      <select
-                        className="field-input"
-                        value={mat.id}
-                        onChange={(event) => {
-                          mats.setOpen(event.target.value);
-                          setSelectedArea(null);
-                          setConfirmDelete(false);
-                        }}
-                        data-testid="mat-choice"
-                      >
-                        {mats.mats.map((each) => (
-                          <option key={each.id} value={each.id}>
-                            {each.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <p className="mats-size" data-testid="mat-size">
-                      {words('mats.size', {
-                        width: round(mat.widthMm),
-                        height: round(mat.heightMm),
-                      })}
-                      <span className="muted">
-                        {' '}
-                        {mat.source.sizeFrom === 'trim'
-                          ? words('mats.sizeTrim')
-                          : mat.source.sizeFrom === 'page'
-                            ? words('mats.sizePage')
-                            : words('mats.sizeTyped')}
-                      </span>
-                    </p>
-                    <label className="field">
-                      <span className="field-label">{words('robots.name')}</span>
-                      <input
-                        className="field-input"
-                        value={mat.name}
-                        maxLength={60}
-                        onFocus={(event) => event.target.select()}
-                        onChange={(event) => change({ name: event.target.value })}
+                  <section className="mats-section" aria-label={words('mats.mat')}>
+                    <div className="panel-mat-row">
+                      <div className="panel-mat-choice">
+                        <select
+                          value={mat.id}
+                          aria-label={words('mats.mat')}
+                          disabled={mats.mats.length < 2}
+                          onChange={(event) => {
+                            mats.setOpen(event.target.value);
+                            setSelectedArea(null);
+                            setOpenArea(null);
+                            setConfirmDelete(false);
+                          }}
+                          data-testid="mat-choice"
+                        >
+                          {mats.mats.map((each) => (
+                            <option key={each.id} value={each.id}>
+                              {each.name}
+                            </option>
+                          ))}
+                        </select>
+                        <span className="panel-card-ring" />
+                        <SmallMat
+                          picture={mats.picture}
+                          widthMm={mat.widthMm}
+                          heightMm={mat.heightMm}
+                        />
+                        <span className="panel-words">
+                          <strong>{mat.name}</strong>
+                          <span className="panel-line" data-testid="mat-size">
+                            {words('mats.size', {
+                              width: whole(mat.widthMm),
+                              height: whole(mat.heightMm),
+                            })}
+                          </span>
+                        </span>
+                        {mats.mats.length > 1 && (
+                          <span className="panel-card-mark">
+                            <PanelLines name="down" />
+                          </span>
+                        )}
+                      </div>
+                      <PanelTool
+                        picture="pencil"
+                        label={words('mats.nameAndSize')}
+                        expanded={editMat}
+                        onPress={() => setEditMat(!editMat)}
+                        testId="mat-edit"
                       />
-                    </label>
-                    <label className="field">
-                      <span className="field-label">{words('mats.rules')}</span>
-                      <select
-                        className="field-input"
-                        value={mat.rulesId ?? ''}
-                        onChange={(event) => change({ rulesId: event.target.value || null })}
-                        data-testid="mat-rules"
-                      >
-                        <option value="">{words('robots.noRules')}</option>
-                        {RULES_PROFILES.map((each) => (
-                          <option key={each.id} value={each.id}>
-                            {each.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    {confirmDelete ? (
+                      <PanelTool
+                        picture="bin"
+                        label={words('mats.delete')}
+                        expanded={confirmDelete}
+                        onPress={() => setConfirmDelete(!confirmDelete)}
+                        testId="mat-delete"
+                      />
+                    </div>
+                    {confirmDelete && (
                       <p className="mats-confirm">
                         {words('mats.deleteAsk', { name: mat.name })}{' '}
                         <button
@@ -782,88 +805,34 @@ export function MatsApp() {
                           {words('robots.keep')}
                         </button>
                       </p>
-                    ) : (
-                      <button
-                        type="button"
-                        className="button button-small"
-                        onClick={() => setConfirmDelete(true)}
-                        data-testid="mat-delete"
-                      >
-                        {words('mats.delete')}
-                      </button>
                     )}
+                    <div className="panel-open" hidden={!editMat}>
+                      <label className="field">
+                        <span className="field-label">{words('robots.name')}</span>
+                        <input
+                          className="field-input"
+                          value={mat.name}
+                          maxLength={60}
+                          onFocus={(event) => event.target.select()}
+                          onChange={(event) => change({ name: event.target.value })}
+                          data-testid="mat-name"
+                        />
+                      </label>
+                      <p className="panel-line panel-numbers">
+                        {round(mat.widthMm)} × {round(mat.heightMm)} {words('robots.unit.mm')}{' '}
+                        {mat.source.sizeFrom === 'trim'
+                          ? words('mats.sizeTrim')
+                          : mat.source.sizeFrom === 'page'
+                            ? words('mats.sizePage')
+                            : words('mats.sizeTyped')}
+                      </p>
+                    </div>
                   </section>
 
                   <section className="mats-section" aria-label={words('mats.robotOnMat')}>
-                    <label className="field">
-                      <span className="field-label">{words('robots.robot')}</span>
-                      <select
-                        className="field-input"
-                        value={robot?.id ?? ''}
-                        onChange={(event) => chooseRobot(event.target.value)}
-                        data-testid="mat-robot-choice"
-                      >
-                        <option value="">{words('mats.noRobot')}</option>
-                        {usable.map((each) => (
-                          <option key={each.id} value={each.id}>
-                            {each.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    {usable.length === 0 && (
-                      <p className="field-hint">
-                        <Say
-                          k="mats.makeRobot"
-                          slots={{ link: <Link href="/robot">{words('nav.robots')}</Link> }}
-                        />
-                      </p>
-                    )}
+                    {robotCard}
                     {robot && placement && (
                       <>
-                        <div className="mats-pose">
-                          <NumberField
-                            label="x"
-                            unit={words('robots.unit.mm')}
-                            value={placement.xMm}
-                            onChange={(value) =>
-                              value !== null && place({ ...placement, xMm: value }, true)
-                            }
-                            testId="mat-pose-x"
-                          />
-                          <NumberField
-                            label="y"
-                            unit={words('robots.unit.mm')}
-                            value={placement.yMm}
-                            onChange={(value) =>
-                              value !== null && place({ ...placement, yMm: value }, true)
-                            }
-                            testId="mat-pose-y"
-                          />
-                          <NumberField
-                            label={words('mats.facing')}
-                            unit={words('robots.unit.deg')}
-                            value={placement.headingDeg}
-                            onChange={(value) =>
-                              value !== null &&
-                              place({ ...placement, headingDeg: normalHeading(value) }, true)
-                            }
-                            hint={words('mats.facingHint')}
-                            testId="mat-pose-heading"
-                          />
-                        </div>
-                        {start && (
-                          <button
-                            type="button"
-                            className="button button-small"
-                            onClick={() =>
-                              place(poseInArea(robot, start, placement.headingDeg), true)
-                            }
-                            data-testid="mat-snap"
-                          >
-                            {words('mats.snap')}
-                          </button>
-                        )}
                         <ul className="robot-checks" data-testid="mat-checks">
                           {[
                             {
@@ -896,70 +865,79 @@ export function MatsApp() {
                             </li>
                           ))}
                         </ul>
+                        <div className="panel-chips">
+                          {start && (
+                            <button
+                              type="button"
+                              className="panel-chip"
+                              onClick={() =>
+                                place(poseInArea(robot, start, placement.headingDeg), true)
+                              }
+                              data-testid="mat-snap"
+                            >
+                              <PanelLines name="start" />
+                              <span>{words('mats.snap')}</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="panel-chip"
+                            aria-expanded={showPose}
+                            onClick={() => setShowPose(!showPose)}
+                            data-testid="mat-pose-open"
+                          >
+                            <PanelLines name="place" />
+                            <span>{words('mats.pose')}</span>
+                          </button>
+                        </div>
+                        <div className="panel-open mats-pose" hidden={!showPose}>
+                          <NumberField
+                            label="x"
+                            unit={words('robots.unit.mm')}
+                            value={placement.xMm}
+                            onChange={(value) =>
+                              value !== null && place({ ...placement, xMm: value }, true)
+                            }
+                            testId="mat-pose-x"
+                          />
+                          <NumberField
+                            label="y"
+                            unit={words('robots.unit.mm')}
+                            value={placement.yMm}
+                            onChange={(value) =>
+                              value !== null && place({ ...placement, yMm: value }, true)
+                            }
+                            testId="mat-pose-y"
+                          />
+                          <NumberField
+                            label={words('mats.facing')}
+                            unit={words('robots.unit.deg')}
+                            value={placement.headingDeg}
+                            onChange={(value) =>
+                              value !== null &&
+                              place({ ...placement, headingDeg: normalHeading(value) }, true)
+                            }
+                            hint={words('mats.facingHint')}
+                            testId="mat-pose-heading"
+                          />
+                        </div>
                       </>
                     )}
                   </section>
 
                   {mat.areas.length > 0 && (
-                    <section className="mats-section" aria-label={words('mats.areas')}>
-                      <h2 className="mats-heading">{words('mats.areas')}</h2>
-                      <ul className="mats-areas" data-testid="mat-areas">
-                        {mat.areas.map((area) => (
-                          <li key={area.id} data-selected={area.id === selectedArea}>
-                            <input
-                              className="field-input"
-                              value={area.name}
-                              maxLength={40}
-                              aria-label={words('mats.areaName')}
-                              onChange={(event) => setArea(area.id, { name: event.target.value })}
-                              onFocus={(event) => {
-                                event.target.select();
-                                setSelectedArea(area.id);
-                              }}
-                            />
-                            <select
-                              className="field-input"
-                              value={area.kind}
-                              aria-label={words('mats.areaKind')}
-                              onChange={(event) =>
-                                setArea(area.id, { kind: event.target.value as AreaKind })
-                              }
-                            >
-                              {AREA_KINDS.map((each) => (
-                                <option key={each.value} value={each.value}>
-                                  {words(`mats.kind.${each.value}`)}
-                                </option>
-                              ))}
-                            </select>
-                            <span className="muted mats-area-size">
-                              {words('mats.areaSize', {
-                                width: Math.round(area.widthMm),
-                                height: Math.round(area.heightMm),
-                                x: Math.round(area.xMm),
-                                y: Math.round(area.yMm),
-                              })}
-                            </span>
-                            <button
-                              type="button"
-                              className="button button-small"
-                              onClick={() =>
-                                change({ areas: mat.areas.filter((each) => each.id !== area.id) })
-                              }
-                            >
-                              {words('robots.remove')}
-                            </button>
-                            {area.kind === 'object' && (
-                              <SolidFields
-                                solid={areaSolid(area)}
-                                onChange={(next) =>
-                                  setArea(area.id, { solid: { ...areaSolid(area), ...next } })
-                                }
-                              />
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
+                    <AreaList
+                      mat={mat}
+                      picture={mats.picture}
+                      selected={selectedArea}
+                      open={openArea}
+                      onOpen={setOpenArea}
+                      onSelect={setSelectedArea}
+                      onChange={setArea}
+                      onRemove={(id) =>
+                        change({ areas: mat.areas.filter((each) => each.id !== id) })
+                      }
+                    />
                   )}
                   <MatLines
                     mat={mat}
@@ -981,21 +959,41 @@ export function MatsApp() {
                     onMeasure={setMeasuring}
                   />
                   <section className="mats-section" aria-label={words('mats.walls')}>
-                    <label className="field-check">
-                      <input
-                        type="checkbox"
-                        checked={mat.walls}
-                        onChange={(event) => change({ walls: event.target.checked })}
-                        data-testid="mat-walls"
-                      />{' '}
-                      <strong>{words('mats.wallsRound')}</strong>
-                    </label>
-                    <p className="field-hint">
-                      <Say
-                        k="mats.wallsText"
-                        slots={{ wall: <strong>{words('path.bar.wall')}</strong> }}
-                      />
-                    </p>
+                    <PanelSwitch
+                      picture="wall"
+                      colour={PANEL_COLOURS.wall}
+                      title={words('mats.wallsRound')}
+                      line={words('mats.wallsLine')}
+                      checked={mat.walls}
+                      onChange={(walls) => change({ walls })}
+                      testId="mat-walls"
+                    />
+                  </section>
+                  <section className="mats-section" aria-label={words('mats.rules')}>
+                    <PanelFold
+                      picture="cup"
+                      colour={PANEL_COLOURS.rules}
+                      title={words('mats.rules')}
+                      line={rules?.name ?? words('robots.noRules')}
+                      open={showRules}
+                      onToggle={() => setShowRules(!showRules)}
+                      testId="mat-rules-open"
+                    >
+                      <select
+                        className="field-input"
+                        value={mat.rulesId ?? ''}
+                        aria-label={words('mats.rules')}
+                        onChange={(event) => change({ rulesId: event.target.value || null })}
+                        data-testid="mat-rules"
+                      >
+                        <option value="">{words('robots.noRules')}</option>
+                        {RULES_PROFILES.map((each) => (
+                          <option key={each.id} value={each.id}>
+                            {each.name}
+                          </option>
+                        ))}
+                      </select>
+                    </PanelFold>
                   </section>
                 </>
               )}
@@ -1003,7 +1001,6 @@ export function MatsApp() {
                 <PathPanel
                   plan={plan}
                   draft={path.draft}
-                  ready={Boolean(robot && placement)}
                   clickBackward={clickBackward}
                   canUndo={path.canUndo}
                   sendFailed={sendFailed}
@@ -1037,11 +1034,12 @@ export function MatsApp() {
                       router.push('/blocks');
                     else setSendFailed(true);
                   }}
-                  onShowMat={() => setSideTab('mat')}
+                  robotCard={robot && placement ? null : robotCard}
                   sensorPorts={sensorPorts}
-                  toLineWhy={toLineWhy}
-                  wallWhy={wallWhy}
-                  lineUpWhy={lineUpWhy}
+                  off={off}
+                  chosenHere={!panelBelow}
+                  chosenRef={chosenMove}
+                  onSlide={slideMove}
                   spread={spreadFresh ? spread : null}
                   driftKnown={
                     robot !== null &&
@@ -1051,7 +1049,13 @@ export function MatsApp() {
                   {pathRun && <RunSummary run={run} />}
                 </PathPanel>
               )}
-              {sideTab === 'run' && <MatRunPanel run={run} tried={fromBlocks} />}
+              {sideTab === 'run' && (
+                <MatRunPanel
+                  run={run}
+                  tried={fromBlocks}
+                  robotCard={robot && placement ? null : robotCard}
+                />
+              )}
             </>
           )}
         </aside>
@@ -1129,77 +1133,5 @@ export function MatsApp() {
         />
       )}
     </main>
-  );
-}
-
-/**
- * What a solid object is, for a run with physics (ADR 0020, step 13a): its shape, its height, its
- * weight from a kitchen scale (D6), and whether it is fixed.
- */
-function SolidFields({
-  solid,
-  onChange,
-}: {
-  solid: AreaSolid;
-  onChange: (next: Partial<AreaSolid>) => void;
-}) {
-  const words = useWords();
-  const clamp = (value: number, range: { readonly min: number; readonly max: number }) =>
-    Math.min(range.max, Math.max(range.min, value));
-  return (
-    <div className="mats-area-solid" data-testid="mat-area-solid">
-      <label className="field">
-        <span className="field-label">{words('mats.shape')}</span>
-        <select
-          className="field-input"
-          value={solid.shape}
-          onChange={(event) => onChange({ shape: event.target.value as AreaSolid['shape'] })}
-          data-testid="mat-area-shape"
-        >
-          {SOLID_SHAPES.map((each) => (
-            <option key={each.value} value={each.value}>
-              {words(`mats.shape.${each.value}`)}
-            </option>
-          ))}
-        </select>
-      </label>
-      {solid.shape !== 'ball' && (
-        <NumberField
-          label={words('robots.height')}
-          unit={words('robots.unit.mm')}
-          value={solid.heightMm}
-          onChange={(value) =>
-            value !== null && onChange({ heightMm: clamp(value, SOLID_HEIGHT_MM) })
-          }
-          testId="mat-area-height"
-        />
-      )}
-      <NumberField
-        label={words('model.change.weight')}
-        unit={words('robots.unit.g')}
-        optional
-        value={solid.massG}
-        onChange={(value) =>
-          onChange({ massG: value === null ? null : clamp(Math.round(value), SOLID_MASS_G) })
-        }
-        hint={words('mats.weightHint')}
-        testId="mat-area-mass"
-      />
-      <label className="field-check">
-        <input
-          type="checkbox"
-          checked={solid.fixed}
-          onChange={(event) => onChange({ fixed: event.target.checked })}
-          data-testid="mat-area-fixed"
-        />
-        <span>{words('mats.fixed')}</span>
-      </label>
-      <p className="field-hint" data-testid="mat-area-solid-note">
-        {solid.fixed || solid.massG === null
-          ? words('mats.solidStops')
-          : words('mats.solidPushed', { g: solid.massG })}
-        {solid.shape !== 'box' && ` ${words('mats.solidRound')}`}
-      </p>
-    </div>
   );
 }

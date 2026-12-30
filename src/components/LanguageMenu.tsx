@@ -1,17 +1,33 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useContext, useEffect, useRef } from 'react';
+import { BuiltLocale } from '@/hooks/builtLocale';
 import { useLocale } from '@/hooks/useLocale';
-import { LOCALE_NAMES, LOCALE_SHORT, LOCALES } from '@/lib/i18n/locales';
+import { addressIn, withoutLocale } from '@/lib/i18n/addresses';
+import {
+  DEFAULT_LOCALE,
+  LOCALE_NAMES,
+  LOCALE_SHORT,
+  LOCALES,
+  type Locale,
+} from '@/lib/i18n/locales';
 import { Icon } from './Icon';
 
 /**
  * The language button at the right end of every page's top bar (ADR 0029, D2): it shows the
  * language and opens the list of languages, each in its own words. A choice is kept in this
  * browser and wins over the automatic one.
+ *
+ * The words change where they are. On a page built in Thai (`/th/…`, ADR 0048) the other languages
+ * are links, to the page's own address in each: the address then says what the page shows, and the
+ * way to English is there before the page has started, and for a search engine.
  */
 export function LanguageMenu() {
   const { locale, choose, words } = useLocale();
+  const built = useContext(BuiltLocale);
+  const path = usePathname() ?? '/';
   const menu = useRef<HTMLDetailsElement>(null);
   // Close it when a click lands outside it, as the other menus of the bar do.
   useEffect(() => {
@@ -26,6 +42,10 @@ export function LanguageMenu() {
   // can press it by the words they see.
   const name = LOCALE_NAMES[locale];
   const short = LOCALE_SHORT[locale];
+  const chosen = (each: Locale) => {
+    choose(each);
+    if (menu.current) menu.current.open = false;
+  };
   return (
     <details className="language-menu" ref={menu} data-testid="language-menu">
       <summary
@@ -38,22 +58,33 @@ export function LanguageMenu() {
         <span lang={locale}>{short}</span>
       </summary>
       <div className="language-menu-panel" role="group" aria-label={words('lang.label')}>
-        {LOCALES.map((each) => (
-          <button
-            key={each}
-            type="button"
-            className="language-option"
-            lang={each}
-            aria-pressed={each === locale}
-            onClick={() => {
-              choose(each);
-              if (menu.current) menu.current.open = false;
-            }}
-            data-testid={`language-${each}`}
-          >
-            {LOCALE_NAMES[each]}
-          </button>
-        ))}
+        {LOCALES.map((each) =>
+          built !== DEFAULT_LOCALE && each !== built ? (
+            <Link
+              key={each}
+              href={addressIn(each, withoutLocale(path))}
+              className="language-option"
+              lang={each}
+              hrefLang={each}
+              onClick={() => chosen(each)}
+              data-testid={`language-${each}`}
+            >
+              {LOCALE_NAMES[each]}
+            </Link>
+          ) : (
+            <button
+              key={each}
+              type="button"
+              className="language-option"
+              lang={each}
+              aria-pressed={each === locale}
+              onClick={() => chosen(each)}
+              data-testid={`language-${each}`}
+            >
+              {LOCALE_NAMES[each]}
+            </button>
+          ),
+        )}
       </div>
     </details>
   );

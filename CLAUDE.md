@@ -37,6 +37,9 @@ CI checks this.
 
 CI also runs the browser checks (`scripts/e2e/`, job `browser`) on every pull request; look at them
 before merging. A new one goes on the list in `scripts/e2e/run.py`, which stops when it is missing.
+They all use Chrome; `scripts/engines/run.sh out` (job `safari`) looks at every page and dialog in
+Safari's engine beside it ([scripts/engines/README.md](scripts/engines/README.md)): run it after a
+change to a page's layout.
 
 ## Hard constraints
 
@@ -129,7 +132,13 @@ entry in [NOTICE](NOTICE).
     `verify-export.mjs` check 11 fails on syntax they cannot read; a regular expression that looks
     behind itself (`(?<!…)`) is one, and the build cannot rewrite it. What they read but do not
     have is stood in for by `src/lib/mats/older-browsers.ts` (pdf.js) and
-    `src/lib/blocks/older-browsers.ts` (Blockly in Firefox 115: `editor.ts` imports it first)
+    `src/lib/blocks/older-browsers.ts` (Blockly in Firefox 115: `editor.ts` imports it first).
+    Also which app's own browser the page is open in (`in-app.ts`,
+    [ADR 0049](docs/adr/0049-opened-inside-another-app.md)): LINE, Facebook and the rest keep a
+    child's work in the app and save no file, so `InAppNotice.tsx` says it once above Learn, a level
+    and the Blocks page, with documented ways out only. Every file is saved through
+    `src/hooks/downloadFile.ts`, whose answer `false` means "not saved here" (`RefusedFile.tsx` says
+    why): never say it was saved then. `scripts/e2e/in_app_browser.py`
   - `src/lib/monitor/`: stdout line splitting, the monitor log, and the plotter's parser and scale
   - `src/lib/program/`: example programs for the Program and Monitor page (each cited)
   - `src/lib/blocks/`: the block editor ([ADR 0008](docs/adr/0008-block-editor.md),
@@ -157,7 +166,8 @@ entry in [NOTICE](NOTICE).
     name), saved programs brought up to date as they open (`upgrade.ts`: when a block type is
     removed or renamed, convert it there so programs that used it still open), their picture fields
     (`fields/`), toolbox, themes, tabs (`tabs.ts`: tab names, and the registry that lets a block
-    see the other tabs), copy and paste between tabs (`clipboard.ts`), and the Python generator,
+    see the other tabs), a little picture before each category's name (`category-pictures.ts`, drawn
+    by `toolbox-category.ts`: **a new category needs one**, and the test says so), copy and paste between tabs (`clipboard.ts`), and the Python generator,
     which makes one file per tab with functions plus `setup.py`. A variable or a list may have a name
     in any language: its Python name is Blockly's, cut where the hub's compiler would refuse it
     (`python-names.ts`). Every Pybricks name a block generates
@@ -177,6 +187,8 @@ entry in [NOTICE](NOTICE).
     Add to the program (Blockly's `Gesture.doBlockClick` wrapped for a touch's tap only:
     `help/gesture.test.ts` names the Blockly internals it reads), the block menu has "What does
     this block do?" first, and a tip shows once; a mouse is unchanged.
+    On a phone a category's blocks stand in columns with their hint above them (`phone-flyout.ts`,
+    ADR 0008, amendment of 2026-12-30; `scripts/e2e/blocks_phone_columns.py`).
     A warning's bubble spaces its lines so Thai's marks never meet (`bubble-text.ts`, wrapping
     Blockly's `TextBubble.createTextFragments`; `bubble-text.test.ts` names what it wraps), and
     is in a normal weight on the Thai site (`globals.css`; ADR 0029, "Thai in the blocks' small
@@ -197,6 +209,12 @@ entry in [NOTICE](NOTICE).
     mark in every field and every part of the saved state of every block there is, found by
     asking the blocks, so a new block is covered with nothing to add. Keep the detailed blocks: the
     simple blocks sit beside them, not instead of them.
+  - `src/lib/hub/picture.ts`: the one picture of the SPIKE Prime hub and where its lights, button and
+    ports are in it, for whatever shows a hub (the port pickers, the light window, the help
+    pictures, a run's view; the maintainer's ask of 2026-12-30). It, and the motor and sensors on
+    the blocks (`PART_PICTURES` in `blocks/fields/images.ts`), are drawn from their LDraw parts by
+    `scripts/part-pictures/` into `public/parts/`: never draw a hub by hand, never show LEGO's logo,
+    and keep the sensors white, so that they are seen on a block's colour.
   - `src/lib/blocks/from-python/`: the Python of a tab turned back into its blocks
     ([ADR 0014](docs/adr/0014-python-editing-on-blocks-page.md)), and `python-editor.ts`, the
     editor for it (CodeMirror 6, loaded only when Edit is pressed). **Every block needs a reader
@@ -237,8 +255,11 @@ entry in [NOTICE](NOTICE).
     blocks and a path's program (`line-program.ts`, cited; ADR 0021), the calibration helper's
     two programs and corrections
     (`calibrate.ts`; its dialog runs them through `useHubRunner`), its shape and turning circle
-    (`shape.ts`), the numbered arrows that show on the Robots page what each box measures
-    (`measures.ts`, 2026-12-28: a new length there needs its arrow and its number), what a robot that
+    (`shape.ts`), the arrows that show on the Robots page's drawing
+    what each box measures (`measures.ts`) and what is still to be measured on a robot made there
+    (`to-measure.ts`, marks kept in this browser, never in the robot; both 2026-12-30: a new length
+    needs its arrow, its moving picture in `src/components/robots/measure-pictures.tsx`, which begins
+    and ends at rest, and its place in `MEASURES`), what a robot that
     drives the wrong way has the other way round, from what it did (`wrong-way.ts`), competition rules checks with quoted rules (`rules.ts`), and which of a LEGO
     model's motors and sensors is on which of the hub's ports (`hub-ports.ts`,
     [ADR 0037](docs/adr/0037-ports-from-the-hub.md): the classes, the match, the steps as a
@@ -283,7 +304,12 @@ entry in [NOTICE](NOTICE).
     mat, one set per robot; `path-edit.ts`: the list being edited and how it is
     kept per mat in this browser; `path-handles.ts`: the turn dial's and drive handle's
     arithmetic; the Blocks page adds them as blocks through `src/lib/blocks/incoming.ts`, and a
-    new kind of move needs its block there too).
+    new kind of move needs its block there too), and an area's colour: the one chosen, a name from
+    `src/lib/palette.ts` (the made levels' colours too; a file holds the name, and anything else is
+    dropped as it is read), else the mat's own there (`area-colour.ts`). The side panel's pictures and
+    their colours are `src/components/mats/panel-pictures.tsx`: a new tool, kind of area or move needs
+    one there. The bar over the mat (`PathBar.tsx`) is there only where the panel is under the mat
+    (`usePanelBelow`); the panel has everything it has.
   - `src/lib/ldraw/`: a robot from its LEGO model ([ADR 0017](docs/adr/0017-lego-part-builder.md)):
     reading an LDraw `.ldr`/`.mpd` with its submodels (`model.ts`), BrickLink Studio's names for parts the LDraw library calls otherwise, each with its evidence, how to tell a Studio export, and the colours Studio gives the hub and motors (`studio.ts`: a name that means another part in LDraw changes only in a Studio export), every part's size from the size
     table and the SPIKE parts' facts (`parts.ts`: the motors' shafts, the sensors' fronts, the
@@ -370,7 +396,7 @@ entry in [NOTICE](NOTICE).
     tile, Remove, and Save all / Remove all in the top bar's
     dialog for MatPilot on this device, in a cache of their own (`matpilot-lessons`). The clip about putting Pybricks on a hub (`INSTALL_CLIP`, no unit's, in a release of its own; `src/components/docs/InstallClip.tsx`) is on the home page and in Docs › Get started: when the installer changes, change the clip and `PybricksInstall.tsx`'s words together.
     The clips about using a page (`PAGE_GUIDES`, the maintainer's ask of 2026-12-28, in a release of their own) are behind How to
-    in the top bar of Learn, Blocks, Robots, Mats and a level (`src/components/PageGuide.tsx`, `scripts/e2e/page_guides.py`): they show
+    in the top bar of Learn, Blocks, Robots, Mats, a level and the level maker (`src/components/PageGuide.tsx`, `scripts/e2e/page_guides.py`): they show
     those pages, so when a button a clip presses moves or changes its name, the clip is made again.
     A new unit needs its clip on the list (`lessons.test.ts`) and its 400 × 250
     picture in `public/lesson-thumbs/`; a new set of clips is a new release. `scripts/e2e/learn_lessons.py`.
@@ -385,13 +411,20 @@ entry in [NOTICE](NOTICE).
     versions of its mat and be a predict level (ADR 0023 D12, D13), be driven by a recording of
     the controller, have blocks of your own (`own-names.ts`: the Python generator's reserved
     words, kept in step by `own-names.test.ts`: when the generator gains a helper name, add it
-    there), and be a guide (`own-guide.ts`: its links only to MatPilot's own pages) (D14-D16); `useMakeLevel` makes a new one for the map's two buttons (beside Start, `MakeLevelShortcut`, and at Your levels); the pages are `/learn/make` and `/learn/play`, and the course's level page body
+    there), and be a guide (`own-guide.ts`: its links only to MatPilot's own pages) (D14-D16); `useMakeLevel` makes a new one for the map's two buttons (the picture at its top, `LearnGo`, and at Your levels); the pages are `/learn/make` and `/learn/play`, and the course's level page body
     is `LevelPlayer`, which plays both. The map shows each level as its 3D view (`public/learn-thumbs/`,
     taken by `scripts/docs-pictures/docs_pictures.py --thumbs-only`; `idea.ts` gives the words on
     it): retake a level's picture when its mat or the course robot changes. Adding or removing a
     level also means retaking the README's infographic (`readme_pictures.py --only infographic`,
     which counts the levels on the built site) and changing the README's counts:
     `readme-numbers.test.ts` fails, naming which number moved, until both agree with the course.
+    **A new unit or project needs its little picture** in `src/components/learn/UnitPicture.tsx`
+    (`UnitPicture.test.ts`): the map's rows, the column of units beside it and the round button on a
+    phone (`UnitFinder.tsx`, `scripts/e2e/learn_find_unit.py`) show it.
+    **The four help tiles** (`HelpTile.tsx`, ADR 0022, proposed 2026-12-30): beside a level on a wide
+    window, Watch, Hint, Think and Ask AI are one row of pictures (`tile` on each of the parts), what a
+    press shows under all four (`.learn-help`: its wrappers are `display: contents`); in one column
+    they are the buttons they were. A new way out for a stuck child is a tile there, never a row.
     **Ask your own AI** (the maintainer's ask of 2026-12-24; `ask-ai/`): under a level's hints, on a
     unit's row and on a project's page, a text to copy to an AI app of the learner's own choice; the
     site connects to nothing. `prompt.ts` makes it from the level's data, the program in the words on
@@ -533,7 +566,9 @@ entry in [NOTICE](NOTICE).
     and folder names, the kinds of file in the one folder (`files.ts`), and the save rule that
     never silently replaces a teammate's newer file. The program file format is
     `src/lib/blocks/program-file.ts`. Robots and Mats share the Save and Load dialogs in
-    `src/components/files/`.
+    `src/components/files/`; theirs and the Blocks page's are drawn cards, yellow for this computer and
+    purple for the team's GitHub (`FilePlaces.tsx`, the maintainer's ask of 2026-12-30: pictures, few
+    words, never GitHub's own mark). `scripts/e2e/file_windows.py`.
   - `src/lib/i18n/`: the site in English and Thai ([ADR 0029](docs/adr/0029-languages.md)): the
     languages and the automatic choice (`locales.ts`: Thai on a device that keeps Thailand's time or
     puts Thai first, else English; the language button's choice wins), the words (`en.ts` is the
@@ -557,8 +592,8 @@ entry in [NOTICE](NOTICE).
     problems, a run's review) is a `Phrase` (`phrase.ts`: a key and its values), said by the page:
     never a finished English string; tests read it with `english()`. What the simulation's worker
     runs imports `phrase` from `phrase-key.ts`: the word tables stay out of it (`page-imports.test.ts`). What names a block follows the
-    blocks' language: `useWordsAsBlocks()` for the page's words, `sentenceText()` for a sentence of
-    the blocks' code that quotes one (`src/lib/blocks/language.ts`).
+    blocks' language: `sentenceText()` for a sentence of the blocks' code that quotes one
+    (`src/lib/blocks/language.ts`); the Mats page's list of moves is in the page's (2026-12-30).
     What a run's check says is a `Said` (`src/lib/learn/said.ts`): a new message in `check.ts` is
     a `check.*` key in both tables, and a new thing on a mat needs its Thai name in
     `texts/th-labels.json` (`texts.test.ts` names any that lack one). **The blocks start in
@@ -570,6 +605,24 @@ entry in [NOTICE](NOTICE).
     `src/lib/blocks/texts/th-quotes.json`** (`quotes.test.ts` names any that lacks it), and a
     Thai sentence naming a category outside a quote needs its English-blocks wording in
     `th-english-blocks.ts`.
+    **Thai addresses** ([ADR 0048](docs/adr/0048-thai-addresses.md)): the pages in `addresses.ts`
+    have a second address under `/th`, the same page built in Thai (`src/app/th/`,
+    `src/components/BuiltIn.tsx`; its title and description are in its `page.tsx`: **change them with
+    the English ones**). A tab opened at one stays in Thai (`LOCALE_TAB_KEY`), unless the reader chose
+    English. On those pages a link to a page of the site is `PageLink`, never `next/link`, and a
+    page's metadata takes `languagePair(path)` (`src/app/share.ts`). Code that asks which page it is
+    on reads `withoutLocale(usePathname())`. A new page a grown-up may look for: a line on the list
+    and a file in `src/app/th/`. `verify-export.mjs` check 13 and `scripts/e2e/thai_addresses.py` hold
+    it to this. An address in a video's description never changes.
+  - `src/lib/share/`: sharing by a link and a QR code
+    ([ADR 0042](docs/adr/0042-share-a-program-by-link.md)): what is packed and its limits (`pack.ts`,
+    `part.ts`), a program (`link.ts`, its words in `words.ts`), a level someone made (`level-link.ts`,
+    `level-words.ts`: **never change either table, links sent out are read with it**), the QR code
+    (`qr.ts`), the device's share sheet (`send.ts`); the hooks are in `useShare.ts`, a level's in
+    `useShareLevel.ts` (the Blocks page must not load it), and both dialogs are
+    `src/components/LinkDialog.tsx`. A new part of a made level goes into `leanLevel` in
+    `level-link.ts`, or a shared level loses it: `level-link.test.ts` compares every course level
+    after a link.
   - `src/lib/sound/`: the small sounds (the maintainer's ask of 2026-12-09), made as they play
     with the Web Audio API from oscillators and noise (`synth.ts`: no sound files, nothing
     fetched, nobody else's recording): which sound a change to the blocks makes
@@ -578,7 +631,7 @@ entry in [NOTICE](NOTICE).
     motors' speeds and whine during a run's playback (`motor.ts`, from the frames), the two
     switches kept in this browser, block sounds and motor sounds, both on until switched off
     (`settings.ts`), and the page's one AudioContext, made at the first press (`player.ts`,
-    a no-op where there is no Web Audio). The mouse coming onto a home page card ticks softly (the
+    a no-op where there is no Web Audio). The mouse coming onto a home page card, or one of the Learn map's two, ticks softly (the
     maintainer's ask of 2026-12-29: `playHover`, through `useHoverSound`; a mouse only, with the
     block sounds' switch, and never before the page's first press: the browsers' rule). The top
     bar's loudspeaker (`src/components/SoundMenu.tsx`) and the Motor sound button beside a run's
@@ -612,10 +665,21 @@ entry in [NOTICE](NOTICE).
     storage for good, shared with the offline copy (`persist.ts`). Learners on one computer are
     `src/lib/learn/learners.ts` (through `useLearners`): Learn progress is per learner, under
     `progressKey`.
+    A learner is a name and a drawn face (`src/lib/learn/faces.ts`: five choices, never a picture or a
+    photo; drawn by `LearnerFace.tsx`). **The Learn map's top is pictures, not words** (the
+    maintainer's ask of 2026-12-29: `LearnGo.tsx`, `LearnersPicker.tsx`): a new thing there is an icon
+    and a word, words for grown-ups go in the box at the page's end, and **a new unit or project needs
+    its one short line**, `unit.<id>.line` or `project.<id>.line`, in both tables.
+    A certificate saved as a picture is drawn again on a canvas (`src/lib/learn/certificate-picture.ts`,
+    `useCertificatePicture`): change it with `Certificate.tsx`.
   - `src/lib/backup/`: Back up everything and Restore (ADR 0031): one file with every learner's
     progress, made levels, robots, mats and paths, each part in its own file's format and read back
     by that file's reader. A new kind of work kept in the browser belongs in it; the stores are
     read and written by `src/hooks/backupWork.ts`, loaded only when used.
+  - `src/lib/problem-report.ts`: what "Something does not work" (Docs › For grown-ups, a link in the
+    footer) writes down for a person to send: the browser and the device's kind, never a name or a
+    program. MatPilot sends nothing: GitHub's own page opens with it filled in
+    (`useProblemReport`, `src/components/docs/ProblemReport.tsx`).
   - `src/lib/hosting/`: what the site's host needs besides the files
     ([ADR 0032](docs/adr/0032-cloudflare-pages.md)): the `_headers` file Cloudflare Pages reads,
     made by `scripts/pages-headers.mjs` from `docker/security-headers.conf` and nginx's cache rules
@@ -660,12 +724,24 @@ entry in [NOTICE](NOTICE).
   Words for grown-ups go at the end of the page (`HomeAbout.tsx`), and all below the cards keeps their
   width. The top bar's pages carry the same colours, each with a little picture before its name
   (`src/components/PageIcon.tsx`, asked for the same day): a new page there needs its picture and
-  its colour in `globals.css`. They show above 75rem and in a phone's menu, by one rule for every page,
+  its colour in `globals.css`. They show above 79rem and in a phone's menu, by one rule for every page,
   since no bar may get another row because of them.
   `scripts/e2e/home_cards.py`.
+- `src/components/start/`: the drawn cards of a page with nothing on it yet (Robots, Mats; ADR 0016,
+  amendment of 2026-12-30): a choice is a picture, its button's name and one short line, never a
+  paragraph. `scripts/e2e/start_cards.py`.
 - `src/components/`, `src/app/`: UI only. A button's picture comes from `src/components/Icon.tsx` (SVG
-  in `currentColor`), never an emoji: a system without an emoji font shows a box instead. They must not touch `navigator.bluetooth` (ESLint
+  in `currentColor`), never an emoji: a system without an emoji font shows a box instead. The buttons
+  of the bars (a page's top bar, a run's playback, a level's row) take a picture and a colour from
+  `src/components/ButtonPicture.tsx` (the maintainer's asks of 2026-12-30): **every button has its own
+  colour, near those of the buttons it belongs with** (my work yellow to red, what the robot does
+  greens, where it is watched blues, …), the same on every page (`tonedClass`), and a view is
+  chosen from its pictures ("From above", "3D"), never one button that says 3D alone. The colour's
+  tint is on `::after`: a small button's `::before` is the room a finger may tap. They must not touch `navigator.bluetooth` (ESLint
   enforces this).
+- `src/app/error.tsx`: what a page that broke down shows, in the site's language, with the way back and a
+  backup of everything. It is in every page's scripts: import nothing big there.
+  `scripts/e2e/page_stopped.py`.
 - Pure logic goes behind functions with Vitest unit tests next to the source (`*.test.ts`). Mock
   `navigator` and GATT objects; never use real devices in unit tests.
 - The hub probe is **read-only**. Do not add GATT writes or `startNotifications()` to it. Only

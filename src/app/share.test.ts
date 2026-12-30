@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PROJECTS } from '@/lib/learn/cards';
-import { inBoth, projectPicture, shareCard } from './share';
+import { inBoth, languagePair, projectPicture, shareCard } from './share';
 
 /** A JPEG's size, from its start-of-frame segment. */
 function jpegSize(bytes: Buffer): [number, number] | null {
@@ -29,6 +29,23 @@ describe('the card of a shared link', () => {
   it('says it in English, then in Thai', () => {
     expect(inBoth('Staying in the lane', 'ขับให้อยู่ในเลน')).toBe('Staying in the lane · ขับให้อยู่ในเลน');
     expect(inBoth('A level', undefined)).toBe('A level');
+  });
+
+  it('names the card’s language only where it is not English (ADR 0048)', () => {
+    expect(shareCard().openGraph).not.toHaveProperty('locale');
+    expect(shareCard({}, undefined, 'th_TH').openGraph).toHaveProperty('locale', 'th_TH');
+  });
+
+  it('gives a page and its Thai twin the same list of addresses, each its own', () => {
+    expect(languagePair('/learn').alternates).toEqual({
+      canonical: './',
+      languages: { en: '/learn', th: '/th/learn', 'x-default': '/learn' },
+    });
+    expect(languagePair('/').alternates?.languages).toEqual({
+      en: '/',
+      th: '/th',
+      'x-default': '/',
+    });
   });
 
   it.each(PROJECTS)('has a picture for the project $id, 1200 × 630', (project) => {

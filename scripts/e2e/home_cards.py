@@ -13,7 +13,7 @@ ask of 2026-12-29: children look at pictures, not at a page of words):
    and stays lifted.
 4. The mouse coming onto a card ticks once: not before the first press (the browsers' rule), not
    under a finger, not with the block sounds off.
-5. The top bar has each page's little picture before its name on every page wider than 1200 px, and
+5. The top bar has each page's little picture before its name on every page wider than 1264 px, and
    in a phone's menu; no bar gets another row because of them, at any width from 360 to 1920 px.
 
 Usage: home_cards.py http://127.0.0.1:3399 [folder for pictures]   (CHROME names the browser)
@@ -299,11 +299,11 @@ def bars(page):
             page.until("!document.documentElement.hasAttribute('data-words-wait') && !!document.querySelector('.studio-bar .studio-nav-link')", 30)
             page.wait(0.6)
             wrong = {}
-            for width in (1920, 1440, 1366, 1280, 1279, 1201, 1200, 1180, 1121, 1024, 960, 834, 820, 769, 768, 390, 360):
+            for width in (1920, 1440, 1366, 1280, 1279, 1265, 1264, 1201, 1180, 1121, 1024, 960, 834, 820, 769, 768, 390, 360):
                 window(page, width, 800)
                 page.wait(0.1)
                 bar = page.eval(BAR)
-                pictures = width <= 768 or bar["icons"] == (5 if width > 1200 else 0)  # a phone has them in its menu (below)
+                pictures = width <= 768 or bar["icons"] == (5 if width > 1264 else 0)  # a phone has them in its menu (below)
                 # One more row is 36 px or more; a few are only a taller button on the bar's other row.
                 if bar["wrong"] or not pictures or bar["height"] > bar["plain"]["height"] + 12 or bar["over"] > max(0, bar["plain"]["over"]):
                     wrong[width] = bar

@@ -16,6 +16,8 @@
     D18 and D19 with Learn units 14 and 16 (#184, #190, 2026-12-07).
   - ➡️ **Decided 2026-12-21 (delegated by the maintainer):** a level offering the "Where am I"
     blocks is file version 7 (the decision after D19 below).
+  - ➡️ **Proposed 2026-12-29:** a made level in a link or a QR code, beside D7's file and GitHub:
+    [ADR 0042](0042-share-a-program-by-link.md), D9 to D16. D6, D8 and D11 hold for it as written.
 - Date: 2026-12-04
 - Builds on:
   - [ADR 0022](0022-learn-course.md), the Learn course: a made level is a level like the course's,
@@ -41,7 +43,7 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
   - `/learn/play?level=<id>` plays a made level.
   - The map (`/learn`) gets **Your levels**, at its end, after the course. It has ➕ Make a level,
     Load a level…, and a card for each made level, with its picture, stars, Play and Edit.
-    _(Since 2026-12-29 ➕ Make a level is beside Start at the top too, with a link down to Your
+    _(Since 2026-12-29 Make a level is the second picture at the top too, with a link down to Your
     levels: the end of the map is some 170 turns of a mouse's wheel away.)_
   - The site stays a static export: both pages are built once, and the level they show comes
     from this browser, named in the address.

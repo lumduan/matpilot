@@ -5,29 +5,20 @@ import { useState } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { Icon } from '@/components/Icon';
-import { Say } from '@/components/Say';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useLocale } from '@/hooks/useLocale';
 import { useMakeLevel } from '@/hooks/useMakeLevel';
 import { useOwnLevels } from '@/hooks/useOwnLevels';
-import type { WordKey } from '@/lib/i18n/words';
 import { LEVEL_FILES } from '@/lib/github/files';
 import { MAX_LEVEL_FILE_BYTES } from '@/lib/learn/own-file';
 import { isProved, makerHref, needsProof, playHref } from '@/lib/learn/own-level';
 import { MAX_OWN_LEVELS } from '@/lib/learn/own-store';
 import { levelProgress, type Progress } from '@/lib/learn/progress';
 import { plainNamer, say } from '@/lib/learn/said';
+import { KIND_WORDS } from './own-kind';
 import { SceneDrawing } from './SceneDrawing';
+import { ShareLevelButton } from './ShareLevelButton';
 import { Stars } from './Stars';
-
-/** As the course's pictures say them (./LevelThumb.tsx); a Build it level has none. */
-const KIND_WORDS: Record<'build' | 'fix' | 'challenge' | 'predict' | 'guide', WordKey | null> = {
-  build: null,
-  fix: 'thumb.fix',
-  challenge: 'thumb.challenge',
-  predict: 'thumb.predict',
-  guide: 'own.kindGuide',
-};
 
 /**
  * Your levels, on the map (ADR 0023): make a level, load one someone made (a file, or the team's
@@ -56,9 +47,7 @@ export function OwnLevels({ progress }: { progress: Progress }) {
       <h3 id="unit-own">
         <span className="learn-unit-number">★</span> {words('own.title')}
       </h3>
-      <p className="learn-unit-about">
-        <Say k="own.about" slots={{ icon: <Icon name="pencil" /> }} />
-      </p>
+      <p className="learn-unit-about">{words('own.about')}</p>
       <div className="button-row learn-own-actions">
         <button
           type="button"
@@ -138,13 +127,20 @@ export function OwnLevels({ progress }: { progress: Progress }) {
                   </span>
                   {mine.passed && <Stars count={mine.stars} label="best" />}
                 </Link>
-                <Link
-                  href={makerHref(level.id)}
-                  className="link-button learn-own-edit"
-                  data-testid={`learn-own-edit-${level.id}`}
-                >
-                  <Icon name="pencil" /> {words('own.change')}
-                </Link>
+                <span className="own-level-links">
+                  <Link
+                    href={makerHref(level.id)}
+                    className="link-button learn-own-edit"
+                    data-testid={`learn-own-edit-${level.id}`}
+                  >
+                    <Icon name="pencil" /> {words('own.change')}
+                  </Link>
+                  <ShareLevelButton
+                    level={level}
+                    className="link-button learn-own-edit"
+                    onSave={() => store.exportFile(level)}
+                  />
+                </span>
               </li>
             );
           })}

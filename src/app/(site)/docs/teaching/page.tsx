@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { languagePair } from '@/app/share';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { CoursePlan, MeetingPicture } from '@/components/docs/Teaching';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
+  ...languagePair('/docs/teaching'),
   title: `Teaching – Docs – ${PROJECT_NAME}`,
   description:
     'For teachers, parents and club leaders: a robot programming meeting in four steps, the whole course as a plan, and what to do when somebody is stuck. Free, in English and Thai.',
@@ -97,8 +99,8 @@ export default function TeachingDocs() {
             <Link href="/docs/grown-ups#offline-title">Without the internet</Link>.
           </li>
           <li>
-            Children who share a computer: <strong>Add a learner</strong> for each, on the Learn
-            page. A nickname will do.
+            Children who share a computer: press the round <strong>+</strong> on the Learn page for
+            each. They choose a face, and a nickname will do.
           </li>
           <li>Play levels 1-1 to 1-3 yourself.</li>
         </ol>
@@ -116,10 +118,12 @@ export default function TeachingDocs() {
             it is doing lights up. Ask at which block it goes wrong.
           </li>
           <li>
-            <strong>Hint:</strong> one at a time. The last one nearly gives the answer.
+            <strong>Hint</strong>, one of the four little pictures under <strong>Stuck?</strong>:
+            one at a time. The last one nearly gives the answer.
           </li>
           <li>
-            <strong>Watch how to pass:</strong> the robot does it, and the blocks are not shown.
+            <strong>Watch</strong>, the first of them: the robot does it, and the blocks are not
+            shown.
           </li>
           <li>Leave it, and play the next one. It is easier tomorrow.</li>
         </ol>
@@ -147,12 +151,13 @@ export default function TeachingDocs() {
         <h2 id="after-title">After the meeting</h2>
         <ul className="doc-notes">
           <li>
-            <strong>Back up everything</strong>, on the Learn page, puts every learner’s stars and
-            programs in one file. A school computer may forget what the browser kept:{' '}
+            <strong>Back up</strong>, on the Learn page, puts every learner’s stars and programs in
+            one file. A school computer may forget what the browser kept:{' '}
             <Link href="/docs/learn#learners-title">why, and how to restore</Link>.
           </li>
           <li>
-            A finished unit has a <strong>Certificate</strong> to print, with the child’s name.
+            A finished unit has a <strong>Certificate</strong>, with the child’s face and name, to
+            print or to send home as a picture.
           </li>
         </ul>
       </section>

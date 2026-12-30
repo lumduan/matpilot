@@ -36,6 +36,13 @@ run again on v4.1.3. Status: verified on hardware for one row (Google Chrome on 
 v4.0.1); the other rows are not yet verified. Each run is listed under
 [Hardware test record](#hardware-test-record).
 
+**Which kind of hub:** LEGO has shipped two kinds of SPIKE Prime hub, F4 and H5, with different main
+chips. As far as this record shows, every SPIKE check here was made on one hub, the maintainer's.
+Its kind has **not been read yet**. By the record it is an **F4**, because it ran v4.0.1, which was
+made for that chip only. A short program that only reads will settle it: `sys.implementation[2]`
+names the chip, `STM32F413` or `STM32H562` ([ADR 0050](adr/0050-not-tied-to-one-firmware.md),
+section 2, has the program). Nothing here was tried on an H5 hub.
+
 On Windows, Chrome's Web Bluetooth needs Windows 10 version 1703 (Creators Update) or later
 ([Web Bluetooth CG implementation status][impl-status]).
 
@@ -89,6 +96,94 @@ search and the Python editor.
 iPad with iPadOS 15 and a computer with Firefox 115 have them.
 
 These are the engines on a server, not the devices: no old iPad or phone has been tried yet.
+
+## Opened inside another app
+
+LINE, Facebook, Messenger, Instagram and TikTok open a link in a small browser of their own (a "web
+view"), not in the phone's browser. Looked up on 2026-12-29. **No phone was at hand: everything below
+is what others documented or tested, and none of it was tried with MatPilot.** What the site does
+about it is [ADR 0049](adr/0049-opened-inside-another-app.md).
+
+### What differs there
+
+| What                           | Android                                                                                                                           | iPhone and iPad                                                                                                                                                                     |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stars, programs, robots, mats  | Kept in the app: "the system's browser app doesn't share its application data with your app" ([Android][webview])                 | Kept in the app: "Local storage is not available across processes like WKWebView to Safari" ([an Apple engineer][apple-storage])                                                    |
+| Saving a file made on the page | Never arrives in any app tested ([inapp-debugger][debugger]). A web view gives the app only the address ([Chromium][aw-download]) | Never arrives either; in Facebook, Messenger, Instagram and TikTok the file opens over the page instead ([inapp-debugger][debugger]; [WebKit][wk-policy]: the app's answer decides) |
+| The device's share sheet       | No `navigator.share` ([MDN data][bcd])                                                                                            | On for every app, files too ([WebKit's settings][wk-share])                                                                                                                         |
+| Web Bluetooth, so a hub        | No ([MDN data][bcd-bluetooth]), though the user agent says Chrome                                                                 | No, as in every browser there                                                                                                                                                       |
+| The copy without the internet  | Service workers as in Chrome ([MDN data][bcd-sw])                                                                                 | Only for sites the app itself names, so not for MatPilot ([MDN data][bcd-sw])                                                                                                       |
+| WebGL 2, for the 3D views      | As in Chrome ([MDN data][bcd-webgl])                                                                                              | As in Safari ([MDN data][bcd-webgl])                                                                                                                                                |
+
+WebKit also deletes what a page stored "after 7 days of no user interaction with the website"
+([Tracking Prevention][itp]), and Apple turned that protection on for web views in iOS 14 ([WebKit
+bug 217134, comment 4][itp-webview]). Whether that clears a child's stars inside LINE after a week was
+not found out.
+
+### Which app, and the way out
+
+The user agent's marks are from [inapp-spy][spy]'s tests, [strings collected in October 2026][hacker]
+and [a LINE string of August 2025][classmethod]. Whether a way works is from [inapp-debugger][debugger]
+(Android tested in November 2024, iPhone in December 2026) unless said otherwise.
+
+| App       | Mark                                       | Out on Android                              | Out on an iPhone                                                                                                                            |
+| --------- | ------------------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| LINE      | `Line/`                                    | `?openExternalBrowser=1` ([LINE][line])     | `?openExternalBrowser=1` ([LINE][line])                                                                                                     |
+| Facebook  | `FBAN/`, `FBAV/`, `FB_IAB/`                | `intent:` link works                        | no documented way; its ⋯ menu                                                                                                               |
+| Messenger | `FBAN/Messenger…`, `FB_IAB/MESSENGER`      | `intent:` link works                        | no documented way; its ⋯ menu                                                                                                               |
+| Instagram | `Instagram`                                | `intent:` link works                        | no documented way; its ⋯ menu                                                                                                               |
+| TikTok    | `musical_ly`, `trill_`, `BytedanceWebview` | `intent:` link "not dependable"; its ⋯ menu | no documented way; its ⋯ menu                                                                                                               |
+| YouTube   | none found                                 | opens the phone's own browser               | opens the phone's own browser, or one inside the app with "Open in external browser" in its menu at the top right ([YouTube Help][youtube]) |
+
+- LINE's parameter is documented for a link opened from LINE. That it also works on a link pressed
+  inside LINE's own browser is what the site relies on, and was not tested. Where it does nothing, the
+  page comes back and offers the next way.
+- **A link you post in LINE can carry the parameter from the start**, and then opens the phone's own
+  browser at once: `https://matpilot.org/learn?openExternalBrowser=1`. Everywhere else it is ignored:
+  no page reads it, the page's canonical address has none, and the copy for use without the internet
+  answers it as the same page. Facebook documents nothing like it.
+- An iPhone app can also show a link in Safari's own view inside the app ([Apple][safari-view]). The
+  site knows no mark for it and says nothing there. Whether that view shares Safari's storage was not
+  found out.
+- In any other app the site goes by Android's `wv` mark ([Android Developers Blog][wv]) and, on an
+  iPhone, by a missing `Safari/`.
+
+### A check to do on a phone
+
+About five minutes, on an Android phone or an iPhone (better both). Write down the phone, the app and
+the date here.
+
+1. Send yourself this link in LINE and press it: `https://matpilot.org/learn/moves-1` (before the
+   release, the same page on the preview site). A line at the
+   top says that stars stay in this app. Press **Open in my browser**: the same level opens in Chrome
+   or Safari. (If LINE is set to open links in the phone's browser, the line is not there: that is
+   right.)
+2. Do the same from Facebook or Messenger. On Android the button opens the browser. On an iPhone a
+   drawing shows ⋯ at the right edge: is it there, at the top or the bottom, and does its menu have
+   "open in browser"?
+3. In LINE, open the Blocks page, press **Save**, then **Save to this computer**. A window says that
+   this app cannot save files. On an iPhone press **Send the file**, then "Save to Files": is the file
+   in the Files app?
+
+[webview]: https://developer.android.com/develop/ui/views/layout/webapps/webview#HandlingNavigation
+[apple-storage]: https://developer.apple.com/forums/thread/765680
+[debugger]: https://github.com/shalanah/inapp-debugger/blob/3ba5e29b2b16ff8d6520ffbf202b980a6bccfefa/README.md
+[aw-download]: https://github.com/chromium/chromium/blob/ecb8421b90a753f52d0819c819f31162a58af3ae/android_webview/browser/aw_download_manager_delegate.cc#L95-L132
+[wk-policy]: https://github.com/WebKit/WebKit/blob/bddb3b4b8f3cf9f685b8a6b75f9dafec04941853/Source/WebKit/UIProcess/Cocoa/NavigationState.mm
+[wk-share]: https://github.com/WebKit/WebKit/blob/bddb3b4b8f3cf9f685b8a6b75f9dafec04941853/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml#L8241-L8266
+[bcd]: https://github.com/mdn/browser-compat-data/blob/ce49519efbe89cd13594acc5bef59bec2e48a550/api/Navigator.json
+[bcd-bluetooth]: https://github.com/mdn/browser-compat-data/blob/ce49519efbe89cd13594acc5bef59bec2e48a550/api/Bluetooth.json
+[bcd-sw]: https://github.com/mdn/browser-compat-data/blob/ce49519efbe89cd13594acc5bef59bec2e48a550/api/ServiceWorker.json
+[bcd-webgl]: https://github.com/mdn/browser-compat-data/blob/ce49519efbe89cd13594acc5bef59bec2e48a550/api/WebGL2RenderingContext.json
+[itp]: https://webkit.org/tracking-prevention/
+[itp-webview]: https://bugs.webkit.org/show_bug.cgi?id=217134#c4
+[spy]: https://github.com/shalanah/inapp-spy/blob/bd32bfd9291c083b7c41b3c09dc8b1c33b5f0b7e/src/tests/mobile.ts
+[hacker]: https://hackernoon.com/how-to-detect-instagram-facebook-and-tiktok-in-app-browsers
+[classmethod]: https://dev.classmethod.jp/articles/liff-vs-line-inappbrowser-user-agent/
+[line]: https://developers.line.biz/en/docs/line-login/using-line-url-scheme/#opening-url-in-external-browser
+[safari-view]: https://developer.apple.com/documentation/safariservices/sfsafariviewcontroller
+[youtube]: https://support.google.com/youtube/answer/16568717
+[wv]: https://android-developers.googleblog.com/2024/12/user-agent-reduction-on-android-webview.html
 
 ## What the compatibility check tests
 
@@ -845,22 +940,25 @@ from a LEGO model ([ADR 0017](adr/0017-lego-part-builder.md)). Checks 1 to 6 and
 checks 7 and 9 need the hub and the robot, and a ruler or a tape measure; check 10 needs the robot
 built in BrickLink Studio, and a ruler; check 12 needs the hub and the robot.
 
-1. Open **Robots** in the top bar and press **Make a robot**. Measure your robot and type in its
-   width, length and height, how far the wheel axle is from the back, the wheel diameter (the
-   number on the tyre), the wheel width, the axle track (middle of one wheel to the middle of
-   the other), the drive ports, and which motor is mounted turned round. The drawing on the right
-   looks like your robot seen from above, front up.
-2. Under **Speed**, "Work it out" shows the speeds the hub uses by default for these motors and
-   wheels (195 mm/s and 167 °/s for 56 mm wheels 112 mm apart). The numbers on the right show the
-   footprint, the circle the robot needs to turn on the spot, and the top speed.
-3. With **WRO 2026 RoboMission, Elementary**, the checks say whether the robot fits the 250 mm
-   cube and the start area; move the slider to see the start area at an angle. Type the mass to
-   check the weight. **Where these come from** quotes the rules.
-4. Add the colour sensor where it is (ahead of the wheels, left or right of the middle): a C
-   appears in the drawing at that place. Type a wrong value (an axle track of 5): it turns red
-   and says what to type.
-5. **Save robot file**, then **Load robot file** with that file: the page opens the same robot and
-   does not make a second one.
+1. Open **Robots** in the top bar and press **Make a robot**. Go through the tabs with **Next**
+   (the page is tabs with pictures since 2026-12-30). **Body** says "4 to measure" and **Wheels**
+   3: measure your robot and type in its width, length and height, how far the middle of the wheel
+   is from the back, the wheel diameter (the number on the tyre), the wheel width and the axle
+   track (middle of one wheel to the middle of the other). Each picture moves as you go into its
+   box, and each number typed takes one from what is left. On **Motors**, choose the drive ports,
+   and under **Mounted turned round** which motor is. The drawing on the right looks like your
+   robot from above, front up, and from the side.
+2. On **More**, with **The hub's own**, the **i** gives the speeds the hub uses by default for these
+   motors and wheels (195 mm/s and 167 °/s for 56 mm wheels 112 mm apart). The numbers on the right
+   show the size, the circle the robot needs to turn on the spot, and the top speed.
+3. Open **Competition rules**. With **WRO 2026 RoboMission, Elementary**, the checks say whether
+   the robot fits the 250 mm cube and the start area; move the slider to see the start area at an
+   angle. Type the mass on **More** to check the weight. **Where these come from** quotes the rules.
+4. On **Sensors**, press **Colour** and say where the sensor is (ahead of the wheels, left or right
+   of the middle): its port's letter appears in the drawing at that place. Type a wrong value (an
+   axle track of 5): it turns red and says what to type, and its tab gets a red "!".
+5. **Save** it as a file on this computer, then **Load** that file: the page opens the same robot
+   and does not make a second one.
 6. Open **Blocks**. At the end of the tab row, **Robot**: choose yours. In the Python (the
    `setup.py` file when the program has tabs), Config says `# The robot “…” (the Robots page).`,
    with its ports and wheel sizes. Change something on the Robots page and come back:
@@ -895,8 +993,8 @@ built in BrickLink Studio, and a ruler; check 12 needs the hub and the robot.
     Since 2026-12-01 MatPilot reads Studio's names for the hub, the wheels, the battery and the
     sensors ([ADR 0017](adr/0017-lego-part-builder.md#studios-names-for-parts-read-2026-12-01)):
     no note should say a SPIKE part is unknown, and check each sensor's place with the ruler.
-11. How to measure (added 2026-11-08, needs no hub): press the **i** beside **Body**: pictures
-    from above and from the side, and the steps. Press the **i** beside **Wheels**: the caliper
+11. How to measure (added 2026-11-08, needs no hub): press the **i** of the tab **Body**: pictures
+    from above and from the side, and the steps. Press the **i** of the tab **Wheels**: the caliper
     on the wheel, the axle track as (A + B) ÷ 2, and how to read a vernier (56 + 0.4 = 56.4 mm).
     Ask a child to measure the robot with only that help, and note what was unclear.
 12. The robot a program is for (added 2026-12-18, after the claw robot drove backward; ADR 0016,
@@ -936,18 +1034,19 @@ mat's printing file from the WRO website) and a robot made on the Robots page.
 
 1. Open **Mats** and press **Add a mat**. Choose the PDF. The dialog says its real size and where
    it came from; for the WRO 2026 Elementary mat, 2362 × 1143 mm from the trim box. Choose
-   **WRO 2026 RoboMission, Elementary** under Rules and press **Add the mat**. The mat appears in a
+   **WRO 2026 RoboMission, Elementary** under **Competition rules** and press **Add the mat**. The mat appears in a
    few seconds, looking like the printed one, with a 100 mm grid over it.
 2. Move the pointer over the mat: the corner shows x and y in mm, 0, 0 being the bottom-left
    corner. Zoom with the wheel (two fingers on a phone), drag to look around, **Fit** to see it
    all.
 3. Choose **Area** and drag a rectangle over the start area printed on the mat: it is drawn and
-   listed as "Start". Its size shows under it (WRO's is about 250 × 250 mm).
+   listed as "Start", in the colour the mat has there. Press its picture in the list: its size shows
+   (WRO's is about 250 × 250 mm), with the five kinds and the colours to choose.
 4. Under **Robot**, choose your robot: it appears in the start area, facing right. The checks say
    "On the mat ✓" and "Wholly inside “Start” ✓". Drag it out of the start area: the second check
    turns ✗. **Put it in the start area** brings it back.
-5. Drag the round handle in front of the robot to turn it; type 45 in **Facing**: a robot near
-   the 250 mm limit no longer fits the start area.
+5. Drag the round handle in front of the robot to turn it. Press **Its place in numbers** and type
+   45 in **Facing**: a robot near the 250 mm limit no longer fits the start area.
 6. Choose **Ruler** and drag between two marks on the mat whose distance you know (the rules or a
    tape measure on the printed mat): the distance shows in mm.
 7. Reload the page: the mat, the area and the robot are still there. **Save**, then **Save to
@@ -966,8 +1065,8 @@ These check steps 7c and 7d, how sure a run is, and a path drawn on the mat
 
 1. On **Blocks**, make a short program: move forward 300 mm, turn right 90°, move forward
    200 mm. Choose your robot in **Robot**.
-2. Open **Mats**, place the robot (facing right, 0°). Under **Run a program on the mat** the
-   program is "On the Blocks page: …". Press **▶ Run on the mat**: in a moment the page says how
+2. Open **Mats**, place the robot (facing right, 0°). On the **Run** tab the program is the one
+   "From the Blocks page". Press **▶ Run on the mat**: in a moment the page says how
    long it took, draws the path in red, and plays it back; the robot ends 300 mm right and 200 mm
    down from where it started, facing down (−90°).
 3. Drag the slider under the mat: the robot stands where it was at that moment. Try 4×.
@@ -987,7 +1086,7 @@ page, looking down, at the port the program uses.
 7. Print the colour the sensor sees over a red, a green, a blue and a white part of the mat: the
    page should say the same colours as the real robot over the same places. Reflection numbers
    will differ from the real sensor (the page guesses them from the picture): note both.
-8. Draw an area and make it a **Solid object**. With a distance sensor looking forward, print its
+8. Draw an area, press its picture in the list and make it a **Solid object**. With a distance sensor looking forward, print its
    distance with the robot facing the object: the distance from the sensor to the object, in mm.
    Drive into it: the result says "Ran into …" (the robot drives through; it does not stop).
 9. Change the program's colour sensor to a port where the robot has none: the result names the
@@ -1008,11 +1107,11 @@ page, looking down, at the port the program uses.
     notice says to use it from main (Functions › path); in a tab with a “define” block they go
     at the end of its last one. Call it from main and Run: the robot drives the path.
 13. More moves and pictures (added 2026-11-10): on the **Path** tab, tap two points, then choose
-    **Back up to** in the bar over the mat and tap a third: the robot turns its back to it and the
-    mat shows that part in orange. Add a **Turn**: drag the round handle around the robot (a
+    **Backward** under "Tap on the mat, and the robot goes" (on a phone, **Back up to** in the bar over
+    the mat) and tap a third: the robot turns its back to it and the mat shows that part in orange. Add a **Turn**: drag the round handle around the robot (a
     faint robot turns, and the angle shows on the mat), or tap a ready-made turn. Add a
     **Forward** and pull its handle past the robot's nose; add a **Wait** (− / +) and a **Speed**
-    (the lever). Change a number in the list to an exact value. **Run it on the mat**: it ends
+    (the lever). Press a move in the list and change its number to an exact value. **Run it on the mat**: it ends
     where the faint robot shows, slower after a lower speed. **Send to Blocks** and add it: the
     blocks are "move backward … mm", "turn", "wait … seconds" and "set movement speed". Run them
     on the real robot from the same start and compare where it ends; reload the Mats page: the
@@ -1029,12 +1128,12 @@ group under its own heading below. Steps
 looking down, set on the Robots page at their real places. Checks 3 to 5, 7, 8, 11, 12, 14 and 15
 need the hub.
 
-1. On **Mats**, Mat tab, under **Lines on this mat**, press **Pick a line** and tap the mat's
+1. On **Mats**, Mat tab, press **Lines on this mat**, then **+ Pick a line**, and tap the mat's
    black line near its edge. A row "Black line" appears with two swatches (the line and the mat
    beside it), "estimate", and two readings, about 10 % and 90 % or more. Tap a yellow or light
    line, if the mat has one: the row warns that the sensor may not tell it from the mat.
-2. On the **Path** tab, place the robot facing the line, press **To a line**: the mat shows where
-   it stops, with the sensor on the line's edge, and the move says "✓ resets". Tap a point after
+2. On the **Path** tab, place the robot facing the line, press **To a line**: the mat shows where it stops, with the sensor on the line's edge, and the move has a green ✓ on its
+   picture in the list; press it, and it says "✓ resets" (so do the moves of the checks below). Tap a point after
    it: its turn and drive start from the stop. Turn the robot away from the line: the move says
    the sensor reaches the mat's edge. Start inside a start area with a coloured border: the move
    says the sensor stops on something that is not the chosen line.
@@ -1097,8 +1196,8 @@ sensors looking down, one on each side.
 Check 15 is step 14e, **How sure** on the Path tab (built 2026-11-30). The robot needs its drift
 on the Robots page.
 
-15. Make a path of about 2 m with a turn or two, and note "9 in 10 within … mm" at its end and
-    the With / Without numbers under **How sure**. Add a **To a line**, **Line up** or **Wall**
+15. Make a path of about 2 m with a turn or two. Press its last move and note "9 in 10 within …
+    mm"; press **How sure** under the list and note the With / Without numbers. Add a **To a line**, **Line up** or **Wall**
     in the middle: the number after it drops, and With is smaller than Without. Run the path on
     the hub five times from the same start and mark where it ends: most marks should be inside
     the end's circle. If they are not, the resets' own errors (a choice until measured, ADR 0021

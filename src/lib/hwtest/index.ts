@@ -35,5 +35,5 @@ export {
   type TestMode,
   type TestSummary,
 } from './session';
-export { copyText, downloadText } from './share';
+export { copyText } from './share';
 export { browserStorage } from './storage';

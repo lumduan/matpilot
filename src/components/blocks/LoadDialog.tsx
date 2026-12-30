@@ -2,14 +2,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { PageIcon } from '@/components/PageIcon';
 import { Say } from '@/components/Say';
+import { FilePlaces, TeamPlace } from '@/components/files/FilePlaces';
+import { StartCard } from '@/components/start/StartCards';
 import type { BlocksEditor } from '@/hooks/useBlocksEditor';
 import type { GitHubStore } from '@/hooks/useGitHub';
 import { useLocale } from '@/hooks/useLocale';
 import { PROGRAM_FILE_EXTENSION, type Refusal } from '@/lib/blocks/program-file';
 import type { RemoteProgram } from '@/lib/github/programs';
 import { FOLDER_LIST_LIMIT } from '@/lib/github/client';
-import { folderUrl, repositoryLabel } from '@/lib/github/repository';
+import { repositoryLabel } from '@/lib/github/repository';
 import type { Said } from '@/lib/learn/said';
 import { describeGitHubError, describeSize, openedSaid, sayIn, sayRefusal } from './describe';
 
@@ -121,98 +124,96 @@ export function LoadDialog({
   };
 
   return (
-    <Dialog title={words('files.loadProgram')} onClose={onClose} testId="load-dialog">
-      <p className="muted">
-        <Say k="files.loadReplaces" slots={{ undo: <strong>{words('blocks.undo')}</strong> }} />
-      </p>
+    <Dialog title={words('files.loadProgram')} page="blocks" onClose={onClose} testId="load-dialog">
       {errorText && (
         <p className="notice notice-error" role="alert" data-testid="load-error">
           {errorText}
         </p>
       )}
-
-      <section className="dialog-section" aria-labelledby="load-computer-heading">
-        <h3 id="load-computer-heading">{words('files.fromComputer')}</h3>
-        <input
-          ref={fileInput}
-          type="file"
-          accept=".json,application/json"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            if (file) void openFromComputer(file);
-          }}
-          data-testid="load-file-input"
+      <input
+        ref={fileInput}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (file) void openFromComputer(file);
+        }}
+        data-testid="load-file-input"
+      />
+      <FilePlaces>
+        <StartCard
+          picture="open-file"
+          word={words('files.fromComputer')}
+          line={words('files.choose')}
+          onPress={() => fileInput.current?.click()}
+          testId="load-computer"
         />
-        <button type="button" className="button" onClick={() => fileInput.current?.click()}>
-          {words('files.choose')}
-        </button>
-      </section>
-
-      <section className="dialog-section" aria-labelledby="load-github-heading">
-        <h3 id="load-github-heading">{words('files.fromGitHub')}</h3>
-        {repository ? (
-          <>
-            <p className="muted">
-              <a href={folderUrl(repository, folder)} target="_blank" rel="noreferrer">
-                {repositoryLabel(repository)}
-                {folder ? ` › ${folder}` : ''}
-              </a>{' '}
-              <button type="button" className="link-button" onClick={refresh}>
-                {words('files.refresh')}
-              </button>{' '}
-              <button type="button" className="link-button" onClick={onSetUpGitHub}>
-                {words('files.change')}
-              </button>
-            </p>
-            {remote.kind === 'loading' && <p className="muted">{words('files.looking')}</p>}
-            {remote.kind === 'error' && (
-              <p className="notice notice-error" role="alert">
-                {describeGitHubError(remote.failure, locale)}
-              </p>
-            )}
-            {remote.kind === 'ready' && remote.cut && (
-              <p className="notice notice-warn" role="status" data-testid="github-folder-cut">
-                {words('files.cut', { limit: FOLDER_LIST_LIMIT.toLocaleString('en') })}
-              </p>
-            )}
-            {remote.kind === 'ready' &&
-              (remote.programs.length === 0 ? (
-                <p className="muted" data-testid="github-empty">
-                  {words('files.noPrograms')}
-                </p>
-              ) : (
-                <ul className="program-list" data-testid="github-programs">
-                  {remote.programs.map((program) => (
-                    <li key={program.path}>
-                      <button
-                        type="button"
-                        className="program-list-item"
-                        onClick={() => void openFromGitHub(program)}
-                        disabled={opening !== null}
-                      >
-                        <span className="program-list-name">{program.name}</span>
-                        <span className="program-list-meta">
-                          {opening === program.path
-                            ? words('files.opening')
-                            : describeSize(program.size)}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ))}
-          </>
-        ) : (
-          <>
-            <p className="muted">{words('files.openTeamPrograms')}</p>
-            <button type="button" className="button" onClick={onSetUpGitHub}>
-              {words('github.setUp')}
-            </button>
-          </>
+        {!repository && (
+          <StartCard
+            picture="team-open"
+            word={words('files.fromGitHub')}
+            line={words('files.teamShelf')}
+            onPress={onSetUpGitHub}
+            testId="load-setup-github"
+          />
         )}
-      </section>
+      </FilePlaces>
+
+      {repository && (
+        <TeamPlace
+          headingId="load-github-heading"
+          title={words('files.fromGitHub')}
+          repository={repository}
+          folder={folder}
+          onRefresh={refresh}
+          onChange={onSetUpGitHub}
+        >
+          {remote.kind === 'loading' && <p className="muted">{words('files.looking')}</p>}
+          {remote.kind === 'error' && (
+            <p className="notice notice-error" role="alert">
+              {describeGitHubError(remote.failure, locale)}
+            </p>
+          )}
+          {remote.kind === 'ready' && remote.cut && (
+            <p className="notice notice-warn" role="status" data-testid="github-folder-cut">
+              {words('files.cut', { limit: FOLDER_LIST_LIMIT.toLocaleString('en') })}
+            </p>
+          )}
+          {remote.kind === 'ready' &&
+            (remote.programs.length === 0 ? (
+              <p className="muted" data-testid="github-empty">
+                {words('files.noPrograms')}
+              </p>
+            ) : (
+              <ul className="program-list" data-testid="github-programs">
+                {remote.programs.map((program) => (
+                  <li key={program.path}>
+                    <button
+                      type="button"
+                      className="program-list-item"
+                      onClick={() => void openFromGitHub(program)}
+                      disabled={opening !== null}
+                    >
+                      <PageIcon page="blocks" />
+                      <span className="program-list-name">{program.name}</span>
+                      <span className="program-list-meta">
+                        {opening === program.path
+                          ? words('files.opening')
+                          : describeSize(program.size)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ))}
+        </TeamPlace>
+      )}
+
+      <p className="muted file-note">
+        <Say k="files.loadReplaces" slots={{ undo: <strong>{words('blocks.undo')}</strong> }} />
+      </p>
     </Dialog>
   );
 }

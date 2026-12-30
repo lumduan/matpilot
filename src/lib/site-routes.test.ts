@@ -40,6 +40,10 @@ describe('the site’s page addresses', () => {
     expect(movedTo('/robots/')).toBe('/robot');
     expect(movedTo('/robot')).toBeNull();
     expect(movedTo('/')).toBeNull();
+    // A Thai address that somebody made up leads to the page's own (ADR 0048).
+    expect(movedTo('/th/blocks')).toBe('/blocks');
+    expect(movedTo('/th/learn/moves-1/')).toBe('/learn/moves-1');
+    expect(movedTo('/th/robots')).toBe('/robot');
     // Every page moved to is one the site has.
     for (const to of Object.values(MOVED_PAGES)) {
       expect(topLevelPages()).toContain(to.slice(1));

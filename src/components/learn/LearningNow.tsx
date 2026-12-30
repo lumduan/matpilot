@@ -1,8 +1,9 @@
 'use client';
 
-import { Icon } from '@/components/Icon';
 import { useLearners } from '@/hooks/useLearners';
 import { useWords } from '@/hooks/useLocale';
+import { faceOf } from '@/lib/learn/learners';
+import { LearnerFace } from './LearnerFace';
 import { useLearnerLabel } from './LearnersPicker';
 
 /**
@@ -24,7 +25,7 @@ export function LearningNow() {
   const said = words('learners.now', { name });
   return (
     <p className="learn-who" title={said} data-testid="learn-who">
-      <Icon name="person" />
+      <LearnerFace face={faceOf(current)} />
       <span className="visually-hidden">{said}</span>
       <span className="learn-who-name" aria-hidden="true">
         {name}

@@ -9,7 +9,7 @@ path", 2026-12-28), on the built site, in headless Chromium:
   robot goes and stands in that start area, and the hand is Move's again: the next drag moves the robot;
 - the Path tab shows all of the mat under its bar, and a mat somebody zoomed stays as they left it;
 - the robot's round handle has a turning arrow each side, and a drag on it turns the robot;
-- on the Thai page the list of moves has the blocks' language button beside it;
+- the list of moves is in the page's language;
 - Send to Blocks opens the Blocks page, which offers the path.
 
 On a computer and on a phone, in English and Thai.
@@ -153,14 +153,9 @@ def first_path(page, name, wide):
         mouse(page, "mouseReleased", *at)
         page.wait(0.3)
     page.shot().save(os.path.join(SHOTS, f"path-{name.replace(' ', '-')}.png"))
-    in_english = "drive" in page.eval(f"{T('path-items')}.innerText")
-    if name.startswith("th"):
-        tap(page, "block-words")
-        said = page.eval(f"{T('path-items')}.innerText")
-        check(f"{name}: the moves in English like the blocks, and in Thai after a press beside them", in_english and "drive" not in said, said[:80])
-        tap(page, "block-words")
-    else:
-        check(f"{name}: the moves in English, with nothing to translate", in_english and not page.eval(f"!!{T('block-words')}"))
+    said = page.eval(f"{T('path-items')}.innerText")
+    check(f"{name}: the moves in the page's language, whichever the blocks are in",
+          ("วิ่งไปจุดที่ 2" if name.startswith("th") else "Drive to point 2") in said and ("rive" in said) is not name.startswith("th"), said[:80])
     if wide:
         tap(page, "mats-tab-mat")
         check(f"{name}: and the Mat tab too", whole(page)["ok"])

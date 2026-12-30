@@ -4,17 +4,18 @@ import { useEffect, useState } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { Say } from '@/components/Say';
 import { describeGitHubError, kindNoun } from '@/components/blocks/describe';
+import { StartCard } from '@/components/start/StartCards';
 import type { GitHubStore } from '@/hooks/useGitHub';
 import { useLocale } from '@/hooks/useLocale';
 import type { FileKind } from '@/lib/github/files';
 import { commitMessage, nextFreeName } from '@/lib/github/programs';
 import {
-  folderUrl,
   historyUrl,
   joinPath,
   repositoryLabel,
   type RepositoryName,
 } from '@/lib/github/repository';
+import { FilePlaces, TeamPlace, pageOfKind } from './FilePlaces';
 
 type SaveState =
   | { readonly kind: 'idle' }
@@ -61,8 +62,8 @@ export function FileSaveDialog({
   fallbackName: string;
   /** The name was changed here: the robot or mat takes it. */
   onRename: (name: string) => void;
-  /** Downloads the file; gives its name. */
-  saveToComputer: (name: string) => Promise<string>;
+  /** Downloads the file; gives its name, or null where no file can be saved (ADR 0049 D4). */
+  saveToComputer: (name: string) => Promise<string | null>;
   fileText: (name: string) => Promise<string>;
   /** Asked to agree to before saving into a public repository (mats: the organiser's work). */
   publicWarning?: string;
@@ -102,7 +103,9 @@ export function FileSaveDialog({
     setState({ kind: 'busy' });
     try {
       onRename(saveName);
-      setState({ kind: 'downloaded', fileName: await saveToComputer(saveName) });
+      const fileName = await saveToComputer(saveName);
+      // Null: the page is inside another app, and the window over this one says so.
+      setState(fileName === null ? { kind: 'idle' } : { kind: 'downloaded', fileName });
     } catch (error) {
       setState({ kind: 'error', failure: error });
     }
@@ -151,7 +154,7 @@ export function FileSaveDialog({
   };
 
   return (
-    <Dialog title={title} onClose={onClose} testId="file-save-dialog">
+    <Dialog title={title} page={pageOfKind(kind)} onClose={onClose} testId="file-save-dialog">
       <label className="field">
         <span className="field-label">{words('files.name')}</span>
         <input
@@ -167,183 +170,151 @@ export function FileSaveDialog({
         />
       </label>
 
-      <section className="dialog-section" aria-labelledby="file-save-computer">
-        <h3 id="file-save-computer">{words('files.onComputer')}</h3>
-        <p className="muted">
-          <Say
-            k="files.downloadsFile"
-            slots={{ file: <strong>{`${saveName}${kind.extension}`}</strong> }}
-          />
-        </p>
-        <button
-          type="button"
-          className="button"
-          onClick={() => void toComputer()}
+      <FilePlaces>
+        <StartCard
+          picture="save-file"
+          word={words('files.saveComputer')}
+          line={`${saveName}${kind.extension}`}
+          onPress={() => void toComputer()}
           disabled={busy}
-          data-testid="file-save-computer"
-        >
-          {words('files.saveComputer')}
-        </button>
-        {state.kind === 'downloaded' && (
-          <p className="notice notice-ok" role="status" data-testid="file-save-result">
-            <Say k="files.downloaded" slots={{ file: <strong>{state.fileName}</strong> }} />
-          </p>
+          testId="file-save-computer"
+        />
+        {!repository && (
+          <StartCard
+            picture="team-save"
+            word={words('files.saveGitHub')}
+            line={words('files.teamShelf')}
+            onPress={onSetUpGitHub}
+            testId="file-setup-github"
+          />
         )}
-      </section>
+      </FilePlaces>
+      {state.kind === 'downloaded' && (
+        <p className="notice notice-ok" role="status" data-testid="file-save-result">
+          <Say k="files.downloaded" slots={{ file: <strong>{state.fileName}</strong> }} />
+        </p>
+      )}
 
-      <section className="dialog-section" aria-labelledby="file-save-github">
-        <h3 id="file-save-github">{words('files.onGitHub')}</h3>
-        {repository ? (
-          <>
-            <p className="muted">
-              <Say
-                k="files.savesBeside"
-                slots={{
-                  where: (
-                    <a href={folderUrl(repository, folder)} target="_blank" rel="noreferrer">
-                      {repositoryLabel(repository)}
-                      {folder ? ` › ${folder}` : ''}
-                    </a>
-                  ),
-                }}
-              />{' '}
+      {repository && (
+        <TeamPlace
+          headingId="file-save-github"
+          title={words('files.onGitHub')}
+          repository={repository}
+          folder={folder}
+          onChange={onSetUpGitHub}
+        >
+          {github.hasToken ? (
+            <>
+              <label className="field">
+                <span className="field-label">{words('files.whatChanged')}</span>
+                <input
+                  className="field-input"
+                  value={note}
+                  maxLength={100}
+                  onChange={(event) => setNote(event.target.value)}
+                  data-testid="file-note"
+                />
+              </label>
+              {author && (
+                <p className="field-hint" data-testid="file-author-note">
+                  {words('files.authorFile', { author })}
+                </p>
+              )}
+              {checking && (
+                <p className="muted" data-testid="file-public-checking">
+                  {words('files.checkingPrivate')}
+                </p>
+              )}
+              {mustAgree && publicWarning && (
+                <label className="field-check notice notice-warn" data-testid="file-public-warning">
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={(event) => setAgreed(event.target.checked)}
+                    data-testid="file-public-agree"
+                  />
+                  <span>
+                    {visibility === 'public' ? words('files.public') : words('files.publicUnknown')}{' '}
+                    {publicWarning}
+                  </span>
+                </label>
+              )}
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={() => void toGitHub(repository, saveName, false)}
+                disabled={busy || checking || (mustAgree && !agreed)}
+                data-testid="file-save-github"
+              >
+                {busy ? words('files.saving') : words('files.saveGitHub')}
+              </button>
+            </>
+          ) : (
+            <p className="notice notice-warn">
+              {words('github.saveNeedsToken')}{' '}
               <button type="button" className="link-button" onClick={onSetUpGitHub}>
-                {words('files.change')}
+                {words('github.addToken')}
               </button>
             </p>
-            {github.hasToken ? (
-              <>
-                <label className="field">
-                  <span className="field-label">{words('files.whatChanged')}</span>
-                  <input
-                    className="field-input"
-                    value={note}
-                    maxLength={100}
-                    onChange={(event) => setNote(event.target.value)}
-                    data-testid="file-note"
-                  />
-                </label>
-                {author && (
-                  <p className="field-hint" data-testid="file-author-note">
-                    {words('files.authorFile', { author })}
-                  </p>
-                )}
-                {checking && (
-                  <p className="muted" data-testid="file-public-checking">
-                    {words('files.checkingPrivate')}
-                  </p>
-                )}
-                {mustAgree && publicWarning && (
-                  <label
-                    className="field-check notice notice-warn"
-                    data-testid="file-public-warning"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={agreed}
-                      onChange={(event) => setAgreed(event.target.checked)}
-                      data-testid="file-public-agree"
-                    />
-                    <span>
-                      {visibility === 'public'
-                        ? words('files.public')
-                        : words('files.publicUnknown')}{' '}
-                      {publicWarning}
-                    </span>
-                  </label>
-                )}
-                <button
-                  type="button"
-                  className="button button-primary"
-                  onClick={() => void toGitHub(repository, saveName, false)}
-                  disabled={busy || checking || (mustAgree && !agreed)}
-                  data-testid="file-save-github"
-                >
-                  {busy ? words('files.saving') : words('files.saveGitHub')}
-                </button>
-              </>
+          )}
+        </TeamPlace>
+      )}
+      {state.kind === 'saved' && (
+        <p className="notice notice-ok" role="status" data-testid="file-save-result">
+          <Say k="files.saved" slots={{ name: <strong>{state.name}</strong> }} />{' '}
+          {state.url && (
+            <a href={state.url} target="_blank" rel="noreferrer">
+              {words('files.seeIt')}
+            </a>
+          )}
+        </p>
+      )}
+      {state.kind === 'error' && (
+        <p className="notice notice-error" role="alert" data-testid="file-save-result">
+          {describeGitHubError(state.failure, locale)}
+        </p>
+      )}
+      {state.kind === 'conflict' && repository && (
+        <div className="notice notice-warn" role="alert" data-testid="file-save-conflict">
+          <p>
+            {state.reason === 'exists' ? (
+              <Say k="files.existsKind" slots={{ noun, name: <strong>{state.name}</strong> }} />
             ) : (
-              <p className="notice notice-warn">
-                {words('github.saveNeedsToken')}{' '}
-                <button type="button" className="link-button" onClick={onSetUpGitHub}>
-                  {words('github.addToken')}
-                </button>
-              </p>
+              <>
+                <Say k="files.changedFile" slots={{ name: <strong>{state.name}</strong> }} />{' '}
+                <a href={historyUrl(repository, state.path)} target="_blank" rel="noreferrer">
+                  {words('files.seeWho')}
+                </a>
+              </>
             )}
-          </>
-        ) : (
-          <>
-            <p className="muted">
-              {words('files.keepKind', { nouns: kindNoun(words, kind, true) })}
-            </p>
+          </p>
+          <div className="button-row">
             <button
               type="button"
-              className="button"
-              onClick={onSetUpGitHub}
-              data-testid="file-setup-github"
+              className="button button-small"
+              onClick={() => void saveCopy(repository, state.name)}
+              data-testid="file-save-copy"
             >
-              {words('github.setUp')}
+              {words('files.saveCopyKind', { noun })}
             </button>
-          </>
-        )}
-
-        {state.kind === 'saved' && (
-          <p className="notice notice-ok" role="status" data-testid="file-save-result">
-            <Say k="files.saved" slots={{ name: <strong>{state.name}</strong> }} />{' '}
-            {state.url && (
-              <a href={state.url} target="_blank" rel="noreferrer">
-                {words('files.seeIt')}
-              </a>
-            )}
-          </p>
-        )}
-        {state.kind === 'error' && (
-          <p className="notice notice-error" role="alert" data-testid="file-save-result">
-            {describeGitHubError(state.failure, locale)}
-          </p>
-        )}
-        {state.kind === 'conflict' && repository && (
-          <div className="notice notice-warn" role="alert" data-testid="file-save-conflict">
-            <p>
-              {state.reason === 'exists' ? (
-                <Say k="files.existsKind" slots={{ noun, name: <strong>{state.name}</strong> }} />
-              ) : (
-                <>
-                  <Say k="files.changedFile" slots={{ name: <strong>{state.name}</strong> }} />{' '}
-                  <a href={historyUrl(repository, state.path)} target="_blank" rel="noreferrer">
-                    {words('files.seeWho')}
-                  </a>
-                </>
-              )}
-            </p>
-            <div className="button-row">
-              <button
-                type="button"
-                className="button button-small"
-                onClick={() => void saveCopy(repository, state.name)}
-                data-testid="file-save-copy"
-              >
-                {words('files.saveCopyKind', { noun })}
-              </button>
-              <button
-                type="button"
-                className="button button-small"
-                onClick={() => void toGitHub(repository, state.name, true)}
-                data-testid="file-save-replace"
-              >
-                {words('files.replace')}
-              </button>
-              <button
-                type="button"
-                className="button button-small"
-                onClick={() => setState({ kind: 'idle' })}
-              >
-                {words('blocks.cancel')}
-              </button>
-            </div>
+            <button
+              type="button"
+              className="button button-small"
+              onClick={() => void toGitHub(repository, state.name, true)}
+              data-testid="file-save-replace"
+            >
+              {words('files.replace')}
+            </button>
+            <button
+              type="button"
+              className="button button-small"
+              onClick={() => setState({ kind: 'idle' })}
+            >
+              {words('blocks.cancel')}
+            </button>
           </div>
-        )}
-      </section>
+        </div>
+      )}
     </Dialog>
   );
 }

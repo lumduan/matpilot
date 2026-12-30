@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MEASURES, VIEW, measureViews, type Dimension, type MeasureSection } from './measures';
+import {
+  MEASURES,
+  ROBOT_MEASURES,
+  VIEW,
+  robotViews,
+  type Dimension,
+  type MeasureSection,
+} from './measures';
 import { newRobot, type RobotProfile } from './profile';
 
 const robot: RobotProfile = {
@@ -11,19 +18,28 @@ const robot: RobotProfile = {
     { type: 'color', port: 'C', xMm: 90, yMm: -24, facing: 'down' },
   ],
 };
-const all = (of: RobotProfile, section: MeasureSection, sensor = 0) =>
-  measureViews(of, section, sensor).flatMap((view) => view.dimensions);
+const all = (of: RobotProfile, section: MeasureSection | null, sensor = 0) => {
+  const { above, side } = robotViews(of, section, sensor);
+  return [...above.dimensions, ...side.dimensions];
+};
 const long = ({ from, to }: Dimension) => Math.hypot(to.x - from.x, to.y - from.y);
 const by = (dimensions: readonly Dimension[]) =>
   Object.fromEntries(dimensions.map((each) => [each.id, each]));
 
 describe('the arrows for a robot’s lengths', () => {
-  it('has one for every box of a section, with the box’s number', () => {
+  it('has one for every box of a tab, with the number in the box', () => {
     for (const section of ['body', 'wheels', 'sensors'] as const) {
-      const marks = Object.fromEntries(all(robot, section).map((each) => [each.id, each.mark]));
-      expect(marks).toEqual(MEASURES[section]);
-      expect(new Set(Object.values(marks)).size).toBe(Object.keys(marks).length);
+      expect(new Set(all(robot, section).map((each) => each.id))).toEqual(
+        new Set(MEASURES[section]),
+      );
     }
+    const mm = (section: MeasureSection, sensor = 0) =>
+      Object.fromEntries(all(robot, section, sensor).map((each) => [each.id, each.mm]));
+    expect(mm('body')).toEqual({ width: 126, length: 200, height: 110, axle: 72 });
+    expect(mm('wheels')).toEqual({ diameter: 56, wheelWidth: 14, track: 112 });
+    expect(mm('sensors', 1)).toEqual({ ahead: 90, left: -24 });
+    expect(all(robot, null)).toEqual([]);
+    expect(ROBOT_MEASURES).toHaveLength(7);
   });
 
   it('are as long as the robot is, all on one scale', () => {
@@ -40,43 +56,60 @@ describe('the arrows for a robot’s lengths', () => {
   });
 
   it('go from the point between the wheels ahead, then to the sensor’s side', () => {
-    const [view] = measureViews(robot, 'sensors', 1);
-    const { ahead, left } = by(view!.dimensions);
-    const spot = view!.sensors[1]!;
-    expect([ahead!.from.y, ahead!.to.y]).toEqual([view!.pivot!.y, spot.y]);
+    const { above } = robotViews(robot, 'sensors', 1);
+    const { ahead, left } = by(above.dimensions);
+    const spot = above.sensors[1]!;
+    expect([ahead!.from.y, ahead!.to.y]).toEqual([above.pivot.y, spot.y]);
     expect(ahead!.to.y).toBeLessThan(ahead!.from.y);
-    expect([left!.from.x, left!.to.x]).toEqual([view!.pivot!.x, spot.x]);
+    expect([left!.from.x, left!.to.x]).toEqual([above.pivot.x, spot.x]);
     // Both are outside the robot, clear of its sensors.
-    expect(ahead!.from.x).toBeLessThan(view!.wheels[0]!.x);
-    expect(left!.from.y).toBeLessThan(view!.body.y);
+    expect(ahead!.from.x).toBeLessThan(above.wheels.left.x);
+    expect(left!.from.y).toBeLessThan(above.body.y);
     // This one is on the right.
     expect(left!.to.x).toBeGreaterThan(left!.from.x);
-    expect(measureViews({ ...robot, sensors: [] }, 'sensors')).toEqual([]);
-    // One that stands out in front of the body is in the picture, and so is its arrow.
-    const out = measureViews(
+    expect(all({ ...robot, sensors: [] }, 'sensors')).toEqual([]);
+    // One that stands out in front of the body is in the drawing, and so is its arrow.
+    const out = robotViews(
       { ...robot, sensors: [{ ...robot.sensors[0]!, xMm: 400 }] },
       'sensors',
-    )[0]!;
+    ).above;
     expect(out.sensors[0]!.y).toBeGreaterThan(20);
-    expect(out.dimensions[1]!.from.y).toBeLessThan(out.sensors[0]!.y);
+    expect(by(out.dimensions).left!.from.y).toBeLessThan(out.sensors[0]!.y);
   });
 
-  it('stay in the picture, also while a number is half typed', () => {
+  it('turns around the middle of the drawing, and the circle it sweeps is inside it', () => {
+    const { above } = robotViews(robot);
+    expect(above.pivot).toEqual({ x: VIEW / 2, y: VIEW / 2 });
+    expect(above.turnRadius).toBeLessThan(VIEW / 2);
+    // The circle goes through the farthest corner: here the front's.
+    const corner = Math.hypot(above.body.x - above.pivot.x, above.body.y - above.pivot.y);
+    expect(corner).toBeCloseTo(above.turnRadius);
+  });
+
+  it('stay in the drawing, also while a number is half typed', () => {
     const odd: RobotProfile[] = [
       robot,
       { ...robot, body: { widthMm: 1, lengthMm: 1, heightMm: 1, axleFromBackMm: 900 } },
       { ...robot, body: { widthMm: 1e9, lengthMm: 20, heightMm: NaN, axleFromBackMm: -5 } },
+      { ...robot, body: { ...robot.body, heightMm: 1000 } },
       { ...robot, wheels: { diameterMm: 0, widthMm: 0, trackMm: 1 } },
       { ...robot, wheels: { diameterMm: 300, widthMm: 100, trackMm: 1000 } },
     ];
     for (const each of odd) {
-      for (const section of ['body', 'wheels'] as const) {
-        for (const { id, from, to, badge } of all(each, section)) {
-          for (const point of [from, to, badge]) {
-            expect(point.x, id).toBeGreaterThanOrEqual(0);
-            expect(point.x, id).toBeLessThanOrEqual(VIEW.width);
-            expect(point.y, id).toBeGreaterThanOrEqual(0);
-            expect(point.y, id).toBeLessThanOrEqual(VIEW.height);
+      for (const section of ['body', 'wheels', 'sensors'] as const) {
+        const { above, side } = robotViews(each, section);
+        const views = [
+          { dimensions: above.dimensions, height: VIEW },
+          { dimensions: side.dimensions, height: side.height },
+        ];
+        for (const { dimensions, height } of views) {
+          for (const { id, from, to, label } of dimensions) {
+            for (const point of [from, to, label]) {
+              expect(point.x, id).toBeGreaterThanOrEqual(0);
+              expect(point.x, id).toBeLessThanOrEqual(VIEW);
+              expect(point.y, id).toBeGreaterThanOrEqual(0);
+              expect(point.y, id).toBeLessThanOrEqual(height);
+            }
           }
         }
       }

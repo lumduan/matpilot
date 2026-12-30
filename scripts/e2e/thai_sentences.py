@@ -6,8 +6,8 @@ numbers and names, so no list of the page's words holds them:
 - the LEGO model dialog: why a file is no model, the notes about a robot, the axle check;
 - a run on a mat: why it cannot start, a file that is no program, what a "real" robot did, what
   happened, and what the saved robot lacks;
-- the Path tab: what is wrong with a step and what it resets; the steps themselves are in the
-  blocks' language, English until "แปลเป็นไทย" is pressed beside the blocks;
+- the Path tab: what is wrong with a step and what it resets, and the steps themselves, whichever
+  language the blocks are in;
 - a recorded controller in unit 8: what the driver does;
 - what is wrong with the blocks (a block that is not attached, two “when the program starts”): in
   Thai while the blocks are English, each block named as it reads, and said again in Thai words
@@ -194,15 +194,15 @@ def path(page):
     print("     rows: " + " || ".join(row.replace("\n", " | ") for row in rows)[:700])
     thai("path: what is wrong with a step", texts(page, "path-item-problem") + texts(page, "path-item-note"), least=0)
     thai("path: what a step resets", texts(page, "path-item-resets"), least=0)
-    steps = "[...document.querySelectorAll('[data-testid=path-item] .path-item-blocks, [data-testid=path-item] .path-item-words')].map((el) => el.innerText.trim())"
-    english = page.eval(steps)
-    check("path: the steps are English while the blocks are", english and not any(THAI.search(each) for each in english), english)
+    # In the page's language whichever the blocks are in, since 2026-12-30 (ADR 0016).
+    steps = "[...document.querySelectorAll('[data-testid=path-item-number] strong, [data-testid=path-item] .path-item-blocks, [data-testid=path-item] .path-item-words')].map((el) => el.innerText.trim())"
+    thai("path: the steps, while the blocks are English", page.eval(steps))
     shot(page, "path-blocks-english")
     page.eval("localStorage.setItem('matpilot.blockWords.v1', 'translated')")
     open_mats(page, "path")
     page.until(f"!!{T('path-items')}", timeout=60)
     page.wait(1)
-    thai("path: the steps are Thai once the blocks are", page.eval(steps))
+    thai("path: the steps, once the blocks are Thai", page.eval(steps))
     shot(page, "path-blocks-thai")
     size(page, 390, 844)
     page.wait(0.5)

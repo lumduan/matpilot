@@ -12,6 +12,7 @@
  * Browser-only when drawing: it makes DOM nodes.
  */
 import {
+  HUB,
   COLOURS,
   HEIGHT,
   WIDTH,
@@ -752,16 +753,20 @@ function hubButtons(
   };
   return {
     LEFT: at(
-      63,
-      72,
+      HUB.left.x,
+      HUB.left.y,
       el('path', { d: 'M-5 0 L3 -6 L3 6 Z', class: 'bh-button', 'stroke-linejoin': 'round' }),
     ),
     RIGHT: at(
-      97,
-      72,
+      HUB.right.x,
+      HUB.right.y,
       el('path', { d: 'M5 0 L-3 -6 L-3 6 Z', class: 'bh-button', 'stroke-linejoin': 'round' }),
     ),
-    BLUETOOTH: at(102.6, 11.2, el('circle', { cx: 0, cy: 0, r: 3.4, class: 'bh-button' })),
+    BLUETOOTH: at(
+      HUB.bluetooth.x,
+      HUB.bluetooth.y,
+      el('circle', { cx: 0, cy: 0, r: HUB.bluetooth.r, class: 'bh-button' }),
+    ),
   };
 }
 
@@ -999,14 +1004,19 @@ function timerReset(svg: SVGSVGElement): void {
 // Setting up: the hub's ports, and a device plugged in
 // ---------------------------------------------------------------------------------------------
 
-/** Each port's socket on the hub's edge (kit's hub: x 52 to 108, y 6 to 90): A, C, E left. */
+/** Each port's socket on the hub's edge, where the real one is: A, C, E left. */
+const socket = (row: number, left: boolean) => ({
+  x: HUB.edges[left ? 0 : 1],
+  y: HUB.portY(row),
+  left,
+});
 const SOCKETS: Readonly<Record<Port, { x: number; y: number; left: boolean }>> = {
-  A: { x: 52, y: 24, left: true },
-  B: { x: 108, y: 24, left: false },
-  C: { x: 52, y: 48, left: true },
-  D: { x: 108, y: 48, left: false },
-  E: { x: 52, y: 72, left: true },
-  F: { x: 108, y: 72, left: false },
+  A: socket(0, true),
+  B: socket(0, false),
+  C: socket(1, true),
+  D: socket(1, false),
+  E: socket(2, true),
+  F: socket(2, false),
 };
 
 /** The hub with its six ports, each a socket with its letter; returns them to light. */
@@ -1019,14 +1029,14 @@ function hubWithPorts(
     const { x, y } = SOCKETS[port];
     const socket = el('rect', {
       x: x - 6,
-      y: y - 7,
+      y: y - 6.3,
       width: 12,
-      height: 14,
+      height: 12.6,
       rx: 2.5,
       class: 'bh-hub',
     });
     const letter = paint(
-      el('text', { x, y: y + 3.6, class: 'bh-label', 'text-anchor': 'middle' }, port),
+      el('text', { x, y: y + 3.5, class: 'bh-label', 'text-anchor': 'middle' }, port),
       { fill: 'var(--muted)' },
     );
     letter.style.fontSize = '10px';

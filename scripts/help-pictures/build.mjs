@@ -4,7 +4,7 @@
 //
 // then serve the folder (scripts/docs-pictures/serve.py <out-dir> 3399) and open it, or take
 // pictures of it with ./shoot.py. The out-dir defaults to out-help-pictures/ (git ignores out*).
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { build } from 'vite';
 
@@ -27,6 +27,7 @@ const chunk = outputs.find((output) => output.type === 'chunk');
 if (!chunk) throw new Error('Bundling the gallery produced no code.');
 writeFileSync(join(OUT, 'gallery.js'), chunk.code);
 copyFileSync('src/app/globals.css', join(OUT, 'globals.css'));
+cpSync('public/parts', join(OUT, 'parts'), { recursive: true });
 writeFileSync(
   join(OUT, 'index.html'),
   `<!doctype html>

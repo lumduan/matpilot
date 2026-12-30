@@ -81,8 +81,8 @@ def size(page, width, height, less_motion=False, mobile=False):
         {"name": "prefers-reduced-motion", "value": "reduce" if less_motion else "no-preference"}]})
 
 
-def move(mm):
-    return {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
+def move(mm, direction="FORWARD"):
+    return {"type": "mp_move", "fields": {"DIRECTION": direction, "UNIT": "MM"},
             "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": mm}}}}}
 
 
@@ -138,7 +138,7 @@ def times(page, seconds, every=0.25):
     return out
 
 
-def moves_on(page, seconds=12):
+def moves_on(page, seconds=30):
     """Whether the time the panel shows changes, within `seconds`. Headless Chromium draws 3D a
     frame every second or few, and the panel's time changes as each frame is drawn."""
     first = page.eval(TIME)
@@ -179,15 +179,17 @@ def run_and_wait(page):
 def ordinary(page):
     size(page, 1280, 800)
     open_level(page, "moves-5")
-    check("1-5: the button is right after the goal",
-          page.eval(f"{T('learn-goal')}.nextElementSibling === {BUTTON}"))
+    check("1-5: the button is the first of the help tiles, right after the goal",
+          page.eval(f"{T('learn-goal')}.nextElementSibling.querySelector('button') === {BUTTON}"))
     check("1-5: the panel is not shown at first", page.eval(f"{PANEL} === null"))
     check("1-5: the button says Watch how to pass",
-          page.eval(f"{BUTTON}.innerText.trim()") == "Watch how to pass")
+          page.eval(f"{BUTTON}.innerText.trim()") == "Watch"
+          and page.eval(f"{BUTTON}.getAttribute('aria-label')") == "Watch how to pass")
     page.shot().save(os.path.join(SHOTS, "moves-5-closed.png"))
     page.click(BUTTON)
     check("1-5: pressed, the panel is in its place",
-          page.eval(f"{T('learn-goal')}.nextElementSibling === {PANEL}") and page.eval(f"{BUTTON} === null"))
+          page.eval(f"{T('learn-goal')}.nextElementSibling === {PANEL}.parentElement")
+          and page.eval(f"{BUTTON}.getAttribute('aria-expanded')") == "true")
     wait_playing(page)
     check("1-5: the robot plays", moves_on(page))
     program_hidden(page, "1-5")
@@ -195,7 +197,7 @@ def ordinary(page):
           page.eval(f"getComputedStyle({PANEL}.querySelector('canvas')).pointerEvents") == "none")
     page.click(T("learn-watch-close"))
     check("1-5: × puts it away: the button is back",
-          page.eval(f"{PANEL} === null") and page.eval(f"!!{BUTTON}"))
+          page.eval(f"{PANEL} === null") and page.eval(f"{BUTTON}.getAttribute('aria-expanded')") == "false")
     reload_level(page)
     check("1-5: after a reload it is still put away", page.eval(f"{PANEL} === null && !!{BUTTON}"))
 
@@ -212,7 +214,11 @@ def challenge(page):
     page.until(f"!!{PANEL}", timeout=30)
     check("1-10: the run that did not pass opened the panel, right after what it was",
           page.eval(f"{T('learn-goal')}.nextElementSibling === {T('learn-result')}")
-          and page.eval(f"{T('learn-result')}.nextElementSibling === {PANEL}"))
+          and page.eval(f"{T('learn-result')}.nextElementSibling === {PANEL}.parentElement"))
+    check("1-10: the column went to it, the result still in sight",
+          page.eval(f"""(() => {{ const column = {T('learn-goal')}.parentElement.getBoundingClientRect();
+            const inside = (e) => {{ const r = e.getBoundingClientRect(); return r.top >= column.top - 2 && r.bottom <= column.bottom + 2; }};
+            return inside({T('learn-result')}) && inside({PANEL}); }})()"""))
     wait_playing(page)
     check("1-10: it plays", moves_on(page))
     page.shot().save(os.path.join(SHOTS, "moves-10-after-fail.png"))
@@ -234,7 +240,10 @@ def challenge(page):
     check("1-10: Pause stops it", still and page.eval(f"{PANEL}.dataset.playing") == "false", repr(seen))
     check("1-10: the button then says Play", page.eval(f"{T('learn-watch-toggle')}.innerText.trim()") == "Play")
     page.click(T("learn-watch-toggle"))
-    check("1-10: Play plays it again", moves_on(page))
+    again = moves_on(page)
+    page.shot().save(os.path.join(SHOTS, "moves-10-played-again.png"))
+    check("1-10: Play plays it again", again,
+          page.eval(f"[{T('learn-watch-toggle')}.innerText.trim(), {PANEL}.dataset.playing, {PANEL}.dataset.holding, {TIME}, document.hidden]"))
     reload_level(page)
     check("1-10: after a reload it is still open", page.eval(f"!!{PANEL}"))
 
@@ -242,17 +251,32 @@ def challenge(page):
 def holds_still(page):
     """The panel holds still while the child's own run plays, and plays on when it ends."""
     size(page, 1280, 800)
-    # A long drive, off the mat or into its wall: several seconds of the child's run to watch.
-    open_level(page, "moves-10", progress=kept("moves-10", "open", program(move(1500))))
+    # To and fro: several seconds of the child's run to watch.
+    open_level(page, "moves-10", progress=kept("moves-10", "open", program(*[
+        move(100, way) for way in ("FORWARD", "BACKWARD") * 4])))
     wait_playing(page)
     check("1-10 kept open: it plays", moves_on(page))
+    # The page itself notes when the hold begins and ends and every new time the panel shows: on a slow
+    # machine the child's run is over before this script has asked twice.
+    page.eval(f"""(() => {{
+      const panel = {PANEL};
+      const notes = (window.__notes = []);
+      new MutationObserver(() => notes.push([performance.now(), panel.dataset.holding === 'true', Number(panel.dataset.time)]))
+        .observe(panel, {{ attributes: true, attributeFilter: ['data-holding', 'data-time'] }});
+      return true;
+    }})()""")
     page.click(T("learn-run"))
     page.until(f"{PANEL}.dataset.holding === 'true'", timeout=240)
-    page.wait(2)
-    still, seen = stands_still(page, 4)
-    check("1-10: it holds still while the child's run plays",
-          still and page.eval(f"{PANEL}.dataset.holding") == "true", repr(seen))
     page.until(f"{PANEL}.dataset.holding === 'false'", timeout=240)
+    notes = page.eval("window.__notes")
+    first = next(k for k, note in enumerate(notes) if note[1])
+    last = next(k for k in range(first, len(notes)) if not notes[k][1])
+    held = notes[last][0] - notes[first][0]
+    # The frame that was on its way when the hold began may still land (7 s later on a slow machine);
+    # a panel that played on would show many.
+    late = [(round(at - notes[first][0]), shown) for at, _, shown in notes[first + 1:last]]
+    check("1-10: it holds still while the child's run plays", held > 3000 and len(late) <= 1,
+          f"held {held:.0f} ms, new times in it {late}")
     check("1-10: when the child's run ends, it plays on", moves_on(page))
 
 
@@ -321,7 +345,9 @@ def less_motion(page):
 def thai(page):
     size(page, 1280, 800)
     open_level(page, "moves-5", locale="th")
-    check("Thai: the button says ดูวิธีผ่านด่าน", page.eval(f"{BUTTON}.innerText.trim()") == "ดูวิธีผ่านด่าน")
+    check("Thai: the button says ดูวิธี, and is called ดูวิธีผ่านด่าน",
+          page.eval(f"{BUTTON}.innerText.trim()") == "ดูวิธี"
+          and page.eval(f"{BUTTON}.getAttribute('aria-label')") == "ดูวิธีผ่านด่าน")
     page.click(BUTTON)
     wait_playing(page)
     check("Thai: the title is ดูวิธีผ่านด่าน",
@@ -333,6 +359,9 @@ def other_levels(page):
     size(page, 1280, 800)
     for level, label in (("sensors-1", "3-1"), ("claw-4", "7-4"), ("team-1", "15-1"), ("controller-1", "8-1")):
         open_level(page, level, progress=kept(level, "open"))
+        # Left open last time, under a long story: it plays once it is in view.
+        page.until(f"!!{PANEL}", timeout=60)
+        page.eval(f"{PANEL}.scrollIntoView({{ block: 'nearest' }})")
         wait_playing(page)
         check(f"{label}: the robot plays", moves_on(page))
         program_hidden(page, label)
@@ -357,9 +386,13 @@ def main():
     os.makedirs(SHOTS, exist_ok=True)
     port = int(os.environ.get("E2E_PORT", "9377"))
     profile = tempfile.mkdtemp(prefix="matpilot-watch-profile-")
+    # `swiftshader-webgl`: only the 3D goes through the graphics chip Chromium pretends to have, and the
+    # page is drawn as Chrome draws it on a computer that has none. With the whole page on the pretended
+    # chip, Chromium 158 on 3 or 4 cores drew nothing at all for up to a minute after the mouse came
+    # onto a button beside the playing 3D view; a real chip took 0.1 s there (2026-12-30).
     browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
-                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-angle=swiftshader",
-                                "--enable-unsafe-swiftshader", "about:blank"],
+                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-gl=angle",
+                                "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         page = dp.open_page(port)
