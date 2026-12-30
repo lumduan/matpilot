@@ -1,5 +1,6 @@
 'use client';
 
+import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
@@ -437,32 +438,35 @@ export function MatsApp() {
           <PageGuide id="mats" as="bar" />
           <button
             type="button"
-            className="button button-small button-primary"
+            className={`button button-small ${tonedClass('mat')}`}
             onClick={() => addInput.current?.click()}
             disabled={mats.status !== 'ready' || mats.busy}
             data-testid="mat-add"
           >
+            <ButtonPicture name="addMat" />
             {words('mats.add')}
           </button>
           <button
             type="button"
-            className="button button-small button-file"
+            className={`button button-small button-file ${tonedClass('load')}`}
             onClick={() => setDialog({ name: 'load', back: null })}
             disabled={mats.status !== 'ready' || mats.busy}
             title={words('mats.loadTitle')}
             data-testid="mat-load"
           >
-            {words('robots.load')}
+            <ButtonPicture name="load" />
+            <span className="button-text">{words('robots.load')}</span>
           </button>
           <button
             type="button"
-            className="button button-small button-file"
+            className={`button button-small button-file ${tonedClass('save')}`}
             disabled={!mat || mats.busy}
             onClick={() => setDialog({ name: 'save', back: null })}
             title={words('mats.saveTitle')}
             data-testid="mat-save"
           >
-            {words('robots.save')}
+            <ButtonPicture name="save" />
+            <span className="button-text">{words('robots.save')}</span>
           </button>
           <input
             ref={addInput}

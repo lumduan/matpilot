@@ -71,6 +71,10 @@ export default function GrownUpsDocs() {
         </p>
         <ul className="doc-notes">
           <li>
+            Everyone gets the same, at the same time. Nobody can pay for more of {PROJECT_NAME}, or
+            get anything sooner: every child should be able to learn the same things.
+          </li>
+          <li>
             Our videos are on YouTube, and YouTube may show adverts with them. YouTube chooses those
             adverts; {PROJECT_NAME} does not.
           </li>

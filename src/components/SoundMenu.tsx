@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useWords } from '@/hooks/useLocale';
 import { useSoundSettings } from '@/hooks/useSoundSettings';
+import { ButtonPicture } from './ButtonPicture';
 import { Icon } from './Icon';
 
 /**
@@ -79,7 +80,7 @@ export function MotorSoundToggle({ className = 'button' }: { className?: string 
       title={settings.motors ? words('sound.motorOn') : words('sound.motorOff')}
       data-testid="motor-sound"
     >
-      <Icon name={settings.motors ? 'sound' : 'muted'} />{' '}
+      <ButtonPicture name={settings.motors ? 'sound' : 'muted'} />
       <span className="button-words">{words('sound.motorButton')}</span>
     </button>
   );

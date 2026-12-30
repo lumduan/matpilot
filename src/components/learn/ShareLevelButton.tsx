@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ButtonPicture } from '@/components/ButtonPicture';
 import { useState } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/Icon';
@@ -61,7 +62,8 @@ export function ShareLevelButton({
         onClick={() => setOpen(true)}
         data-testid={inMaker ? 'maker-share' : `learn-own-share-${level.id}`}
       >
-        <Icon name="share" /> <span className="share-level-word">{words('share.button')}</span>
+        <ButtonPicture name="share" />
+        <span className="share-level-word">{words('share.button')}</span>
       </button>
       {open &&
         (todo === null ? (

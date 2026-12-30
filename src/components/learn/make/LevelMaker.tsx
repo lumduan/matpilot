@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
-import { Icon } from '@/components/Icon';
 import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
 import { useGitHub } from '@/hooks/useGitHub';
@@ -219,23 +219,25 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
       <MakerBar>
         <button
           type="button"
-          className="button button-small"
+          className={`button button-small ${tonedClass('save')}`}
           onClick={() => setDialog('save')}
+          title={words('make.saveTitle')}
           data-testid="maker-save"
         >
-          {words('make.save')}
+          <ButtonPicture name="save" />
+          <span className="maker-save-word">{words('make.save')}</span>
         </button>
         <ShareLevelButton
           level={level}
           outline={known}
-          className="button button-small"
+          className={`button button-small ${tonedClass('share')}`}
           onSave={() => setDialog('save')}
           leaving={keepNow}
           inMaker
         />
         <button
           type="button"
-          className="button button-small button-primary"
+          className="button button-small button-primary button-go solid"
           disabled={problems.length > 0}
           onClick={() => {
             if (keepNow()) router.push(playHref(level.id, true));
@@ -243,7 +245,8 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
           }}
           data-testid="maker-try"
         >
-          <Icon name="play" /> {words('make.try')}
+          <ButtonPicture name="run" />
+          {words('make.try')}
         </button>
       </MakerBar>
       <div className="maker-body">

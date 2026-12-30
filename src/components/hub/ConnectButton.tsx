@@ -42,8 +42,15 @@ export function ConnectButton({
   const busy = link.status === 'requesting' || link.status === 'connecting';
   return (
     <div className="hub-pill-wrap" data-testid="link-status" data-status={link.status}>
-      <button type="button" className="button button-connect" onClick={onConnect} disabled={busy}>
-        <BluetoothIcon />
+      <button
+        type="button"
+        className="button button-connect solid"
+        onClick={onConnect}
+        disabled={busy}
+      >
+        <span className="button-picture" aria-hidden="true">
+          <BluetoothIcon />
+        </span>
         {busy ? words('hub.connecting') : words('home.step3.button')}
       </button>
       {onConnectUsb && !busy && (
