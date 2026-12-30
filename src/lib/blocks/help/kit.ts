@@ -11,6 +11,7 @@
  * Browser-only when drawing: it makes DOM nodes.
  */
 import { LIT_COLOUR } from '../../hub/lights';
+import { HUB_PICTURE, hubPlaces } from '../../hub/picture';
 import type { SceneColour } from './types';
 
 export const NS = 'http://www.w3.org/2000/svg';
@@ -132,30 +133,68 @@ export const clamp = (value: number, low: number, high: number) =>
 export const round = (value: number) =>
   Math.abs(value) >= 10 ? Math.round(value) : Math.round(value * 10) / 10;
 
-/** The hub's face: its 5 × 5 lights, and the button. */
+const HUB_HEIGHT = 84;
+const HUB_TOP = 6;
+/** Where everything is on the hub `hub` draws, in the middle of the picture. */
+export const HUB = (() => {
+  const { width } = hubPlaces(0, HUB_TOP, HUB_HEIGHT);
+  const left = 80 - width / 2;
+  return { edges: [left, left + width] as const, ...hubPlaces(left, HUB_TOP, HUB_HEIGHT) };
+})();
+/** A grey that shows on the hub's white lid, in light and dark alike. */
+const ON_LID = '#64748b';
+
+/** The hub, small and from the same picture, its top left at (x, y): gives its button to light. */
+export function smallHub(
+  svg: SVGSVGElement,
+  x: number,
+  y: number,
+  height: number,
+): SVGCircleElement {
+  const { width, button } = hubPlaces(x, y, height);
+  const light = el('circle', {
+    cx: button.x,
+    cy: button.y,
+    r: button.r,
+    class: 'bh-button bh-hub-button',
+  });
+  svg.append(el('image', { href: HUB_PICTURE, x, y, width, height }), light);
+  return light;
+}
+
+/** The hub's face, a picture of the real one, its 5 × 5 lights and its button to light. */
 export function hub(svg: SVGSVGElement): {
   cell: (row: number, column: number) => SVGRectElement;
   button: SVGCircleElement;
 } {
-  const x = 52;
-  const y = 6;
-  svg.append(el('rect', { x, y, width: 56, height: 84, rx: 9, class: 'bh-hub' }));
+  svg.append(
+    el('image', {
+      href: HUB_PICTURE,
+      x: HUB.edges[0],
+      y: HUB_TOP,
+      width: HUB.width,
+      height: HUB_HEIGHT,
+    }),
+  );
   const cells: SVGRectElement[] = [];
   for (let row = 0; row < 5; row += 1) {
     for (let column = 0; column < 5; column += 1) {
+      const { x, y } = HUB.light(row, column);
       const cell = el('rect', {
-        x: x + 8 + column * 8.4,
-        y: y + 8 + row * 8.4,
-        width: 6,
-        height: 6,
+        x: x - HUB.lightWidth / 2,
+        y: y - HUB.lightHeight / 2,
+        width: HUB.lightWidth,
+        height: HUB.lightHeight,
         rx: 1.2,
         class: 'bh-pixel',
       });
+      cell.style.setProperty('--muted', ON_LID);
       cells.push(cell);
       svg.append(cell);
     }
   }
-  const button = el('circle', { cx: x + 28, cy: y + 66, r: 7, class: 'bh-button' });
+  const { x: cx, y: cy, r } = HUB.button;
+  const button = el('circle', { cx, cy, r, class: 'bh-button bh-hub-button' });
   svg.append(button);
   return { cell: (row, column) => cells[row * 5 + column]!, button };
 }

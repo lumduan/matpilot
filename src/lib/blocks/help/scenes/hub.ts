@@ -29,7 +29,21 @@
  */
 import { charLights, iconLights, lightShare, numberLights, type Lights } from '../../../hub/lights';
 import { SMILE_MATRIX } from '../../fields/matrix-value';
-import { LIT, WIDTH, clamp, colourOf, cross, el, hub, label, play, round, tick } from '../kit';
+import {
+  HUB as PLACES,
+  LIT,
+  WIDTH,
+  clamp,
+  colourOf,
+  cross,
+  el,
+  hub,
+  label,
+  play,
+  round,
+  tick,
+  smallHub,
+} from '../kit';
 import {
   numberOr,
   type GroupScene,
@@ -791,7 +805,8 @@ function buttonOff(svg: SVGSVGElement): void {
 function buttonOn(svg: SVGSVGElement, colour: SceneColour): void {
   const face = hub(svg);
   const total = 3200;
-  const glow = el('circle', { cx: 80, cy: 72, r: 11.5, fill: colourOf(colour) });
+  const { x: cx, y: cy } = PLACES.button;
+  const glow = el('circle', { cx, cy, r: 11.5, fill: colourOf(colour) });
   face.button.before(glow);
   // A clear edge, so a white light shows on a light page too.
   face.button.style.setProperty('stroke', 'var(--muted)');
@@ -816,9 +831,6 @@ function buttonOn(svg: SVGSVGElement, colour: SceneColour): void {
   );
 }
 
-/** Between two of the hub's lights, middle to middle. */
-const PITCH = 8.4;
-
 function pixel(
   svg: SVGSVGElement,
   column: number | null,
@@ -827,11 +839,12 @@ function pixel(
 ): void {
   const face = hub(svg);
   // Marks at the column's top and the row's start, then the light where they meet.
-  const columnMark = el('path', { d: 'M60 8.4 h6 l-3 4 Z', class: 'bh-mark' });
-  const rowMark = el('path', { d: 'M54 14 v6 l4 -3 Z', class: 'bh-mark' });
+  const { x, y } = PLACES.light(0, 0);
+  const columnMark = el('path', { d: `M${x - 3} ${y - 9} h6 l-3 4 Z`, class: 'bh-mark' });
+  const rowMark = el('path', { d: `M${x - 8.6} ${y - 3} v6 l4 -3 Z`, class: 'bh-mark' });
   svg.append(columnMark, rowMark, label(`${round(brightness)} %`));
-  const across = (at: number) => translate((at - 1) * PITCH, 0);
-  const down = (at: number) => translate(0, (at - 1) * PITCH);
+  const across = (at: number) => translate((at - 1) * PLACES.across, 0);
+  const down = (at: number) => translate(0, (at - 1) * PLACES.down);
   if (column !== null && row !== null) {
     const total = 3000;
     columnMark.style.transform = across(column);
@@ -1208,25 +1221,8 @@ function colour(svg: SVGSVGElement, name: SceneColour): void {
 
 /** The hub, small, sending values along a wire to the computer's window: at each of `times`. */
 function sending(svg: SVGSVGElement, total: number, times: readonly number[]): void {
-  svg.append(el('rect', { x: 8, y: 30, width: 26, height: 36, rx: 5, class: 'bh-hub' }));
-  for (let row = 0; row < 3; row += 1) {
-    for (let column = 0; column < 3; column += 1) {
-      svg.append(
-        el('rect', {
-          x: 14 + column * 5.5,
-          y: 35 + row * 5.5,
-          width: 3.5,
-          height: 3.5,
-          rx: 0.8,
-          class: 'bh-pixel',
-        }),
-      );
-    }
-  }
-  svg.append(
-    el('circle', { cx: 21, cy: 58, r: 3, class: 'bh-button' }),
-    el('line', { x1: 36, y1: 48, x2: 50, y2: 48, class: 'bh-track' }),
-  );
+  smallHub(svg, 5, 24, 48);
+  svg.append(el('line', { x1: 36, y1: 48, x2: 50, y2: 48, class: 'bh-track' }));
   const dot = el('circle', { cx: 0, cy: 0, r: 2.6, class: 'bh-mark' });
   svg.append(dot);
   const frames: Keyframe[] = [{ transform: translate(36, 48), opacity: 0, offset: 0 }];

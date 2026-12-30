@@ -17,7 +17,19 @@
  * mp_shared_get, mp_func_define, mp_func_call, mp_func_input.
  */
 import { XBOX_PROFILE, inputOption, type InputOption } from '../../../controller/layout';
-import { COLOURS, colourOf, cross, el, ghost, label, play, pose, robot, tick } from '../kit';
+import {
+  COLOURS,
+  colourOf,
+  cross,
+  el,
+  ghost,
+  label,
+  play,
+  pose,
+  robot,
+  smallHub,
+  tick,
+} from '../kit';
 import { numberOr, type SceneGroup, type SceneSource } from '../types';
 
 // ---------------------------------------------------------------------------------------------
@@ -664,28 +676,6 @@ function bigStick(svg: SVGSVGElement, x: number, y: number, radius = 22): SVGGEl
   return knob;
 }
 
-/** The hub, small: its 5 × 5 lights and its button (which lights), top left at (x, y). */
-function smallHub(svg: SVGSVGElement, x: number, y: number): SVGCircleElement {
-  svg.append(el('rect', { x, y, width: 34, height: 46, rx: 6, class: 'bh-hub' }));
-  for (let row = 0; row < 5; row += 1) {
-    for (let column = 0; column < 5; column += 1) {
-      svg.append(
-        el('rect', {
-          x: x + 6.1 + column * 4.6,
-          y: y + 6 + row * 4.6,
-          width: 3.4,
-          height: 3.4,
-          rx: 0.8,
-          class: 'bh-pixel',
-        }),
-      );
-    }
-  }
-  const light = el('circle', { cx: x + 17, cy: y + 37, r: 4.5, class: 'bh-button' });
-  svg.append(light);
-  return light;
-}
-
 /** A motor seen from its face, as ../draw.ts draws one, whose axle turns. */
 function motorFace(svg: SVGSVGElement, cx: number, cy: number, radius: number): SVGGElement {
   svg.append(
@@ -792,7 +782,7 @@ function ownBlock(name: string | null, width: number, height = 20): SVGGElement 
 function controllerUse(svg: SVGSVGElement): void {
   const total = 3600;
   svg.append(pad(4, 20, 0.26).node);
-  const light = smallHub(svg, 118, 24);
+  const light = smallHub(svg, 117, 18, 58);
   const y = 47;
   svg.append(el('line', { x1: 88, y1: y, x2: 113, y2: y, class: 'bh-track' }));
   const link = el('line', { x1: 88, y1: y, x2: 113, y2: y });
