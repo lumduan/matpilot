@@ -3261,12 +3261,14 @@ export const EN = {
 
   // --- The theme (light, dark, auto) ---------------------------------------------------------
   // The top bar's light or dark menu (src/components/ThemeMenu.tsx, src/lib/theme/).
-  'theme.title': 'Light or dark',
+  'theme.title': 'Light or dark, and the colours’ names',
   'theme.button': 'Screen: {name}. Choose light or dark',
   'theme.auto': 'Auto',
   'theme.autoHint': 'As this device is set',
   'theme.light': 'Light',
   'theme.dark': 'Dark',
+  'theme.colourNames': 'Colours’ names',
+  'theme.colourNamesHint': 'Words on the mat and on the blocks, for eyes that mix up colours',
 
   // --- A Learn level's buttons and sign --------------------------------------------------------
   'level.unit': 'Unit {n}',

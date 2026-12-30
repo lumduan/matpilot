@@ -31,6 +31,7 @@ import { MotorSoundToggle } from '@/components/SoundMenu';
 import { SwapLabel } from '@/components/SwapLabel';
 import { WhyStopped } from '@/components/WhyStopped';
 import { useBlockLanguage } from '@/hooks/useBlockLanguage';
+import { useColourTags } from '@/hooks/useColourTags';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
 import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
@@ -689,6 +690,8 @@ export function LevelPlayer({
     if (!stepRobots) return;
     return () => showSteps(null);
   }, [stepRobots, showSteps]);
+  // The colours' names over the mat, when they are switched on (ADR 0052).
+  const tags = useColourTags((run.trials[run.shownTrial] ?? run.trials[0]!).scene);
   // The other robot's blocks are not in the editor: what they say, in the language blocks are in.
   const { blockLocale } = useBlockLanguage();
   const [stepBlocks, setStepBlocks] = useState<readonly SavedBlocks[] | null>(null);
@@ -1878,6 +1881,7 @@ export function LevelPlayer({
               visited={visited}
               stepping={stepping !== null && stepping.index < stepping.order.length}
               waiting={!blocksCame}
+              tags={tags}
               overlay={
                 verdict &&
                 done &&

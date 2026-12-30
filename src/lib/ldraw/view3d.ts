@@ -19,6 +19,7 @@ import { partKey, type Vec3 } from './model';
 import { TURNING_HUB } from './parts';
 import type { ModelRobot, TurningWheel } from './robot-from-model';
 import { rulerMarks } from './ruler-marks';
+import { placeTags, tagElement, type ViewTag } from './tag-places';
 import {
   CLOSEST_MM,
   MAX_POLAR,
@@ -930,6 +931,8 @@ export interface RunView {
    * measure) or off (`null`).
    */
   readonly ruler: (onMeasure: ((measured: Measured | null) => void) | null) => void;
+  /** Words over things on the mat, for the eye only, in place of the last ones; `[]`: none. */
+  readonly tags: (tags: readonly ViewTag[]) => void;
   /** Moves the camera of a whole-mat view; does nothing otherwise. */
   readonly look: (view: CameraView) => void;
   /** The box around the robot standing at `pose`, in the view's pixels from its top-left corner. */
@@ -1497,6 +1500,20 @@ export async function createRunView(
     readonly element: HTMLElement;
     readonly at: InstanceType<typeof THREE.Vector3>;
   }[] = [];
+  // The tags (`tags`), over things on the mat, under the ruler's words.
+  const tagLayer = document.createElement('div');
+  tagLayer.className = 'mat-3d-tags';
+  tagLayer.setAttribute('aria-hidden', 'true');
+  layer.before(tagLayer);
+  let tagLabels: {
+    readonly element: HTMLElement;
+    readonly tag: ViewTag;
+    /** What it is over, when that can move. */
+    readonly solid: {
+      readonly group: InstanceType<typeof THREE.Group>;
+      readonly heightMm: number;
+    } | null;
+  }[] = [];
   const placeLabels = () => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -1506,6 +1523,18 @@ export async function createRunView(
       element.style.left = `${((p.x + 1) / 2) * width}px`;
       element.style.top = `${((1 - p.y) / 2) * height}px`;
     }
+    const spot = (xMm: number, yMm: number, upMm = 0) => {
+      const p = new THREE.Vector3(xMm, upMm, -yMm).project(camera);
+      return { x: ((p.x + 1) / 2) * width, y: ((1 - p.y) / 2) * height, behind: p.z > 1 };
+    };
+    placeTags(
+      tagLabels.map(({ element, tag, solid }) => {
+        const at = solid?.group.position;
+        return { element, tag, top: at ? spot(at.x, -at.z, at.y + solid!.heightMm / 2) : null };
+      }),
+      spot,
+      { width, height },
+    );
   };
   const render = () => {
     renderer.render(scene, camera);
@@ -1755,6 +1784,16 @@ export async function createRunView(
       drawRuler();
       render();
     },
+    tags: (tags) => {
+      tagLabels = tags.map((tag) => {
+        const index = tag.onSolid ? setup.pushable.findIndex((solid) => solid.id === tag.id) : -1;
+        const group = pushed[index];
+        const heightMm = setup.pushable[index]?.heightMm ?? 0;
+        return { element: tagElement(tag), tag, solid: group ? { group, heightMm } : null };
+      });
+      tagLayer.replaceChildren(...tagLabels.map((each) => each.element));
+      placeLabels();
+    },
     look: (next) => {
       if (!setup.whole) return;
       view = next;
@@ -1789,6 +1828,7 @@ export async function createRunView(
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onCancel);
       layer.remove();
+      tagLayer.remove();
       stopWaiting();
       observer.disconnect();
       controls.dispose();

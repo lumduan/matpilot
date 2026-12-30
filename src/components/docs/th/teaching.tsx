@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/teaching/page.tsx 17e3dcac1549
+// from: src/app/(site)/docs/teaching/page.tsx 7dcd489d6ecb
 
 import { PageLink as Link } from '@/components/PageLink';
 import { DocsNext } from '../DocsNav';
@@ -94,6 +94,10 @@ export default function TeachingDocsTh() {
           <li>
             ถ้าเด็กใช้คอมพิวเตอร์ร่วมกัน: กดปุ่มกลม <strong>+</strong> ในหน้าเรียนให้ทุกคน เด็กเลือกหน้าเอง
             และใช้ชื่อเล่นก็ได้
+          </li>
+          <li>
+            มีเด็กที่แยกสีแดงกับสีเขียวไม่ออกไหม? ในปุ่มกลมสว่างหรือมืดด้านบนของหน้า มี <strong>ชื่อสี</strong> ให้เปิด:
+            เขียนชื่อสีไว้บนสนามและบล็อก
           </li>
           <li>เล่นด่าน 1-1 ถึง 1-3 ด้วยตัวเองก่อน</li>
         </ol>

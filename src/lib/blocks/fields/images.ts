@@ -18,6 +18,8 @@ export interface Picture {
   readonly width: number;
   readonly height: number;
   readonly alt: string;
+  /** A colour's circle: the colour's value (`namedSwatch` writes its name beside it). */
+  readonly swatch?: string;
 }
 
 const picture = (src: string, alt: string, size = 24): Picture => ({
@@ -112,13 +114,45 @@ export const SWATCH_COLOURS: Readonly<Record<string, string>> = {
   WHITE: '#ffffff',
 };
 
-/** A colour swatch for an image dropdown; "no colour" is a crossed-out circle. */
-export function swatch(value: string, label: string): Picture {
+const swatchBody = (value: string) => {
   const fill = SWATCH_COLOURS[value];
-  const body = fill
+  return fill
     ? `<circle cx="12" cy="12" r="8" fill="${fill}" stroke="#fff" stroke-width="2"/>`
     : '<circle cx="12" cy="12" r="8" stroke="#fff" stroke-width="2" stroke-dasharray="3 2.4"/><path d="M7 17 17 7"/>';
-  return picture(svg(body, 22), label, 22);
+};
+
+/** A colour swatch for an image dropdown; "no colour" is a crossed-out circle. */
+export function swatch(value: string, label: string): Picture {
+  return { ...picture(svg(swatchBody(value), 22), label, 22), swatch: value };
+}
+
+/** The colours' names on the circles: the blocks' own size of letters, 12 pt. */
+const NAME_FONT = '600 16px system-ui, sans-serif';
+
+/** How wide a name is in the browser's own letters; where nothing can measure it, a guess. */
+function nameWidth(name: string): number {
+  if (typeof document !== 'undefined') {
+    const context = document.createElement('canvas').getContext('2d');
+    if (context) {
+      context.font = NAME_FONT;
+      return context.measureText(name).width;
+    }
+  }
+  // Without the marks above and below Thai letters, which take no room of their own.
+  return name.replace(/\p{Mn}/gu, '').length * 9.5;
+}
+
+/**
+ * The circle with its colour's name beside it, in the words the block speaks (ADR 0052): for
+ * somebody who cannot tell the circles apart. The name is the picture's own `alt`.
+ */
+export function namedSwatch(of: Picture): Picture {
+  if (of.swatch === undefined) return of;
+  const width = Math.ceil(26 + nameWidth(of.alt) + 4);
+  const src = `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="22" viewBox="0 0 ${width} 22"><g transform="scale(${22 / 24})" fill="none" stroke-linecap="round">${swatchBody(of.swatch)}</g><text x="26" y="16.6" font-family="system-ui, sans-serif" font-size="16" font-weight="600" fill="#fff">${escapeXml(of.alt)}</text></svg>`,
+  )}`;
+  return { ...of, src, width };
 }
 
 /** The face buttons in the colours printed on the controller; the others grey. */

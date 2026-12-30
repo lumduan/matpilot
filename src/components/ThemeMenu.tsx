@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useColourNames } from '@/hooks/useColourNames';
 import { useWords } from '@/hooks/useLocale';
 import { useTheme } from '@/hooks/useTheme';
 import type { WordKey } from '@/lib/i18n/words';
@@ -22,10 +23,12 @@ const NAMES: Readonly<Record<ThemeChoice, WordKey>> = {
 /**
  * The top bar's light or dark menu (src/lib/theme/), beside the Sounds menu on every page: Auto,
  * as the device is set (the default), Light or Dark, kept in this browser. The button shows the
- * choice's picture.
+ * choice's picture. Under them is "Colours' names" (ADR 0052), for somebody who cannot tell some
+ * colours apart: it is about how the page looks, too, and so has no button of its own.
  */
 export function ThemeMenu() {
   const { choice, choose } = useTheme();
+  const [names, setNames] = useColourNames();
   const words = useWords();
   const menu = useRef<HTMLDetailsElement>(null);
   // Close it when a click lands outside it, as the other menus of the bar do.
@@ -67,6 +70,18 @@ export function ThemeMenu() {
             </span>
           </button>
         ))}
+        <label className="sound-switch theme-colour-names">
+          <input
+            type="checkbox"
+            checked={names}
+            onChange={(event) => setNames(event.target.checked)}
+            data-testid="theme-colour-names"
+          />
+          <span>
+            {words('theme.colourNames')}
+            <small>{words('theme.colourNamesHint')}</small>
+          </span>
+        </label>
       </div>
     </details>
   );
