@@ -10,17 +10,8 @@ import type { RobotTop, TopPicture } from '../learn/robot-top';
 import { measureEnds, snapEnd, type RulerPoint } from './ruler';
 import { rulerMarks } from './ruler-marks';
 import { placeTags, tagElement, type ViewTag } from './tag-places';
-import {
-  GHOST_COLOUR,
-  GHOST_MARK_COLOUR,
-  TEAM_COLOURS,
-  type CameraView,
-  type Measured,
-  type Prop,
-  type RobotPose,
-  type RunView,
-  type RunViewSetup,
-} from './view3d';
+import { GHOST_COLOUR, GHOST_MARK_COLOUR, TEAM_COLOURS } from './run-colours';
+import type { CameraView, Measured, Prop, RobotPose, RunView, RunViewSetup } from './view3d';
 
 /** Where the mat lies on a view: `scale` pixels to a millimetre, and its top-left corner. */
 export interface FlatPlace {

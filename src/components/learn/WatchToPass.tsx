@@ -323,14 +323,12 @@ function PassView({
   useEffect(() => {
     if (names === undefined) return;
     let live = true;
-    let made: ImageBitmap | null = null;
     createImageBitmap(sceneCanvas(trial.scene, 1, { names, grid: GRID_LINE_SEEN })).then(
       (bitmap) => {
         if (!live) {
           bitmap.close();
           return;
         }
-        made = bitmap;
         setPicture(bitmap);
       },
       () => {
@@ -338,9 +336,8 @@ function PassView({
       },
     );
     return () => {
+      // One that is shown is not closed: the view still draws it until the next one has come.
       live = false;
-      // The view copied it into its own texture when it was made.
-      made?.close();
     };
   }, [trial, names]);
   // Fewer pixels on a phone, and a smaller shadow map: a small view, drawn many times a second.
