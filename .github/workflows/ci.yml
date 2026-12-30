@@ -137,11 +137,12 @@ jobs:
           fi
 
   # The checks of scripts/e2e/: the site the first job built, used as a child would use it, in the
-  # runner's own Chrome, shared out over six machines. Nothing waits for them: the preview link of
-  # a pull request comes as soon as before, and a check that fails says so on the pull request. No
-  # secret is in this job.
+  # runner's own Chrome, shared out over ten machines. (Free for a public repository, 20 jobs at
+  # once; the longest check takes 11 minutes, so many more machines would not help.) Nothing waits
+  # for them: the preview link of a pull request comes as soon as before, and a check that fails says
+  # so on the pull request. No secret is in this job.
   browser:
-    name: Browser checks (${{ matrix.group }} of 6)
+    name: Browser checks (${{ matrix.group }} of 10)
     needs: ci
     if: >-
       github.event_name == 'pull_request' ||
@@ -151,7 +152,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [1, 2, 3, 4, 5, 6]
+        group: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -185,7 +186,7 @@ jobs:
           GROUP: ${{ matrix.group }}
         run: |
           "$CHROME" --version
-          "$RUNNER_TEMP/python/bin/python" scripts/e2e/run.py out --group "$GROUP/6" \
+          "$RUNNER_TEMP/python/bin/python" scripts/e2e/run.py out --group "$GROUP/10" \
             --results "$RUNNER_TEMP/browser-checks"
 
       - name: Keep what they said and their pictures
@@ -229,6 +230,36 @@ jobs:
           name: safari-engine
           path: ${{ runner.temp }}/engines
           retention-days: 7
+
+  # One name for all the checks above, so that a rule for merging needs this one only, however many
+  # machines share them. It runs even when one of them failed, was stopped or was left out, and says
+  # so: a job that is left out counts as passed for such a rule
+  # (https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks).
+  # The deploy below is not among them: a pull request from a fork has none.
+  all:
+    name: All checks
+    needs: [ci, docker, browser, safari]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every one of them passed
+        env:
+          RESULTS: >-
+            build=${{ needs.ci.result }}
+            docker=${{ needs.docker.result }}
+            browser=${{ needs.browser.result }}
+            safari=${{ needs.safari.result }}
+        run: |
+          failed=0
+          for each in $RESULTS; do
+            echo "$each"
+            if [ "${each#*=}" != success ]; then
+              echo "::error::${each%%=*} did not pass (${each#*=})"
+              failed=1
+            fi
+          done
+          exit "$failed"
 
   # Cloudflare Pages (docs/adr/0032-cloudflare-pages.md D2, D6): a push to main goes live
   # (matpilot.org); a push to dev goes to the dev site, https://dev.matpilot.pages.dev, which the
