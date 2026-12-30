@@ -17,9 +17,10 @@
     memberships** (the same day). A membership level must give its members at least one perk
     ("each level must have between 1 and 5 perks",
     [YouTube Help](https://support.google.com/youtube/answer/7544492)), which is what this decision
-    rules out. The words under a clip say that supporters get nothing extra and nothing sooner, that
-    the button is for grown-ups, and that MatPilot carries on without it. The words are "support"
-    and "cheer on", never "donate". What comes in buys bricks and gear for new clips.
+    rules out. The words under a clip say that pressing it
+    gives nothing extra and shows nothing sooner, that it is only for grown-ups who feel like saying
+    thank you, that no amount is asked for, and that MatPilot carries on without it. Never "donate",
+    and never what the money would buy.
 
   Nothing of the steps was ever built in this repository. What follows is the record of 2026-12-16.
 
