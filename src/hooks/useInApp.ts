@@ -26,6 +26,7 @@ import {
   type RefusedFile,
   type SharingNavigator,
 } from '@/lib/compat/refused-file';
+import { withoutLocale } from '@/lib/i18n/addresses';
 
 /** Told once on this device (src/lib/compat/in-app.ts `tellsOn`). */
 const TOLD_KEY = 'matpilot.in-app.told.v1';
@@ -79,7 +80,8 @@ export function useInAppNotice(): {
   readonly kept: 'stars' | 'work';
   readonly putAway: () => void;
 } | null {
-  const path = usePathname();
+  // A Thai address is the same page (ADR 0048).
+  const path = withoutLocale(usePathname());
   const inApp = useInApp();
   const told = useSyncExternalStore(subscribeTold, readTold, () => PUT_AWAY);
   const shows = inApp !== null && tellsOn(path, told);

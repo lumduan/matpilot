@@ -1226,7 +1226,9 @@ morning (the twelfth, a notice inside another app such as LINE, waits for a try 
 - **Share:** a made level by a link or a QR code
   ([ADR 0042](adr/0042-share-a-program-by-link.md), D9 to D16); a certificate as a picture
   ([ADR 0031](adr/0031-learners-and-keeping-work.md)), with the learner's face on it.
-- **Arriving:** 18 pages at a Thai address, for search engines and the videos' links ([ADR 0048](adr/0048-thai-addresses.md)).
+- **Arriving:** a notice where MatPilot is open inside another app
+  ([ADR 0049](adr/0049-opened-inside-another-app.md); the check on a real phone is open); 18 pages at a
+  Thai address, for search engines and the videos' links ([ADR 0048](adr/0048-thai-addresses.md)).
 - **Something does not work:** a box in the Docs writes down what to tell us, and sends nothing itself.
 - **Put right:** the 3D view draws itself again when a device gives its graphics back.
 
