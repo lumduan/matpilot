@@ -58,37 +58,37 @@ line), and `every-block.test.ts` names each Every block entry.
 
 ## Words
 
-| English                                            | Thai                                               |
-| -------------------------------------------------- | -------------------------------------------------- |
-| level, unit                                        | ด่าน, บท                                            |
-| block, robot, mat                                  | บล็อก, หุ่นยนต์ (หุ่น), สนาม                             |
-| parcel, claw                                       | พัสดุ, ก้ามคีบ                                         |
-| colour sensor, distance sensor                     | เซนเซอร์สี, เซนเซอร์วัดระยะ                            |
-| hub, motor, wheel                                  | ฮับ, มอเตอร์, ล้อ                                     |
-| ball caster                                        | ล้อลูกบอล                                            |
-| flag (counted)                                     | ธง (ผืน)                                            |
-| house, Green house                                 | บ้าน, บ้านสีเขียว                                      |
-| garage, depot, start area                          | โรงรถ, จุดจอด, พื้นที่เริ่มต้น                             |
-| flower bed, road, street                           | แปลงดอกไม้, ถนน (a street counted: ถนนสายนี้)         |
-| side road, crossroads, narrow lane                 | ซอย, สี่แยก, ตรอกแคบ                                 |
-| line, a line across the road                       | เส้น, เส้นขวาง                                       |
-| card, wall, area                                   | การ์ด, กำแพง, พื้นที่                                   |
-| loop, repeat, repeat until                         | ลูป, ทำซ้ำ, ทำซ้ำจนกว่า                                |
-| variable, your own block                           | ตัวแปร, บล็อกของเราเอง                               |
-| input                                              | ค่าที่ส่งเข้าไป (input) the first time, then ค่าที่ส่งเข้าไป |
-| program, a run                                     | โปรแกรม, การรัน                                     |
-| millimetres, centimetres, degrees, seconds         | มม., ซม., องศา, วินาที                               |
-| left, right, forward, backward                     | ซ้าย, ขวา, เดินหน้า, ถอยหลัง                           |
-| controller, stick, trigger, bumpers                | จอย (จอย Xbox), ก้านโยก, ไก, ปุ่มไหล่                  |
-| night guard                                        | หุ่นลาดตระเวน (not ยามกะดึก, 2026-12-16)              |
-| two-way rule (the lane-keeping project)            | กฎซ้ายขวา (not กฎสองทาง, 2026-12-16)                |
-| a one-lane passage (unit 15)                       | ช่องทาง                                             |
-| score sheet, judge, checkpoint                     | ใบให้คะแนน, กรรมการ, จุดตรวจ                         |
-| navigator (unit 17)                                | ต้นหน                                               |
-| "Bonus: X"                                         | "โบนัส: X"                                          |
-| "A harder one, for when the unit felt easy."       | ด่านที่ยากขึ้น สำหรับตอนที่รู้สึกว่าบทนี้ง่ายไป                   |
-| "Tick each step when you have done it."            | ทำขั้นไหนเสร็จแล้ว ก็ติ๊กขั้นนั้น                             |
-| "Ask a grown-up for help with the computer steps." | ขั้นที่ใช้คอมพิวเตอร์ ให้ผู้ใหญ่ช่วยนะ                         |
+| English                                            | Thai                                                             |
+| -------------------------------------------------- | ---------------------------------------------------------------- |
+| level, unit                                        | ด่าน, บท                                                          |
+| block, robot, mat                                  | บล็อก, หุ่นยนต์ (หุ่น), สนาม                                           |
+| parcel, claw                                       | พัสดุ, ก้ามคีบ                                                       |
+| colour sensor, distance sensor                     | เซนเซอร์สี, เซนเซอร์วัดระยะ                                          |
+| hub, motor, wheel                                  | ฮับ, มอเตอร์, ล้อ                                                   |
+| ball caster                                        | ล้อลูกบอล                                                          |
+| flag (counted)                                     | ธง (ผืน)                                                          |
+| house, Green house                                 | บ้าน, บ้านสีเขียว                                                    |
+| garage, depot, start area                          | โรงรถ, จุดจอด, พื้นที่เริ่มต้น (จุดเริ่ม on the Mats page's small pictures) |
+| flower bed, road, street                           | แปลงดอกไม้, ถนน (a street counted: ถนนสายนี้)                       |
+| side road, crossroads, narrow lane                 | ซอย, สี่แยก, ตรอกแคบ                                               |
+| line, a line across the road                       | เส้น, เส้นขวาง                                                     |
+| card, wall, area                                   | การ์ด, กำแพง, พื้นที่                                                 |
+| loop, repeat, repeat until                         | ลูป, ทำซ้ำ, ทำซ้ำจนกว่า                                              |
+| variable, your own block                           | ตัวแปร, บล็อกของเราเอง                                             |
+| input                                              | ค่าที่ส่งเข้าไป (input) the first time, then ค่าที่ส่งเข้าไป               |
+| program, a run                                     | โปรแกรม, การรัน                                                   |
+| millimetres, centimetres, degrees, seconds         | มม., ซม., องศา, วินาที                                             |
+| left, right, forward, backward                     | ซ้าย, ขวา, เดินหน้า, ถอยหลัง                                         |
+| controller, stick, trigger, bumpers                | จอย (จอย Xbox), ก้านโยก, ไก, ปุ่มไหล่                                |
+| night guard                                        | หุ่นลาดตระเวน (not ยามกะดึก, 2026-12-16)                            |
+| two-way rule (the lane-keeping project)            | กฎซ้ายขวา (not กฎสองทาง, 2026-12-16)                              |
+| a one-lane passage (unit 15)                       | ช่องทาง                                                           |
+| score sheet, judge, checkpoint                     | ใบให้คะแนน, กรรมการ, จุดตรวจ                                       |
+| navigator (unit 17)                                | ต้นหน                                                             |
+| "Bonus: X"                                         | "โบนัส: X"                                                        |
+| "A harder one, for when the unit felt easy."       | ด่านที่ยากขึ้น สำหรับตอนที่รู้สึกว่าบทนี้ง่ายไป                                 |
+| "Tick each step when you have done it."            | ทำขั้นไหนเสร็จแล้ว ก็ติ๊กขั้นนั้น                                           |
+| "Ask a grown-up for help with the computer steps." | ขั้นที่ใช้คอมพิวเตอร์ ให้ผู้ใหญ่ช่วยนะ                                       |
 
 ## Settled on 2026-12-13
 

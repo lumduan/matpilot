@@ -77,6 +77,11 @@ def fits(page, name):
       .filter((e) => e.getBoundingClientRect().width > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')
       .map((e) => `${{e.textContent}} ${{e.scrollWidth}} in ${{e.clientWidth}}`)""")
     check(f"{name}: no word is cut", not cut, cut[:6])
+    # The name of a kind of area or of a move is one Thai word: on one line, in its tile.
+    if name.startswith("th"):
+        two = page.eval(f"""[...{SIDE}.querySelectorAll('.panel-tile-word')].filter((e) => e.offsetHeight > 26)
+          .map((e) => `${{e.textContent}} ${{e.offsetHeight}}`)""")
+        check(f"{name}: no Thai word is in two", not two, two)
     # A row that touches the one above it, or lies over it.
     close = page.eval(f"""[...{SIDE}.querySelectorAll('.notice, .robot-checks, .panel-chips, .panel-numbers, .mat-line-list')]
       .filter((e) => e.offsetHeight > 0 && e.nextElementSibling?.offsetHeight > 0)

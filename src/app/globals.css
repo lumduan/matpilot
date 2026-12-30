@@ -6243,6 +6243,13 @@ dialog.blocklyDialog {
   border-radius: 0.55rem;
 }
 
+/* Each kind is one Thai word, as wide as its tile: never in two. */
+:root:lang(th) .panel-kinds .panel-tile-word {
+  max-width: none;
+  margin: 0 -0.25rem;
+  white-space: nowrap;
+}
+
 .panel-tile:disabled {
   color: var(--muted);
   font-weight: 400;
@@ -6479,7 +6486,7 @@ select:focus-visible ~ .panel-card-ring {
 /* What a press on a row opens. */
 .panel-open {
   margin: 0.35rem 0 0;
-  padding: 0.6rem;
+  padding: 0.6rem 0.5rem;
   border-radius: 0.85rem;
   background: var(--bg);
 }
