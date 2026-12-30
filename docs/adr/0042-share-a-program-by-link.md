@@ -258,6 +258,14 @@ comes first, with a mouse Copy link does.
 - Put away without choosing, it says nothing (the API's `AbortError`); refused, it says to copy the
   link ([W3C, Web Share API](https://www.w3.org/TR/web-share/)).
 
+**D17. Look before you open** (the maintainer's ask of 2026-12-30). A computer without a camera uses
+the link, and a child who learns to press every link without looking learns something dangerous. So
+the dialog says, under the link, how this one starts (`https://matpilot.org/`, up to and with the
+first slash after the site's name, the part that says whose page it is), taken from the link itself;
+the Docs say what to do when the start is different, and that opening a program or a level never asks
+for a password; and the how-to clip teaches it. _What this cannot do:_ words on a page do not prove
+that the page is real, since a false copy can show the same ones. It is a habit to learn, not a lock.
+
 **Not tried:** a real phone, and real chat apps. Three things to look at there: that LINE, Messenger
 and Facebook keep the part after the `#` when a person taps the link; that a camera reads a
 version 17 code from a screen; and that an app's own browser, which keeps its levels apart from the

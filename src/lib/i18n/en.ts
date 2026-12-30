@@ -4240,6 +4240,7 @@ export const EN = {
   'share.copied': 'Copied. Paste it into a message.',
   'share.copyFailed': 'Copying did not work here. The link is selected: copy it yourself.',
   'share.theLink': 'The link',
+  'share.look': 'Look before you open a link. This one starts with',
   'share.qr': 'QR code of the link to “{name}”',
   'share.holds':
     'The link itself holds the program: its name, blocks and robot. Nothing is uploaded.',
