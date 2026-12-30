@@ -1,6 +1,6 @@
 # Roadmap
 
-Last reviewed: 2026-12-29
+Last reviewed: 2026-12-30
 
 The site is https://matpilot.org, on Cloudflare Pages ([ADR 0032](adr/0032-cloudflare-pages.md)).
 CI deploys `main` there and `dev` to https://dev.matpilot.org. Work is merged into `dev` first,
@@ -1233,9 +1233,10 @@ Twelve ideas of one night, each on its own draft until the maintainer's yes the 
   Thai address, for search engines and the videos' links ([ADR 0048](adr/0048-thai-addresses.md)).
 - **Something does not work:** a box in the Docs writes down what to tell us, and sends nothing itself.
 - **Put right:** the 3D view draws itself again when a device gives its graphics back.
-- **The same day, a draft until the maintainer's yes:** the Mats page's side panel as pictures, with a
-  colour to choose for each area ([ADR 0016](adr/0016-robots-and-mats.md), "the side panel as
-  pictures"); its Docs pictures and its how-to clip are made again after it.
+- **The same day, accepted after a try:** the Mats page's side panel as pictures, with a colour to
+  choose for each area, and the bar over the mat on a phone only
+  ([ADR 0016](adr/0016-robots-and-mats.md), "the side panel as pictures"). The Docs' words and
+  pictures are made again with it; its how-to clip is filmed again.
 
 ## Keeping this roadmap current
 

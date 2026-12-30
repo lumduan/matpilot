@@ -304,7 +304,7 @@ narrow rule in `src/lib/sim/engine.ts`, for the mat's edges only (D2):
 
 ### 6. What the Path tab looks like
 
-The bar over the mat gets a second group after Speed (on a phone it wraps). ➡️ Proposed 2026-12-30: on
+The bar over the mat gets a second group after Speed (on a phone it wraps). ➡️ Since 2026-12-30: on
 a computer these are in the side panel, as pictures ([ADR 0016](0016-robots-and-mats.md), "the side
 panel as pictures"):
 

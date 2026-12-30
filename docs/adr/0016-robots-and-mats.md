@@ -766,7 +766,7 @@ down", and then "but keep what was made too, to change the details quickly".
   steps of 5°, past 180° up to a full turn either way), a **handle past the robot's nose** for the
   highlighted drive (steps of 10 mm; a drive forward stays forward), numbered points that can be
   dragged, and badges for each turn, wait and speed. The arithmetic is in
-  `src/lib/mats/path-handles.ts`. ➡️ Proposed 2026-12-30: the bar is there on a phone only; beside the
+  `src/lib/mats/path-handles.ts`. ➡️ Since 2026-12-30: the bar is there on a phone only; beside the
   mat, the panel has all of it (see "The bar over the mat, on a phone only" at the end).
 - **Exact numbers too:** the Path tab's list shows every move in order, with menus and boxes to
   type exact numbers; tapping a move's number highlights it (new moves go after it, and the faint
@@ -1260,7 +1260,7 @@ for these two:
 `scripts/e2e/start_cards.py` checks the cards. The first seconds of the Robots and Mats how-to
 clips show the pages as they were: they are filmed again if this is accepted.
 
-## Amendment (proposed 2026-12-30): the side panel as pictures
+## Amendment (accepted 2026-12-30): the side panel as pictures
 
 The Mats page's side panel (tabs Mat, Path and Run) was a form: menus, boxes and paragraphs. The
 maintainer asked for "pictures that are easy to understand, known at a look, with colours that go
@@ -1321,6 +1321,12 @@ said yes to leaving it out on a computer.
 - **Under the mat** (a phone) the bar stays, since the panel is out of sight while the mat is seen. It has
   the panel's pictures, colours and order in one row that a finger moves sideways; the chosen move is
   there, and not a second time in the panel.
+
+### Accepted
+
+The maintainer tried it on 2026-12-30 and said yes; it goes to production together with the coloured
+pictures on the bars' buttons, which it uses for a run's **From above** and **3D**. The Docs' words and
+pictures say and show it so.
 
 **Tests:** `src/lib/mats/area-colour.test.ts`, `src/lib/palette.test.ts`, `src/lib/mats/mats.test.ts` (the
 colour in storage and files), `src/components/mats/panel-pictures.test.ts`, `src/lib/mats/path.test.ts` (the
