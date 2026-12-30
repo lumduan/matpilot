@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import type { BlocksEditor } from '@/hooks/useBlocksEditor';
 import type { ProgramMeta } from '@/lib/blocks/program-meta';
 import type { Said } from '@/lib/learn/said';
+import { dayAsked } from '@/lib/video-programs/day';
 import {
   FROM_VIDEO_KEY,
   VIDEO_OPENED_KEY,
@@ -22,12 +23,22 @@ const subscribeAddress = (listener: () => void) => {
   return () => window.removeEventListener('popstate', listener);
 };
 
+const query = () => window.location.search;
+
 /** `/videos?show=all`: the episodes that are not out yet are shown too, marked. */
 export const useShowAllEpisodes = (): boolean =>
   useSyncExternalStore(
     subscribeAddress,
-    () => new URLSearchParams(window.location.search).get('show') === 'all',
+    () => new URLSearchParams(query()).get('show') === 'all',
     () => false,
+  );
+
+/** `/videos?day=2027-01-17`: the page as it will be that day (ADR 0051 D6), or `null`. */
+export const useDayAsked = (): number | null =>
+  useSyncExternalStore(
+    subscribeAddress,
+    () => dayAsked(query()),
+    () => null,
   );
 
 /** Why a program could not be opened: its file did not come, or this browser keeps nothing. */

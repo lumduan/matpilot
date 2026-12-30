@@ -3,7 +3,7 @@ import { DOC_PAGES } from '@/components/docs/pages';
 import { ALL_LEVELS, PROJECTS, projectHref } from '@/lib/learn/cards';
 import { ADDRESS_LOCALES, addressIn, inEveryLanguage } from '@/lib/i18n/addresses';
 import { SITE_URL } from '@/lib/project';
-import { VIDEOS_OUT } from '@/lib/video-programs/out';
+import { EPISODES_LISTED } from '@/lib/video-programs/out';
 import { addressesOf } from './share';
 
 // Written once, at build time, into the static export (out/sitemap.xml).
@@ -23,8 +23,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/mats',
     '/learn',
     '/learn/projects',
-    // The Videos page, once an episode is out (ADR 0044 D6).
-    ...(VIDEOS_OUT ? ['/videos'] : []),
+    // The Videos page, once an episode's video is on the list (ADR 0044 D6, ADR 0051 D7).
+    ...(EPISODES_LISTED ? ['/videos'] : []),
     '/program',
     '/hardware-test',
     ...DOC_PAGES.map((page) => page.href),

@@ -2484,6 +2484,12 @@ export const EN = {
   'videos.build': 'Build it as in the video',
   'videos.leftWheel': 'left wheel',
   'videos.rightWheel': 'right wheel',
+  // The day of the next episode (docs/adr/0051-films-on-their-day.md).
+  'videos.next': 'Next video',
+  'videos.next.first': 'The first video',
+  'videos.next.time': '{time} on your clock',
+  'videos.next.soon': 'coming soon',
+  'videos.asOn': 'How this page will look on {day}.',
   'blocks.fromVideo':
     'From the video: “{name}”. Open it here? Undo brings back the program open now.',
   'blocks.openedFromVideo':

@@ -4,7 +4,8 @@ import { PageLink as Link } from '@/components/PageLink';
 import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { useLocale } from '@/hooks/useLocale';
-import { VIDEOS_OUT } from '@/lib/video-programs/out';
+import { useVideoClock } from '@/hooks/useVideoClock';
+import { anyEpisodeOut } from '@/lib/video-programs/out';
 
 /**
  * What a grown-up wants to know, at the very end of the home page: above, it stood between a child
@@ -13,6 +14,7 @@ import { VIDEOS_OUT } from '@/lib/video-programs/out';
  */
 export function HomeAbout() {
   const { locale } = useLocale();
+  const videos = anyEpisodeOut(useVideoClock());
   return (
     <section className="doc-section" aria-labelledby="about-title" data-testid="home-about">
       <h2 id="about-title">
@@ -27,7 +29,7 @@ export function HomeAbout() {
             <Say k="home.about" />
           </p>
           {/* Once an episode of the series is out (ADR 0044 D6). */}
-          {VIDEOS_OUT && (
+          {videos && (
             <p>
               <Link href="/videos" data-testid="home-videos">
                 <Say k="home.videos" />

@@ -21,7 +21,13 @@ const SRC = join(__dirname, '..');
 
 /** A list with one video on it, for the tests: the real list starts empty. */
 const SAMPLE: readonly MatPilotVideo[] = [
-  { id: 'aB3_d-F7h9K', title: 'video.watch', project: 'lane-keeping', listed: '2026-12-16' },
+  {
+    id: 'aB3_d-F7h9K',
+    title: 'video.watch',
+    project: 'lane-keeping',
+    episode: 's1-e1',
+    listed: '2026-12-16',
+  },
 ];
 
 /** YouTube's addresses, written in pieces so this file does not name them whole. */
@@ -44,14 +50,17 @@ describe('MatPilot’s own videos (ADR 0034)', () => {
     for (const video of MATPILOT_VIDEOS) {
       expect(video.id).toMatch(VIDEO_ID);
       expect(Object.keys(EN)).toContain(video.title);
-      // For a project, or for an episode of the series that no project has (ADR 0044 D5).
-      expect([video.project, video.episode].filter(Boolean), video.id).toHaveLength(1);
+      // For a project, for an episode of the series, or for one that is both (ADR 0044 D5).
+      expect(video.project ?? video.episode, video.id).toBeTruthy();
       if (video.project) expect(PROJECTS.map((project) => project.id)).toContain(video.project);
-      else {
-        const episode = EPISODES.find((each) => each.id === video.episode);
-        expect(episode, video.id).toBeDefined();
-        expect(episode!.project, video.id).toBeUndefined();
-      }
+      // An episode's names it even when it is a project's film: its day is by the episode (ADR 0051).
+      const episode = EPISODES.find((each) =>
+        video.episode ? each.id === video.episode : each.project === video.project,
+      );
+      expect(episode?.id, `${video.id}: its episode`).toBe(video.episode);
+      expect(episode?.project, `${video.id}: its episode’s project`).toBe(
+        video.episode ? video.project : undefined,
+      );
       expect(video.listed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     expect(CHANNEL_URL).toBe(['https://www', 'youtube', 'com/@matpilot-edu'].join('.'));
@@ -68,16 +77,14 @@ describe('MatPilot’s own videos (ADR 0034)', () => {
     expect(videoAt(`${videoHref('aB3_d-F7h9K', SAMPLE)!}&t=5`, SAMPLE)).toBeNull();
     expect(projectVideo('lane-keeping', SAMPLE)).toBe(SAMPLE[0]);
     expect(projectVideo('lane-keeping', [])).toBeNull();
-    // An episode's video: its project's, or its own (ADR 0044 D5).
+    // An episode's video, a project's film or not.
     const own: MatPilotVideo = {
       id: 'zZ3_d-F7h9K',
       title: 'video.watch',
       episode: 's4-e1',
       listed: '',
     };
-    expect(episodeVideo({ id: 's1-e1', project: 'lane-keeping' }, [own, ...SAMPLE])).toBe(
-      SAMPLE[0],
-    );
+    expect(episodeVideo({ id: 's1-e1' }, [own, ...SAMPLE])).toBe(SAMPLE[0]);
     expect(episodeVideo({ id: 's4-e1' }, [...SAMPLE, own])).toBe(own);
     expect(episodeVideo({ id: 's4-e2' }, [...SAMPLE, own])).toBeNull();
   });
@@ -87,12 +94,6 @@ describe('MatPilot’s own videos (ADR 0034)', () => {
     expect(videoLinkState(null, false)).toBe('coming');
     expect(videoLinkState(SAMPLE[0]!, false)).toBe('offline');
     expect(videoLinkState(SAMPLE[0]!, true)).toBe('ready');
-    // Every project has no video yet: its link says it is coming (ADR 0033 D9).
-    for (const project of PROJECTS) {
-      expect(videoLinkState(projectVideo(project.id), true), project.id).toBe(
-        MATPILOT_VIDEOS.some((video) => video.project === project.id) ? 'ready' : 'coming',
-      );
-    }
   });
 
   it('is the only place in src/ that writes a YouTube address (D1)', () => {
@@ -112,7 +113,7 @@ describe('MatPilot’s own videos (ADR 0034)', () => {
     expect(youTubeLinkProblems(good(CHANNEL_URL), SAMPLE)).toEqual([]);
     // Not a link to YouTube: not this check's.
     expect(
-      youTubeLinkProblems('<a href="/learn">x</a><a href="https://pybricks.com">y</a>'),
+      youTubeLinkProblems('<a href="/learn">x</a><a href="https://pybricks.com">y</a>', []),
     ).toEqual([]);
     expect(youTubeLinkProblems(good(watch), [])).toHaveLength(1);
     expect(youTubeLinkProblems(good(`${watch}&si=abc`), SAMPLE)).toHaveLength(1);

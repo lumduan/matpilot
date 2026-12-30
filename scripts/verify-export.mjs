@@ -34,9 +34,10 @@
 //   8. out/_headers, the headers Cloudflare Pages sends (docs/adr/0032-cloudflare-pages.md D3), is
 //      missing, is not what scripts/pages-headers.mjs makes from docker/security-headers.conf (so
 //      the CSP header is src/lib/csp.ts's), or breaks Pages' limits, or
-//   9. a page links to YouTube other than to MatPilot's own channel or a video on its list
-//      (src/lib/videos.ts, docs/adr/0034-links-to-our-own-videos.md D3), or such a link does not
-//      open a new tab with rel="noopener noreferrer", or
+//   9. a page links to YouTube other than to MatPilot's own channel or a video on its list that
+//      is out (src/lib/videos.ts, docs/adr/0034-links-to-our-own-videos.md D3; an episode's from its
+//      time on, src/lib/video-programs/calendar.ts, docs/adr/0051-films-on-their-day.md), or such a
+//      link does not open a new tab with rel="noopener noreferrer", or
 //  10. a file of out/ is larger than Cloudflare Pages' 25 MiB, or the Learn units' lesson clips
 //      (docs/adr/0030-lesson-videos.md) are wrong: a unit's picture for the map is missing from
 //      out/lesson-thumbs/, out/lessons/ holds a file that is not on
@@ -92,7 +93,8 @@ import {
   nginxHeaders,
   pagesHeaders,
 } from '../src/lib/hosting/headers.ts';
-import { youTubeLinkProblems } from '../src/lib/videos.ts';
+import { shownFrom } from '../src/lib/video-programs/calendar.ts';
+import { MATPILOT_VIDEOS, youTubeLinkProblems } from '../src/lib/videos.ts';
 
 const OUT_DIR = 'out';
 const INDEX = join(OUT_DIR, 'index.html');
@@ -101,6 +103,10 @@ const PAGES_MAX_BYTES = 25 * 1024 * 1024;
 /** The lesson clips' release and their sizes and hashes (docs/adr/0030-lesson-videos.md). */
 const CLIP_LIST = join('src', 'lib', 'learn', 'lessons', 'clips.json');
 const COMPILER_WASM = join(OUT_DIR, 'vendor', 'mpy-cross-v6.wasm');
+/** The videos a page may link to now (check 9): `videosOut` of src/lib/video-programs/out.ts. */
+const VIDEOS_OUT = MATPILOT_VIDEOS.filter(
+  ({ episode }) => episode === undefined || shownFrom(episode) <= Date.now(),
+);
 const BLOCKLY_SPRITES = join(OUT_DIR, 'vendor', 'blockly-media', 'sprites.svg');
 const PDFJS_WORKER = join(OUT_DIR, 'vendor', 'pdfjs', 'pdf.worker.min.js');
 const MICROPYTHON = join(OUT_DIR, 'vendor', 'micropython', 'micropython.wasm');
@@ -333,7 +339,9 @@ if (!existsSync(INDEX)) {
       for (const problem of cspProblems(html)) problems.push(`${name} ${problem}`);
       if (META_REFRESH.test(html)) problems.push(`${name} has a <meta http-equiv="refresh">`);
       // Check 9 (ADR 0034 D3).
-      for (const problem of youTubeLinkProblems(html)) problems.push(`${name} ${problem}`);
+      for (const problem of youTubeLinkProblems(html, VIDEOS_OUT)) {
+        problems.push(`${name} ${problem}`);
+      }
       for (const problem of cardProblems(file, html)) problems.push(`${name} ${problem}`);
       for (const problem of languageProblems(file, html)) problems.push(`${name} ${problem}`);
     } else if (file.endsWith('.css')) {

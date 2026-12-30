@@ -4,6 +4,7 @@
   its own, and the maintainer said yes to it on the page where every idea of those days was shown.
   Live since
   that day (PR #374, in with #382; released with #400).
+  ➡️ [ADR 0051](0051-films-on-their-day.md), proposed 2026-12-30, changes D3, D5 and D6: a day for each episode.
 - Date: 2026-12-26
 - Builds on:
   - [ADR 0011](0011-save-load-github.md): the program file, its reader and its checks;

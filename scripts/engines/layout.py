@@ -47,6 +47,8 @@ TABS = [("/robot", ["robot-example", f"robot-tab-{tab}"]) for tab in ("wheels", 
 # above, asks whose they are: whichever is there is pressed.
 STARS = "/learn#stars=1.DBCBECCBD5CBw7MHn.z"
 TABS += [(STARS, []), (STARS, ["stars-keep", "stars-for-first", "stars-done", "learner-0", "learners-take"])]
+# The Videos page as it will be one day, with the next video's card on it (ADR 0051): only looked at.
+TABS += [("/videos?day=2027-01-20", [])]
 # Pixels a part may stand out further in WebKit than in Chromium: a letter's rounding, a border.
 SLACK = 5
 # More than any page needs, even on a slow machine. A page not finished by then is told, as a failure: a

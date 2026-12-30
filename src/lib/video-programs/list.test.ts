@@ -18,21 +18,22 @@ import {
 import type { GeneratedProgram } from '../blocks/generator';
 import { ENGLISH_BLOCKS, applyBlockLanguage, registerBlocks } from '../blocks/register';
 import { PROJECTS } from '../learn/projects';
-import { MATPILOT_VIDEOS, episodeVideo } from '../videos';
+import { shownFrom } from './calendar';
 import { videoProgramUrl } from './hand-over';
 import {
   EPISODES,
   SEASONS,
   SERIES,
   episodeNumber,
-  isOut,
+  isDue,
   listText,
+  nextEpisode,
   programId,
+  seasonNumber,
   shownSeasons,
   type BenchPart,
   type Episode,
 } from './list';
-import { OUT_EPISODES, VIDEOS_OUT } from './out';
 import TH from './th.json';
 
 const PUBLIC = join(process.cwd(), 'public');
@@ -102,22 +103,15 @@ describe('the list of the videos’ programs (ADR 0044)', () => {
   });
 });
 
-describe('what is out (ADR 0044 D3)', () => {
-  it('is on the list, each once, with its video on the list of videos', () => {
-    expect(new Set(OUT_EPISODES).size).toBe(OUT_EPISODES.length);
-    for (const id of OUT_EPISODES) {
-      const episode = EPISODES.find((each) => each.id === id);
-      expect(episode, id).toBeDefined();
-      expect(episodeVideo(episode!, MATPILOT_VIDEOS), `${id} has no video`).not.toBeNull();
-    }
-    expect(VIDEOS_OUT).toBe(EPISODES.some(isOut));
-  });
+describe('what the page shows', () => {
+  const upTo = (last: string) => {
+    const at = EPISODES.findIndex((episode) => episode.id === last);
+    return (episode: Episode) => EPISODES.indexOf(episode) <= at;
+  };
 
-  it('is all the page shows, unless every episode is asked for', () => {
-    expect(shownSeasons(false).flatMap((season) => season.episodes)).toEqual(
-      EPISODES.filter(isOut),
-    );
-    expect(shownSeasons(true)).toEqual(SEASONS);
+  it('is the episodes that are out, season by season, or every one', () => {
+    expect(shownSeasons(true, () => false)).toEqual(SEASONS);
+    expect(shownSeasons(false, () => false)).toEqual([]);
     const two = (episode: Episode) => ['s1-e1', 's4-e2'].includes(episode.id);
     expect(
       shownSeasons(false, two).map((season) => [
@@ -128,6 +122,27 @@ describe('what is out (ADR 0044 D3)', () => {
       [1, ['s1-e1']],
       [4, ['s4-e2']],
     ]);
+  });
+
+  it('names the next episode and its day (ADR 0051 D4)', () => {
+    const [first, second] = EPISODES;
+    const early = shownFrom(first!.id) - 1;
+    const next = nextEpisode(early, () => false)!;
+    expect(next.episode).toBe(first);
+    expect(next.moment).toBeGreaterThan(early - 24 * 3600_000);
+    // Out: then the one after it. In the week off between two seasons, the new season's first.
+    expect(nextEpisode(shownFrom(first!.id), upTo(first!.id))!.episode).toBe(second);
+    const last = SEASONS[0]!.episodes.at(-1)!.id;
+    const pause = nextEpisode(shownFrom(last), upTo(last))!;
+    expect(pause.episode.id).toBe('s2-e1');
+    expect(seasonNumber(pause.episode)).toBe(2);
+    // Its day has come and its video is not on the list: it is late, and no day is said.
+    expect(nextEpisode(shownFrom(first!.id), () => false)).toEqual({
+      episode: first,
+      moment: null,
+    });
+    // After the last one there is none.
+    expect(nextEpisode(Infinity, (episode) => isDue(episode, Infinity))).toBeNull();
   });
 });
 

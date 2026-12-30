@@ -10,8 +10,8 @@ Chromium:
 - /learn/projects lists the project; /learn/projects/lane-keeping has its four parts (The real
   thing, What you will program, What you need with unit 0's steps, For parents and teachers), the
   levels and Start;
-- the video's link (no video is on the list yet): greyed with "The video is coming" on the
-  project's page and on a project level, never a link, and no page asks YouTube for anything;
+- the video's link: greyed with "The video is coming" on the project's page and on a project level
+  until the video is out, then a link in a new tab; no page asks YouTube for anything;
 - a project level (P1-2): the place line "Project 1 · Staying in the lane", its number "P1-2", the
   top bar's link back to the project's page, no Make your own version; its solution passes in the
   page's simulation; then the project says "1 of 5" and Carry on goes to P1-3, while the course's
@@ -594,7 +594,7 @@ def project_pages(page):
           page.eval(f"{T('learn-project-build')}.getAttribute('href')") == "/learn/build-1")
     check("its Start opens P1-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/lane-1")
     check("its levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-lane-]').length") == 5)
-    video_link_greyed(page, "the project's page")
+    video_box(page, "the project's page")
     shot(page, "project-page")
     page.go(f"{BASE}/learn/projects")
     page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-adaptive-cruise')}", timeout=30)
@@ -608,7 +608,7 @@ def project_pages(page):
           headings)
     check("project 2's Start opens P2-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/cruise-1")
     check("project 2's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-cruise-]').length") == 5)
-    video_link_greyed(page, "project 2's page")
+    video_box(page, "project 2's page")
     shot(page, "project-2-page")
     page.go(f"{BASE}/learn/projects")
     page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-where-am-i')}", timeout=30)
@@ -624,7 +624,7 @@ def project_pages(page):
     check("project 3's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
     check("project 3's Start opens P3-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/tunnel-1")
     check("project 3's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-tunnel-]').length") == 5)
-    video_link_greyed(page, "project 3's page")
+    video_box(page, "project 3's page")
     shot(page, "project-3-page")
     page.go(f"{BASE}/learn/projects")
     page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-warehouse-robots')}", timeout=30)
@@ -640,7 +640,7 @@ def project_pages(page):
     check("project 4's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
     check("project 4's Start opens P4-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/shelf-1")
     check("project 4's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-shelf-]').length") == 5)
-    video_link_greyed(page, "project 4's page")
+    video_box(page, "project 4's page")
     shot(page, "project-4-page")
     page.go(f"{BASE}/learn/projects")
     page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-robots-that-talk')}", timeout=30)
@@ -656,7 +656,7 @@ def project_pages(page):
     check("project 5's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
     check("project 5's Start opens P5-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/crossing-1")
     check("project 5's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-crossing-]').length") == 5)
-    video_link_greyed(page, "project 5's page")
+    video_box(page, "project 5's page")
     shot(page, "project-5-page")
     page.go(f"{BASE}/learn/projects")
     page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-robot-vacuum')}", timeout=30)
@@ -672,7 +672,7 @@ def project_pages(page):
     check("project 6's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
     check("project 6's Start opens P6-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/vacuum-1")
     check("project 6's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-vacuum-]').length") == 5)
-    video_link_greyed(page, "project 6's page")
+    video_box(page, "project 6's page")
     shot(page, "project-6-page")
     page.go(f"{BASE}/learn/projects")
     page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-two-minutes')}", timeout=30)
@@ -688,23 +688,33 @@ def project_pages(page):
     check("project 7's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
     check("project 7's Start opens P7-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/minutes-1")
     check("project 7's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-minutes-]').length") == 5)
-    video_link_greyed(page, "project 7's page")
+    video_box(page, "project 7's page")
     shot(page, "project-7-page")
 
 
-def video_link_greyed(page, where):
+def video_link(page, where, coming="The video is coming"):
+    """Greyed until the video is out, and a link from then on: which of the two changes by itself on
+    its day (docs/adr/0051-films-on-their-day.md), so this check must pass on both sides of it."""
     link = T("video-link")
     state = page.eval(f"{link}?.dataset.state ?? null")
-    check(f"{where}: the video's link is greyed, saying The video is coming",
+    if state == "ready":
+        check(f"{where}: the video is out, and its link opens a new tab",
+              page.eval(f"[{link}.tagName, {link}.target, {link}.rel]") == ["A", "_blank", "noopener noreferrer"])
+        return
+    check(f"{where}: the video's link is greyed, saying the video is coming",
           state == "coming" and page.eval(f"{link}.tagName") != "A"
           and page.eval(f"{link}.getAttribute('aria-disabled')") == "true"
-          and "The video is coming" in text(page, link), state)
+          and coming in text(page, link), state)
+
+
+def video_box(page, where):
+    video_link(page, where)
     check(f"{where}: it says what following it does",
           "Opens YouTube in a new tab, outside MatPilot" in (text(page, "document.querySelector('.video-link-box')") or ""))
-    youtube = page.eval("""[...document.querySelectorAll('a[href], [src]')]
+    youtube = page.eval("""[...document.querySelectorAll('a[href]:not([data-testid=video-link]), [src]')]
       .map((el) => el.getAttribute('href') || el.getAttribute('src'))
       .filter((url) => /youtube|youtu\\.be|ytimg/i.test(url))""")
-    check(f"{where}: nothing on the page links to or loads from YouTube", youtube == [], youtube)
+    check(f"{where}: nothing else on the page links to YouTube, or loads from it", youtube == [], youtube)
     loaded = page.eval("performance.getEntriesByType('resource').map((r) => r.name).filter((url) => !url.startsWith(location.origin))")
     check(f"{where}: the page loaded nothing from another origin", loaded == [], loaded)
 
@@ -720,7 +730,7 @@ def a_level(page):
     check("the top bar goes back to the project's page",
           page.eval(f"{T('learn-map-link')}.getAttribute('href')") == "/learn/projects/lane-keeping")
     check("no Make your own version", page.eval(f"!{T('learn-remix')}"))
-    video_link_greyed(page, "level P1-2")
+    video_box(page, "level P1-2")
     page.click(T("learn-run"))
     page.until(f"!!{T('learn-result')}", timeout=180)
     page.wait(0.8)
@@ -907,7 +917,7 @@ def thai_and_phone(page):
                 page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
                 page.wait(0.4)
             if path == "/learn/projects/lane-keeping":
-                check("th: the video's link says it is coming, in Thai", "วิดีโอกำลังจะมา" in text(page, T("video-link")))
+                video_link(page, "th", "วิดีโอกำลังจะมา")
             if path == "/learn/lane-2":
                 line = text(page, "document.querySelector('.learn-unit')") or ""
                 check("th: the level's place line is in Thai", line.startswith("โปรเจกต์ 1 · ขับให้อยู่ในเลน"), line)

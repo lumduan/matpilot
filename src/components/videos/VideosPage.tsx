@@ -5,22 +5,47 @@ import { Icon } from '@/components/Icon';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { StudioBrand } from '@/components/StudioNav';
 import { useLocale } from '@/hooks/useLocale';
-import { useOpenVideoProgram, useShowAllEpisodes } from '@/hooks/useVideoPrograms';
-import { SERIES, isOut, listText, shownSeasons } from '@/lib/video-programs/list';
+import { useMounted } from '@/hooks/useMounted';
+import { useVideoClock } from '@/hooks/useVideoClock';
+import { useDayAsked, useOpenVideoProgram, useShowAllEpisodes } from '@/hooks/useVideoPrograms';
+import { SHOW_NEXT_DAY } from '@/lib/video-programs/calendar';
+import { dayWords } from '@/lib/video-programs/day';
+import {
+  SERIES,
+  isDue,
+  isOut,
+  listText,
+  nextEpisode,
+  shownSeasons,
+  type Episode,
+} from '@/lib/video-programs/list';
+import { EPISODES_LISTED, videosOut } from '@/lib/video-programs/out';
 import { episodeVideo } from '@/lib/videos';
 import { EpisodeCard } from './EpisodeCard';
+import { NextVideo } from './NextVideo';
 
 /**
  * The Videos page (ADR 0044): the series' seasons and episodes, each with its programs, which open
- * in the Blocks page with one press. Only the episodes that are out; `/videos?show=all` shows the
- * others too, marked "not out yet", to look at before their day.
+ * in the Blocks page with one press. Only the episodes that are out, by this device's clock (ADR
+ * 0051), and, once `SHOW_NEXT_DAY` is on, when the next one comes.
+ *
+ * To look at beforehand: `/videos?show=all` shows the other episodes too, marked "not out yet", and
+ * `/videos?day=2027-01-17` is the page as it will be that day, with the next one's day.
  */
 export function VideosPage() {
   const { locale, words } = useLocale();
   const all = useShowAllEpisodes();
+  const day = useDayAsked();
+  const now = useVideoClock(day);
+  const mounted = useMounted();
   const opener = useOpenVideoProgram();
-  const seasons = shownSeasons(all);
-  const watchable = seasons.some((season) => season.episodes.some((each) => episodeVideo(each)));
+  const out = (episode: Episode) => (day === null ? isOut(episode, now) : isDue(episode, now));
+  const seasons = shownSeasons(all, out);
+  const next = SHOW_NEXT_DAY || day !== null ? nextEpisode(now, out) : null;
+  const linked = videosOut(now);
+  const watchable = seasons.some(({ episodes }) =>
+    episodes.some((episode) => episodeVideo(episode, linked)),
+  );
   return (
     <main className="learn-map videos-page" data-testid="videos-page">
       <header className="studio-bar">
@@ -42,10 +67,21 @@ export function VideosPage() {
               {words('videos.all')}
             </p>
           )}
+          {day !== null && (
+            <p className="notice" data-testid="videos-as-on">
+              {words('videos.asOn', { day: dayWords(day, locale).day })}
+            </p>
+          )}
         </section>
+        {next && <NextVideo next={next} first={!shownSeasons(false, out).length} />}
         {seasons.length === 0 && (
-          <section className="videos-none" data-testid="videos-none">
-            <p>{words('videos.none')}</p>
+          // An episode may have come out since the site was built: not said before the clock is read.
+          <section
+            className="videos-none"
+            data-testid="videos-none"
+            data-waiting={(EPISODES_LISTED && !mounted) || undefined}
+          >
+            {!next && <p>{words('videos.none')}</p>}
             <Link href="/learn/projects" className="button button-primary">
               {words('videos.toProjects')}
             </Link>
@@ -68,7 +104,8 @@ export function VideosPage() {
                 <EpisodeCard
                   key={episode.id}
                   episode={episode}
-                  out={isOut(episode)}
+                  out={out(episode)}
+                  now={now}
                   opener={opener}
                 />
               ))}

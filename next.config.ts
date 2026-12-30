@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { lastChange } from './src/lib/video-programs/calendar';
 
 /**
  * MatPilot is a browser-only static site. See:
@@ -17,6 +18,11 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   reactStrictMode: true,
+  env: {
+    // Which of the videos' times had passed when the site was built (ADR 0051 D2), written into the
+    // pages and their scripts alike, so that both start from the same (src/hooks/useVideoClock.ts).
+    VIDEO_CLOCK: String(lastChange(Date.now())),
+  },
   // `next dev` would otherwise write an AGENTS.md into the repository's root, telling coding
   // agents to commit it. This repository's agent instructions are CLAUDE.md. With both off,
   // `next dev` takes its blocks out of an AGENTS.md instead of writing them (Next.js 16.5:
