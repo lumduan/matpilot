@@ -447,6 +447,12 @@ entry in [NOTICE](NOTICE).
     (`COACH_CASES=6 COACH_LEVELS='^<level>$'`), and `coach/scope.ts` lists it only as
     `scope.test.ts` allows. A new block on a level needs its small changes in `coach/changes.ts`,
     or a line in `changes.test.ts` that it has none.
+    **Today's level** (`today.ts`, ADR 0055, proposed) is made from the date in the browser: the
+    weekday's idea, the week's mat, never chance and never a server. `today.test.ts` runs all 182
+    levels that can come: a new idea or mat is a function there, and the test covers it. It is beside
+    the course: never in its counts, and Carry on leaves it out (`withPlayed`, `withPass`). Its page
+    is `/learn/today` (`TodayPage.tsx`), its mats' pictures `TodayPicture.tsx`.
+    `scripts/e2e/learn_today.py`.
     **A judge level** (`kind: 'judge'`, `Level.aiAnswer`; a trial, ADR 0033) asks whether an AI's
     program is right before Run (`ai-answer.ts`, `useJudgement`, `JudgeAnswer.tsx`): its answer is
     written beforehand, never fetched; every judge level has the same goal and first hint, and

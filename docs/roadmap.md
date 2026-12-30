@@ -1251,6 +1251,8 @@ Twelve ideas of one night, each on its own draft until the maintainer's yes the 
   ([ADR 0050](adr/0050-not-tied-to-one-firmware.md)): MatPilot keeps its own copies of Pybricks 4.1.3
   and its source; an install page is prepared, not built; the same blocks run on a second board
   (milestone 25); and a small Rust workshop for the ESP32 is in a repository of its own.
+- **Proposed, on a branch to be tried:** Today's level, a new small level every day, the same for every
+  child, made in the browser from the date ([ADR 0055](adr/0055-todays-level.md)).
 
 ## Keeping this roadmap current
 

@@ -10992,6 +10992,162 @@ select:focus-visible ~ .panel-card-ring {
   }
 }
 
+/*
+ * Today's level (ADR 0055): under the two cards, a lower one with the day's mat, and the days
+ * before beside it as pictures the size of a stamp.
+ */
+.today-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1rem;
+  min-height: 6.4rem;
+  margin-top: 0.9rem;
+}
+
+.today-row > div {
+  display: grid;
+  flex: 1 1 19rem;
+  min-width: 0;
+}
+
+.today-card {
+  --card: #35a3d8;
+
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 6.4rem;
+}
+
+.today-card-picture {
+  flex: none;
+  width: 8.4rem;
+  background: var(--neutral-bg);
+}
+
+.today-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.today-card-words {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+  padding: 0.5rem 0.4rem 0.5rem 0.9rem;
+}
+
+.today-card-words strong,
+.today-card-words small {
+  display: block;
+}
+
+.today-card-words strong {
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+.today-card-words small {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.today-card-play {
+  display: grid;
+  flex: none;
+  align-self: center;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  margin-right: 0.8rem;
+  border-radius: 50%;
+  background: #35a3d8;
+  color: #0b2434;
+}
+
+.today-card-play .icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-left: 0.15rem;
+}
+
+.today-days {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* One row at every width: seven of them fit beside each other on the narrowest phone. */
+.today-days ul {
+  display: grid;
+  grid-auto-columns: minmax(0, 3.6rem);
+  grid-auto-flow: column;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-day {
+  display: grid;
+  gap: 0.15rem;
+  justify-items: center;
+  color: var(--text);
+  font-size: 0.85rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.today-day-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 7;
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--neutral-bg);
+}
+
+.today-day-picture .today-picture {
+  border-radius: 0.45rem;
+}
+
+.today-day:is(:hover, :focus-visible) .today-day-picture {
+  border-color: #35a3d8;
+}
+
+.today-day[aria-current] {
+  font-weight: 700;
+}
+
+.today-day[aria-current] .today-day-picture {
+  border-color: #35a3d8;
+  box-shadow: 0 0 0 2px #35a3d8;
+}
+
+.today-day-star {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.45rem;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: #f5b81f;
+  color: #402b00;
+}
+
+.today-day-star .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.today-foot {
+  display: grid;
+  gap: 0.8rem;
+}
+
 /* Under the cards: who is learning, and small tools with a picture and a word each. What the tools
    say comes on a line of its own under them. */
 .learn-strip {

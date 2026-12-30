@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
@@ -33,6 +33,9 @@ import { ProjectRow, projectCertificate } from './ProjectRow';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 import { useSavedLessons } from '@/hooks/useLessonSource';
+
+/** Today's level (ADR 0055) is made in the browser: the code for it comes after the map is there. */
+const TodayCard = lazy(() => import('./TodayCard'));
 
 /**
  * The Learn course's map (ADR 0022): its units in order, each level a bubble with its stars, and
@@ -136,6 +139,9 @@ export function LearnMap() {
             loaded={loaded}
             levelTexts={levelTexts}
           />
+          <Suspense fallback={<div className="today-row" aria-hidden="true" />}>
+            <TodayCard progress={progress} />
+          </Suspense>
           <div className="learn-strip">
             <LearnersPicker onSave={saveFile} onLoad={() => picker.current?.click()} />
             <BackupPanel>
