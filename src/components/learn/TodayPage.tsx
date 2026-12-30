@@ -31,10 +31,10 @@ import { dayName, TodayDays } from './TodayDays';
 export function TodayPage() {
   const now = useToday();
   // The day it was when the page was opened: at midnight the level being played stays.
-  const [today, setToday] = useState<string | null>(null);
-  if (today === null && now !== null) setToday(now);
+  const [opened, setOpened] = useState<string | null>(null);
+  if (opened === null && now !== null) setOpened(now);
   const named = useSearchParams().get('day');
-  if (today === null) {
+  if (opened === null || now === null) {
     return (
       <main className="learn-level" data-testid="today-waiting">
         <header className="studio-bar">
@@ -44,12 +44,21 @@ export function TodayPage() {
       </main>
     );
   }
-  const iso = dayFrom(named, today);
+  const iso = named === null ? opened : dayFrom(named, now);
   // A new page for each day, so nothing of the last one stays.
-  return <DaysLevel key={iso} iso={iso} today={today} />;
+  return <DaysLevel key={iso} iso={iso} today={now} opened={opened} />;
 }
 
-function DaysLevel({ iso, today }: { readonly iso: string; readonly today: string }) {
+function DaysLevel({
+  iso,
+  today,
+  opened,
+}: {
+  readonly iso: string;
+  readonly today: string;
+  /** The day this page's own address, without a day in it, still stands for. */
+  readonly opened: string;
+}) {
   const { locale, words } = useLocale();
   const levelTexts = useLevelTexts();
   const day = useMemo(() => todayLevel(iso), [iso]);
@@ -72,7 +81,7 @@ function DaysLevel({ iso, today }: { readonly iso: string; readonly today: strin
           number: null,
           next: open
             ? {
-                href: todayHref(open, today),
+                href: todayHref(open, opened),
                 label:
                   open === today
                     ? words('today.name')
@@ -93,7 +102,7 @@ function DaysLevel({ iso, today }: { readonly iso: string; readonly today: strin
                 {words('today.taught', { n: taught.number, title: shownTitle(taught, levelTexts) })}
               </PageLink>
             )}
-            <TodayDays today={today} shown={iso} progress={progress} />
+            <TodayDays today={today} opened={opened} shown={iso} progress={progress} />
           </div>
         }
       />
