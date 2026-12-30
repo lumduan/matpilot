@@ -4967,9 +4967,11 @@ dialog.blocklyDialog {
   margin: 0;
 }
 
-/* Three in a row are too narrow for a word beside its box. */
+/* Three in a row are too narrow for a word beside its box. The gap keeps the open box's ring off the
+   marks under Thai letters. */
 .measure-cards[data-cards='3'] .robot-number {
   grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.4rem;
 }
 
 .measure-cards[data-cards='3'] .robot-number-input {
@@ -5867,6 +5869,7 @@ dialog.blocklyDialog {
   /* One word over its box: side by side they are too narrow. */
   .measure-card > .robot-number {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.4rem;
     padding: 0.35rem 0.45rem 0.45rem;
   }
 
