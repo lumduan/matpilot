@@ -646,7 +646,17 @@ entry in [NOTICE](NOTICE).
     `useShareLevel.ts` (the Blocks page must not load it), and both dialogs are
     `src/components/LinkDialog.tsx`. A new part of a made level goes into `leanLevel` in
     `level-link.ts`, or a shared level loses it: `level-link.test.ts` compares every course level
-    after a link.
+    after a link. A learner's stars (`stars-link.ts`, ADR 0031 D6 to D14) are written with no
+    compression and no table: a level is its group's letter in `GROUPS_1` and its number. **Never
+    change `GROUPS_1`, not even at its end**, nor the faces' order there: a new unit is written out by
+    name by itself. What keeping them does is `src/lib/learn/stars-here.ts` (pure), through
+    `useTakeStars`; `scripts/e2e/learn_take_stars.py`.
+  - `src/lib/paper/` and `src/components/paper/`: MatPilot on paper
+    ([ADR 0053](docs/adr/0053-matpilot-on-paper.md), `/docs/on-paper`): the cards have the blocks' own
+    words (`words.test.ts` fails when a block's words change: change the card's too, and see that it
+    still fits, `scripts/e2e/docs_on_paper.py`); a game's Learn twin must be passed by the paper program
+    (`twins.test.ts`): after changing level 1-3, 1-5, 1-6, 2-1 or 3-2, change the game or choose
+    another twin.
   - `src/lib/sound/`: the small sounds (the maintainer's ask of 2026-12-09), made as they play
     with the Web Audio API from oscillators and noise (`synth.ts`: no sound files, nothing
     fetched, nobody else's recording): which sound a change to the blocks makes
@@ -669,7 +679,14 @@ entry in [NOTICE](NOTICE).
     `@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) … }`;
     `css.test.ts` keeps each pair the same. Code that picks colours itself reads
     `currentTheme()` and listens with `subscribeTheme`, never `prefers-color-scheme`. The top
-    bar's menu is `src/components/ThemeMenu.tsx`.
+    bar's menu is `src/components/ThemeMenu.tsx`. In it too is the switch Colours' names
+    (`colour-names.ts`, [ADR 0052](docs/adr/0052-colours-by-name.md)), off by default. The names are
+    for the eye only: over the 3D view (`src/lib/learn/colour-tags.ts`, placed by
+    `src/lib/ldraw/tag-places.ts`), on the blocks' circles (`src/lib/blocks/colour-names.ts`) and in
+    the level maker; never in the picture the colour sensor reads. A new block whose choices are the
+    colours' circles (`swatch` in `blocks/fields/images.ts`) gets their names by itself.
+    `src/lib/colour-vision/` measures every level's colours as somebody colour-blind sees them; only
+    tests import it. `scripts/e2e/colour_names.py`
   - `src/lib/offline/`: MatPilot without the internet and installed as an app
     ([ADR 0024](docs/adr/0024-offline-app.md)): the list of the build's files and how the server
     finds a page (`files.ts`), saving a build's files checked against their hashes (`save.ts`),
