@@ -13,6 +13,13 @@
   - **D2, D12 and D13 stand** for that day: never in Learn, the site never knows who supports,
     and the wording rules.
   - YouTube's adverts stay as decided on 2026-12-25 (below), and matpilot.org has none.
+  - **YouTube: the Super Thanks button only, once the channel qualifies, and never channel
+    memberships** (the same day). A membership level must give its members at least one perk
+    ("each level must have between 1 and 5 perks",
+    [YouTube Help](https://support.google.com/youtube/answer/7544492)), which is what this decision
+    rules out. The words under a clip say that supporters get nothing extra and nothing sooner, that
+    the button is for grown-ups, and that MatPilot carries on without it. The words are "support"
+    and "cheer on", never "donate". What comes in buys bricks and gear for new clips.
 
   Nothing of the steps was ever built in this repository. What follows is the record of 2026-12-16.
 
