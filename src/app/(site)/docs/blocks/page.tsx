@@ -706,6 +706,12 @@ export default function BlocksDocs() {
             have one, press <strong>Open it</strong>, and Undo brings yours back.
           </li>
           <li>
+            A computer has no camera? Send its user the link. Teach everybody to look before they
+            open one, from a message or a camera: a real one starts with{' '}
+            <strong>https://matpilot.org/</strong>, slash included. Opening a program never asks for
+            a password. If the start is different, or you do not know who sent it, ask a grown-up.
+          </li>
+          <li>
             The link holds the program as it was when you made it. Changed it since? Share it again.
           </li>
           <li>
