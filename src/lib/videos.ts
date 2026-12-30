@@ -2,9 +2,11 @@
  * MatPilot's own videos on YouTube (ADR 0034): the one list of them, and the only place in src/
  * that writes a YouTube address (D1; `videos.test.ts` reads src/ for any other).
  *
- * - An id goes on the list in a pull request, and only after the video is public or unlisted: a
- *   private video's page says it is unavailable. Nothing asks YouTube whether an id is ours; a
- *   person checks the list, as only the maintainer uploads to the channel.
+ * - An id goes on the list in a pull request, and only when the video is public or unlisted, or is
+ *   private and set on YouTube to become public at its episode's time (ADR 0051 D3: until then no
+ *   page links to it). Nothing asks YouTube whether an id is ours; a person checks the list, as only
+ *   the maintainer uploads to the channel.
+ * - Which of them are out now is ./video-programs/out.ts's to say: the functions here take a list.
  * - A link is `https://www.youtube.com/watch?v=<id>`, with no tracking or sharing parameters, in a
  *   new tab, `rel="noopener noreferrer"` (D2). Never a player, and no picture from YouTube (D3):
  *   `scripts/verify-export.mjs` check 9 holds every exported page to it with `youTubeLinkProblems`.
@@ -22,11 +24,12 @@ export interface MatPilotVideo {
   readonly id: string;
   /** The key of its title in src/lib/i18n/en.ts and th.ts. */
   readonly title: WordKey;
-  /** What it is for: a project's video (ADR 0033), by the project's id. */
+  /** The project it is for (ADR 0033), by its id. */
   readonly project?: string;
   /**
-   * An episode of the series whose programs no project has, by its id in ./video-programs/list.ts
-   * (ADR 0044 D5). A video has a project or an episode, never both.
+   * The episode of the series it is, by its id in ./video-programs/list.ts: it is linked from that
+   * episode's time on (./video-programs/calendar.ts, ADR 0051). An episode that is a project's film
+   * has both.
    */
   readonly episode?: string;
   /** When it went on the list, as YYYY-MM-DD. */
@@ -34,8 +37,8 @@ export interface MatPilotVideo {
 }
 
 /**
- * The videos, in the order they went on the list. Empty until the first is public: episode 1,
- * "Staying in the lane", for project 1 (ADR 0033 step 20c, ADR 0034 step 4).
+ * The videos, in the order they went on the list. An episode's:
+ * `{ id: '…', title: 'video.…', episode: 's1-e1', project: 'lane-keeping', listed: '…' }`.
  */
 export const MATPILOT_VIDEOS: readonly MatPilotVideo[] = [];
 
@@ -62,23 +65,20 @@ export function videoAt(
   return videoHref(id, videos) === href ? (videos.find((video) => video.id === id) ?? null) : null;
 }
 
-/** A project's video (ADR 0033 D8), or `null` while it is not on the list (D9: "coming"). */
+/**
+ * A project's video (ADR 0033 D8) among those that are out (`videosOut`, ./video-programs/out.ts),
+ * or `null` (D9: "coming").
+ */
 export const projectVideo = (
   project: string,
-  videos: readonly MatPilotVideo[] = MATPILOT_VIDEOS,
+  videos: readonly MatPilotVideo[],
 ): MatPilotVideo | null => videos.find((video) => video.project === project) ?? null;
 
-/**
- * An episode's video (ADR 0044 D5), or `null` while it is not on the list: its project's, where
- * the episode is a project's film, else its own.
- */
+/** An episode's video among those that are out (`videosOut`), or `null`. */
 export const episodeVideo = (
-  episode: { readonly id: string; readonly project?: string },
-  videos: readonly MatPilotVideo[] = MATPILOT_VIDEOS,
-): MatPilotVideo | null =>
-  episode.project
-    ? projectVideo(episode.project, videos)
-    : (videos.find((video) => video.episode === episode.id) ?? null);
+  episode: { readonly id: string },
+  videos: readonly MatPilotVideo[],
+): MatPilotVideo | null => videos.find((video) => video.episode === episode.id) ?? null;
 
 /** What a link to a video says to the browser (D2): a new tab, and nothing of the page. */
 export const VIDEO_LINK = { target: '_blank', rel: 'noopener noreferrer' } as const;
@@ -87,7 +87,7 @@ export const VIDEO_LINK = { target: '_blank', rel: 'noopener noreferrer' } as co
 export type VideoLinkState = 'coming' | 'offline' | 'ready';
 
 /**
- * Greyed, never hidden (D4): "coming" while the video is not on the list (ADR 0033 D9),
+ * Greyed, never hidden (D4): "coming" while the video is not on the list or not out (ADR 0033 D9),
  * "offline" while the browser says it is, else "ready".
  */
 export const videoLinkState = (video: MatPilotVideo | null, online: boolean): VideoLinkState =>
@@ -107,13 +107,11 @@ const decode = (text: string) =>
 
 /**
  * Check 9 of scripts/verify-export.mjs (D3): every link in a page to youtube.com or youtu.be is
- * the channel's page or a watch address of an id on the list, opens a new tab, and has `rel`
- * with `noopener` and `noreferrer`. What is wrong, one line each; none when all is well.
+ * the channel's page or a watch address of one of these ids, those of the list that are out, opens
+ * a new tab, and has `rel` with `noopener` and `noreferrer`. What is wrong, one line each; none when
+ * all is well.
  */
-export function youTubeLinkProblems(
-  html: string,
-  videos: readonly MatPilotVideo[] = MATPILOT_VIDEOS,
-): string[] {
+export function youTubeLinkProblems(html: string, videos: readonly MatPilotVideo[]): string[] {
   const problems: string[] = [];
   for (const [tag] of html.matchAll(ANCHOR)) {
     const attributes = new Map<string, string>();
@@ -124,7 +122,7 @@ export function youTubeLinkProblems(
     if (!YOUTUBE_HOST.test(href)) continue;
     if (href !== CHANNEL_URL && !videoAt(href, videos)) {
       problems.push(
-        `links to ${href}, which is neither MatPilot's channel nor a video on its list`,
+        `links to ${href}, which is neither MatPilot's channel nor a video of its own that is out`,
       );
     }
     if (attributes.get('target') !== '_blank') problems.push(`links to ${href} in the same tab`);

@@ -3,25 +3,32 @@
 import { PageLink as Link } from '@/components/PageLink';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useWords } from '@/hooks/useLocale';
+import { useVideoClock } from '@/hooks/useVideoClock';
 import type { WordKey } from '@/lib/i18n/words';
 import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
-import { VIDEOS_OUT } from '@/lib/video-programs/out';
+import { anyEpisodeOut } from '@/lib/video-programs/out';
 import { PageIcon } from './PageIcon';
 import { OfflineButton } from './offline/OfflineButton';
 import { SoundMenu } from './SoundMenu';
 import { ThemeMenu } from './ThemeMenu';
 
-/** The full-window pages (ADR 0016, D1), and the Docs, which explain them. */
+/**
+ * The full-window pages (ADR 0016, D1), and the Docs, which explain them. Videos comes last: it
+ * appears by itself on the first film's day (ADR 0051 D8), and no other name moves for it.
+ */
 export const PAGES = [
   { id: 'blocks', href: '/blocks', label: 'Blocks' },
   { id: 'robots', href: '/robot', label: 'Robots' },
   { id: 'mats', href: '/mats', label: 'Mats' },
   { id: 'learn', href: '/learn', label: 'Learn' },
-  { id: 'videos', href: '/videos', label: 'Videos' },
   { id: 'docs', href: '/docs', label: 'Docs' },
+  { id: 'videos', href: '/videos', label: 'Videos' },
 ] as const;
 
 export type StudioPage = (typeof PAGES)[number]['id'];
+
+/** The editors fill their bars with buttons: a sixth name costs them a row (ADR 0051 D8). */
+const NO_ROOM: readonly (StudioPage | null)[] = ['blocks', 'robots', 'mats'];
 
 /** Each page's name in the language shown (ADR 0029). */
 const PAGE_WORDS: Readonly<Record<StudioPage, WordKey>> = {
@@ -95,8 +102,10 @@ export function StudioNav({
     if (menu.current) menu.current.open = false;
   };
   // Videos is linked once an episode is out (ADR 0044 D6); until then only its own page names it.
-  const shown = PAGES.filter((page) => page.id !== 'videos' || VIDEOS_OUT || current === 'videos');
-  const links = shown.map((page) => (
+  // The menu on a phone has room for it on every page, the bar not on every one.
+  const videos = anyEpisodeOut(useVideoClock()) || current === 'videos';
+  const shown = PAGES.filter((page) => page.id !== 'videos' || videos);
+  const link = (page: (typeof PAGES)[number]) => (
     <Link
       key={page.id}
       href={page.href}
@@ -108,16 +117,16 @@ export function StudioNav({
       <PageIcon page={page.id} />
       {words(PAGE_WORDS[page.id])}
     </Link>
-  ));
+  );
   return (
     <>
       {heading && <h1 className="visually-hidden">{label}</h1>}
       <nav className="studio-nav" aria-label={words('nav.pages')}>
-        {links}
+        {shown.filter(({ id }) => id !== 'videos' || !NO_ROOM.includes(current)).map(link)}
       </nav>
       <details className="studio-nav-menu" ref={menu}>
         <summary aria-label={words('nav.menu', { page: label })}>{label}</summary>
-        <nav aria-label={words('nav.pages')}>{links}</nav>
+        <nav aria-label={words('nav.pages')}>{shown.map(link)}</nav>
       </details>
     </>
   );

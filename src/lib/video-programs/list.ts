@@ -14,7 +14,9 @@
  */
 import type { PortName } from '../blocks/pybricks';
 import type { Locale } from '../i18n/locales';
-import { OUT_EPISODES } from './out';
+import { episodeVideo } from '../videos';
+import { episodeMoment, shownFrom } from './calendar';
+import { videosOut } from './out';
 import TH from './th.json';
 
 /** The series' name in both languages, as its films say it. */
@@ -366,15 +368,37 @@ export const SEASONS: readonly Season[] = [
 /** Every episode, in the series' order. */
 export const EPISODES: readonly Episode[] = SEASONS.flatMap((season) => season.episodes);
 
-/** Whether an episode's video is public (./out.ts). */
-export const isOut = (episode: Episode): boolean => OUT_EPISODES.includes(episode.id);
+/** Whether an episode is out at a time: its video is on the list and its time has come (./out.ts). */
+export const isOut = (episode: Episode, now: number): boolean =>
+  episodeVideo(episode, videosOut(now)) !== null;
 
-/** The seasons the page shows: only what is out, or everything (`/videos?show=all`). */
-export const shownSeasons = (all: boolean, out: (episode: Episode) => boolean = isOut): Season[] =>
+/** The same as the calendar has it, whether its video is on the list or not (`/videos?day=…`). */
+export const isDue = (episode: Episode, now: number): boolean => shownFrom(episode.id) <= now;
+
+/** The seasons the page shows: the episodes that are out, or everything (`/videos?show=all`). */
+export const shownSeasons = (all: boolean, out: (episode: Episode) => boolean): Season[] =>
   SEASONS.map((season) => ({
     ...season,
     episodes: season.episodes.filter((episode) => all || out(episode)),
   })).filter((season) => season.episodes.length > 0);
+
+/** The next episode, and when it comes out: `null` when that is not known, or has passed. */
+export interface NextEpisode {
+  readonly episode: Episode;
+  readonly moment: number | null;
+}
+
+/** The first episode of the series that is not out, or `null` after the last. */
+export function nextEpisode(now: number, out: (episode: Episode) => boolean): NextEpisode | null {
+  const episode = EPISODES.find((each) => !out(each));
+  if (!episode) return null;
+  // Its day passed without it: it is late, and a day gone by is worse than none.
+  return { episode, moment: isDue(episode, now) ? null : episodeMoment(episode.id) };
+}
+
+/** An episode's season. */
+export const seasonNumber = (episode: Episode): number =>
+  Number(episode.id.slice(1, episode.id.indexOf('-e')));
 
 /** An episode's number in its season. */
 export const episodeNumber = (episode: Episode): number =>

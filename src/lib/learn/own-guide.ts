@@ -5,8 +5,8 @@
  */
 import { EN } from '../i18n/en';
 import { movedTo } from '../moved';
-import { MATPILOT_VIDEOS, videoHref } from '../videos';
-import { VIDEOS_OUT } from '../video-programs/out';
+import { MATPILOT_VIDEOS, videoAt, videoHref } from '../videos';
+import { anyEpisodeOut, isVideoOut } from '../video-programs/out';
 import { ALL_LEVELS, PROJECTS, projectHref } from './cards';
 
 /** A step of a made guide; `link` is one of `GUIDE_PAGES`' addresses, or `null`. */
@@ -24,15 +24,15 @@ export interface GuidePage {
  * The pages a step may link to: the editors, the Docs (`own-guide.test.ts` checks the list
  * against the Docs' own, src/components/docs/pages.ts), the projects' pages (ADR 0033), every
  * level, the course's and the projects', and MatPilot's own videos on YouTube, from their list
- * (ADR 0034 D5: a file that links to one is version 7, ./own-file.ts).
+ * (ADR 0034 D5: a file that links to one is version 7, ./own-file.ts). A file may link to any of
+ * them; the level maker offers `guidePagesNow`.
  */
 export const GUIDE_PAGES: readonly GuidePage[] = [
   { href: '/blocks', label: 'Blocks' },
   { href: '/robot', label: 'Robots' },
   { href: '/mats', label: 'Mats' },
   { href: '/learn', label: 'Learn' },
-  // Once an episode is out, as in the top bar (ADR 0044 D6).
-  ...(VIDEOS_OUT ? [{ href: '/videos', label: 'Videos' }] : []),
+  { href: '/videos', label: 'Videos' },
   { href: '/docs', label: 'Docs: Start here' },
   { href: '/docs/get-started', label: 'Docs: Get started' },
   { href: '/docs/learn', label: 'Docs: Learn' },
@@ -59,6 +59,17 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
     label: `Video: ${EN[video.title]}`,
   })),
 ];
+
+/**
+ * The pages to choose from at a time (`useVideoClock`): a video once it is out, and the Videos page
+ * once an episode is, as in the top bar (ADR 0044 D6). What a step links to already stays.
+ */
+export const guidePagesNow = (now: number, linked: string | null = null): readonly GuidePage[] =>
+  GUIDE_PAGES.filter(({ href }) => {
+    if (href === linked) return true;
+    const video = videoAt(href);
+    return video ? isVideoOut(video, now) : href !== '/videos' || anyEpisodeOut(now);
+  });
 
 /**
  * The page a step links to, or `null` when it is not one of the list's. A page that moved

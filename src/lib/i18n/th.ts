@@ -2292,6 +2292,11 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'videos.build': 'สร้างตามในวิดีโอ',
   'videos.leftWheel': 'ล้อซ้าย',
   'videos.rightWheel': 'ล้อขวา',
+  'videos.next': 'วิดีโอตอนต่อไป',
+  'videos.next.first': 'วิดีโอตอนแรก',
+  'videos.next.time': '{time} น. ตามนาฬิกาของคุณ',
+  'videos.next.soon': 'กำลังจะมา',
+  'videos.asOn': 'หน้านี้จะเป็นแบบนี้ใน{day}',
   'blocks.fromVideo': 'จากวิดีโอ: “{name}” จะเปิดที่นี่ไหม ถ้ากดเลิกทำ จะได้โปรแกรมที่เปิดอยู่ตอนนี้คืนมา',
   'blocks.openedFromVideo': 'เปิด “{name}” แล้ว สร้างตามในวิดีโอ เชื่อมต่อฮับ แล้วกด Run',
   // --- end of the videos' programs ---

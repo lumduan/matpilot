@@ -7,21 +7,27 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../videos', async (importActual) => {
   const actual = await importActual<typeof import('../videos')>();
   const sample = [
-    { id: 'aB3_d-F7h9K', title: 'video.watch', project: 'lane-keeping', listed: '2026-12-16' },
+    {
+      id: 'aB3_d-F7h9K',
+      title: 'video.watch',
+      project: 'lane-keeping',
+      episode: 's1-e1',
+      listed: '2026-12-16',
+    },
   ] as const;
   return {
     ...actual,
     MATPILOT_VIDEOS: sample,
     videoHref: (id: string, videos = sample) => actual.videoHref(id, videos),
     videoAt: (href: string, videos = sample) => actual.videoAt(href, videos),
-    projectVideo: (project: string, videos = sample) => actual.projectVideo(project, videos),
   };
 });
 
 import { EN } from '../i18n/en';
+import { shownFrom } from '../video-programs/calendar';
 import { videoHref } from '../videos';
 import { LEVEL_FILE_VERSION, levelFileText, levelFileVersion, parseLevelFile } from './own-file';
-import { GUIDE_PAGES, guidePage } from './own-guide';
+import { GUIDE_PAGES, guidePage, guidePagesNow } from './own-guide';
 import { newOwnLevel, type OwnLevel } from './own-level';
 
 const NOW = '2026-12-16T10:00:00.000Z';
@@ -42,6 +48,16 @@ describe('a made guide’s link to one of MatPilot’s videos (ADR 0034 D5)', ()
     expect(GUIDE_PAGES).toContainEqual({ href: WATCH, label: `Video: ${EN['video.watch']}` });
     expect(guidePage(WATCH)?.href).toBe(WATCH);
     expect(guidePage(WATCH.replace('aB3_d-F7h9K', 'zzzzzzzzzzz'))).toBeNull();
+  });
+
+  it('offers an episode’s from its time on (ADR 0051), and keeps one a step has already', () => {
+    const offered = (now: number, linked?: string) =>
+      guidePagesNow(now, linked)
+        .map((page) => page.href)
+        .filter((href) => href === WATCH || href === '/videos');
+    expect(offered(shownFrom('s1-e1') - 1)).toEqual([]);
+    expect(offered(shownFrom('s1-e1') - 1, WATCH)).toEqual([WATCH]);
+    expect(offered(shownFrom('s1-e1'))).toEqual(['/videos', WATCH]);
   });
 
   it('is version 7, so a page from before says the file is from a newer MatPilot', () => {

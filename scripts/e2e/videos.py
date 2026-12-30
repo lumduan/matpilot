@@ -2,9 +2,10 @@
 """End-to-end check of the Videos page (docs/adr/0044-video-programs.md) on the built site, in
 headless Chromium:
 
-- /videos while no episode is out: "The first video is coming soon." and a button to Learn's
-  projects, nothing else to press; no other page links to it, and it asks not to be indexed. Once
-  episodes are out: their cards, and the links;
+- /videos while no episode is out: "The first video is coming soon." (or its card, with its day:
+  videos_days.py) and a button to Learn's projects, nothing else to press; no other page links to
+  it, and it asks not to be indexed as long as it is not in the sitemap. Once episodes are out:
+  their cards, and the links;
 - /videos?show=all: every season and episode, each with its picture, its title, its one idea and
   Watch (greyed while the video is not on the list, never a link then); an episode that is not out
   says so; a project's episode leads to its project's page, which exists;
@@ -102,12 +103,14 @@ def nothing_out(page):
         check("every card is of an episode that is out", not page.eval("!!document.querySelector('.videos-not-out')"))
         return
     check("with nothing out, the page says the first video is coming",
-          "coming soon" in (page.eval(f"{T('videos-none')}?.innerText") or ""))
+          "coming soon" in (page.eval(f"{T('videos-none')}?.innerText") or "") or page.eval(f"!!{T('videos-next')}"))
     check("and leads to Learn's projects",
           page.eval(f"{T('videos-none')}?.querySelector('a')?.getAttribute('href')") == "/learn/projects")
     check("no other page links to it", linked == [0, 0, 0], repr(linked))
-    check("it asks not to be indexed",
-          "noindex" in (page.eval("document.querySelector('meta[name=robots]')?.content") or ""))
+    # From the day an episode's video is on the list, search engines may have the page (ADR 0051 D7).
+    listed = page.eval("fetch('/sitemap.xml').then(r => r.text()).then(text => /\\/videos</.test(text))")
+    check("it asks not to be indexed, or it is in the sitemap",
+          ("noindex" in (page.eval("document.querySelector('meta[name=robots]')?.content") or "")) != listed, f"in the sitemap: {listed}")
     size(page, 360, 740, mobile=True)
     videos(page, "")
     page.shot().save(os.path.join(SHOTS, "nothing-out-360.png"))

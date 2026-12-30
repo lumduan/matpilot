@@ -13,6 +13,7 @@ const PAGE_WORDS: Readonly<Record<string, WordKey>> = {
   '/robot': 'nav.robots',
   '/mats': 'nav.mats',
   '/learn': 'nav.learn',
+  '/videos': 'nav.videos',
   '/learn/projects': 'learn.projects.all',
 };
 

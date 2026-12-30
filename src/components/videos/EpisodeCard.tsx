@@ -14,6 +14,7 @@ import {
   type BenchPart,
   type Episode,
 } from '@/lib/video-programs/list';
+import { videosOut } from '@/lib/video-programs/out';
 import { VIDEO_LINK, episodeVideo, videoHref, videoLinkState } from '@/lib/videos';
 
 const PART_WORDS: Readonly<Record<BenchPart, WordKey>> = {
@@ -29,10 +30,13 @@ const PART_WORDS: Readonly<Record<BenchPart, WordKey>> = {
 export function EpisodeCard({
   episode,
   out,
+  now,
   opener,
 }: {
   episode: Episode;
   out: boolean;
+  /** `useVideoClock()`'s time: whether its video is linked. */
+  now: number;
   opener: ReturnType<typeof useOpenVideoProgram>;
 }) {
   const { locale, words } = useLocale();
@@ -56,7 +60,7 @@ export function EpisodeCard({
         </h3>
         <p className="videos-idea">{listText(locale, episode.idea)}</p>
         <div className="videos-links">
-          <WatchVideo episode={episode} />
+          <WatchVideo episode={episode} now={now} />
           {episode.project && (
             <Link
               href={`/learn/projects/${episode.project}`}
@@ -114,12 +118,12 @@ export function EpisodeCard({
 
 /**
  * The episode's video on YouTube (ADR 0034 D2 to D4): a new tab that is told nothing of this page;
- * greyed, never hidden, while the video is not on the list or the browser is offline.
+ * greyed, never hidden, while the video is not out (ADR 0051) or the browser is offline.
  */
-function WatchVideo({ episode }: { episode: Episode }) {
+function WatchVideo({ episode, now }: { episode: Episode; now: number }) {
   const { words } = useLocale();
   const { view } = useOffline();
-  const video = episodeVideo(episode);
+  const video = episodeVideo(episode, videosOut(now));
   const state = videoLinkState(video, view?.online ?? true);
   const href = video && videoHref(video.id);
   if (state === 'ready' && href) {

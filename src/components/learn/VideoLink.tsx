@@ -4,8 +4,10 @@ import { Icon } from '@/components/Icon';
 import { useProjectTexts } from '@/hooks/useLevelTexts';
 import { useOffline } from '@/hooks/useOffline';
 import { useWords } from '@/hooks/useLocale';
+import { useVideoClock } from '@/hooks/useVideoClock';
 import type { ProjectCard } from '@/lib/learn/cards';
 import { shownProject } from '@/lib/learn/texts';
+import { isVideoOut, videosOut } from '@/lib/video-programs/out';
 import {
   VIDEO_LINK,
   projectVideo,
@@ -18,7 +20,7 @@ import {
  * A link to one of MatPilot's own videos (ADR 0034 D2 to D4): "Watch how the real thing works"
  * with a play icon, the video's title and "MatPilot's video on YouTube", and what following it
  * does. It opens YouTube in a new tab and tells YouTube nothing of this page; nothing of YouTube's
- * is shown here (D3). Greyed, never hidden, while the video is not on the list ("The video is
+ * is shown here (D3). Greyed, never hidden, while the video is not out ("The video is
  * coming") or the browser is offline ("Needs the internet").
  */
 export function VideoLink({
@@ -84,21 +86,23 @@ export function VideoLink({
 
 /**
  * A made guide's step that links to one of MatPilot's videos (ADR 0034 D5): "Video: …", opened as
- * D2 and D3 say, and greyed offline as D4 says.
+ * D2 and D3 say, and greyed offline as D4 says, or while the video is not out yet (ADR 0051).
  */
 export function GuideVideoLink({ video }: { video: MatPilotVideo }) {
   const words = useWords();
   const { view } = useOffline();
   const label = words('video.guidePage', { title: words(video.title) });
   const href = videoHref(video.id);
-  if (videoLinkState(video, view?.online ?? true) !== 'ready' || !href) {
+  const out = isVideoOut(video, useVideoClock());
+  const state = videoLinkState(out ? video : null, view?.online ?? true);
+  if (state !== 'ready' || !href) {
     return (
       <span
         className="learn-step-link video-link-off"
         aria-disabled="true"
         data-testid="video-link"
       >
-        {label} · {words('video.needsInternet')}
+        {label} · {words(state === 'coming' ? 'video.coming' : 'video.needsInternet')}
       </span>
     );
   }
@@ -113,9 +117,10 @@ export function GuideVideoLink({ video }: { video: MatPilotVideo }) {
 /** A project's video, as its page and its levels show it. */
 export function ProjectVideoLink({ project }: { project: ProjectCard }) {
   const projectTexts = useProjectTexts();
+  const videos = videosOut(useVideoClock());
   return (
     <VideoLink
-      video={projectVideo(project.id)}
+      video={projectVideo(project.id, videos)}
       title={shownProject(project, projectTexts).video ?? ''}
     />
   );

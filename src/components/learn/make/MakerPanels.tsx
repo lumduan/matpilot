@@ -6,10 +6,11 @@ import { Say } from '@/components/Say';
 import { useLocale, useWords } from '@/hooks/useLocale';
 import { useBlockWords } from '@/hooks/useBlockWords';
 import { useGuidePageWords } from '@/hooks/useGuidePageWords';
+import { useVideoClock } from '@/hooks/useVideoClock';
 import type { WordKey } from '@/lib/i18n/words';
 import { cleanOwnName } from '@/lib/blocks/own-name';
 import { CONTROLLER_BLOCKS, OWN_BLOCKS, OWN_BLOCK_GROUPS } from '@/lib/learn/own-blocks';
-import { GUIDE_PAGES } from '@/lib/learn/own-guide';
+import { guidePagesNow } from '@/lib/learn/own-guide';
 import {
   LEVEL_NAME_MAX,
   functionNameProblemSaid,
@@ -1331,6 +1332,7 @@ function FunctionNames({ level, onChange }: { level: OwnLevel; onChange: Change 
 export function StepsPanel({ level, onChange }: { level: OwnLevel; onChange: Change }) {
   const words = useWords();
   const pageWords = useGuidePageWords();
+  const videoClock = useVideoClock();
   const steps = level.steps;
   const set = (next: OwnLevel['steps']) => onChange({ ...level, steps: next });
   return (
@@ -1364,7 +1366,7 @@ export function StepsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
                 data-testid={`maker-step-link-${index}`}
               >
                 <option value="">{words('make.noLink')}</option>
-                {GUIDE_PAGES.map((page) => (
+                {guidePagesNow(videoClock, step.link).map((page) => (
                   <option key={page.href} value={page.href}>
                     {pageWords(page)}
                   </option>

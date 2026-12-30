@@ -3038,7 +3038,15 @@ code {
   }
 }
 
-/* Above that, the pictures have the status's room on the pages with buttons in the bar: the Blocks
+/* Videos comes into the bars by itself on the first film's day (ADR 0051 D8). On a tablet there is no
+   room for it beside the buttons, so only its own page names it there. */
+@media (48rem < width < 64rem) {
+  .studio-nav [data-testid='nav-videos']:not([aria-current]) {
+    display: none;
+  }
+}
+
+/* On a wider window, the pictures have the status's room on the pages with buttons in the bar: the Blocks
    page's first row holds How to and its two views as well, each with its picture. */
 @media (70rem < width < 86rem) {
   main > .studio-bar .status-pill {
@@ -15303,6 +15311,92 @@ a.video-link:focus-visible {
 .videos-none p {
   margin: 0 0 0.8rem;
   font-size: 1.1rem;
+}
+
+/* When the next episode comes (ADR 0051): its picture, a leaf of a calendar, its name. */
+.videos-next {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.8rem;
+  background: var(--surface);
+}
+
+.videos-next .videos-picture {
+  flex: 1 1 16rem;
+  min-width: 0;
+  max-width: 26rem;
+  object-fit: cover;
+}
+
+.videos-next-body {
+  display: flex;
+  flex: 1 1 17rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.videos-next-leaf {
+  display: grid;
+  flex: none;
+  overflow: hidden;
+  min-width: 6.5rem;
+  padding-bottom: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--background);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.videos-next-leaf b {
+  font-size: 3rem;
+  line-height: 1.15;
+}
+
+.videos-next-month {
+  padding: 0.2rem 0.5rem;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.videos-next-words {
+  min-width: 0;
+}
+
+.videos-next h2,
+.videos-next p {
+  margin: 0;
+}
+
+.videos-next h2 {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.videos-next-name {
+  padding: 0.25rem 0 0.35rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Under it, Learn's projects are one button, in no box of their own. */
+.videos-next + .videos-none {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Until this device's clock has been read, only the room it needs. */
+.videos-next[data-waiting],
+.videos-none[data-waiting] {
+  visibility: hidden;
 }
 
 .videos-season h2 {
