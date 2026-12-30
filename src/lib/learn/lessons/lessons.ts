@@ -49,6 +49,8 @@ export interface Lesson {
   readonly seconds: number;
   /** Its captions are drawn in the picture, so it has no captions files and no captions button. */
   readonly captionsInPicture?: true;
+  /** It shows a page of this site in the language it speaks, so its still is one per language too. */
+  readonly showsSite?: true;
 }
 
 /** The clips, in the course's order; their lengths as ffprobe gave them on 2026-12-18. */
@@ -109,7 +111,13 @@ export const PAGE_GUIDES: Readonly<Record<PageGuideId, Lesson>> = {
 };
 
 function guide(id: PageGuideId, seconds: number): Lesson {
-  return { unit: `guide-${id}`, key: `guide-${id}`, seconds, captionsInPicture: true };
+  return {
+    unit: `guide-${id}`,
+    key: `guide-${id}`,
+    seconds,
+    captionsInPicture: true,
+    showsSite: true,
+  };
 }
 
 /** Every clip on the list: the units', the one about installing, then the pages'. */
@@ -132,8 +140,8 @@ export function lessonKey(unitNumber: number, unit: string): string {
 export interface LessonFiles {
   /** The clip with its narration and music in each language: one file per language. */
   readonly video: Readonly<Record<Locale, string>>;
-  /** Its still, shown before it plays. */
-  readonly poster: string;
+  /** Its still, shown before it plays: one for each language where the clip shows a page of the site. */
+  readonly poster: Readonly<Record<Locale, string>>;
   /** Its small picture on the map, in git and in the offline copy. */
   readonly thumb: string;
   /** Its captions, in each language. */
@@ -142,13 +150,16 @@ export interface LessonFiles {
 
 /** The addresses of a clip's files on this site. */
 export function lessonFiles(lesson: Lesson): LessonFiles {
+  const all = (address: (locale: Locale) => string) =>
+    Object.fromEntries(LOCALES.map((locale) => [locale, address(locale)])) as Record<
+      Locale,
+      string
+    >;
   const each = (extension: string) =>
-    Object.fromEntries(
-      LOCALES.map((locale) => [locale, `${LESSONS_FOLDER}${lesson.key}.${locale}.${extension}`]),
-    ) as Record<Locale, string>;
+    all((locale) => `${LESSONS_FOLDER}${lesson.key}.${locale}.${extension}`);
   return {
     video: each('mp4'),
-    poster: `${LESSONS_FOLDER}${lesson.key}.jpg`,
+    poster: lesson.showsSite ? each('jpg') : all(() => `${LESSONS_FOLDER}${lesson.key}.jpg`),
     thumb: `/lesson-thumbs/${lesson.key}.webp`,
     captions: each('vtt'),
   };
@@ -158,7 +169,7 @@ export function lessonFiles(lesson: Lesson): LessonFiles {
 export function lessonFileNames(lesson: Lesson): string[] {
   const files = lessonFiles(lesson);
   const captions = lesson.captionsInPicture ? [] : Object.values(files.captions);
-  return [files.poster, ...Object.values(files.video), ...captions]
+  return [...new Set(Object.values(files.poster)), ...Object.values(files.video), ...captions]
     .map((path) => path.slice(LESSONS_FOLDER.length))
     .sort();
 }
