@@ -45,6 +45,7 @@ describe('the levels with the thinking helper (ADR 0039, steps 26a and 26b)', ()
     const imports = page.match(/^import [\s\S]*?;$/gm) ?? [];
     const named = imports.filter((line) => /coach|ThinkingHelper/i.test(line));
     expect(named).toEqual(["import { coachHelps } from '@/lib/learn/coach/scope';"]);
-    expect(page).toContain("lazy(() => import('./ThinkingHelper'))");
+    // The `catch`: on a line that drops it, the level goes on without it.
+    expect(page).toMatch(/lazy\(\(\) =>\s*import\('\.\/ThinkingHelper'\)\.catch\(/);
   });
 });
