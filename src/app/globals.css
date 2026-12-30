@@ -2552,6 +2552,25 @@ code {
   }
 }
 
+/* The Blocks page's first row has room for the pages, How to, its two views and this button; the
+   program's buttons are the second row, so nothing needs a room kept free. */
+@media (min-width: 56.01rem) {
+  .studio > .studio-bar {
+    padding-right: 0.75rem;
+  }
+
+  .studio > .studio-bar > .language-menu {
+    position: relative;
+    top: auto;
+    right: auto;
+  }
+
+  .studio > .studio-bar > .studio-actions {
+    order: 101;
+    flex: 1 0 100%;
+  }
+}
+
 .language-button {
   display: inline-flex;
   align-items: center;
