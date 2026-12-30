@@ -1,6 +1,8 @@
 # ADR 0049: MatPilot opened inside another app
 
-- Status: **Proposed** 2026-12-29, built on a branch of its own for the maintainer to try.
+- Status: **Accepted** 2026-12-30, as built: proposed on 2026-12-29 on a branch of its own, and the
+  maintainer's yes on 2026-12-30, asked for after a try in LINE. Which phone and app it was is not
+  noted yet, so the table in compatibility.md still says what was tested and how.
 - Date: 2026-12-29
 - Builds on:
   - [ADR 0024](0024-offline-app.md): the installed app and the copy for use without the internet;

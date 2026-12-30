@@ -1212,8 +1212,7 @@ picture before its name (`src/components/home/`, `src/components/PageIcon.tsx`).
 
 ### The ideas of 2026-12-30
 
-Eleven of one night's twelve ideas, each on its own draft until the maintainer's yes the next
-morning (the twelfth, a notice inside another app such as LINE, waits for a try on a phone):
+Twelve ideas of one night, each on its own draft until the maintainer's yes the next morning:
 
 - **A stuck child:** on a wide window, Watch, Hint, Think and Ask AI are four little pictures in one
   row ([ADR 0022](adr/0022-learn-course.md), “Four ways out, as pictures”).
@@ -1227,7 +1226,7 @@ morning (the twelfth, a notice inside another app such as LINE, waits for a try 
   ([ADR 0042](adr/0042-share-a-program-by-link.md), D9 to D16); a certificate as a picture
   ([ADR 0031](adr/0031-learners-and-keeping-work.md)), with the learner's face on it.
 - **Arriving:** a notice where MatPilot is open inside another app
-  ([ADR 0049](adr/0049-opened-inside-another-app.md); the check on a real phone is open); 18 pages at a
+  ([ADR 0049](adr/0049-opened-inside-another-app.md); which phones it was tried on is to be noted); 18 pages at a
   Thai address, for search engines and the videos' links ([ADR 0048](adr/0048-thai-addresses.md)).
 - **Something does not work:** a box in the Docs writes down what to tell us, and sends nothing itself.
 - **Put right:** the 3D view draws itself again when a device gives its graphics back.
