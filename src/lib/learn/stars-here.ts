@@ -29,7 +29,7 @@ export interface Choice {
   readonly learner: Learner;
   /** The stars they would gain. */
   readonly gains: number;
-  /** They have the face that came. */
+  /** They chose the face that came: one given to a learner who chose none says nothing. */
   readonly likely: boolean;
 }
 
@@ -57,10 +57,12 @@ export function whoseStars(
     .map((learner): Choice => ({
       learner,
       gains: starsGained(progressHere(learner.id), came.progress),
-      likely: came.face !== null && sameFace(faceOf(learner), came.face),
+      likely: came.face !== null && !!learner.face && sameFace(learner.face, came.face),
     }))
     .sort((a, b) => rank(a) - rank(b));
-  const same = choices.find((choice) => choice.likely && choice.gains === 0);
+  const same = choices.find(
+    ({ learner, gains }) => gains === 0 && came.face && sameFace(faceOf(learner), came.face),
+  );
   return same ? { kind: 'here', learner: same.learner, choices } : { kind: 'ask', choices };
 }
 

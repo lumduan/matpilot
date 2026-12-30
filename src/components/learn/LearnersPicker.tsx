@@ -6,7 +6,7 @@ import { useLearners } from '@/hooks/useLearners';
 import { useWords } from '@/hooks/useLocale';
 import { freeFace } from '@/lib/learn/faces';
 import { MAX_LEARNERS, faceOf, type Learner } from '@/lib/learn/learners';
-import { passedCount, type Progress } from '@/lib/learn/progress';
+import { hasCourseStars, type Progress } from '@/lib/learn/progress';
 import { LearnerDialog } from './LearnerDialog';
 import { LearnerFace } from './LearnerFace';
 import { TakeStarsDialog } from './TakeStars';
@@ -137,7 +137,7 @@ export function LearnersPicker({
                 <button
                   type="button"
                   // Not `disabled`: a finger that presses it is told why (TakeStarsDialog).
-                  aria-disabled={passedCount(progress) === 0}
+                  aria-disabled={!hasCourseStars(progress)}
                   onClick={pick(() => setAsking('take'))}
                   data-testid="learners-take"
                 >

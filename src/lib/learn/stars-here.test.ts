@@ -4,6 +4,7 @@ import { READY_FACES, type Face } from './faces';
 import {
   FIRST_LEARNER,
   MAX_LEARNERS,
+  faceOf,
   onlyLearner,
   switched,
   withFace,
@@ -138,6 +139,17 @@ describe('stars from another device', () => {
       ['Mint', 6, false],
       ['Ton', 6, false],
     ]);
+  });
+
+  it('a face the page gave somebody is no sign that the stars are theirs', () => {
+    // Bo plays on a school tablet as its first learner, who never chose a face. At home Ann is the
+    // first learner, with the same given face, and Bo has a face chosen there.
+    const given = faceOf({ id: FIRST_LEARNER, name: '' });
+    const home = new Device(withLearner(onlyLearner('Ann'), 'Bo', 'bo1', PLOY));
+    home.kept.set(FIRST_LEARNER, pass(['moves-1', 3]));
+    const whose = home.whose(came(given, pass(['moves-1', 3], ['moves-2', 3])));
+    if (whose.kind !== 'ask') throw new Error(whose.kind);
+    expect(whose.choices.map((each) => each.likely)).toEqual([false, false]);
   });
 
   it('for somebody new leaves the others as they are', () => {

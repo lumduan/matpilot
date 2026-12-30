@@ -317,7 +317,8 @@ own, about 100 lines, with four check letters that refuse a link changed on its 
 
 **D9. What arrives is somebody else's data, never code.** Out of a link come only a face there is,
 names of small letters with a number from 1 to 63, and 1 to 3 stars; at most 1,000 levels, so that a
-link cannot fill the browser's storage. Cut, changed or made up, it is refused in ADR 0042's own
+link cannot fill the browser's storage. A learner's own link leaves out invented groups before it would
+be too long for a code, so nobody's link can keep a learner's own from opening. Cut, changed or made up, it is refused in ADR 0042's own
 words ("This link is damaged, or part of it is missing"); a newer version asks for a reload. The unit
 test reads 15,000 made-up links, 10,000 of them with the right check letters.
 _What this cannot do:_ a link with stars nobody earned can be made by hand, as a progress file can
@@ -334,7 +335,8 @@ that came, in pictures and numbers. Then:
 - **nobody has learned here yet:** Keep them here, or Not now. The learner who was there gets the
   stars, so a new phone has no empty second learner;
 - **others learn here:** "Whose stars are these?", each learner's face with the stars they would
-  gain, the same face first, and A new learner;
+  gain, the one who chose the same face first, and A new learner. A learner who chose no face is not
+  put first by the one the page gave them: every first learner has the same;
 - **the learner with this face has them all:** it says so, and OK. They are someone else's asks after
   all: two children of a class can have the same ready face.
 
@@ -346,7 +348,8 @@ face and what they have already are enough, and the child decides. Until a butto
 is kept, and a reload asks again.
 
 **D12. Where the button is.** In the learner's own menu, a press on their face on the Learn map: **Take
-my stars to another device**, over the two about files. Before the first pass it is grey, and says why when it is
+my stars to another device**, over the two about files. Before the first pass of a level of the course
+or a project it is grey, and says why when it is
 pressed. The top of the map is as it was. Not beside Back up as well: that row would get a sixth
 thing, and Back up is everybody's work, not one learner's stars.
 
