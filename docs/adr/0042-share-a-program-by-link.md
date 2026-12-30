@@ -266,7 +266,10 @@ the Docs say what to do when the start is different, and that opening a program 
 for a password; and the how-to clip teaches it. _What this cannot do:_ words on a page do not prove
 that the page is real, since a false copy can show the same ones. It is a habit to learn, not a lock.
 
-**Not tried:** a real phone, and real chat apps. Three things to look at there: that LINE, Messenger
-and Facebook keep the part after the `#` when a person taps the link; that a camera reads a
-version 17 code from a screen; and that an app's own browser, which keeps its levels apart from the
-phone's browser, does not confuse a child.
+**Tried on a phone, 2026-12-30:** the maintainer read the code of a made level (583 characters, version
+16, from a picture on a screen) with a phone's camera, on the dev site, and it worked. Which phone it
+was is not noted.
+
+**Not tried:** real chat apps. Two things to look at there: that LINE, Messenger and Facebook keep the
+part after the `#` when a person taps the link; and that an app's own browser, which keeps its levels
+apart from the phone's browser, does not confuse a child.
