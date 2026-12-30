@@ -258,7 +258,10 @@ comes first, with a mouse Copy link does.
 - Put away without choosing, it says nothing (the API's `AbortError`); refused, it says to copy the
   link ([W3C, Web Share API](https://www.w3.org/TR/web-share/)).
 
-**Not tried:** a real phone, and real chat apps. Three things to look at there: that LINE, Messenger
-and Facebook keep the part after the `#` when a person taps the link; that a camera reads a
-version 17 code from a screen; and that an app's own browser, which keeps its levels apart from the
-phone's browser, does not confuse a child.
+**Tried on a phone, 2026-12-30:** the maintainer read the code of a made level (583 characters, version
+16, from a picture on a screen) with a phone's camera, on the dev site, and it worked. Which phone it
+was is not noted.
+
+**Not tried:** real chat apps. Two things to look at there: that LINE, Messenger and Facebook keep the
+part after the `#` when a person taps the link; and that an app's own browser, which keeps its levels
+apart from the phone's browser, does not confuse a child.
