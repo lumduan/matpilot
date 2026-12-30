@@ -46,7 +46,7 @@ def fresh(page, language, thai_blocks=False):
     page.eval(f"localStorage.setItem('matpilot.locale.v1', '{language}')")
     open_page(page)
     if thai_blocks:
-        page.click(T("block-words"))
+        press(page, T("block-words"))
         page.until(f"{T('block-words')}.dataset.translated === 'true'")
 
 
@@ -90,9 +90,16 @@ def looks(page, width, height, language, scheme="light"):
           page.eval("""[document.querySelectorAll('.paper-set-sheets .paper-sheet').length,
             [...document.querySelectorAll('.paper-game')].map((game) => game.querySelectorAll('.paper-frames svg').length)]""")
           == [6, [3, 3, 3, 3]])
-    small = page.eval("""[...document.querySelectorAll('.paper-sets button, .paper-game summary, .paper-twins a')]
+    # The blocks' language button is every page's own, and not looked at here.
+    small = page.eval("""[...document.querySelectorAll('.paper-set button, .paper-game summary, .paper-twins a')]
       .filter((node) => node.getBoundingClientRect().height < 40).map((node) => node.textContent)""")
     check(f"{tag}: every button is high enough for a finger", not small, str(small))
+
+
+def press(page, node):
+    page.eval(f"{node}.scrollIntoView({{ block: 'center', behavior: 'instant' }})")
+    page.wait(0.3)
+    page.click(node)
 
 
 def cards(page):
@@ -134,7 +141,7 @@ def prints(page):
         check(f"{name}: the browser's own Print has all six sheets",
               page.eval(f"{T('paper-print')}.querySelectorAll('.paper-sheet').length") == 6)
         for time, (which, sheets) in enumerate(SETS.items(), 1):
-            page.click(T(f"paper-print-{which}"))
+            press(page, T(f"paper-print-{which}"))
             check(f"{name} {which}: Print opens the browser's print window, with its {sheets} sheets",
                   page.eval(f"[window.__printed, {T('paper-print')}.querySelectorAll('.paper-sheet').length]") == [time, sheets])
             told = page.eval(f"{T(f'paper-{which}')}.querySelector('.paper-set-head > span').textContent")
@@ -150,7 +157,7 @@ def prints(page):
 def on_paper(page, name):
     """The page as the printer sees it: only the sheets, each its own size and inside the paper."""
     page.eval("window.dispatchEvent(new Event('beforeprint'))")
-    page.click(T("paper-print-set"))
+    press(page, T("paper-print-set"))
     page.send("Emulation.setEmulatedMedia", {"media": "print"})
     others = page.eval("""[...document.body.children].filter((node) => !node.matches('.paper-print')
       && node.getBoundingClientRect().height > 0).map((node) => node.className || node.tagName)""")
@@ -165,17 +172,22 @@ def on_paper(page, name):
 
 def games(page):
     fresh(page, "en")
-    page.click("document.querySelector('[data-testid=\"paper-game-fewest\"] summary')")
-    said = page.eval("[...document.querySelectorAll('[data-testid=\"paper-game-fewest\"] figcaption')].map((one) => one.textContent[0])")
+    press(page, "document.querySelector('[data-testid=\"paper-game-fewest\"] summary')")
+    said = page.eval("""[...document.querySelectorAll('[data-testid="paper-game-fewest"] figcaption')]
+      .filter((one) => one.getBoundingClientRect().height > 0).map((one) => one.textContent[0])""")
+    page.shot().save(os.path.join(SHOTS, "answers.png"))
     check("the answers of game 3 have 6, 5 and 3 cards", said == ["6", "5", "3"], str(said))
     twins = page.eval("[...document.querySelectorAll('.paper-twins a')].map((link) => link.getAttribute('href'))")
     check("each game has its twin in Learn",
           twins == [f"/learn/{level}" for level in ("moves-3", "moves-6", "moves-5", "loops-1", "sensors-2")], str(twins))
-    page.click(T("paper-twin-moves-3"))
+    press(page, T("paper-twin-moves-3"))
     page.until("location.pathname.replace(/\\/$/, '') === '/learn/moves-3'", timeout=60)
     check("a press on a twin opens its level", True)
     open_page(page, "/docs/teaching")
-    page.click(T("teaching-on-paper"))
+    page.eval(f"{T('teaching-on-paper')}.scrollIntoView({{ block: 'center', behavior: 'instant' }})")
+    page.wait(0.3)
+    page.shot().save(os.path.join(SHOTS, "teaching.png"))
+    press(page, T("teaching-on-paper"))
     page.until("location.pathname.replace(/\\/$/, '') === '/docs/on-paper'", timeout=60)
     check("the Teaching page leads here", True)
     page.until(f"!!{T('paper-set')}", timeout=60)

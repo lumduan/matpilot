@@ -4403,8 +4403,8 @@ export const EN = {
     'This browser cannot print. Open {address} in Chrome, Edge, Firefox or Safari.',
   'paper.twin': 'The same puzzle on the screen',
   'paper.twin.level': 'Level {number}',
-  'paper.answer': 'One answer',
-  'paper.answer.cards': '{count} cards. The first card does not count.',
+  'paper.answer': 'Possible answers',
+  'paper.answer.cards': '{count} cards',
   // --- end of MatPilot on paper ---
 } as const;
 

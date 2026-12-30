@@ -52,33 +52,38 @@ function Game({ id }: { readonly id: GameId }) {
           </li>
         ))}
       </ol>
-      <p>{words(`paper.game.${id}.then`)}</p>
       <div className="paper-after">
-        <details>
-          <summary>{words('paper.answer')}</summary>
-          <div className="paper-answers">
-            {puzzles.flatMap(({ answer, shorter, twin }) => [
-              <Answer key={twin.id} program={answer} />,
-              ...(shorter ? [<Answer key={`${twin.id} shorter`} program={shorter} />] : []),
-            ])}
-          </div>
-        </details>
-        <ul aria-label={words('paper.twin')} className="paper-twins">
-          {puzzles.map(({ twin }) => (
-            <li key={twin.id}>
-              <Link href={`/learn/${twin.id}`} data-testid={`paper-twin-${twin.id}`}>
-                <Image
-                  src={`/learn-thumbs/${twin.id}.webp`}
-                  alt=""
-                  width={400}
-                  height={250}
-                  unoptimized
-                />
-                <span>{words('paper.twin.level', { number: twin.number })}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div>
+          <p>{words(`paper.game.${id}.then`)}</p>
+          <details>
+            <summary>{words('paper.answer')}</summary>
+            <div className="paper-answers">
+              {puzzles.flatMap(({ answer, shorter, twin }) => [
+                <Answer key={twin.id} program={answer} />,
+                ...(shorter ? [<Answer key={`${twin.id} shorter`} program={shorter} />] : []),
+              ])}
+            </div>
+          </details>
+        </div>
+        <div>
+          <p id={`twin-${id}`}>{words('paper.twin')}</p>
+          <ul aria-labelledby={`twin-${id}`} className="paper-twins">
+            {puzzles.map(({ twin }) => (
+              <li key={twin.id}>
+                <Link href={`/learn/${twin.id}`} data-testid={`paper-twin-${twin.id}`}>
+                  <Image
+                    src={`/learn-thumbs/${twin.id}.webp`}
+                    alt=""
+                    width={400}
+                    height={250}
+                    unoptimized
+                  />
+                  <span>{words('paper.twin.level', { number: twin.number })}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </li>
   );

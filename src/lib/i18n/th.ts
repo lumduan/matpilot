@@ -4063,7 +4063,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'paper.print.none': 'เบราว์เซอร์นี้พิมพ์ไม่ได้ เปิด {address} ใน Chrome, Edge, Firefox หรือ Safari',
   'paper.twin': 'โจทย์เดียวกันบนจอ',
   'paper.twin.level': 'ด่าน {number}',
-  'paper.answer': 'คำตอบหนึ่งแบบ',
-  'paper.answer.cards': 'การ์ด {count} ใบ ไม่นับใบแรก',
+  'paper.answer': 'คำตอบที่เป็นไปได้',
+  'paper.answer.cards': '{count} ใบ',
   // --- end of MatPilot on paper ---
 };
