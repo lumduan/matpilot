@@ -84,6 +84,14 @@ def looks(page, width, height, language, scheme="light"):
     fresh(page, language)
     page.wait(0.4)
     tag = f"{width} {language}"
+    # Down the page and up again: a picture is loaded when it is near the window.
+    page.eval("""(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
+        scrollTo({ top: y, behavior: 'instant' });
+        await new Promise((done) => setTimeout(done, 100));
+      }
+      scrollTo({ top: 0, behavior: 'instant' });
+    })()""")
     page.shot(beyond=True).save(os.path.join(SHOTS, f"page-{width}-{language}-{scheme}.png"))
     check(f"{tag}: nothing scrolls sideways", page.eval("document.documentElement.scrollWidth <= innerWidth"))
     check(f"{tag}: six sheets, four games of three pictures",
