@@ -2142,26 +2142,6 @@ code {
   color: var(--run-text);
 }
 
-/* The Blocks page's bar is two rows wherever its first one has room for its pages, How to, the two
-   views and the language button: the program's buttons are the second. */
-@media (min-width: 56.01rem) {
-  .studio > .studio-bar {
-    padding-right: 0.75rem;
-  }
-
-  .studio > .studio-bar > .language-menu {
-    position: relative;
-    top: auto;
-    right: auto;
-  }
-
-  .studio > .studio-bar > .studio-actions {
-    order: 101;
-    flex: 1 0 100%;
-    justify-content: flex-start;
-  }
-}
-
 /* As the pages' pictures in the menu: only where there is room for them. */
 @media (48rem < width <= 75rem) {
   .segmented .button-picture {
