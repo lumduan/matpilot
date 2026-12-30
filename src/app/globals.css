@@ -7163,7 +7163,7 @@ dialog.blocklyDialog {
   align-content: center;
 }
 
-.file-places > li:only-child .picture-card-picture {
+.picture-cards.start-cards.file-places > li:only-child .picture-card-picture {
   grid-area: picture;
   height: 100%;
   min-height: 6rem;
@@ -7173,30 +7173,6 @@ dialog.blocklyDialog {
 
 .file-places > li:only-child .picture-card-word {
   align-self: end;
-}
-
-@media (max-width: 34rem) {
-  .picture-cards.file-places {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .file-places .picture-card {
-    display: grid;
-    grid-template: 'picture word' auto 'picture line' auto / 7rem minmax(0, 1fr);
-    align-content: center;
-  }
-
-  .file-places .picture-card-picture {
-    grid-area: picture;
-    height: 100%;
-    min-height: 6rem;
-    border-right: 3px solid var(--card);
-    border-bottom: 0;
-  }
-
-  .file-places .picture-card-word {
-    align-self: end;
-  }
 }
 
 .file-note {
@@ -7418,6 +7394,36 @@ dialog.blocklyDialog {
   .start-cards .picture-card-word {
     font-size: 1.05rem;
     line-height: 1.35;
+  }
+}
+
+/* The Save and Load windows' cards on a phone: after the rules above, which would put two side by
+   side in a window that is too narrow for it. */
+@media (max-width: 34rem) {
+  .picture-cards.start-cards.file-places {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .picture-cards.start-cards.file-places > li {
+    grid-column: auto;
+  }
+
+  .file-places .picture-card {
+    display: grid;
+    grid-template: 'picture word' auto 'picture line' auto / 7rem minmax(0, 1fr);
+    align-content: center;
+  }
+
+  .picture-cards.start-cards.file-places > li .picture-card-picture {
+    grid-area: picture;
+    height: 100%;
+    min-height: 6rem;
+    border-right: 3px solid var(--card);
+    border-bottom: 0;
+  }
+
+  .file-places .picture-card-word {
+    align-self: end;
   }
 }
 
