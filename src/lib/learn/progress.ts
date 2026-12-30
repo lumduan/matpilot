@@ -347,6 +347,16 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
   return last === undefined ? { levels } : { levels, last };
 }
 
+/**
+ * A level's id as the course and the projects write it, a group and a number (`moves-7`); a level
+ * made on the page has eight letters or digits there (`own-…`).
+ */
+export const COURSE_LEVEL = /^([a-z]+(?:-[a-z]+)*)-([1-9]\d?)$/;
+
+/** Whether a level of the course or a project is passed: what a stars link has to take along. */
+export const hasCourseStars = (progress: Progress): boolean =>
+  Object.entries(progress.levels).some(([id, level]) => level.passed && COURSE_LEVEL.test(id));
+
 /** How many levels are passed. */
 export const passedCount = (progress: Progress): number =>
   Object.values(progress.levels).filter((each) => each.passed).length;

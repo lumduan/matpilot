@@ -26,6 +26,9 @@ import {
 
 const PAGE = 'https://matpilot.org/learn';
 const FACE = READY_FACES[4]!;
+/** One level of each of the 28 groups, as a link of 2026-12-31 has them. */
+const ALL_GROUPS =
+  '1.EBCBE-ABwBBwCBwDBwEBwFBwGBwHBwIBwJBwKBwLBwMBwNBwOBwPBwQBwRBwSBwTBwUBwVBwWBwXBwYBwZBwaBwbBwBJaP.z';
 
 /** The same numbers every time. */
 function numbers(seed: number) {
@@ -94,6 +97,49 @@ describe('a link that holds a learner’s stars', () => {
         ['solar-power-2', 1],
       ]),
     });
+  });
+
+  it('reads every letter as on 2026-12-31', () => {
+    // Never change these either: each group, hair and extra by its own letter.
+    const read = opened(ALL_GROUPS);
+    expect([...read.levels.keys()].map((id) => id.replace(/-\d+$/, ''))).toEqual(
+      `build moves loops sensors lines functions variables claw controller sure mission inputs
+       parking tables together team events where lane cruise tunnel shelf crossing vacuum minutes
+       ai-answer race shower`.split(/\s+/),
+    );
+    const faces = ['AA', 'BB', 'CC', 'DD', 'EE', 'FA', 'GA', 'HA', 'IA', 'JA'].map((two) => {
+      const body = `${two}AAA-BBw`;
+      const { face } = opened(`1.${body}${check(body)}.z`);
+      return `${face?.hair} ${face?.extra}`;
+    });
+    expect(faces).toEqual([
+      'short none',
+      'spiky glasses',
+      'side moustache',
+      'bob beard',
+      'long cap',
+      'tails none',
+      'bun none',
+      'curly none',
+      'scarf none',
+      'bald none',
+    ]);
+  });
+
+  it('of somebody’s own opens whatever a made-up link brought before', () => {
+    // As many invented levels as a link takes, their names as long as they may be.
+    const names = Array.from({ length: 60 }, (_, k) => {
+      const two = `${'abcdefghij'[Math.floor(k / 10)]}${'abcdefghij'[k % 10]}`;
+      return `${two}${'x'.repeat(58)}`;
+    });
+    const body = `EBCBE-${names.map((name) => `_8${name}Bw`).join('')}`;
+    const poison = opened(`1.${body}${check(body)}.z`);
+    expect(poison.levels.size).toBe(60);
+    const mine = passed(ids(ALL_LEVELS), 5);
+    const link = starsLink(PAGE, packStars(FACE, mergeProgress(mine, progressOfStars(poison))));
+    expect(qrCode(link, SHARE_QR_MAX_VERSION)).not.toBeNull();
+    const read = opened(sharedStarsPart(new URL(link).hash)!);
+    for (const { id } of ALL_LEVELS) expect(read.levels.get(id), id).toBe(mine.levels[id]!.stars);
   });
 
   it('draws every face there is', () => {

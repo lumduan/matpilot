@@ -26,7 +26,7 @@
  */
 import { refuse, type Refusal } from '../blocks/program-file';
 import { FACE_EXTRAS, HAIR_STYLES, readFace, type Face } from '../learn/faces';
-import type { LevelProgress, Progress } from '../learn/progress';
+import { COURSE_LEVEL, type LevelProgress, type Progress } from '../learn/progress';
 import { partInside, wholePart } from './part';
 
 /** Before the stars, in the address. */
@@ -78,10 +78,15 @@ const WRITTEN = '_';
 const MOST_IN_GROUP = 63;
 /** More than there will be; a link made by hand could otherwise fill the browser's storage. */
 const MOST_LEVELS = 1000;
+/**
+ * The most letters a link is written in, its check left out: with an address in front it is still a
+ * code (./part.ts SHARE_QR_MAX_VERSION). All of GROUPS_1 takes fewer than 700. Only a link made by
+ * hand, full of levels nobody has, comes near it: those it brought stay behind then, so that nobody
+ * can make a learner's own link too long to open.
+ */
+const MOST_LETTERS = 1150;
 const CHECK = 4;
 
-/** `moves-7`: the group and the number. A made level's id (`own-…`) has eight letters there. */
-const LEVEL = /^([a-z]+(?:-[a-z]+)*)-([1-9]\d?)$/;
 const GROUP = /^[a-z]+(?:-[a-z]+)*$/;
 
 /** What a link holds: a face, and the stars of the levels passed. */
@@ -96,7 +101,7 @@ export interface TakenStars {
 
 /** A level's group and number, when a link can hold it. */
 function placeOf(id: string): { readonly group: string; readonly number: number } | null {
-  const [, group, digits] = LEVEL.exec(id) ?? [];
+  const [, group, digits] = COURSE_LEVEL.exec(id) ?? [];
   if (group === undefined || group.length > MOST_IN_GROUP) return null;
   const number = Number(digits);
   return number <= MOST_IN_GROUP ? { group, number } : null;
@@ -150,11 +155,14 @@ export function packStars(face: Face, progress: Progress): string {
     .map((place) => letter(place < 0 ? 63 : place))
     .join('');
   text += last ? `${groupText(last.group)}${letter(last.number)}` : NONE;
-  for (const [group, row] of groups) {
-    text += `${groupText(group)}${letter(row.length)}`;
+  // The groups of the list first: there is always room for those.
+  const known = ([group]: readonly [string, unknown]) => (GROUPS_1.includes(group) ? 0 : 1);
+  for (const [group, row] of [...groups].sort((a, b) => known(a) - known(b))) {
+    let written = `${groupText(group)}${letter(row.length)}`;
     for (let at = 0; at < row.length; at += 3) {
-      text += letter((row[at] ?? 0) * 16 + (row[at + 1] ?? 0) * 4 + (row[at + 2] ?? 0));
+      written += letter((row[at] ?? 0) * 16 + (row[at + 1] ?? 0) * 4 + (row[at + 2] ?? 0));
     }
+    if (text.length + written.length <= MOST_LETTERS) text += written;
   }
   return wholePart(text + check(text));
 }

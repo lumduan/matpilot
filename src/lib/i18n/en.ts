@@ -4423,7 +4423,8 @@ export const EN = {
   'stars.none': 'No stars yet. Pass a level first.',
   'stars.mine': 'My stars in MatPilot',
   'stars.point': 'Point the other device’s camera at the code.',
-  'stars.goes': 'Your face and your stars go along. Your programs stay on this device.',
+  'stars.goes':
+    'Your face and the course’s stars go along. Your programs and the levels you made stay on this device.',
   'stars.anybody': 'Anybody with the link can see them.',
   'stars.send': 'Send the link',
   'stars.title': 'Stars from another device',
