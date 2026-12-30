@@ -2307,14 +2307,6 @@ code {
   cursor: pointer;
 }
 
-.dialog-help ol {
-  padding-left: 1.25rem;
-}
-
-.dialog-help li + li {
-  margin-top: 0.3rem;
-}
-
 /* MatPilot on this device (ADR 0024): the top bar's button and its dialog. */
 
 .offline-button {
@@ -7121,6 +7113,244 @@ dialog.blocklyDialog {
 
 .start-cards .picture-card-word::after {
   flex: none;
+}
+
+.start-card-open-file,
+.start-card-save-file {
+  --card: #ffc531;
+  --card-ink: #402b00;
+}
+
+.start-card-team-open,
+.start-card-team-save {
+  --card: #8b5cf6;
+}
+
+/* The Save and Load windows (src/components/files/FilePlaces.tsx): this computer and the team's
+   GitHub, side by side; a card alone, and every card on a phone, lies on its side. */
+.dialog-header h2 .page-icon {
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0.6rem;
+  border-radius: 0.55rem;
+  vertical-align: middle;
+}
+
+.dialog-header h2 .page-icon svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.file-places + .notice {
+  margin-top: 0.8rem;
+}
+
+.file-places .picture-card-picture {
+  height: 8rem;
+}
+
+.file-places .picture-card-word {
+  font-size: 1.1rem;
+}
+
+.file-places .picture-card-line {
+  overflow-wrap: anywhere;
+}
+
+.file-places > li:only-child > .picture-card {
+  display: grid;
+  grid-template: 'picture word' auto 'picture line' auto / 9rem minmax(0, 1fr);
+  align-content: center;
+}
+
+.file-places > li:only-child .picture-card-picture {
+  grid-area: picture;
+  height: 100%;
+  min-height: 6rem;
+  border-right: 3px solid var(--card);
+  border-bottom: 0;
+}
+
+.file-places > li:only-child .picture-card-word {
+  align-self: end;
+}
+
+@media (max-width: 34rem) {
+  .picture-cards.file-places {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .file-places .picture-card {
+    display: grid;
+    grid-template: 'picture word' auto 'picture line' auto / 7rem minmax(0, 1fr);
+    align-content: center;
+  }
+
+  .file-places .picture-card-picture {
+    grid-area: picture;
+    height: 100%;
+    min-height: 6rem;
+    border-right: 3px solid var(--card);
+    border-bottom: 0;
+  }
+
+  .file-places .picture-card-word {
+    align-self: end;
+  }
+}
+
+.file-note {
+  margin: 0.9rem 0 0;
+  font-size: 0.9rem;
+}
+
+/* The team's GitHub, set up: its own box in the card's colour, with the shelf's picture. */
+.team-place {
+  margin-top: 0.9rem;
+  overflow: hidden;
+  border: 3px solid #8b5cf6;
+  border-radius: 1.2rem;
+}
+
+.team-place-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.team-place-picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 3rem;
+  background: #6d3bc4;
+  border-radius: 0.7rem;
+}
+
+.team-place-picture svg {
+  width: 3.4rem;
+}
+
+.team-place-words {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.team-place-words h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.team-place-words a {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.team-place-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.team-place-buttons .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+}
+
+.team-place-body {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem;
+}
+
+.team-place-body > * {
+  margin: 0;
+}
+
+.team-place-body > .button {
+  justify-self: start;
+}
+
+.program-list-item .page-icon {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.program-list-item .page-icon svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.program-list-item .program-list-name {
+  flex: 1;
+  text-align: left;
+}
+
+/* The GitHub settings: the same picture as a strip, and one before each box. */
+.team-strip {
+  height: 7rem;
+  margin-top: 0.7rem;
+  overflow: hidden;
+  background: #6d3bc4;
+  border-radius: 1rem;
+}
+
+.team-strip svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.team-strip-line {
+  margin: 0.6rem 0 0;
+}
+
+.field-label-picture {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.field-label-picture svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  color: #8b5cf6;
+}
+
+.dialog-help ol {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.dialog-help li {
+  position: relative;
+  min-height: 1.8rem;
+  padding-left: 2.4rem;
+  counter-increment: step;
+}
+
+.dialog-help li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  color: #402b00;
+  font-weight: 700;
+  background: #ffc531;
+  border-radius: 50%;
 }
 
 .home-about h3 {
