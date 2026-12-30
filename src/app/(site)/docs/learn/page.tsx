@@ -52,6 +52,11 @@ export default function LearnDocs() {
           not passed it yet, or on to the next one you have not passed.
         </p>
         <p>
+          Under the two big pictures is <strong>Today’s level</strong>: a small new level every day,
+          the same one for every child. The levels of the six days before stand beside it, so a day
+          away loses nothing. It gives stars like any other level, and is not counted in the course.
+        </p>
+        <p>
           Each unit’s row starts with its lesson clip, before the first level: a short video, about
           two minutes, of what the unit teaches. Press <strong>Watch the lesson</strong> to play it.
           You hear it in the site’s language, English or Thai, with captions; the language buttons
@@ -72,7 +77,7 @@ export default function LearnDocs() {
         </p>
         <Shot
           name="learn-map"
-          alt="The Learn page: two pictures to press, level 1-1 to start and Make a level, then who is learning, each a drawn face and a name, unit 0 marked for children with a robot, and the First moves unit: its lesson clip first, then its levels as pictures of their mats in 3D, the first one marked as the next to do."
+          alt="The Learn page: two pictures to press, level 1-1 to start and Make a level, then Today’s level, then who is learning, each a drawn face and a name, unit 0 marked for children with a robot, and the First moves unit: its lesson clip first, then its levels as pictures of their mats in 3D, the first one marked as the next to do."
           marks={[
             { at: 'learners', label: 'Who is learning: each learner has their own stars.' },
             {
