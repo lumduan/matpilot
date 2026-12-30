@@ -89,8 +89,17 @@ export function useLearnProgress() {
     const onStorage = (event: StorageEvent) => {
       if (event.key === key || event.key === null) read();
     };
+    // A page the browser put aside whole and brings back with Back: stars kept meanwhile, from a link
+    // for one, would be written over. Chrome tells it of them then; not every browser may.
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) read();
+    };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener('pageshow', onShow);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', onShow);
+    };
   }, [key, learners.loaded]);
   const loaded = held !== null && held.key === key;
   const progress = loaded ? held.progress : NO_PROGRESS;
