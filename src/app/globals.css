@@ -1676,6 +1676,16 @@ code {
   font-size: 0.95rem;
 }
 
+/* Beside the blocks the panel is narrow: its name and its × on one row, its tools on the next. */
+.studio-side .studio-panel-header > .button-row {
+  flex: 1 0 100%;
+  gap: 0.35rem;
+}
+
+.studio-side .studio-panel-header .button-small {
+  padding-inline: 0.4rem;
+}
+
 .studio-side .code-view,
 .studio-python-full .code-view {
   flex: 1;

@@ -1317,7 +1317,6 @@ export function BlocksApp() {
           <aside className="studio-side" aria-labelledby="python-side-heading">
             <div className="studio-panel-header">
               <h2 id="python-side-heading">Python</h2>
-              {pythonTools}
               <button
                 type="button"
                 className="icon-button"
@@ -1328,6 +1327,7 @@ export function BlocksApp() {
                 <CloseIcon />
                 <span className="visually-hidden">{words('code.closePanel')}</span>
               </button>
+              {pythonTools}
             </div>
             {editing ? (
               <PythonEditPane
