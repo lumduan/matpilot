@@ -110,7 +110,7 @@ CHECKS = {
     "together": 56,
     "try_on_screen": 56,
     "videos": 403,
-    "videos_days": 150,
+    "videos_days": 168,
     "why_it_stopped": 123,
 }
 

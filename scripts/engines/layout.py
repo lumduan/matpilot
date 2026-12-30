@@ -42,6 +42,8 @@ PAGES = [
 ]
 # More tabs of a page above, whose buttons were pressed there: only looked at.
 TABS = [("/robot", ["robot-example", f"robot-tab-{tab}"]) for tab in ("wheels", "motors", "sensors", "more")]
+# The Videos page as it will be one day, with the next video's card on it (ADR 0051): only looked at.
+TABS += [("/videos?day=2027-01-20", [])]
 # Pixels a part may stand out further in WebKit than in Chromium: a letter's rounding, a border.
 SLACK = 5
 # More than any page needs, even on a slow machine. A page not finished by then is told, as a failure: a

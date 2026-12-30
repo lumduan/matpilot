@@ -314,7 +314,9 @@ def main():
     port = int(os.environ.get("E2E_PORT", "9361"))
     profile = tempfile.mkdtemp(prefix="matpilot-videos-days-profile-")
     browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
-                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", dp.stay_here(BASE), "about:blank"],
+                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-angle=swiftshader",
+                                # A level's page has a 3D view, and its bar is measured too.
+                                "--enable-unsafe-swiftshader", dp.stay_here(BASE), "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         page = dp.open_page(port)
