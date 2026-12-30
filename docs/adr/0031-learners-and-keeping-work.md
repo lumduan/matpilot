@@ -6,6 +6,8 @@
   2026-12-15, inside that ask. **The maintainer reviews the look** (the Learn map's "Who is
   learning?", Back up everything and the notice); the decisions stand unless they say otherwise.
   ➡️ Built with this ADR in PR #244 (merged 2026-12-15, 02:17 ICT).
+  - ➡️ **Amendment proposed 2026-12-31:** a learner's stars to another device by a QR code and a link
+    (D6 to D14, the section at the end).
 - Date: 2026-12-15
 - Builds on:
   - [ADR 0022](0022-learn-course.md): the Learn course, its progress kept in the browser and its
@@ -247,3 +249,132 @@ same turn, on the database already open: a browser lets nothing more run after t
   drawn in the browser from what the certificate shows. A phone or tablet opens its own Share sheet,
   where a person keeps it or chooses whom to send it to; a computer saves it in Downloads. MatPilot
   sends nothing, and the note under the buttons says so.
+
+## Amendment 2026-12-31 (**Proposed**): my stars to another device
+
+- Status: **Proposed** 2026-12-31, built on `feat/stars-to-another-device`.
+- Builds on [ADR 0042](0042-share-a-program-by-link.md) (a link that holds what it brings, its QR
+  code, and D17's look before you open) and [ADR 0049](0049-opened-inside-another-app.md) (a page
+  opened inside LINE or another app).
+
+A child who learns on the school's tablet and goes on at home on a parent's phone starts from
+nothing there. The way across was a file: saved, found again, sent, and opened on the phone, which a
+child can hardly do. A program and a made level already travel as a link and a QR code with no
+server. So do a learner's stars now: the tablet shows a code, and the phone's camera reads it.
+
+**D6. What goes, and what stays.** _Recommended and built:_
+
+| In the link                                                           | Stays behind                                          |
+| --------------------------------------------------------------------- | ----------------------------------------------------- |
+| the drawn face (five choices, `faces.ts`)                             | **the name**                                          |
+| every level passed, the course's and the projects', 1 to 3 stars each | the programs in the levels, and the reasons written   |
+| the level last played, where Carry on goes on                         | the levels one made, their stars; robots, mats, paths |
+|                                                                       | the fewest blocks of a level: no page shows it        |
+
+- _The programs do not fit._ Packed as ADR 0042 packs them, the course's solutions of 15 levels take
+  443 characters, of 60 levels 2,111 and of all levels 8,579, where a link may have 3,900 and a code
+  about 1,270; a child's own programs are longer than the solutions. The window says so in one line,
+  and Back up (D5) takes everything.
+- _The name:_ a) always in; b) in, when the child ticks it; c) out. **Recommended and built: c.** An
+  address is kept in the history of a school's tablet and in a chat, and a name with it would be a
+  child's personal data in both. Nothing needs it: the child knows the face, and types a name on the
+  new device if they like. It has a second use: a link then has no words in it at all, so one made
+  by hand can put no word on the page.
+
+**D7. How it is written.** The address is `/learn#stars=1.<the stars>.z`, with ADR 0042's version
+and end mark. Three ways were measured, the whole address counted, in characters, and the squares on
+a side of its code:
+
+| Levels passed                              | 15          | 60          | all 180 of the course | all 234 with the projects |
+| ------------------------------------------ | ----------- | ----------- | --------------------- | ------------------------- |
+| a) ids and results as text, `deflate`      | 281 (61)    | 552 (81)    | 1,235 (117)           | 1,527 (over 25)           |
+| b) grouped stars, `deflate` and a table    | 120 (41)    | 163 (49)    | 235 (57)              | 277 (61)                  |
+| **c) straight into the address's letters** | **58 (33)** | **82 (37)** | **149 (45)**          | **190 (49)**              |
+
+_Recommended and built: c_ (`src/lib/share/stars-link.ts`, described at its top). Stars are so few that
+packing costs more than it saves: three levels go in one letter. A small code is read from further
+away and by a poorer camera. And it needs no `CompressionStream`, which Safari has only from 16.4
+([ADR 0042](0042-share-a-program-by-link.md) D2): **an iPad that stays on iPadOS 15, which the site
+still works on, can make and open this link**, though not a program's. Its cost is a format of our
+own, about 100 lines, with four check letters that refuse a link changed on its way.
+
+**D8. Why a link kept for years still opens right.** Version 1 is for good. So:
+
+- **A level is written by its own name, never by its place in the course.** An id is a group and a
+  number (`moves-7`); the link writes the group and the stars of its numbers 1, 2, 3 …. Levels added,
+  taken away or put in another order move no star to another level.
+- The 28 groups of today are one letter each, from a list that never changes, not even at its end. A
+  unit made later is written out by its name, so an older page that has never heard of it still reads
+  it. 20 units and 200 levels more than today: 583 characters, 81 squares, the size a phone has read
+  (ADR 0042, "Tried on a phone").
+- **A level that is not here** (from a newer MatPilot, or taken away since) is kept under its name and
+  said in one line. It shows once this MatPilot has it.
+- **A level whose `best` changed** keeps the stars that were earned, as it does on one device.
+- What a later MatPilot writes after the groups is left alone. A new kind of face shows a ready one.
+- Two links made on 2026-12-31 are in the unit test, which fails when either opens differently. It
+  also fails when a level's id is one that a link cannot hold.
+
+**D9. What arrives is somebody else's data, never code.** Out of a link come only a face there is,
+names of small letters with a number from 1 to 63, and 1 to 3 stars; at most 1,000 levels, so that a
+link cannot fill the browser's storage. Cut, changed or made up, it is refused in ADR 0042's own
+words ("This link is damaged, or part of it is missing"); a newer version asks for a reload. The unit
+test reads 15,000 made-up links, 10,000 of them with the right check letters.
+_What this cannot do:_ a link with stars nobody earned can be made by hand, as a progress file can
+today. There is no account to check it against, and the stars are the child's own.
+
+**D10. Nothing is lost.** For each level the better result stays (`mergeProgress`, as for a progress
+file); the programs, the reasons, the name and the face here stay; no learner is removed. The same
+link opened again changes nothing, and carrying stars there and back every day gives both devices
+the better of each level.
+
+**D11. One question, before anything is kept.** The window shows the face, the levels and the stars
+that came, in pictures and numbers. Then:
+
+- **nobody has learned here yet:** Keep them here, or Not now. The learner who was there gets the
+  face, so a new phone has no empty second learner;
+- **others learn here:** "Whose stars are these?", each learner's face with the stars they would
+  gain, the same face first, and A new learner;
+- **the learner with this face has them all:** it says so, and OK. They are someone else's asks after
+  all: two children of a class can have the same ready face.
+
+A link holds no number that says which learner it is, so the page never says "this is Ploy" from it: the
+face and what they have already are enough, and the child decides. Until a button is pressed nothing
+is kept, and a reload asks again.
+
+**D12. Where the button is.** In the learner's own menu, a press on their face on the Learn map: **Take
+my stars to another device**, over the two about files. Before the first pass it is grey, and says why when it is
+pressed. The top of the map is as it was. Not beside Back up as well: that row would get a sixth
+thing, and Back up is everybody's work, not one learner's stars.
+
+**D13. The browser the camera opens.** Stars are kept in one browser on one device, so where the link
+opens matters:
+
+- **A phone's camera** gives the link to a browser of the phone's choice. Where the child plays in
+  another one, the stars would be in the wrong place: the window says in one line that they stay in
+  this browser, with Copy link beside it. Many Android apps open links in a Custom Tab, which is
+  the person's own browser and [shares its state][tabs]: that is the right place.
+- **A scanner may open links in a small browser of its own**, and the page cannot tell. The iPhone's
+  code scanner in Control Center is said to; no page of Apple's was found that says so, and it was
+  not tried. The same line is for that case.
+- **LINE's and other apps' own browsers** (a link sent in a chat, or a code read with the app): the
+  window puts the way to the phone's browser first (ADR 0049 D2), and the link goes along, stars
+  and all. They can still be kept there.
+- **MatPilot installed on an iPhone's home screen** keeps its data [apart from Safari][wk], and a link
+  opens in Safari, not in the installed app. Stars cannot reach the installed app this way: the
+  file can. _Not built:_ a place to paste a link in the learner's menu would mend it.
+
+**D14. A safe habit.** The window that makes the link says how it starts (`https://matpilot.org/`),
+who can see it (anybody with the link) and what it holds, as ADR 0042 D17 does.
+
+_Asked of the maintainer:_
+
+1. The name stays out of the link. Recommended: yes.
+2. Try it once with a real tablet and a real phone, and once through LINE. **Not tried:** no real
+   camera or app was here.
+3. Should the certificate of a finished unit, a moment a child is proud of, offer this too?
+   Recommended: not now; see whether children find the menu.
+
+`scripts/e2e/learn_take_stars.py` plays it with two browsers, there and back.
+
+[tabs]: https://developer.android.com/develop/ui/views/layout/webapps/overview-of-android-custom-tabs
+[wk]: https://webkit.org/tracking-prevention/

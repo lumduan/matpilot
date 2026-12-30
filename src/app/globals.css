@@ -12895,6 +12895,154 @@ select:focus-visible ~ .panel-card-ring {
   margin: 0;
 }
 
+/*
+ * A learner's stars taken to another device, and come from one (ADR 0031, amendment of 2026-12-31;
+ * src/components/learn/TakeStars.tsx, StarsOffer.tsx): the face, the levels and the stars as pictures and
+ * numbers, then the learners here to choose from, big enough for a finger.
+ */
+.stars-held {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.1rem;
+  margin: 0;
+}
+
+.stars-held:focus {
+  outline: none;
+}
+
+.stars-held-face {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.stars-held-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stars-held-count .icon,
+.stars-gain .icon {
+  color: var(--series-4);
+}
+
+.stars-held-levels .icon {
+  color: var(--ok-border);
+}
+
+.stars-now {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+.dialog[data-testid='stars-offer'] {
+  width: min(31rem, calc(100vw - 1.25rem));
+}
+
+.dialog[data-testid='stars-offer'] .dialog-header .icon-button {
+  width: 44px;
+  height: 44px;
+}
+
+.stars-offer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 0.6rem;
+}
+
+.stars-offer p,
+.stars-question {
+  margin: 0;
+}
+
+.stars-question {
+  margin-bottom: 0.6rem;
+  font-size: 1.15rem;
+}
+
+.stars-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0.5rem;
+  max-height: 45vh;
+  overflow-y: auto;
+  /* Room for the ring of the one the keyboard is on. */
+  padding: 5px;
+  margin: -5px;
+}
+
+.stars-choices .learner-name {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+}
+
+.stars-likely,
+.stars-likely:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.stars-gain {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stars-new {
+  border-style: dashed;
+}
+
+.stars-new-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.stars-here {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.stars-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.stars-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  justify-self: start;
+}
+
+.stars-out {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.stars-stay .link-button {
+  min-height: 24px;
+}
+
+.stars-point {
+  font-weight: 600;
+}
+
 /* A made level's links on the map: Change it, and Share, grey until its maker has solved it. */
 .own-level-links {
   display: flex;
@@ -15699,7 +15847,8 @@ a.video-link:focus-visible {
   outline-offset: -2px;
 }
 
-.learner-menu button:disabled {
+.learner-menu button:disabled,
+.learner-menu button[aria-disabled='true'] {
   color: var(--muted);
   cursor: default;
   opacity: 0.65;

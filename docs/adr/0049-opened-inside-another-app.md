@@ -64,7 +64,8 @@ Being wrong costs little: a line too many, or none, as before.
 
 - Anything new that saves a file must use `downloadTextFile` or `downloadBlob` and heed their answer.
 - Work already made in an app stays there. Only a program can be taken along today, by its link.
-  Taking stars along the same way is possible and is not built.
+  Taking stars along the same way is possible and is not built. ➡️ Proposed 2026-12-31:
+  [ADR 0031](0031-learners-and-keeping-work.md), D6 to D14.
 - An app can change its user agent, its menu or what its links do at any time; the table in
   compatibility.md says when each was last tested, and by whom.
 

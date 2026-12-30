@@ -1,6 +1,7 @@
 /**
  * What stands in a shared link after its key (ADR 0042, D1), whatever it holds: a program
- * (./link.ts) or a level someone made (./level-link.ts).
+ * (./link.ts), a level someone made (./level-link.ts) or a learner's stars (./stars-link.ts, which
+ * pack themselves, and take only the version and the end from here).
  *
  *     1.<the text, packed>.z
  *
@@ -52,7 +53,24 @@ export async function packPart(text: () => string, table: readonly string[]): Pr
   if (whole.length > SHARE_LIMITS.text) return { ok: false, why: 'too-big' };
   const packed = await pack(whole, table);
   if (packed.length > SHARE_LIMITS.packed) return { ok: false, why: 'too-big' };
-  return { ok: true, packed: `${VERSION}.${packed}${END}` };
+  return { ok: true, packed: wholePart(packed) };
+}
+
+/** What was packed, between its version and its end. */
+export const wholePart = (packed: string): string => `${VERSION}.${packed}${END}`;
+
+/** What stands between the version and the end, or why this page cannot read it. */
+export function partInside(
+  part: string,
+):
+  | { readonly ok: true; readonly packed: string }
+  | { readonly ok: false; readonly why: 'broken' | 'newer' | 'too-big' } {
+  const [, version, rest] = /^(\d{1,6})\.(.*)$/s.exec(part) ?? [];
+  if (version === undefined || rest === undefined) return { ok: false, why: 'broken' };
+  if (Number(version) > VERSION) return { ok: false, why: 'newer' };
+  if (Number(version) !== VERSION || !rest.endsWith(END)) return { ok: false, why: 'broken' };
+  if (rest.length - END.length > SHARE_LIMITS.packed) return { ok: false, why: 'too-big' };
+  return { ok: true, packed: rest.slice(0, -END.length) };
 }
 
 export type UnpackedPart =
@@ -61,10 +79,6 @@ export type UnpackedPart =
 
 /** The text in the part of a link after its key, or why it cannot be read. */
 export async function unpackPart(part: string, table: readonly string[]): Promise<UnpackedPart> {
-  const [, version, rest] = /^(\d{1,6})\.(.*)$/s.exec(part) ?? [];
-  if (version === undefined || rest === undefined) return { ok: false, why: 'broken' };
-  if (Number(version) > VERSION) return { ok: false, why: 'newer' };
-  if (Number(version) !== VERSION || !rest.endsWith(END)) return { ok: false, why: 'broken' };
-  if (rest.length - END.length > SHARE_LIMITS.packed) return { ok: false, why: 'too-big' };
-  return unpack(rest.slice(0, -END.length), SHARE_LIMITS.text, table);
+  const inside = partInside(part);
+  return inside.ok ? unpack(inside.packed, SHARE_LIMITS.text, table) : inside;
 }

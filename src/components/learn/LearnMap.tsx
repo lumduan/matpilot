@@ -27,6 +27,7 @@ import { LearnersPicker } from './LearnersPicker';
 import { LessonClip, LessonTile } from './LessonClip';
 import { LevelBubble, UnitProgress } from './MapParts';
 import { OwnLevels } from './OwnLevels';
+import { StarsOffer } from './StarsOffer';
 import { UnitFinder } from './UnitFinder';
 import { UnitPicture } from './UnitPicture';
 import { ProjectRow, projectCertificate } from './ProjectRow';
@@ -137,7 +138,11 @@ export function LearnMap() {
             levelTexts={levelTexts}
           />
           <div className="learn-strip">
-            <LearnersPicker onSave={saveFile} onLoad={() => picker.current?.click()} />
+            <LearnersPicker
+              progress={progress}
+              onSave={saveFile}
+              onLoad={() => picker.current?.click()}
+            />
             <BackupPanel>
               <a href="#your-levels" className="learn-tool" data-testid="learn-go-own">
                 <Icon name="flag" /> {words('own.title')}
@@ -290,6 +295,7 @@ export function LearnMap() {
       {lessonUnit && lesson && (
         <LessonClip lesson={lesson} unit={lessonUnit} onClose={() => setLessonOf(null)} />
       )}
+      <StarsOffer />
     </main>
   );
 }

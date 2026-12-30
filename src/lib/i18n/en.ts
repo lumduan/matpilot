@@ -4314,6 +4314,30 @@ export const EN = {
   'share.level.unfinished': 'The level in this link is not finished, so it cannot be played.',
   // --- end of Share ---
 
+  // --- Stars taken to another device (ADR 0031, amendment of 2026-12-31; TakeStars.tsx, StarsOffer.tsx) ---
+  'stars.take': 'Take my stars to another device',
+  'stars.none': 'No stars yet. Pass a level first.',
+  'stars.mine': 'My stars in MatPilot',
+  'stars.point': 'Point the other device’s camera at the code.',
+  'stars.goes': 'Your face and your stars go along. Your programs stay on this device.',
+  'stars.anybody': 'Anybody with the link can see them.',
+  'stars.send': 'Send the link',
+  'stars.title': 'Stars from another device',
+  'stars.holds': '{levels} levels passed, {stars} stars',
+  'stars.whose': 'Whose stars are these?',
+  'stars.keep': 'Keep them here',
+  'stars.gains': '{n} more stars',
+  'stars.hasAll': 'has them all',
+  'stars.here': '{name} has all of these stars.',
+  'stars.someoneElse': 'They are someone else’s',
+  'stars.stay': 'They stay in this browser. If you play in another one, open this link there.',
+  'stars.unknown': 'This MatPilot does not have {n} of the levels. Their stars are kept too.',
+  'stars.kept': '{name} has them now.',
+  'stars.notKept': 'This browser would not keep the stars. They are still in the link.',
+  'stars.newer':
+    'These stars are from a newer MatPilot. Reload the page to update, then open the link again.',
+  // --- end of Stars ---
+
   // --- Opened inside another app (ADR 0049; InAppNotice.tsx, RefusedFile.tsx) ---
   'inApp.label': 'MatPilot is open inside another app',
   'inApp.stars': 'Stars you get here stay in this app.',

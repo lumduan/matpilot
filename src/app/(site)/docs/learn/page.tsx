@@ -102,10 +102,19 @@ export default function LearnDocs() {
         </p>
         <p>
           Press your own face once more for your menu: <strong>Change face or name</strong>,{' '}
-          <strong>Save stars as a file</strong> and <strong>Open stars from a file</strong>, and{' '}
-          <strong>Remove</strong>, which deletes your stars and programs from this computer, after
-          asking. A learner is a name and a drawn face on this computer only: no photo, no account,
-          and nothing is sent anywhere.
+          <strong>Take my stars to another device</strong>, <strong>Save stars as a file</strong>{' '}
+          and <strong>Open stars from a file</strong>, and <strong>Remove</strong>, which deletes
+          your stars and programs from this computer, after asking. A learner is a name and a drawn
+          face on this computer only: no photo, no account, and nothing is sent anywhere.
+        </p>
+        <p>
+          <strong>Take my stars to another device</strong> shows a QR code, and the same as a link.
+          Point the camera of the other phone or tablet at the code, or send the link to yourself.
+          There MatPilot shows the face, the levels and the stars that came, and asks whose they
+          are: each level keeps the better of the two, and nothing there is lost. The same link
+          opened again changes nothing. Your name stays behind, and so do your programs and the
+          levels you made: <strong>Back up</strong> takes those. Anybody with the link can see the
+          stars. A real one starts with <strong>https://matpilot.org/</strong>, the last / included.
         </p>
         <p>
           Everything stays in this browser, and a browser can lose it: a private window forgets it
