@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
-import { TeamSave } from '@/components/start/pictures';
+import { TeamStrip } from '@/components/start/pictures';
 import type { GitHubStore } from '@/hooks/useGitHub';
 import { useLocale } from '@/hooks/useLocale';
 import {
@@ -100,7 +100,7 @@ export function GitHubSettingsDialog({
   return (
     <Dialog title={words('github.title')} onClose={onClose} testId="github-dialog">
       <div className="team-strip" aria-hidden="true">
-        <TeamSave />
+        <TeamStrip />
       </div>
       <p className="team-strip-line">{words('files.keepPrograms')}</p>
       <form className="dialog-form" onSubmit={(event) => void submit(event)}>
