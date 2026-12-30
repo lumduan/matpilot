@@ -940,22 +940,25 @@ from a LEGO model ([ADR 0017](adr/0017-lego-part-builder.md)). Checks 1 to 6 and
 checks 7 and 9 need the hub and the robot, and a ruler or a tape measure; check 10 needs the robot
 built in BrickLink Studio, and a ruler; check 12 needs the hub and the robot.
 
-1. Open **Robots** in the top bar and press **Make a robot**. Measure your robot and type in its
-   width, length and height, how far the wheel axle is from the back, the wheel diameter (the
-   number on the tyre), the wheel width, the axle track (middle of one wheel to the middle of
-   the other), the drive ports, and which motor is mounted turned round. The drawing on the right
-   looks like your robot seen from above, front up.
-2. Under **Speed**, "Work it out" shows the speeds the hub uses by default for these motors and
-   wheels (195 mm/s and 167 °/s for 56 mm wheels 112 mm apart). The numbers on the right show the
-   footprint, the circle the robot needs to turn on the spot, and the top speed.
-3. With **WRO 2026 RoboMission, Elementary**, the checks say whether the robot fits the 250 mm
-   cube and the start area; move the slider to see the start area at an angle. Type the mass to
-   check the weight. **Where these come from** quotes the rules.
-4. Add the colour sensor where it is (ahead of the wheels, left or right of the middle): a C
-   appears in the drawing at that place. Type a wrong value (an axle track of 5): it turns red
-   and says what to type.
-5. **Save robot file**, then **Load robot file** with that file: the page opens the same robot and
-   does not make a second one.
+1. Open **Robots** in the top bar and press **Make a robot**. Go through the tabs with **Next**
+   (the page is tabs with pictures since 2026-12-30). **Body** says "4 to measure" and **Wheels**
+   3: measure your robot and type in its width, length and height, how far the middle of the wheel
+   is from the back, the wheel diameter (the number on the tyre), the wheel width and the axle
+   track (middle of one wheel to the middle of the other). Each picture moves as you go into its
+   box, and each number typed takes one from what is left. On **Motors**, choose the drive ports,
+   and under **Mounted turned round** which motor is. The drawing on the right looks like your
+   robot from above, front up, and from the side.
+2. On **More**, with **The hub's own**, the **i** gives the speeds the hub uses by default for these
+   motors and wheels (195 mm/s and 167 °/s for 56 mm wheels 112 mm apart). The numbers on the right
+   show the size, the circle the robot needs to turn on the spot, and the top speed.
+3. Open **Competition rules**. With **WRO 2026 RoboMission, Elementary**, the checks say whether
+   the robot fits the 250 mm cube and the start area; move the slider to see the start area at an
+   angle. Type the mass on **More** to check the weight. **Where these come from** quotes the rules.
+4. On **Sensors**, press **Colour** and say where the sensor is (ahead of the wheels, left or right
+   of the middle): its port's letter appears in the drawing at that place. Type a wrong value (an
+   axle track of 5): it turns red and says what to type, and its tab gets a red "!".
+5. **Save** it as a file on this computer, then **Load** that file: the page opens the same robot
+   and does not make a second one.
 6. Open **Blocks**. At the end of the tab row, **Robot**: choose yours. In the Python (the
    `setup.py` file when the program has tabs), Config says `# The robot “…” (the Robots page).`,
    with its ports and wheel sizes. Change something on the Robots page and come back:
@@ -990,8 +993,8 @@ built in BrickLink Studio, and a ruler; check 12 needs the hub and the robot.
     Since 2026-12-01 MatPilot reads Studio's names for the hub, the wheels, the battery and the
     sensors ([ADR 0017](adr/0017-lego-part-builder.md#studios-names-for-parts-read-2026-12-01)):
     no note should say a SPIKE part is unknown, and check each sensor's place with the ruler.
-11. How to measure (added 2026-11-08, needs no hub): press the **i** beside **Body**: pictures
-    from above and from the side, and the steps. Press the **i** beside **Wheels**: the caliper
+11. How to measure (added 2026-11-08, needs no hub): press the **i** of the tab **Body**: pictures
+    from above and from the side, and the steps. Press the **i** of the tab **Wheels**: the caliper
     on the wheel, the axle track as (A + B) ÷ 2, and how to read a vernier (56 + 0.4 = 56.4 mm).
     Ask a child to measure the robot with only that help, and note what was unclear.
 12. The robot a program is for (added 2026-12-18, after the claw robot drove backward; ADR 0016,
@@ -1031,18 +1034,19 @@ mat's printing file from the WRO website) and a robot made on the Robots page.
 
 1. Open **Mats** and press **Add a mat**. Choose the PDF. The dialog says its real size and where
    it came from; for the WRO 2026 Elementary mat, 2362 × 1143 mm from the trim box. Choose
-   **WRO 2026 RoboMission, Elementary** under Rules and press **Add the mat**. The mat appears in a
+   **WRO 2026 RoboMission, Elementary** under **Competition rules** and press **Add the mat**. The mat appears in a
    few seconds, looking like the printed one, with a 100 mm grid over it.
 2. Move the pointer over the mat: the corner shows x and y in mm, 0, 0 being the bottom-left
    corner. Zoom with the wheel (two fingers on a phone), drag to look around, **Fit** to see it
    all.
 3. Choose **Area** and drag a rectangle over the start area printed on the mat: it is drawn and
-   listed as "Start". Its size shows under it (WRO's is about 250 × 250 mm).
+   listed as "Start", in the colour the mat has there. Press its picture in the list: its size shows
+   (WRO's is about 250 × 250 mm), with the five kinds and the colours to choose.
 4. Under **Robot**, choose your robot: it appears in the start area, facing right. The checks say
    "On the mat ✓" and "Wholly inside “Start” ✓". Drag it out of the start area: the second check
    turns ✗. **Put it in the start area** brings it back.
-5. Drag the round handle in front of the robot to turn it; type 45 in **Facing**: a robot near
-   the 250 mm limit no longer fits the start area.
+5. Drag the round handle in front of the robot to turn it. Press **Its place in numbers** and type
+   45 in **Facing**: a robot near the 250 mm limit no longer fits the start area.
 6. Choose **Ruler** and drag between two marks on the mat whose distance you know (the rules or a
    tape measure on the printed mat): the distance shows in mm.
 7. Reload the page: the mat, the area and the robot are still there. **Save**, then **Save to
@@ -1061,8 +1065,8 @@ These check steps 7c and 7d, how sure a run is, and a path drawn on the mat
 
 1. On **Blocks**, make a short program: move forward 300 mm, turn right 90°, move forward
    200 mm. Choose your robot in **Robot**.
-2. Open **Mats**, place the robot (facing right, 0°). Under **Run a program on the mat** the
-   program is "On the Blocks page: …". Press **▶ Run on the mat**: in a moment the page says how
+2. Open **Mats**, place the robot (facing right, 0°). On the **Run** tab the program is the one
+   "From the Blocks page". Press **▶ Run on the mat**: in a moment the page says how
    long it took, draws the path in red, and plays it back; the robot ends 300 mm right and 200 mm
    down from where it started, facing down (−90°).
 3. Drag the slider under the mat: the robot stands where it was at that moment. Try 4×.
@@ -1082,7 +1086,7 @@ page, looking down, at the port the program uses.
 7. Print the colour the sensor sees over a red, a green, a blue and a white part of the mat: the
    page should say the same colours as the real robot over the same places. Reflection numbers
    will differ from the real sensor (the page guesses them from the picture): note both.
-8. Draw an area and make it a **Solid object**. With a distance sensor looking forward, print its
+8. Draw an area, press its picture in the list and make it a **Solid object**. With a distance sensor looking forward, print its
    distance with the robot facing the object: the distance from the sensor to the object, in mm.
    Drive into it: the result says "Ran into …" (the robot drives through; it does not stop).
 9. Change the program's colour sensor to a port where the robot has none: the result names the
@@ -1103,11 +1107,11 @@ page, looking down, at the port the program uses.
     notice says to use it from main (Functions › path); in a tab with a “define” block they go
     at the end of its last one. Call it from main and Run: the robot drives the path.
 13. More moves and pictures (added 2026-11-10): on the **Path** tab, tap two points, then choose
-    **Back up to** in the bar over the mat and tap a third: the robot turns its back to it and the
-    mat shows that part in orange. Add a **Turn**: drag the round handle around the robot (a
+    **Backward** under "Tap on the mat, and the robot goes" (on a phone, **Back up to** in the bar over
+    the mat) and tap a third: the robot turns its back to it and the mat shows that part in orange. Add a **Turn**: drag the round handle around the robot (a
     faint robot turns, and the angle shows on the mat), or tap a ready-made turn. Add a
     **Forward** and pull its handle past the robot's nose; add a **Wait** (− / +) and a **Speed**
-    (the lever). Change a number in the list to an exact value. **Run it on the mat**: it ends
+    (the lever). Press a move in the list and change its number to an exact value. **Run it on the mat**: it ends
     where the faint robot shows, slower after a lower speed. **Send to Blocks** and add it: the
     blocks are "move backward … mm", "turn", "wait … seconds" and "set movement speed". Run them
     on the real robot from the same start and compare where it ends; reload the Mats page: the
@@ -1124,12 +1128,12 @@ group under its own heading below. Steps
 looking down, set on the Robots page at their real places. Checks 3 to 5, 7, 8, 11, 12, 14 and 15
 need the hub.
 
-1. On **Mats**, Mat tab, under **Lines on this mat**, press **Pick a line** and tap the mat's
+1. On **Mats**, Mat tab, press **Lines on this mat**, then **+ Pick a line**, and tap the mat's
    black line near its edge. A row "Black line" appears with two swatches (the line and the mat
    beside it), "estimate", and two readings, about 10 % and 90 % or more. Tap a yellow or light
    line, if the mat has one: the row warns that the sensor may not tell it from the mat.
-2. On the **Path** tab, place the robot facing the line, press **To a line**: the mat shows where
-   it stops, with the sensor on the line's edge, and the move says "✓ resets". Tap a point after
+2. On the **Path** tab, place the robot facing the line, press **To a line**: the mat shows where it stops, with the sensor on the line's edge, and the move has a green ✓ on its
+   picture in the list; press it, and it says "✓ resets" (so do the moves of the checks below). Tap a point after
    it: its turn and drive start from the stop. Turn the robot away from the line: the move says
    the sensor reaches the mat's edge. Start inside a start area with a coloured border: the move
    says the sensor stops on something that is not the chosen line.
@@ -1192,8 +1196,8 @@ sensors looking down, one on each side.
 Check 15 is step 14e, **How sure** on the Path tab (built 2026-11-30). The robot needs its drift
 on the Robots page.
 
-15. Make a path of about 2 m with a turn or two, and note "9 in 10 within … mm" at its end and
-    the With / Without numbers under **How sure**. Add a **To a line**, **Line up** or **Wall**
+15. Make a path of about 2 m with a turn or two. Press its last move and note "9 in 10 within …
+    mm"; press **How sure** under the list and note the With / Without numbers. Add a **To a line**, **Line up** or **Wall**
     in the middle: the number after it drops, and With is smaller than Without. Run the path on
     the hub five times from the same start and mark where it ends: most marks should be inside
     the end's circle. If they are not, the resets' own errors (a choice until measured, ADR 0021

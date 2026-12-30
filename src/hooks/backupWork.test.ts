@@ -61,6 +61,8 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
   'matpilot.blocks.controller.v1': 'how the page is laid out',
   'matpilot.blocks.ai.v1': 'how the page is laid out',
   'matpilot.mats.side.v1': 'how the page is laid out',
+  'matpilot.robots.to-measure.v1':
+    'a reminder of which lengths of a robot are still to be measured, beside the robot itself',
   'matpilot.mats.open.v1': 'which mat is open',
   'matpilot.locale.v1': 'a setting',
   'matpilot.locale.tab': 'the language of the address a tab was opened at, gone with the tab',

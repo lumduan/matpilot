@@ -1,5 +1,6 @@
 'use client';
 
+import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { memo, useMemo, useRef, useState, type ReactNode } from 'react';
 import { HubFace, isPictureWords } from '@/components/HubFace';
 import { Icon } from '@/components/Icon';
@@ -23,6 +24,8 @@ import { isNavLine, navTrace } from '@/lib/sim/nav-trace';
 import { NavReport } from '@/components/NavReport';
 import { OutputCut } from '@/components/OutputCut';
 import { TYPICAL_DRIFT, describeDrift, type DriftModel } from '@/lib/sim/drift';
+import { PanelSwitch, PanelTool } from './panel-parts';
+import { PANEL_COLOURS, PanelLines, PanelPicture } from './panel-pictures';
 
 /** The run of a path from the Path tab, by the name the Run tab shows. */
 export const PATH_RUN_NAME = 'Drawn path';
@@ -203,24 +206,39 @@ function Stopped({ run }: { run: MatRun }) {
 export function MatRunPanel({
   run,
   tried = false,
+  robotCard,
 }: {
   run: MatRun;
   /** The page was opened by Try on screen (ADR 0016, amendment proposed 2026-12-29). */
   tried?: boolean;
+  /** To choose a robot here, while none stands on the mat. */
+  robotCard: ReactNode;
 }) {
   const words = useWords();
   const sayIt = useSaid();
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState<Said | null>(null);
   const state = run.state;
+  const fileName =
+    run.source.kind !== 'file'
+      ? ''
+      : run.source.name === PATH_RUN_NAME
+        ? words('matrun.drawnPath')
+        : run.source.name;
   return (
-    <section className="mats-section" aria-label={words('matrun.label')} data-testid="run-panel">
-      <h2 className="mats-heading">{words('matrun.title')}</h2>
-      <label className="field">
-        <span className="field-label">{words('matrun.program')}</span>
+    <section
+      className="mats-section panel-stack"
+      aria-label={words('matrun.label')}
+      data-testid="run-panel"
+    >
+      {robotCard}
+      <h2 className="mats-heading">{words('matrun.program')}</h2>
+      <div className="panel-card panel-card-program">
         <select
-          className="field-input"
           value={run.source.kind}
+          aria-label={words('matrun.program')}
+          // One program: nothing to choose until a file is opened beside it.
+          disabled={run.source.kind === 'blocks'}
           onChange={(event) => {
             if (event.target.value === 'blocks') run.setSource({ kind: 'blocks' });
           }}
@@ -232,15 +250,35 @@ export function MatRunPanel({
               : words('matrun.fromBlocksNone')}
           </option>
           {run.source.kind === 'file' && (
-            <option value="file">
-              {words('matrun.file', {
-                name:
-                  run.source.name === PATH_RUN_NAME ? words('matrun.drawnPath') : run.source.name,
-              })}
-            </option>
+            <option value="file">{words('matrun.file', { name: fileName })}</option>
           )}
         </select>
-      </label>
+        <span className="panel-card-ring" />
+        <PanelPicture name="blocks" colour={PANEL_COLOURS.blocks} />
+        <span className="panel-words">
+          <strong>
+            {run.source.kind === 'file' ? fileName : (run.handoff?.name ?? words('matrun.none'))}
+          </strong>
+          <span className="panel-line">
+            {run.source.kind !== 'file'
+              ? words('matrun.blocksLine')
+              : run.source.name === PATH_RUN_NAME
+                ? words('mats.tab.path')
+                : words('matrun.fileLine')}
+          </span>
+        </span>
+        {run.source.kind === 'file' && (
+          <span className="panel-card-mark">
+            <PanelLines name="down" />
+          </span>
+        )}
+        <PanelTool
+          picture="file"
+          label={words('matrun.loadFile')}
+          onPress={() => fileInput.current?.click()}
+          testId="run-file-open"
+        />
+      </div>
       <input
         ref={fileInput}
         type="file"
@@ -254,45 +292,36 @@ export function MatRunPanel({
         }}
         data-testid="run-file-input"
       />
-      <button type="button" className="link-button" onClick={() => fileInput.current?.click()}>
-        {words('matrun.loadFile')}
-      </button>
       {fileError && (
         <p className="notice notice-error" role="alert" data-testid="run-file-error">
           {sayIt(fileError)}
         </p>
       )}
-      <label className="field-check" data-testid="run-physics-field">
-        <input
-          type="checkbox"
+      <div>
+        <PanelSwitch
+          picture="bump"
+          colour={PANEL_COLOURS.physics}
+          title={words('matrun.physicsName')}
+          line={words('matrun.physicsLine')}
           checked={run.physics}
-          onChange={(event) => run.setPhysics(event.target.checked)}
-          data-testid="run-physics"
+          onChange={run.setPhysics}
+          testId="run-physics"
         />
-        <span>
-          <Say
-            k="matrun.physics"
-            slots={{ name: <strong>{words('matrun.physicsName')}</strong> }}
-          />
-        </span>
-      </label>
-      <label className="field-check" data-testid="run-drift-field">
-        <input
-          type="checkbox"
+        <PanelSwitch
+          picture="wobble"
+          colour={PANEL_COLOURS.real}
+          title={words('matrun.realName')}
+          line={words('matrun.realLine')}
           checked={run.realRobot}
-          onChange={(event) => run.setRealRobot(event.target.checked)}
-          data-testid="run-drift"
+          onChange={run.setRealRobot}
+          testId="run-drift"
         />
-        <span>
-          <Say k="matrun.real" slots={{ name: <strong>{words('matrun.realName')}</strong> }} />
-        </span>
-      </label>
-      {run.realRobot && <DriftHint drift={run.robotDrift} />}
-      <div className="button-row">
+      </div>
+      <div className="panel-go">
         <RunButtons
           running={state.kind === 'running'}
           disabled={Boolean(run.blocked) || run.settling}
-          className="button button-primary"
+          className="button panel-run"
           label={
             <>
               <Icon name="play" /> {words('matrun.run')}
@@ -303,12 +332,12 @@ export function MatRunPanel({
           runTestId="run-start"
           stopTestId="run-stop"
         />
-        {state.kind === 'done' && (
-          <button type="button" className="button" onClick={run.reset} data-testid="run-reset">
-            {words('matrun.reset')}
-          </button>
-        )}
       </div>
+      {state.kind === 'done' && (
+        <button type="button" className="button" onClick={run.reset} data-testid="run-reset">
+          {words('matrun.reset')}
+        </button>
+      )}
       {run.blocked && (
         <p className="field-hint" data-testid="run-blocked">
           {sayPhrase(words, run.blocked)}
@@ -345,6 +374,7 @@ export function MatRunPanel({
             <li key={line}>{line}</li>
           ))}
         </ul>
+        {run.realRobot && <DriftHint drift={run.robotDrift} />}
       </details>
     </section>
   );
@@ -412,30 +442,48 @@ export function PlaybackBar({
     >
       <button
         type="button"
-        className="button button-small"
+        className={`button button-small ${tonedClass('play')}`}
         onClick={run.playing ? run.pause : run.play}
         data-testid="playback-play"
       >
         {run.playing ? (
           <>
-            <Icon name="pause" /> <span className="button-words">{words('level.pause')}</span>
+            <ButtonPicture name="pause" />
+            <span className="button-words">{words('level.pause')}</span>
           </>
         ) : (
           <>
-            <Icon name="play" /> <span className="button-words">{words('matrun.play')}</span>
+            <ButtonPicture name="run" />
+            <span className="button-words">{words('matrun.play')}</span>
           </>
         )}
       </button>
-      <button
-        type="button"
-        className="button button-small"
-        aria-pressed={view3d}
-        onClick={() => onView3d(!view3d)}
-        title={view3d ? words('matrun.view2dTitle') : words('matrun.view3dTitle')}
-        data-testid="playback-3d"
-      >
-        {view3d ? words('level.camera.above') : '3D'}
-      </button>
+      {/* Two pictures to choose from (the maintainer's ask of 2026-12-30: a child may not know
+          what "3D" is): the mat from above, and as it stands. */}
+      <div className="playback-views" role="group" aria-label={words('matrun.views')}>
+        <button
+          type="button"
+          className={`button button-small ${tonedClass('above')}`}
+          aria-pressed={!view3d}
+          onClick={() => onView3d(false)}
+          title={words('matrun.view2dTitle')}
+          data-testid="playback-above"
+        >
+          <ButtonPicture name="above" />
+          <span className="button-words">{words('matrun.viewAbove')}</span>
+        </button>
+        <button
+          type="button"
+          className={`button button-small ${tonedClass('solid')}`}
+          aria-pressed={view3d}
+          onClick={() => onView3d(true)}
+          title={words('matrun.view3dTitle')}
+          data-testid="playback-3d"
+        >
+          <ButtonPicture name="solid" />
+          <span className="button-words">3D</span>
+        </button>
+      </div>
       <input
         type="range"
         min={0}
@@ -449,6 +497,9 @@ export function PlaybackBar({
       <span className="mat-playback-time" data-testid="playback-text">
         {secondsIn(words, run.time)} / {secondsIn(words, run.end)}
       </span>
+      <span className="playback-rabbit" aria-hidden="true">
+        <Icon name="rabbit" />
+      </span>
       <select
         className="mat-playback-speed"
         value={run.speed}
@@ -461,7 +512,7 @@ export function PlaybackBar({
           </option>
         ))}
       </select>
-      <MotorSoundToggle className="button button-small" />
+      <MotorSoundToggle className={`button button-small ${tonedClass('sound')}`} />
     </div>
   );
 }

@@ -938,6 +938,9 @@ code {
 .segmented-option {
   font: inherit;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 0.9rem;
   padding: 0.3rem 0.9rem;
   border: 0;
@@ -1673,6 +1676,16 @@ code {
   font-size: 0.95rem;
 }
 
+/* Beside the blocks the panel is narrow: its name and its × on one row, its tools on the next. */
+.studio-side .studio-panel-header > .button-row {
+  flex: 1 0 100%;
+  gap: 0.35rem;
+}
+
+.studio-side .studio-panel-header .button-small {
+  padding-inline: 0.4rem;
+}
+
 .studio-side .code-view,
 .studio-python-full .code-view {
   flex: 1;
@@ -2003,6 +2016,242 @@ code {
   height: 0.5rem;
   border-radius: 50%;
   background: var(--accent);
+}
+
+/*
+ * A picture and a colour for each button (the maintainer's asks of 2026-12-30;
+ * src/components/ButtonPicture.tsx): each has its own, and those that belong together have near
+ * ones. The picture stands on a square of the colour, the button's edge is in it and a little of it
+ * is on the ground. `solid` is a button filled with its colour (Run, Stop, Connect hub): its picture
+ * is on white.
+ */
+/* My work, yellow to red. */
+.toned-mat {
+  --tone: #d3dc2c;
+  --tone-ink: #402b00;
+}
+
+.toned-load {
+  --tone: #ffd034;
+  --tone-ink: #402b00;
+}
+
+.toned-save {
+  --tone: #ff9f33;
+  --tone-ink: #402b00;
+}
+
+.toned-share {
+  --tone: #ff8474;
+  --tone-ink: #402b00;
+}
+
+.toned-fresh {
+  --tone: #d9482b;
+}
+
+/* What the robot does, greens. */
+.toned-debug {
+  --tone: #789414;
+}
+
+.toned-start {
+  --tone: #4b9a2c;
+}
+
+.toned-robot {
+  --tone: #6a961b;
+}
+
+.toned-play {
+  --tone: #1f9d63;
+}
+
+.toned-upload {
+  --tone: #1f9d63;
+}
+
+/* Python, sea colours. */
+.toned-copy {
+  --tone: #129a7c;
+}
+
+.toned-python {
+  --tone: #0b8a86;
+}
+
+.toned-edit {
+  --tone: #0b858c;
+}
+
+.toned-program {
+  --tone: #0f6fa0;
+}
+
+/* Where it is watched, blues. */
+.toned-follow {
+  --tone: #13919c;
+}
+
+.toned-above {
+  --tone: #1a93c4;
+}
+
+.toned-screen {
+  --tone: #1a93c4;
+}
+
+.toned-whole {
+  --tone: #4d86c6;
+}
+
+.toned-solid {
+  --tone: #3b70d9;
+}
+
+/* What is heard. */
+.toned-sound {
+  --tone: #5b5fe0;
+}
+
+/* A closer look at a run. The ruler is the one of the Mats page, brown as wood. */
+.toned-ruler {
+  --tone: #b45309;
+}
+
+.toned-steps {
+  --tone: #b447c4;
+}
+
+/* How a page is used, and the hub's own. */
+.toned-help {
+  --tone: #e0457c;
+}
+
+.toned-hub {
+  --tone: #1f5fbf;
+}
+
+.toned,
+.button.solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.toned {
+  position: relative;
+  isolation: isolate;
+  border-color: var(--tone);
+}
+
+/* On `::after`: a small button's `::before` is the box a finger may tap (`--finger`, below). */
+.toned::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--tone);
+  opacity: 0.1;
+}
+
+.toned:hover:not(:disabled, [aria-disabled='true']) {
+  border-color: var(--tone);
+}
+
+.toned:hover:not(:disabled, [aria-disabled='true'])::after {
+  opacity: 0.22;
+}
+
+/* The one chosen of a few (from above or in 3D): more of its colour, and a ring of it. */
+.toned[aria-pressed='true'] {
+  box-shadow: 0 0 0 1px var(--tone);
+}
+
+.toned[aria-pressed='true']::after {
+  opacity: 0.28;
+}
+
+.button-picture {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  border-radius: 0.4em;
+  background: var(--tone);
+  color: var(--tone-ink, #ffffff);
+}
+
+.button-picture svg {
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.solid .button-picture {
+  background: #ffffff;
+  color: var(--solid, #1d7a43);
+}
+
+.button-stop.solid {
+  --solid: #b3261e;
+}
+
+.button-connect.solid {
+  --solid: #1f5fbf;
+}
+
+.segmented-blocks {
+  --tone: #8b3ddb;
+}
+
+.segmented-python {
+  --tone: #0b8a86;
+}
+
+/* Run is green on every page, as on the Blocks page. */
+.button.button-go {
+  background: var(--run-bg);
+  border-color: var(--run-bg);
+  color: var(--run-text);
+}
+
+/* As the pages' pictures in the menu: only where there is room for them. */
+@media (48rem < width <= 75rem) {
+  .segmented .button-picture {
+    display: none;
+  }
+}
+
+/* Between a phone's bar and a wide one, a button with a picture of its own (Load, Save) says its word
+   only as it is pointed at: with every word, the Mats page's own buttons need a second row. Not on
+   the Blocks page, whose buttons have a row to themselves. */
+@media (48rem < width <= 70rem) {
+  main:not(.studio) > .studio-bar > .studio-actions {
+    gap: 0.3rem;
+  }
+
+  main:not(.studio) > .studio-bar .button-file .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.playback-views {
+  display: flex;
+  gap: 0.3rem;
 }
 
 /* Load, Save and Start over: icon and word; the word hides on phones. */
@@ -2759,21 +3008,22 @@ code {
 /* The pages' little pictures are in a wide bar and in a phone's menu. Between them, on a tablet,
    they would cost the editors' bars another row, so the names stand alone there, on every page:
    the links stay in the same place whichever page is open. */
-@media (48rem < width <= 75rem) {
+@media (48rem < width <= 79rem) {
   .studio-nav .page-icon {
     display: none;
   }
 }
 
-/* Above that, the pictures have the status's room on the pages with buttons in the bar. */
-@media (70rem < width < 80rem) {
+/* Above that, the pictures have the status's room on the pages with buttons in the bar: the Blocks
+   page's first row holds How to and its two views as well, each with its picture. */
+@media (70rem < width < 86rem) {
   main > .studio-bar .status-pill {
     display: none;
   }
 }
 
 /* The level maker's bar has the most buttons. How to and Share get their room from the status; on
-   a smaller computer Share is its picture alone; on a tablet "All levels" is an arrow too, and the
+   a smaller computer Save and Share are their pictures alone; on a tablet "All levels" is an arrow too, and the
    buttons are a little narrower (scripts/e2e/page_guides.py, learn_share_level.py). The words are
    kept for a screen reader and in the titles. */
 .maker-back-mark {
@@ -2787,6 +3037,7 @@ code {
 }
 
 @media (48rem < width <= 81rem) {
+  .maker-save-word,
   .maker-bar .share-level-word {
     position: absolute;
     width: 1px;
@@ -2969,6 +3220,24 @@ code {
   .pane + .pane {
     border-left: 0;
     border-top: 1px solid var(--border);
+  }
+}
+
+/* On a narrow phone the buttons stand a little closer: with their words and pictures, the Mats page's
+   and the language button share one row on the narrowest one too. */
+@media (max-width: 26rem) {
+  .studio-bar {
+    column-gap: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+
+  .studio-bar [class*='toned-'] {
+    gap: 0.2rem;
+    padding-inline: 0.35rem;
+  }
+
+  .studio-bar .language-button {
+    padding-inline: 0.45rem;
   }
 }
 
@@ -4151,6 +4420,12 @@ dialog.blocklyDialog {
   stroke: var(--border);
 }
 
+/* On the picture of the hub, which has a button of its own until this one lights. */
+.bh-hub-button {
+  --muted: transparent;
+  --border: #94a3b8;
+}
+
 .bh-speaker,
 .bh-note {
   fill: var(--text);
@@ -4300,8 +4575,10 @@ dialog.blocklyDialog {
   opacity: 0.85;
 }
 
-/* The Robots page (ADR 0016, step 7a). */
+/* The Robots page (ADR 0016, step 7a; as pictures since the maintainer's ask of 2026-12-30). */
 .robots-page {
+  /* A length being measured: the arrows in the pictures, and the one lit up on the drawing. */
+  --measure: #e6007a;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -4311,7 +4588,7 @@ dialog.blocklyDialog {
 
 .robots-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 25rem);
   gap: 1rem 1.5rem;
   align-items: start;
   width: 100%;
@@ -4320,20 +4597,8 @@ dialog.blocklyDialog {
   padding: 1rem;
 }
 
-.robots-picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.5rem 1rem;
-}
-
-.robots-choice {
-  margin-top: 0;
-  min-width: 14rem;
-}
-
-.robots-picker .button-row {
-  margin: 0;
+.robots-list > .notice {
+  margin: 0.75rem 0 0;
 }
 
 .robots-confirm {
@@ -4344,12 +4609,7 @@ dialog.blocklyDialog {
   font-weight: 600;
 }
 
-.robots-list > .notice {
-  margin: 0.75rem 0 0;
-}
-
 .robots-empty {
-  margin-top: 1rem;
   padding: 1.25rem;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -4366,28 +4626,609 @@ dialog.blocklyDialog {
   max-width: 62rem;
 }
 
+.robots-kept {
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* The robot that is open: its name, the others, and what to do with it. */
+.robot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--surface);
+  border: 3px solid #ff7a3d;
+  border-radius: 1.1rem;
+}
+
+.robot-name {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.robot-name > .panel-name {
+  width: 100%;
+  border-color: var(--border);
+  font-size: 1.15rem;
+}
+
+.robot-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.robot-tool {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.robot-tool:hover {
+  border-color: var(--muted);
+  background: var(--bg);
+}
+
+/* Something to press that opens the device's own list, which lies unseen over all of it. */
+.robot-pick {
+  min-width: 0;
+}
+
+.robot-pick-face {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.robot-pick-face > select {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.robot-pick-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  pointer-events: none;
+}
+
+.robot-pick-face > select:hover ~ .robot-pick-ring {
+  border-color: var(--muted);
+}
+
+.robot-pick-face > select[aria-invalid='true'] ~ .robot-pick-ring {
+  border: 2px solid var(--error-border);
+}
+
+.robot-pick-face > select:focus-visible ~ .robot-pick-ring,
+.robot-tab:focus-visible,
+.robot-tool:focus-visible,
+.robot-info:focus-visible,
+.robot-next:focus-visible,
+.robot-add:focus-visible,
+.robot-action:focus-visible,
+.robot-part-open:focus-visible,
+.measure-mark:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.robot-pick-mark {
+  display: grid;
+  color: var(--muted);
+}
+
+.robot-pick-mark .panel-lines {
+  width: 1rem;
+  height: 1rem;
+}
+
+.robot-choose {
+  justify-content: center;
+}
+
+/* The five pictures to choose what to describe. */
 .robot-form {
+  margin-top: 0.8rem;
+}
+
+.robot-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.robot-tab {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  margin-top: 1rem;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.6rem 0.1rem 0.55rem;
+  border: 3px solid transparent;
+  border-bottom: 0;
+  border-radius: 1.1rem 1.1rem 0 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
 }
 
-.robot-section {
-  margin: 0;
-  padding: 0.6rem 0.9rem 0.9rem;
+.robot-tab:hover {
+  color: var(--text);
+}
+
+.robot-tab[aria-pressed='true'] {
+  border-color: var(--tone);
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
+  color: var(--text);
 }
 
-.robot-section legend {
-  padding: 0 0.3rem;
+.robot-tab-picture {
+  position: relative;
+  display: block;
+}
+
+.robot-tab-word {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* On a tab's picture: how many are still to measure, all measured, or something to fix. */
+.robot-tab-mark {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.65rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.25rem;
+  border: 2px solid var(--surface);
+  border-radius: 1rem;
+  background: #ffc531;
+  color: #402b00;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.robot-tab-mark[data-mark='done'] {
+  background: #1a7f52;
+  color: #ffffff;
+}
+
+.robot-tab-mark[data-mark='wrong'] {
+  background: #c0342b;
+  color: #ffffff;
+}
+
+.robot-tab-mark .panel-lines {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.robot-panel {
+  padding: 0.7rem 0.9rem 0.9rem;
+  background: var(--surface);
+  border: 3px solid var(--tone);
+  border-radius: 0 0 1.1rem 1.1rem;
+}
+
+.robot-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.robot-panel-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.robot-to-do {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.7rem 0.15rem 0.5rem;
+  border-radius: 1rem;
+  background: #ffc531;
+  color: #402b00;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
-.robot-section-hint {
+.robot-to-do[data-done='true'] {
+  background: #1a7f52;
+  color: #ffffff;
+}
+
+.robot-to-do .panel-lines {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.robot-info {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.3rem -0.4rem -0.3rem auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.robot-info > .info-button {
+  width: 1.9rem;
+  height: 1.9rem;
   margin: 0;
+  font-size: 1.1rem;
+}
+
+.robot-info[aria-expanded='true'] > .info-button {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* The numbers to measure, each with its moving picture. */
+.measure-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.measure-cards[data-cards='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.measure-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.measure-card:focus-within {
+  border-color: var(--measure);
+}
+
+.measure-card-picture {
+  display: block;
+  cursor: pointer;
+}
+
+.measure-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 10.5rem;
+  aspect-ratio: 200 / 120;
+}
+
+.measure-card > .robot-number {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 0.6rem;
+  margin: 0;
+  padding: 0.45rem 0.6rem 0.55rem;
+}
+
+.measure-card .field-label {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.measure-card .robot-number-input {
+  width: 7.6rem;
+}
+
+.measure-card .field-input {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.5rem;
+  border-width: 2px;
+  border-radius: 0.65rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* No small arrows beside the number: they push it aside. The arrow keys still change it. */
+.measure-card .field-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+/* Three in a row are too narrow for a word beside its box. The gap keeps the open box's ring off the
+   marks under Thai letters. */
+.measure-cards[data-cards='3'] .robot-number {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.4rem;
+}
+
+.measure-cards[data-cards='3'] .robot-number-input {
+  width: auto;
+}
+
+.measure-card .robot-unit {
+  min-width: 1.6rem;
+  font-size: 0.9rem;
+}
+
+.measure-card .field-problem,
+.measure-card .field-hint {
+  grid-column: 1 / -1;
+}
+
+/* Measured or not: over the picture, a ruler that becomes a tick. */
+.measure-mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  cursor: pointer;
+}
+
+.measure-mark > span {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #ffc531;
+  color: #402b00;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+
+.measure-mark[aria-pressed='true'] > span {
+  background: #1a7f52;
+  color: #ffffff;
+}
+
+.measure-mark .panel-lines {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.measure-card[data-left] {
+  border-color: #f0b429;
+  border-style: dashed;
+}
+
+.measure-card[data-left]:focus-within {
+  border-color: var(--measure);
+  border-style: solid;
+}
+
+/* A wheel's port: the whole card opens the list. */
+.robot-wheel-port > .robot-pick-face {
+  display: block;
+}
+
+.robot-wheel-port .robot-pick-ring {
+  inset: -2px;
+  border-color: transparent;
+  border-radius: 1rem;
+}
+
+.robot-wheel-port > .field-problem {
+  display: block;
+  padding: 0 0.6rem 0.5rem;
+}
+
+.robot-pick-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.7rem;
+  font-weight: 700;
+}
+
+.robot-pick-word .panel-lines {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--muted);
+}
+
+/* A group with a picture and a colour of its own under the first pictures. */
+.robot-group {
+  margin-top: 1.1rem;
+}
+
+.robot-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.45rem;
+  font-size: 1rem;
+}
+
+.robot-group > * + .panel-fold {
+  margin-top: 0.5rem;
+}
+
+.robot-panel > .robot-group:first-child {
+  margin-top: 0;
+}
+
+.robot-group + .measure-cards {
+  margin-top: 1.1rem;
+}
+
+.robot-group .field-input {
+  border-radius: 0.65rem;
+}
+
+/* One moving part, or one sensor: its picture, its name, its port, and a bin. */
+.robot-part {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin-bottom: 0.35rem;
+}
+
+.robot-part-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.robot-part-name > .panel-name {
+  width: 100%;
+  border-color: var(--border);
+}
+
+.robot-port-pick > .robot-pick-face {
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0 0.4rem;
+}
+
+.robot-port-badge {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: #22304a;
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.robot-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  border: 2px dashed var(--tone);
+  border-radius: 0.85rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.robot-add:disabled {
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.robot-sensor-box {
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 2px solid var(--border);
+  border-radius: 1rem;
+}
+
+.robot-sensor-box[data-open='true'] {
+  border-color: var(--tone);
+}
+
+.robot-sensor-box > .robot-part {
+  margin-bottom: 0;
+}
+
+.robot-part-open {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.robot-sensor-body {
+  padding: 0.5rem 0 0.2rem;
+}
+
+.robot-sensor-body[hidden] {
+  display: none;
+}
+
+.robot-sensor-picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.robot-chip-pick > .robot-pick-face {
+  gap: 0.5rem;
+  min-height: 3.1rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.robot-chip-pick .panel-lines {
+  color: var(--muted);
 }
 
 .robot-fields {
@@ -4395,140 +5236,6 @@ dialog.blocklyDialog {
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
   gap: 0 0.9rem;
   align-items: start;
-}
-
-.robot-measured {
-  display: grid;
-  gap: 0.75rem 1.1rem;
-  align-items: start;
-}
-
-.measure-pictures {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 11.5rem));
-  gap: 0.5rem;
-  margin-top: 0.6rem;
-}
-
-.measure-one {
-  grid-template-columns: minmax(0, 16rem);
-}
-
-.measure-picture {
-  margin: 0;
-  text-align: center;
-}
-
-.measure-picture svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-}
-
-.measure-picture figcaption {
-  margin-top: 0.2rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.measure-arrow line {
-  stroke: var(--text);
-  stroke-width: 1.4;
-}
-
-.measure-arrow .measure-arrow-guide,
-.measure-arrow-ground {
-  stroke: var(--muted);
-  stroke-width: 0.7;
-  stroke-dasharray: 3 3;
-}
-
-.measure-arrow-ground {
-  stroke-width: 1;
-  stroke-dasharray: none;
-}
-
-.measure-arrow circle,
-.measure-mark {
-  fill: var(--surface);
-  stroke: var(--text);
-  stroke-width: 1.2;
-}
-
-.measure-arrow text {
-  fill: var(--text);
-  font-size: 12px;
-  font-weight: 700;
-  text-anchor: middle;
-}
-
-/* The box being typed in: its arrow, and the number beside its words. */
-.measure-arrow[data-active] line {
-  stroke: var(--warn-border);
-  stroke-width: 2.6;
-}
-
-.measure-arrow[data-active] circle {
-  fill: var(--warn-border);
-  stroke: var(--warn-border);
-}
-
-.measure-arrow[data-active] text {
-  fill: var(--surface);
-}
-
-.measure-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-right: 0.3rem;
-  border: 1.5px solid var(--text);
-  border-radius: 50%;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.robot-number:focus-within .measure-mark {
-  color: var(--surface);
-  background: var(--warn-border);
-  border-color: var(--warn-border);
-}
-
-/* Room for the pictures beside the boxes: from here the section is wide enough for both. */
-@media (min-width: 70rem) {
-  .robot-measured {
-    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
-  }
-}
-
-.robot-fields > .button {
-  justify-self: start;
-  margin-top: 0.75rem;
-}
-
-.robot-name,
-.robot-notes,
-.robot-mirrored,
-.robot-motor-type,
-.robot-speed-mode,
-.robot-auto-speed,
-.robot-row {
-  grid-column: 1 / -1;
-}
-
-/* The arrow has room of its own, so a name need not leave it more. */
-.robot-fields select {
-  padding-right: 0.25rem;
-}
-
-/* Its names are longer than a port's: “SPIKE medium motor” was cut off. */
-.robot-motor-type {
-  max-width: 16rem;
 }
 
 .robot-number-input {
@@ -4548,35 +5255,33 @@ dialog.blocklyDialog {
   color: var(--muted);
 }
 
-.robot-mirrored,
-.robot-speed-mode {
-  margin: 0.6rem 0 0;
-  padding: 0;
-  border: 0;
+/* On to the next picture. */
+.robot-next {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: 1rem 0 0 auto;
+  padding: 0.3rem 0.8rem 0.3rem 1rem;
+  border: 2px solid var(--tone);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
 }
 
-.robot-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: 0 0.75rem;
-  align-items: end;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px dashed var(--border);
+.robot-next:hover {
+  background: var(--bg);
 }
 
-.robot-remove {
-  justify-self: start;
-  margin-top: 0.6rem;
+.robot-next > .panel-lines {
+  width: 1.1rem;
+  height: 1.1rem;
 }
 
-.robot-auto-speed {
-  margin: 0.6rem 0 0;
-  font-size: 0.9rem;
-}
-
+/* Beside the form: the robot as its numbers say, and what follows from it. */
 .robots-facts {
-  position: sticky;
-  top: 0.75rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -4587,26 +5292,67 @@ dialog.blocklyDialog {
 }
 
 .robot-drawing {
-  width: 100%;
-  aspect-ratio: 1;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.6rem;
+  border-radius: 1.1rem;
+}
+
+/* The drawing stays beside the box that is being filled in. In a low window it would leave little
+   room for what is under it, so there it does so only while a length is lit up on it. */
+@media (min-width: 48.01rem) {
+  .robots-facts {
+    align-self: stretch;
+  }
+
+  .robot-drawing[data-lit='true'] {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 1;
+    box-shadow: 0 -0.75rem 0 var(--bg);
+  }
+}
+
+@media (min-width: 48.01rem) and (min-height: 44rem) {
+  .robot-drawing {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 1;
+    box-shadow: 0 -0.75rem 0 var(--bg);
+  }
+
+  /* What the keyboard comes to does not hide under it. */
+  .robots-facts :is(button, input, select, summary) {
+    scroll-margin-top: 33rem;
+  }
+}
+
+.robot-drawing > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.robot-drawing > svg:first-child {
+  max-height: 21rem;
+}
+
+.robot-drawing > svg + svg {
+  max-height: 11rem;
+  border-top: 1px dashed var(--border);
 }
 
 .robot-turn-circle {
   fill: none;
   stroke: var(--muted);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 5;
-  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+  stroke-dasharray: 5 5;
 }
 
 .robot-body {
   fill: var(--code-active-line);
   stroke: var(--accent);
   stroke-width: 2;
-  vector-effect: non-scaling-stroke;
 }
 
 .robot-wheel {
@@ -4614,11 +5360,24 @@ dialog.blocklyDialog {
   opacity: 0.8;
 }
 
+.robot-wheel-side {
+  fill: var(--muted);
+  opacity: 1;
+}
+
+.robot-wheel-hub {
+  fill: var(--surface);
+}
+
+.robot-ground {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
 .robot-axle {
   stroke: var(--muted);
   stroke-width: 1;
   stroke-dasharray: 3 3;
-  vector-effect: non-scaling-stroke;
 }
 
 .robot-pivot {
@@ -4633,47 +5392,183 @@ dialog.blocklyDialog {
   fill: var(--surface);
   stroke: var(--series-2, var(--accent));
   stroke-width: 2;
-  vector-effect: non-scaling-stroke;
 }
 
 .robot-sensor text,
-.robot-dimension {
+.robot-port-letter text,
+.measure-arrow text {
   fill: var(--text);
+  font-size: 13px;
   font-weight: 700;
   text-anchor: middle;
 }
 
-.robot-dimension {
-  fill: var(--muted);
-  font-weight: 600;
+.robot-port-letter rect {
+  fill: #22304a;
+  stroke: #ffffff;
+  stroke-width: 1.5;
 }
 
-.robot-numbers {
+.robot-port-letter text {
+  fill: #ffffff;
+  font-size: 16px;
+}
+
+.measure-arrow line {
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+
+.measure-arrow .measure-arrow-guide {
+  stroke-width: 0.9;
+  stroke-dasharray: 3 3;
+}
+
+.measure-arrow rect {
+  fill: var(--surface);
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+/* The box that is open. */
+.measure-arrow[data-active] line {
+  stroke: var(--measure);
+  stroke-width: 3.2;
+}
+
+.measure-arrow[data-active] .measure-arrow-guide {
+  stroke-width: 1.5;
+}
+
+.measure-arrow[data-active] rect {
+  fill: var(--measure);
+  stroke: var(--measure);
+}
+
+.measure-arrow[data-active] text {
+  fill: #ffffff;
+}
+
+.robot-numbers,
+.robot-rules {
+  padding: 0.6rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.1rem;
+}
+
+.robot-fact-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 0.75rem;
+  margin: 0 0 0.35rem;
+}
+
+.robot-fact {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.robot-fact dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.robot-fact dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.robot-fact dd strong {
+  color: var(--text);
+  font-size: 1.15rem;
+}
+
+.robot-fact-lines {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.3rem 0.75rem;
   margin: 0;
-  padding: 0.75rem 0.9rem;
   font-size: 0.9rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
 }
 
-.robot-numbers dt {
+.robot-fact-lines dt {
   color: var(--muted);
 }
 
-.robot-numbers dd {
+.robot-fact-lines dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
 
-.robot-rules {
-  padding: 0.25rem 0.9rem 0.9rem;
+/* A window to open, in its group's colour. */
+.robot-action-card {
+  border: 3px solid var(--tone);
+  border-radius: 1.1rem;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
+}
+
+.robot-action-card[data-disabled] {
+  border-color: var(--border);
+}
+
+.robot-action {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0.95rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.robot-action:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+.robot-action:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.robot-action:disabled .panel-picture {
+  background: var(--border);
+  color: var(--muted);
+}
+
+.robot-action > .panel-lines {
+  color: var(--muted);
+}
+
+/* The card's other button starts where its words do. */
+.robot-action-more {
+  padding: 0 0.75rem 0.7rem 4.25rem;
+}
+
+.robot-action-more .button {
+  min-height: 2.75rem;
+}
+
+.robot-rules-count > span {
+  white-space: nowrap;
+}
+
+.robot-rules-count[data-broken='true'] {
+  color: var(--error-text);
+  font-weight: 700;
 }
 
 .robot-heading input {
@@ -4730,19 +5625,276 @@ dialog.blocklyDialog {
   padding-left: 1.1rem;
 }
 
+/* How to measure: the tools are put down one after the other, then the length grows between them.
+   Every part takes the same time and begins and ends where it is still
+   (src/hooks/useMeasureMoves.ts). */
+@media (prefers-reduced-motion: no-preference) {
+  .measure-card[data-moving] .measure-scene {
+    animation: measure-round 4.4s linear infinite;
+  }
+
+  /* Not `animation: 4.4s …` with no name: the build makes `animation: none` of that. */
+  .measure-card[data-moving] [class^='m-'] {
+    animation-duration: 4.4s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    transform-box: fill-box;
+  }
+
+  .measure-card[data-moving] .m-left {
+    animation-name: measure-left;
+  }
+
+  .measure-card[data-moving] .m-right {
+    animation-name: measure-right;
+  }
+
+  .measure-card[data-moving] .m-down {
+    animation-name: measure-down;
+  }
+
+  .measure-card[data-moving] .m-up {
+    animation-name: measure-up;
+  }
+
+  .measure-card[data-moving] .m-wide {
+    animation-name: measure-wide;
+  }
+
+  .measure-card[data-moving] .m-tall {
+    animation-name: measure-tall;
+  }
+
+  .measure-card[data-moving] .m-show {
+    animation-name: measure-show;
+  }
+
+  .measure-card[data-moving] .m-drive {
+    transform-origin: 50% 50%;
+    animation-name: measure-drive;
+  }
+
+  .measure-card[data-moving] .m-turn {
+    transform-box: view-box;
+    animation-name: measure-turn;
+  }
+
+  .measure-card[data-moving] .m-needle {
+    transform-box: view-box;
+    animation-name: measure-needle;
+  }
+
+  .robot-wheel-port:is(:hover, :focus-within) .m-cable {
+    animation: measure-cable 0.9s linear infinite;
+  }
+}
+
+/* Its round, for the page to stop it at the end of. */
+@keyframes measure-round {
+  to {
+    outline-color: transparent;
+  }
+}
+
+@keyframes measure-left {
+  8%,
+  14% {
+    transform: translateX(-30px);
+  }
+
+  36% {
+    transform: none;
+  }
+}
+
+@keyframes measure-right {
+  8%,
+  14% {
+    transform: translateX(30px);
+  }
+
+  36% {
+    transform: none;
+  }
+}
+
+@keyframes measure-down {
+  8%,
+  14% {
+    transform: translateY(-34px);
+  }
+
+  36% {
+    transform: none;
+  }
+}
+
+@keyframes measure-up {
+  8%,
+  36% {
+    transform: translateY(26px);
+  }
+
+  54% {
+    transform: none;
+  }
+}
+
+@keyframes measure-wide {
+  6%,
+  56% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  58% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+
+  74% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes measure-tall {
+  6%,
+  56% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+
+  58% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+
+  74% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes measure-show {
+  6%,
+  48% {
+    opacity: 0;
+  }
+
+  58% {
+    opacity: 1;
+  }
+}
+
+/* A metre along the line, and a little to its side. */
+@keyframes measure-drive {
+  8%,
+  16% {
+    transform: translate(-128px, -38px) rotate(-16deg);
+  }
+
+  36% {
+    transform: translate(-64px, -31px) rotate(-6deg);
+  }
+
+  56% {
+    transform: none;
+  }
+}
+
+@keyframes measure-turn {
+  8%,
+  16% {
+    transform: rotate(-108deg);
+  }
+
+  52% {
+    transform: none;
+  }
+}
+
+@keyframes measure-needle {
+  8%,
+  32% {
+    transform: rotate(-88deg);
+  }
+
+  42% {
+    transform: rotate(18deg);
+  }
+
+  50% {
+    transform: rotate(-8deg);
+  }
+
+  58% {
+    transform: none;
+  }
+}
+
+@keyframes measure-cable {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
 @media (max-width: 48rem) {
   .robots-body {
     grid-template-columns: minmax(0, 1fr);
-    padding: 0.75rem 1rem;
+    padding: 0.75rem;
   }
 
-  .robots-facts {
-    position: static;
+  .robot-tools {
+    flex-basis: 100%;
   }
 
-  .robots-choice {
-    min-width: 0;
-    flex: 1 1 100%;
+  .robot-tool {
+    flex: 1 1 auto;
+    gap: 0.3rem;
+    justify-content: center;
+    padding: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .robot-tab {
+    padding: 0.5rem 0 0.45rem;
+    font-size: 0.8125rem;
+    letter-spacing: -0.01em;
+  }
+
+  .robot-panel {
+    padding: 0.6rem;
+  }
+
+  .measure-cards,
+  .measure-cards[data-cards='3'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  /* The third of three has the row to itself. */
+  .measure-cards[data-cards='3'] > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .measure-scene {
+    max-height: 7rem;
+  }
+
+  /* One word over its box: side by side they are too narrow. */
+  .measure-card > .robot-number {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.4rem;
+    padding: 0.35rem 0.45rem 0.45rem;
+  }
+
+  .measure-card .field-label {
+    font-size: 0.95rem;
+  }
+
+  .measure-card .robot-number-input {
+    width: auto;
   }
 
   .robot-picker-name {
@@ -4828,14 +5980,6 @@ dialog.blocklyDialog {
   border-bottom: 1px solid var(--border);
 }
 
-.mats-section > .field:first-child {
-  margin-top: 0;
-}
-
-.mats-section > .button {
-  margin-top: 0.6rem;
-}
-
 .mats-size {
   margin: 0.4rem 0 0;
   font-weight: 600;
@@ -4863,54 +6007,6 @@ dialog.blocklyDialog {
 .mats-heading {
   margin: 0 0 0.4rem;
   font-size: 0.95rem;
-}
-
-.path-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  margin-bottom: 0.4rem;
-}
-
-.path-heading > .mats-heading {
-  margin: 0;
-}
-
-.mats-areas {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mats-areas li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.35rem;
-  padding: 0.4rem;
-  border-radius: 0.4rem;
-}
-
-.mats-areas li[data-selected='true'] {
-  background: var(--bg);
-}
-
-.mats-areas li + li {
-  margin-top: 0.3rem;
-}
-
-.mats-areas .field-input {
-  padding: 0.3rem 0.45rem;
-}
-
-.mats-area-size {
-  grid-column: 1 / -1;
-  font-size: 0.8rem;
-}
-
-.mats-areas .button {
-  justify-self: start;
 }
 
 .mats-area-solid {
@@ -4999,9 +6095,28 @@ dialog.blocklyDialog {
   stroke-dasharray: none;
 }
 
+/* A chosen colour: its outline and a light tint, and under the outline a dark one a little wider,
+   for a pale colour on a white mat. */
+.mat-area[data-colour] rect {
+  fill: var(--area);
+  fill-opacity: 0.2;
+  stroke: var(--area);
+  stroke-width: 3;
+}
+
+.mat-area[data-colour][data-kind='object'] rect {
+  fill-opacity: 0.45;
+}
+
 .mat-area[data-selected='true'] rect {
   stroke-width: 3.5;
   stroke-dasharray: none;
+}
+
+.mat-area[data-colour] rect.mat-area-under {
+  fill: none;
+  stroke: rgb(27 31 36 / 60%);
+  stroke-width: 5.5;
 }
 
 .mat-area text,
@@ -5299,21 +6414,14 @@ dialog.blocklyDialog {
  * the values of a step and in the list of what a program showed. It only shows, so a tap or a drag
  * goes to the view under it.
  */
-.hub-face-body {
-  fill: var(--surface);
-  stroke: var(--border);
-  stroke-width: 2;
-}
-
+/* On the hub's white lid, in light and dark alike. */
 .hub-face-light {
-  fill: var(--muted);
+  fill: #64748b;
   opacity: 0.18;
 }
 
 .hub-face-button {
-  fill: var(--muted);
-  stroke: var(--border);
-  stroke-width: 1.5;
+  fill: none;
 }
 
 .hub-faces {
@@ -5407,6 +6515,13 @@ dialog.blocklyDialog {
   vector-effect: non-scaling-stroke;
 }
 
+.mat-pushed rect[data-colour],
+.mat-pushed circle[data-colour] {
+  fill: var(--area);
+  fill-opacity: 0.55;
+  stroke: rgb(27 31 36 / 70%);
+}
+
 .mat-path-done {
   fill: none;
   stroke: #d0021b;
@@ -5460,7 +6575,7 @@ dialog.blocklyDialog {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  width: min(42rem, calc(100% - 1.2rem));
+  width: min(54rem, calc(100% - 1.2rem));
   padding: 0.35rem 0.6rem;
   transform: translateX(-50%);
   background: var(--surface);
@@ -5480,6 +6595,13 @@ dialog.blocklyDialog {
   white-space: nowrap;
 }
 
+.playback-rabbit {
+  display: inline-flex;
+  margin-right: -0.25rem;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+
 .mat-playback-speed {
   font: inherit;
   font-size: 0.85rem;
@@ -5490,10 +6612,10 @@ dialog.blocklyDialog {
 }
 
 /* Beside a narrow mat (a phone, and a tablet with the panel at its side) the seek bar takes a line of
-   its own above the rest, and Pause and Motor sound show their pictures only (their words are still
+   its own above the rest; on the narrowest the buttons show their pictures only (their words are still
    read out). In one line the bar was wider than a phone's screen, which made the whole page smaller,
    and on a tablet nothing was left of the seek bar. */
-@container mats-stage (max-width: 44rem) {
+@container mats-stage (max-width: 54rem) {
   .mat-playback {
     flex-wrap: wrap;
     justify-content: space-between;
@@ -5503,7 +6625,9 @@ dialog.blocklyDialog {
     flex-basis: 100%;
     order: -1;
   }
+}
 
+@container mats-stage (max-width: 44rem) {
   .mat-playback .button {
     min-width: 2.75rem;
     min-height: 2.75rem;
@@ -5524,7 +6648,7 @@ dialog.blocklyDialog {
   bottom: 3.6rem;
 }
 
-@container mats-stage (max-width: 44rem) {
+@container mats-stage (max-width: 54rem) {
   .mats-stage:has(.mat-playback) .mat-readout {
     bottom: 6.6rem;
   }
@@ -5578,23 +6702,6 @@ dialog.blocklyDialog {
 }
 
 /* The calibration helper on the Robots page (ADR 0016, section 3). */
-.robot-calibrate {
-  padding: 0.75rem 0.9rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
-}
-
-.robot-calibrate h2 {
-  margin: 0 0 0.3rem;
-  font-size: 1rem;
-}
-
-.robot-calibrate p {
-  margin: 0 0 0.6rem;
-  font-size: 0.9rem;
-}
-
 .dialog:has(.calibrate) {
   width: min(42rem, calc(100vw - 2rem));
 }
@@ -5675,10 +6782,6 @@ dialog.blocklyDialog {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 9rem));
   gap: 0.6rem;
-}
-
-.robot-fields > .way-open {
-  grid-column: 1 / -1;
 }
 
 .way-foot .calibrate-changes,
@@ -5967,74 +7070,44 @@ dialog.blocklyDialog {
   vector-effect: non-scaling-stroke;
 }
 
-/* The bar over the mat on the Path tab. */
+/* The bar over the mat on a phone's Path tab, where the panel is under the mat: one row of the
+   panel's own pictures that a finger moves sideways. */
 .path-bar {
   display: flex;
   flex: none;
   flex-direction: column;
   gap: 0.35rem;
-  padding: 0.45rem 0.6rem;
+  padding: 0.35rem 0.5rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
 
 .path-bar-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.9rem;
+  gap: 0.35rem 0.6rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .path-bar-group {
   display: flex;
-  gap: 0.25rem;
-}
-
-.path-bar-button {
-  display: inline-flex;
-  flex-direction: column;
+  flex: none;
   align-items: center;
-  justify-content: center;
-  gap: 0.1rem;
-  min-width: 3.6rem;
-  min-height: 3.1rem;
-  padding: 0.25rem 0.4rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
+  gap: 0.15rem;
 }
 
-.path-bar-button:hover:not(:disabled) {
-  border-color: var(--accent);
+.path-bar-group + .path-bar-group {
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--border);
 }
 
-.path-bar-button[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-text);
-}
-
-.path-bar-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.path-bar-button:focus-visible,
-.path-preset:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.path-bar-icon {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.path-bar .panel-tile {
+  min-width: 4rem;
+  min-height: 2.75rem;
+  gap: 0.2rem;
+  padding: 0.25rem 0.3rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
 }
 
 .path-bar-hint {
@@ -6043,12 +7116,44 @@ dialog.blocklyDialog {
   font-size: 0.85rem;
 }
 
+/* The chosen move: its picture, and beside it what changes it at a press. */
+.path-chosen {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.path-chosen-card {
+  padding: 0.6rem 0.5rem;
+  border-radius: 0.85rem;
+  background: var(--bg);
+}
+
 .path-controls {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.75rem;
-  min-height: 2.6rem;
+  gap: 0.35rem 0.6rem;
+  min-width: 0;
+  min-height: 2.4rem;
+}
+
+/* − , how much it is, and + stay in one row. */
+.path-chosen .button-row {
+  align-items: center;
+}
+
+.path-chosen .button-small {
+  padding-right: 0.55rem;
+  padding-left: 0.55rem;
+}
+
+.path-chosen .button-small,
+.path-chosen .segmented-option,
+.path-chosen .path-choice,
+.path-chosen .path-preset {
+  min-height: 2.75rem;
 }
 
 .path-controls-what {
@@ -6056,11 +7161,6 @@ dialog.blocklyDialog {
   align-items: center;
   gap: 0.35rem;
   font-size: 0.95rem;
-}
-
-.path-controls-what .path-bar-icon {
-  width: 22px;
-  height: 22px;
 }
 
 .path-presets {
@@ -6079,7 +7179,7 @@ dialog.blocklyDialog {
   background: var(--bg);
   color: var(--text);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   cursor: pointer;
 }
 
@@ -6111,44 +7211,32 @@ dialog.blocklyDialog {
 }
 
 .path-speed {
-  display: inline-flex;
+  display: flex;
+  flex: 1 1 10rem;
   align-items: center;
   gap: 0.4rem;
+  min-width: 0;
+  max-width: 20rem;
+  min-height: 2.75rem;
   font-size: 1.3rem;
 }
 
+/* As wide as the card has room for: a width of its own went out of the panel. */
 .path-speed input {
-  width: min(16rem, 50vw);
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 2.75rem;
+  margin: 0;
   accent-color: var(--accent);
 }
 
-/* On a phone: one row of smaller buttons that scrolls sideways, and more room for the mat. */
+/* On a phone: the turns in one row that scrolls sideways, and more room for the mat. */
 @media (max-width: 48rem) {
-  .path-bar {
-    padding: 0.35rem 0.5rem;
-  }
-
-  .path-bar-row,
   .path-presets {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: thin;
-  }
-
-  .path-bar-group {
-    flex: none;
-  }
-
-  .path-bar-button {
-    min-width: 3rem;
-    min-height: 2.75rem;
-    padding: 0.2rem 0.3rem;
-    font-size: 0.68rem;
-  }
-
-  .path-bar-button .path-bar-icon {
-    width: 20px;
-    height: 20px;
   }
 
   .path-preset {
@@ -6169,110 +7257,844 @@ dialog.blocklyDialog {
   }
 }
 
-/* The side panel's tabs: the mat, the path, a run. */
+.mats-side .button {
+  min-height: 2.75rem;
+}
+
+/* The side panel (the maintainer's ask of 2026-12-30: pictures a child knows at a look, with
+   colours; ADR 0016, "the side panel as pictures"). Its tabs: the mat, the path, a run. In front of
+   .path-foot, which passes under them. */
 .mats-tabs {
   position: sticky;
   top: -0.75rem;
-  z-index: 1;
-  display: flex;
+  z-index: 4;
+  display: grid;
   flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: -0.75rem -0.75rem 0;
-  border-width: 0 0 1px;
-  border-radius: 0;
+  border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
 
-.mats-tabs .segmented-option {
+/* Under a notice. */
+.mats-tabs:not(:first-child) {
+  margin-top: 0;
+}
+
+.mats-tab {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.55rem 0.2rem 0.4rem;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mats-tab[aria-pressed='true'] {
+  border-bottom-color: var(--tone);
+  color: var(--text);
+}
+
+/* What is chosen lies on a little of its own colour. */
+.mats-tab::before,
+.panel-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tone);
+  opacity: 0;
+}
+
+.mats-tab:hover::before,
+.panel-tile:hover:not(:disabled)::before {
+  opacity: 0.08;
+}
+
+.mats-tab[aria-pressed='true']::before,
+.panel-tile[aria-pressed='true']::before {
+  opacity: 0.16;
+}
+
+.mats-tab:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* A line drawing on a square of its colour (src/components/mats/panel-pictures.tsx). */
+.panel-picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: calc(var(--size) * 0.28);
+  background: var(--picture);
+  box-shadow: inset 0 0 0 1px rgba(100, 110, 120, 0.3);
+  color: var(--ink);
+}
+
+.panel-lines {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.panel-picture .panel-lines {
+  width: calc(var(--size) * 0.62);
+  height: calc(var(--size) * 0.62);
+}
+
+.panel-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.panel-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.panel-kinds {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.1rem;
+}
+
+.panel-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.45rem 0.1rem;
+  border: 2px solid transparent;
+  border-radius: 0.85rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.panel-tile::before {
+  border-radius: 0.7rem;
+}
+
+.panel-tile[aria-pressed='true'] {
+  border-color: var(--tone);
+}
+
+.panel-tile-word {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.panel-kinds .panel-tile {
+  border-radius: 0.7rem;
+  font-size: 0.8125rem;
+}
+
+.panel-kinds .panel-tile::before {
+  border-radius: 0.55rem;
+}
+
+/* Each kind is one Thai word, as wide as its tile: never in two. */
+:root:lang(th) .panel-kinds .panel-tile-word {
+  max-width: none;
+  margin: 0 -0.25rem;
+  white-space: nowrap;
+}
+
+.panel-tile:disabled {
+  color: var(--muted);
+  font-weight: 400;
+  cursor: not-allowed;
+}
+
+.panel-tile:disabled .panel-picture {
+  background: var(--border);
+  color: var(--muted);
+}
+
+.panel-tile:focus-visible,
+.panel-tool:focus-visible,
+.panel-fold:focus-visible,
+.panel-chip:focus-visible,
+.panel-kind:focus-visible,
+.path-item-open:focus-visible,
+a.panel-card:focus-visible,
+.panel-switch input:focus-visible,
+select:focus-visible ~ .panel-card-ring {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* How the chosen tool is used: a small moving picture, and a few words. */
+.tool-how {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.85rem;
+  background: var(--bg);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.tool-how > span {
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.tool-picture {
+  flex: none;
+  width: 8.4rem;
+  height: 4.5rem;
+}
+
+/* A small grey picture that does one thing: a bin, a pencil. */
+.panel-tool {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.panel-tool .panel-lines {
+  stroke-width: 2;
+}
+
+.panel-tool:hover:not(:disabled),
+.panel-tool[aria-expanded='true'] {
+  background: var(--neutral-bg);
+  color: var(--text);
+}
+
+.panel-tool:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* A name with what it is under it, beside a picture. */
+.panel-words {
   flex: 1;
-  padding: 0.55rem 0.5rem;
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.panel-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.panel-numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A card to choose from: the device's own list opens wherever it is pressed (a <select> lies over
+   the whole card, unseen). */
+.panel-card,
+.panel-mat-choice {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.panel-card {
+  gap: 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 3px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.panel-card-robot {
+  border-color: #ff7a3d;
+}
+
+.panel-card-program {
+  border-color: #8b3ddb;
+}
+
+.panel-card > select,
+.panel-mat-choice > select {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.panel-card > select:disabled,
+.panel-mat-choice > select:disabled {
+  cursor: default;
+}
+
+.panel-card-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 1rem;
+  pointer-events: none;
+}
+
+/* Over the list of the card it is in: a button of its own. */
+.panel-card > .panel-tool {
+  z-index: 2;
+}
+
+.panel-card-mark {
+  flex: none;
+  display: grid;
+  color: var(--muted);
+}
+
+.panel-mat-row {
+  display: flex;
+  align-items: center;
+}
+
+.panel-mat-choice {
+  flex: 1;
+  gap: 0.6rem;
+  min-height: 3rem;
+}
+
+.panel-mat {
+  flex: none;
+  border-radius: 0.35rem;
+  background: var(--border);
+}
+
+.mats-side .mats-section > .robot-checks {
+  margin: 0.6rem 0;
+}
+
+.mats-side .robot-checks li + li {
+  margin-top: 0.2rem;
+}
+
+.panel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.panel-chip {
+  flex: 1 1 8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel-chip:hover,
+.panel-chip[aria-expanded='true'] {
+  border-color: var(--muted);
+  background: var(--bg);
+}
+
+.panel-chip .panel-lines {
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--muted);
+}
+
+/* What a press on a row opens. */
+.panel-open {
+  margin: 0.35rem 0 0;
+  padding: 0.6rem 0.5rem;
+  border-radius: 0.85rem;
+  background: var(--bg);
+}
+
+.panel-open[hidden],
+.panel-folded[hidden],
+.path-item-body[hidden] {
+  display: none;
+}
+
+.panel-open > .field {
+  margin-top: 0;
+}
+
+.mats-pose > .field:nth-child(n + 3) {
+  margin-top: 0.5rem;
+}
+
+/* An area's colours, two rows of four: the mat's own first, then the palette. */
+.panel-colours {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-items: center;
+  margin-top: 0.6rem;
+}
+
+.panel-colours > .panel-line {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.panel-colours strong {
+  color: var(--text);
+}
+
+.panel-colour {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.panel-colour-dot {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--picture);
+  box-shadow: inset 0 0 0 1px rgba(100, 110, 120, 0.45);
+  color: var(--ink);
+}
+
+.panel-colour-dot .panel-lines {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.panel-colour:hover:not(:disabled) .panel-colour-dot {
+  transform: scale(1.08);
+}
+
+/* The chosen one: a ring with a gap, and a tick. */
+.panel-colour[aria-pressed='true'] .panel-colour-dot {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 5px var(--text);
+}
+
+.panel-colour-tick {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.panel-colour-tick .panel-lines {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.panel-colour:disabled {
+  opacity: 0.35;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
+
+.panel-colour:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.panel-open > .panel-numbers {
+  margin: 0.55rem 0;
+}
+
+.panel-open > .panel-numbers:last-child {
+  margin-bottom: 0;
+}
+
+.panel-areas {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel-areas > li {
+  min-width: 0;
+  border-radius: 0.85rem;
+}
+
+.panel-areas > li[data-selected='true'] {
+  background: var(--bg);
+}
+
+.panel-area {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.panel-kind {
+  flex: none;
+  padding: 3px;
+  border: 0;
+  border-radius: 0.85rem;
+  background: none;
+  cursor: pointer;
+}
+
+.panel-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
+.panel-name:hover {
+  border-color: var(--border);
+}
+
+.panel-name:focus {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.panel-fold,
+.panel-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.2rem 0;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.panel-fold {
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+
+.panel-fold-mark {
+  flex: none;
+  display: grid;
+  color: var(--muted);
+}
+
+.panel-fold[aria-expanded='true'] .panel-fold-mark {
+  transform: rotate(180deg);
+}
+
+.panel-folded {
+  padding-top: 0.5rem;
+}
+
+.panel-folded > * + * {
+  margin-top: 0.6rem;
+}
+
+.panel-folded .button-small {
+  min-height: 2.75rem;
+}
+
+.panel-switch input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 3.25rem;
+  height: 1.875rem;
+  margin: 0;
+  border-radius: 1rem;
+  background: #8a96a3 radial-gradient(circle at 0.9375rem 50%, #ffffff 0.7rem, transparent 0.75rem);
+  cursor: pointer;
+}
+
+.panel-switch input:checked {
+  background: #1a7f52 radial-gradient(circle at 2.3125rem 50%, #ffffff 0.7rem, transparent 0.75rem);
+}
+
+.panel-stack > * + * {
+  margin-top: 0.85rem;
+}
+
+/* Run and Stop, big, on the Run tab and at the foot of the Path tab. */
+.panel-go {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.panel-go > .button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* A square and one word: never one above the other. */
+.panel-go > .button:not(.panel-run) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.panel-go > .panel-tool {
+  align-self: center;
+}
+
+.panel-go > .panel-run {
+  flex-grow: 3;
+  border-color: #1a7f52;
+  background: #1a7f52;
+  color: #ffffff;
+}
+
+.panel-send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3rem;
+  border-color: #8b3ddb;
+  border-radius: 0.85rem;
+  background: #8b3ddb;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.panel-go > .button:disabled,
+.panel-send:disabled {
+  border-color: var(--border);
+  background: var(--border);
+  color: var(--muted);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel-fold-mark {
+    transition: transform 0.15s;
+  }
+
+  .tool-robot {
+    animation: tool-robot 2.6s ease-in-out infinite;
+  }
+
+  .tool-drag {
+    animation: tool-drag 2.6s ease-in-out infinite;
+  }
+
+  .tool-grow {
+    animation: tool-grow 2.6s ease-in-out infinite;
+    transform-origin: 22px 14px;
+  }
+}
+
+@keyframes tool-robot {
+  0%,
+  12% {
+    transform: translate(0, 0);
+  }
+
+  62%,
+  88% {
+    transform: translate(60px, 14px);
+  }
+
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes tool-drag {
+  0%,
+  12% {
+    transform: translate(-66px, -28px);
+  }
+
+  62%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes tool-grow {
+  0%,
+  12% {
+    transform: scale(0.02);
+  }
+
+  62%,
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* The Path tab. */
-.path-click {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.6rem;
-  margin: 0.5rem 0;
-}
-
-.path-click .field-label,
-.path-add .field-label {
-  margin: 0;
-}
-
 .path-items {
   display: grid;
   gap: 0.3rem;
-  margin: 0.6rem 0;
+  margin-bottom: 0;
   padding: 0;
   list-style: none;
 }
 
 .path-item {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.4rem;
-  border: 1px solid var(--border);
-  border-radius: 0.45rem;
+  border: 2px solid transparent;
+  border-radius: 0.75rem;
   background: var(--bg);
 }
 
 .path-item[data-selected='true'] {
   border-color: var(--accent);
-  box-shadow: inset 3px 0 0 var(--accent);
 }
 
-.path-item-number {
-  display: inline-grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
-  border: 2px solid #6d28d9;
-  border-radius: 50%;
-  background: var(--surface);
+.path-item-open {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.2rem 0.2rem 0.2rem 0.3rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: none;
   color: var(--text);
   font: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  text-align: left;
   cursor: pointer;
 }
 
-/* The moves the mat shows with a number: the same purple as there. */
-.path-item:is([data-kind='point'], [data-kind='straight']) .path-item-number {
-  background: #6d28d9;
-  color: #fff;
+.path-item-number {
+  flex: none;
+  min-width: 1.1rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
-.path-item-number[aria-pressed='true'] {
-  outline: 3px solid #facc15;
-  outline-offset: 0;
+.path-item-picture {
+  position: relative;
+  flex: none;
+  display: grid;
 }
 
-.path-item-number:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 1px;
+/* The robot finds its place on the mat again there. */
+.path-item-found {
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: #1a7f52;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.path-item-icon {
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.path-item[data-kind='straight'] .path-item-icon,
-.path-item[data-kind='point'] .path-item-icon {
-  stroke: #6d28d9;
+.path-item-wide {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 0 0.45rem 0.45rem;
 }
 
 .path-item-body {
-  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   font-size: 0.9rem;
+}
+
+.path-item-body > :not(.path-item-tools, .path-item-words) {
+  flex: 1 0 100%;
 }
 
 .path-item-words {
@@ -6294,7 +8116,7 @@ dialog.blocklyDialog {
   padding: 0.1rem 0.4rem;
   border-left: 3px solid;
   border-radius: 3px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   line-height: 1.35;
 }
 
@@ -6312,7 +8134,7 @@ dialog.blocklyDialog {
   border-radius: 3px;
   background: var(--neutral-bg);
   color: var(--neutral-text);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   line-height: 1.35;
 }
 
@@ -6322,25 +8144,12 @@ dialog.blocklyDialog {
   color: var(--warn-text);
 }
 
-.path-bar-find {
-  padding-left: 0.5rem;
-  border-left: 1px solid var(--border);
-}
-
 /* How sure, on the Path tab (ADR 0021, 14e). */
 .path-item-sure {
   display: block;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-}
-
-.path-sure {
-  display: grid;
-  gap: 0.35rem;
-  padding: 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
 }
 
 .path-sure-compare {
@@ -6402,7 +8211,7 @@ dialog.blocklyDialog {
   padding: 0 0.4rem;
   border: 1px solid;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -6424,7 +8233,7 @@ dialog.blocklyDialog {
 }
 
 .mat-line-close {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 .measure-line {
@@ -6465,20 +8274,12 @@ dialog.blocklyDialog {
 
 .path-item-tools {
   display: flex;
-  gap: 0.1rem;
+  margin-left: auto;
 }
 
-.path-add {
-  margin: 0.4rem 0 0.6rem;
-}
-
-.path-add .button-row {
-  flex-wrap: wrap;
-  margin-top: 0.3rem;
-}
-
-.path-panel .button-row {
-  flex-wrap: wrap;
+.path-foot {
+  display: grid;
+  gap: 0.4rem;
 }
 
 /* The panel scrolls and its list grows with every point: Run it on the mat and Send to Blocks stay
@@ -6487,17 +8288,66 @@ dialog.blocklyDialog {
   .path-foot {
     position: sticky;
     bottom: -0.75rem;
-    z-index: 2;
+    z-index: 3;
     margin: 0 -0.75rem;
     padding: 0.6rem 0.75rem;
     background: var(--surface);
     border-top: 1px solid var(--border);
   }
+
+  /* What the Tab key reaches, or a press on the mat brings into view, is not left under the tabs or
+     the foot. */
+  .path-chosen-card,
+  .path-panel button,
+  .path-panel input,
+  .path-panel select {
+    scroll-margin: 4rem 0 9rem;
+  }
+
+  .path-foot button {
+    scroll-margin: 0;
+  }
 }
 
-/* Room between the last tick and Run. */
-.mats-section > .field-check + .button-row {
-  margin-top: 0.6rem;
+/* In a low window the pictures of the Path tab are smaller, so that the chosen move is seen above Run
+   as soon as it is added. */
+@media (min-width: 48.01rem) and (max-height: 50rem) {
+  .path-panel > * + * {
+    margin-top: 0.5rem;
+  }
+
+  .path-panel .panel-tiles {
+    gap: 0.1rem;
+  }
+
+  .path-chosen-card {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .path-foot {
+    padding: 0.4rem 0.75rem;
+  }
+
+  .path-panel .panel-tile {
+    gap: 0.15rem;
+    padding: 0.3rem 0.1rem;
+  }
+
+  .path-panel .panel-pair .panel-tile {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .path-panel .panel-tile .panel-picture {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .path-panel .panel-tile .panel-lines {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
 }
 
 .run-how {
@@ -10004,10 +11854,6 @@ dialog.blocklyDialog {
   gap: 0.35rem;
 }
 
-.page-guide svg {
-  color: var(--accent);
-}
-
 /* The lesson clip's player, in a dialog wide enough for the clip. Its own controls sit under the
    clip on a dark bar in both themes, as a video player's do: the sound is a separate element, so
    the browser's own controls could not drive it. */
@@ -11897,7 +13743,7 @@ dialog.blocklyDialog {
   gap: 0.3rem;
 }
 
-.learn-cameras .button[aria-pressed='true'] {
+.learn-cameras .button[aria-pressed='true']:not(.toned) {
   border-color: var(--text);
   font-weight: 700;
 }

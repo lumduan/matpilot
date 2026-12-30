@@ -1,6 +1,7 @@
 .next/
 out/
 out-help-pictures/
+out-part-pictures/
 node_modules/
 coverage/
 pnpm-lock.yaml

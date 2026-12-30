@@ -58,37 +58,37 @@ line), and `every-block.test.ts` names each Every block entry.
 
 ## Words
 
-| English                                            | Thai                                               |
-| -------------------------------------------------- | -------------------------------------------------- |
-| level, unit                                        | ด่าน, บท                                            |
-| block, robot, mat                                  | บล็อก, หุ่นยนต์ (หุ่น), สนาม                             |
-| parcel, claw                                       | พัสดุ, ก้ามคีบ                                         |
-| colour sensor, distance sensor                     | เซนเซอร์สี, เซนเซอร์วัดระยะ                            |
-| hub, motor, wheel                                  | ฮับ, มอเตอร์, ล้อ                                     |
-| ball caster                                        | ล้อลูกบอล                                            |
-| flag (counted)                                     | ธง (ผืน)                                            |
-| house, Green house                                 | บ้าน, บ้านสีเขียว                                      |
-| garage, depot, start area                          | โรงรถ, จุดจอด, พื้นที่เริ่มต้น                             |
-| flower bed, road, street                           | แปลงดอกไม้, ถนน (a street counted: ถนนสายนี้)         |
-| side road, crossroads, narrow lane                 | ซอย, สี่แยก, ตรอกแคบ                                 |
-| line, a line across the road                       | เส้น, เส้นขวาง                                       |
-| card, wall, area                                   | การ์ด, กำแพง, พื้นที่                                   |
-| loop, repeat, repeat until                         | ลูป, ทำซ้ำ, ทำซ้ำจนกว่า                                |
-| variable, your own block                           | ตัวแปร, บล็อกของเราเอง                               |
-| input                                              | ค่าที่ส่งเข้าไป (input) the first time, then ค่าที่ส่งเข้าไป |
-| program, a run                                     | โปรแกรม, การรัน                                     |
-| millimetres, centimetres, degrees, seconds         | มม., ซม., องศา, วินาที                               |
-| left, right, forward, backward                     | ซ้าย, ขวา, เดินหน้า, ถอยหลัง                           |
-| controller, stick, trigger, bumpers                | จอย (จอย Xbox), ก้านโยก, ไก, ปุ่มไหล่                  |
-| night guard                                        | หุ่นลาดตระเวน (not ยามกะดึก, 2026-12-16)              |
-| two-way rule (the lane-keeping project)            | กฎซ้ายขวา (not กฎสองทาง, 2026-12-16)                |
-| a one-lane passage (unit 15)                       | ช่องทาง                                             |
-| score sheet, judge, checkpoint                     | ใบให้คะแนน, กรรมการ, จุดตรวจ                         |
-| navigator (unit 17)                                | ต้นหน                                               |
-| "Bonus: X"                                         | "โบนัส: X"                                          |
-| "A harder one, for when the unit felt easy."       | ด่านที่ยากขึ้น สำหรับตอนที่รู้สึกว่าบทนี้ง่ายไป                   |
-| "Tick each step when you have done it."            | ทำขั้นไหนเสร็จแล้ว ก็ติ๊กขั้นนั้น                             |
-| "Ask a grown-up for help with the computer steps." | ขั้นที่ใช้คอมพิวเตอร์ ให้ผู้ใหญ่ช่วยนะ                         |
+| English                                            | Thai                                                             |
+| -------------------------------------------------- | ---------------------------------------------------------------- |
+| level, unit                                        | ด่าน, บท                                                          |
+| block, robot, mat                                  | บล็อก, หุ่นยนต์ (หุ่น), สนาม                                           |
+| parcel, claw                                       | พัสดุ, ก้ามคีบ                                                       |
+| colour sensor, distance sensor                     | เซนเซอร์สี, เซนเซอร์วัดระยะ                                          |
+| hub, motor, wheel                                  | ฮับ, มอเตอร์, ล้อ                                                   |
+| ball caster                                        | ล้อลูกบอล                                                          |
+| flag (counted)                                     | ธง (ผืน)                                                          |
+| house, Green house                                 | บ้าน, บ้านสีเขียว                                                    |
+| garage, depot, start area                          | โรงรถ, จุดจอด, พื้นที่เริ่มต้น (จุดเริ่ม on the Mats page's small pictures) |
+| flower bed, road, street                           | แปลงดอกไม้, ถนน (a street counted: ถนนสายนี้)                       |
+| side road, crossroads, narrow lane                 | ซอย, สี่แยก, ตรอกแคบ                                               |
+| line, a line across the road                       | เส้น, เส้นขวาง                                                     |
+| card, wall, area                                   | การ์ด, กำแพง, พื้นที่                                                 |
+| loop, repeat, repeat until                         | ลูป, ทำซ้ำ, ทำซ้ำจนกว่า                                              |
+| variable, your own block                           | ตัวแปร, บล็อกของเราเอง                                             |
+| input                                              | ค่าที่ส่งเข้าไป (input) the first time, then ค่าที่ส่งเข้าไป               |
+| program, a run                                     | โปรแกรม, การรัน                                                   |
+| millimetres, centimetres, degrees, seconds         | มม., ซม., องศา, วินาที                                             |
+| left, right, forward, backward                     | ซ้าย, ขวา, เดินหน้า, ถอยหลัง                                         |
+| controller, stick, trigger, bumpers                | จอย (จอย Xbox), ก้านโยก, ไก, ปุ่มไหล่                                |
+| night guard                                        | หุ่นลาดตระเวน (not ยามกะดึก, 2026-12-16)                            |
+| two-way rule (the lane-keeping project)            | กฎซ้ายขวา (not กฎสองทาง, 2026-12-16)                              |
+| a one-lane passage (unit 15)                       | ช่องทาง                                                           |
+| score sheet, judge, checkpoint                     | ใบให้คะแนน, กรรมการ, จุดตรวจ                                       |
+| navigator (unit 17)                                | ต้นหน                                                             |
+| "Bonus: X"                                         | "โบนัส: X"                                                        |
+| "A harder one, for when the unit felt easy."       | ด่านที่ยากขึ้น สำหรับตอนที่รู้สึกว่าบทนี้ง่ายไป                                 |
+| "Tick each step when you have done it."            | ทำขั้นไหนเสร็จแล้ว ก็ติ๊กขั้นนั้น                                           |
+| "Ask a grown-up for help with the computer steps." | ขั้นที่ใช้คอมพิวเตอร์ ให้ผู้ใหญ่ช่วยนะ                                       |
 
 ## Settled on 2026-12-13
 
@@ -243,7 +243,13 @@ Every page's buttons, as `th.ts` has them. Name a button with exactly these word
 | Fill in from the hub…, Use these ports, Pick by hand (ADR 0037)        | ให้ฮับบอกพอร์ต…, ใช้พอร์ตเหล่านี้, เลือกพอร์ตเอง           |
 | Try again, It is not plugged in, That was the wrong one: again         | ลองอีกครั้ง, ยังไม่ได้เสียบ, ไม่ใช่ตัวนี้: ทำใหม่             |
 | Try it (a model's motors), Put the view back                           | ลองดู, มุมมองเดิม                                   |
-| Add a mat; the tabs Mat, Path, Run; the tools Move, Ruler, Area        | เพิ่มสนาม; สนาม, เส้นทาง, การรัน; ย้าย, ไม้บรรทัด, พื้นที่  |
+| Add a mat; the tabs Mat, Path, Run                                     | เพิ่มสนาม; สนาม, เส้นทาง, การรัน                     |
+| The tools Move, Ruler, Area (Mats)                                     | ย้าย, วัดระยะ, วาดพื้นที่                              |
+| Areas; Start area, Target                                              | พื้นที่บนสนาม; จุดเริ่ม, เป้าหมาย                        |
+| Keep out, Solid object, Other (an area on Mats)                        | ห้ามเข้า, สิ่งของ, อื่น ๆ                              |
+| Its place in numbers; Colour, From the mat (an area's)                 | ตำแหน่งเป็นตัวเลข; สี, ตามสนาม                       |
+| Tap on the mat, and the robot goes; Add a move                         | แตะบนสนาม แล้วหุ่นจะ; เพิ่มท่า                         |
+| From above, 3D (a run's playback on Mats)                              | จากบน, 3D                                        |
 | Drive to, Back up to, Forward, Backward, Turn, Wait, Speed             | วิ่งไปที่, ถอยไปที่, เดินหน้า, ถอยหลัง, เลี้ยว, รอ, ความเร็ว |
 | To a line, Follow line, Line up, Wall                                  | ไปที่เส้น, ตามเส้น, จัดตรงเส้น, กำแพง                  |
 | + Pick a line, Measure on the real mat, Read, Use these readings       | + เลือกเส้น, วัดบนสนามจริง, อ่านค่า, ใช้ค่าเหล่านี้         |
@@ -298,9 +304,9 @@ values, said by the page in the language it shows; tests read its English with `
 - a run's review and its differences (`src/lib/sim/review.ts`), how a “real” robot drove
   (`describeDrift`), and why a run cannot start (`useMatRun`): `matrun.*`;
 - the Path tab: its problems, its notes, what a step resets (“✓ รีเซ็ต: …”) and how sure it is
-  (`src/lib/mats/path.ts`, `path-spread.ts`): `path.*`. **The rows and the block each step becomes
-  are in the blocks' language**, not the page's (`useWordsAsBlocks()` in `src/hooks/useLocale.ts`, or
-  `<Say words={blockWords}>`): a child finds that block on the Blocks page;
+  (`src/lib/mats/path.ts`, `path-spread.ts`): `path.*`. The rows and the block each step becomes
+  are in the page's language (until 2026-12-30 in the blocks', so a Thai page had an English list);
+  `path.step.*` keeps to the Thai blocks' own words, which a child finds on the Blocks page;
 - the LEGO model's notes, why it cannot be read, and the axle check (`src/lib/ldraw/`):
   `model.*`, with the parts' names in `part-names.ts`. A phrase used inside a sentence is said
   with a small first letter (`small: true`);

@@ -20,7 +20,7 @@ import { dustPicture } from '@/lib/learn/dust-picture';
 import { visitedPicture } from '@/lib/learn/scene-picture';
 import type { LabelTexts } from '@/lib/learn/texts';
 import { cleaningOf } from '@/lib/learn/tiles';
-import { solidsOfMat, type Mat } from '@/lib/mats/mat';
+import { solidColours, solidsOfMat, type Mat } from '@/lib/mats/mat';
 import type { RobotModel, RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import type { Frame } from '@/lib/sim/engine';
@@ -258,7 +258,7 @@ export function useRunView3d(
         start: [result, ...partners].map((run) => run.frames[0]?.pose ?? null),
         ...(learn
           ? { colours: learn.colours, props: learn.props, snaps: learn.snaps, whole: true }
-          : {}),
+          : { colours: solidColours(mat) }),
         ...(partners.length > 0 ? { partners: partners.length } : {}),
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
         ...(flags.length + dust.length > 0 ? { overlays: [...flags, ...dust] } : {}),

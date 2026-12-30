@@ -682,7 +682,9 @@ and nothing on the page showed them without opening the "i". So:
   numbered arrow for every box and the same number beside the box. The box gone into has its arrow lit
   up. It is drawn from the robot's own numbers (`src/lib/robots/measures.ts`, drawn by
   `src/components/robots/MeasurePicture.tsx`), so it is on a phone too, where the big drawing is far
-  below. A screen reader skips it: every box says in words what it asks for.
+  below. A screen reader skips it: every box says in words what it asks for. ➡️ Superseded by "the
+  Robots page as pictures" (below, accepted 2026-12-30): the numbered arrows and `MeasurePicture.tsx`
+  are gone, the one drawing of the robot carries the arrows, and each box has a moving picture.
 - **The axle track is measured from the left side of one wheel to the left side of the other**, which
   is as far as from middle to middle and can be done with a ruler. The number means what it did.
 - **The width counts the wheels**, as the "i" already showed.
@@ -766,7 +768,8 @@ down", and then "but keep what was made too, to change the details quickly".
   steps of 5°, past 180° up to a full turn either way), a **handle past the robot's nose** for the
   highlighted drive (steps of 10 mm; a drive forward stays forward), numbered points that can be
   dragged, and badges for each turn, wait and speed. The arithmetic is in
-  `src/lib/mats/path-handles.ts`.
+  `src/lib/mats/path-handles.ts`. ➡️ Since 2026-12-30: the bar is there on a phone only; beside the
+  mat, the panel has all of it (see "The bar over the mat, on a phone only" at the end).
 - **Exact numbers too:** the Path tab's list shows every move in order, with menus and boxes to
   type exact numbers; tapping a move's number highlights it (new moves go after it, and the faint
   robot shows where the robot is then), with ↑ ↓ ✕ to move or remove it.
@@ -1258,3 +1261,111 @@ for these two:
 
 `scripts/e2e/start_cards.py` checks the cards. The first seconds of the Robots and Mats how-to
 clips show the pages as they were: they are filmed again if this is accepted.
+
+## Amendment (accepted 2026-12-30): the side panel as pictures
+
+The Mats page's side panel (tabs Mat, Path and Run) was a form: menus, boxes and paragraphs. The
+maintainer asked for "pictures that are easy to understand, known at a look, with colours that go
+with the buttons made already", said yes to the layout of a clickable model, and corrected three
+things: each area's picture has the area's own colour, the robot that is dragged in the hint is the
+little drawn robot, and the moves have a colour for each group.
+
+- **Everything stays, with fewer words.** A tool, a move and a kind of area is a coloured picture
+  with one word under it (`src/components/mats/panel-pictures.tsx`, `panel-parts.tsx`). What is long
+  or in numbers opens when its row is pressed: the mat's name and exact size (the pencil), the
+  robot's place in numbers, an area's kind, numbers, shape and weight (its picture), the lines and
+  their readings, the competition rules, a move's numbers and its blocks, how sure the path is.
+- **An area's picture has the colour the mat has there** (`src/lib/mats/area-colour.ts`), until
+  another is chosen (below): the most common clearly coloured shade of the mat's picture inside it,
+  read again when the area or the mat changes and never kept. On white, grey or black, the kind's own
+  colour. Keep out is always the red and white sign. A colour that is also round the area counts only
+  where it fills at least half of it: an area over a white road took the green of the grass beside the
+  road (the maintainer's try; on the example mat, a rectangle of 300 × 300 mm over the crossing was
+  `#97d27b`, and is the kind's now).
+- **The moves' colours by group:** driving blue, turning purple, the line's moves teal, the wall
+  brick, the speed yellow, waiting orange. The list draws a move as the button that added it.
+- **The robot can be chosen on every tab** while there is none, on a card.
+- **A move's row says it in a few words** ("Forward 300 mm"), in the page's language: a Thai page had
+  an English list, since the rows followed the blocks' language ([ADR 0029](0029-languages.md)).
+  "Translate into Thai" is no longer on this tab, where it would change nothing.
+- **Run is green, Stop red, Send to Blocks purple**; the bin, Undo and Clear are grey.
+
+### An area's colour can be chosen
+
+The maintainer drew an area, called it "orange", got a green one and could not change it ("it may
+start as green, but the user should be able to choose").
+
+- **Under the five kinds, eight swatches:** "From the mat" first, which is how every area starts, then
+  the seven colours a made level's zones have ([ADR 0023](0023-make-your-own-level.md)): one list for
+  both, `src/lib/palette.ts`. Each has its name; the chosen one has a ring and a tick, and its name is
+  said above.
+- **The colour is on the area's picture, on the kinds and on the mat:** the outline and a light tint,
+  with a darker line under a pale outline so that yellow is seen on white. A solid object has it in the
+  3D view too, and while it is pushed.
+- **Keep out stays the red and white sign:** its swatches are grey, and say why. The colour chosen before
+  is kept, and is back with another kind.
+- **Kept with the mat as a name** (`MatArea.colour`, `"orange"`), in this browser, the mat's file, a GitHub
+  save and a backup, which all go through `readMat`. Anything that is not one of the names is left out as
+  it is read, and the mat opens. The file's number stays 2: the site from before reads such a file and
+  leaves the colour out, where a greater number would make it refuse the file.
+
+### The bar over the mat, on a phone only
+
+With the panel's pictures the bar over the mat said the same a second time, in one colour. The maintainer
+said yes to leaving it out on a computer.
+
+- **Beside the mat** (wider than 48rem) there is no bar, and the mat has its place. The chosen move with
+  what changes it at a press (−10 and +10 mm, a turn's pies, the speed's lever, one sensor or two on a
+  line) stands in the panel between the moves to add and the list, which is as near for the Tab key as in
+  the bar. A move pressed on the mat brings it into view.
+- **Why a move is grey is said in words** near the pictures, in both places: a finger cannot rest on a
+  picture as a mouse can.
+- **Under the mat** (a phone) the bar stays, since the panel is out of sight while the mat is seen. It has
+  the panel's pictures, colours and order in one row that a finger moves sideways; the chosen move is
+  there, and not a second time in the panel.
+
+### Accepted
+
+The maintainer tried it on 2026-12-30 and said yes; it goes to production together with the coloured
+pictures on the bars' buttons, which it uses for a run's **From above** and **3D**. The Docs' words and
+pictures say and show it so.
+
+**Tests:** `src/lib/mats/area-colour.test.ts`, `src/lib/palette.test.ts`, `src/lib/mats/mats.test.ts` (the
+colour in storage and files), `src/components/mats/panel-pictures.test.ts`, `src/lib/mats/path.test.ts` (the
+rows' words) and `scripts/e2e/mats_panel.py` in a browser.
+
+## Amendment (accepted 2026-12-30): the Robots page as pictures
+
+The Robots page was one long form: twenty boxes and lists, a sentence under most of them, a column of
+facts, and the pictures that show how to measure behind an **i**. The maintainer asked for "icons and
+moving pictures" in place of the words, and for the pictures that show how to measure to come
+forward. They tried it on its preview the same day and said yes.
+
+- **Five tabs with coloured pictures:** Body, Wheels, Motors, Sensors, More, at most four things to
+  measure on each, and **Next** at the foot of a tab. Tabs rather than one page of cards: the drawing
+  of the robot stays beside the box that is being filled in. A tab says when something on it is wrong.
+- **Each length is a card** (`src/components/robots/MeasureCard.tsx`): a drawn moving picture of how
+  it is measured (`measure-pictures.tsx`: two books and a ruler, a book laid on top, a caliper), one
+  word, and its box. A picture moves while it is pointed at or its box is open, and always goes on to
+  the end of its round, where it stands as it began (`src/hooks/useMeasureMoves.ts`). On a touch
+  screen the cards of a row take turns, each once. Where the device asks for less motion, none moves.
+- **What is still to be measured is marked** (`src/lib/robots/to-measure.ts`). A new robot starts with
+  numbers that look measured and are not. Its seven lengths have a ruler on their cards, the tab says
+  how many are left, and the drawing has "?" for them, until a number is typed or the mark is pressed
+  ("right as it is"); the first one shows itself once. The marks are kept in this browser beside the
+  robots, never in a robot, its file or a backup: a robot from a file, the example and one from a
+  LEGO model have none.
+- **The drawing has the lengths on it** (`src/lib/robots/measures.ts`): from above, and on Body and
+  Wheels from the side too, an arrow with its number in millimetres for each box of the tab, and the
+  one whose box is open lit up. This takes the place of the numbered arrows of 2026-12-28 ("see what
+  you measure"), which had a small drawing for each section.
+- **The facts are four pictures with their numbers;** the exact ones, the sentences of each tab and
+  the competition rules' checks open where they are pressed. Nothing of the form is gone.
+- **Add a sensor is three pictures** (colour, distance, touch), and one sensor is open at a time.
+
+The windows for a LEGO model, the ports from the hub, measuring on the floor and driving the wrong way
+are as they were.
+
+**Tests:** `src/lib/robots/measures.test.ts`, `to-measure.test.ts`,
+`src/components/robots/robot-colours.test.ts`, `scripts/e2e/robots_pictures.py` and
+`scripts/e2e/robots_measure.py` in a browser.

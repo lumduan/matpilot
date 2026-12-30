@@ -10,6 +10,7 @@
 import type { WordKey } from '../i18n/words';
 import { say, type Said } from '../learn/said';
 import type { Solid, SolidShape } from '../physics/world';
+import { paletteHex, readPaletteColour, type PaletteColour } from '../palette';
 import { MAX_MAT_LINES, readLine, type MatLine } from './lines';
 
 /**
@@ -25,7 +26,11 @@ export class MatError extends Error {
 }
 
 export const MAT_FILE_FORMAT = 'matpilot-mat';
-/** 2 (2026-11-30, ADR 0020 step 13a): a solid object has a shape, a height and a weight. */
+/**
+ * 2 (2026-11-30, ADR 0020 step 13a): a solid object has a shape, a height and a weight. An area's
+ * colour (2026-12-30) needed no new number: a reader that does not know it leaves it out and opens
+ * the mat, where a greater number would make it refuse the file.
+ */
 export const MAT_FILE_VERSION = 2;
 export const MAT_FILE_EXTENSION = '.matpilot-mat.json';
 export const MAT_NAME_MAX_LENGTH = 60;
@@ -62,6 +67,11 @@ export interface MatArea {
   readonly heightMm: number;
   /** A solid object's shape, height and weight (ADR 0020, step 13a); absent: `DEFAULT_SOLID`. */
   readonly solid?: AreaSolid;
+  /**
+   * The colour chosen for it, by name (../palette.ts); absent: the colour the mat has there
+   * (./area-colour.ts). Keep out is the red and white sign whatever is kept here.
+   */
+  readonly colour?: PaletteColour;
 }
 
 /** What a solid object is: the rectangle is what it covers on the mat. */
@@ -111,6 +121,19 @@ export function solidsOfMat(mat: Mat): Solid[] {
         fixed: solid.fixed,
       };
     });
+}
+
+/** The colour an area is drawn in when one was chosen: Keep out has its own red. */
+export const shownColour = ({ kind, colour }: MatArea): PaletteColour | undefined =>
+  kind === 'avoid' ? undefined : colour;
+
+/** The colours chosen for its solid objects, by the area's id, for the 3D view: `0xrrggbb`. */
+export function solidColours(mat: Mat): Readonly<Record<string, number>> {
+  const colours: Record<string, number> = {};
+  for (const { id, kind, colour } of mat.areas) {
+    if (kind === 'object' && colour) colours[id] = parseInt(paletteHex(colour).slice(1), 16);
+  }
+  return colours;
 }
 
 /** Where the robot stands: the point between its drive wheels, and where its front points. */
@@ -218,8 +241,11 @@ function readArea(value: unknown): MatArea | null {
   const height = num(value.heightMm, 0);
   if (width <= 0 || height <= 0) return null;
   const solid = value.kind === 'object' ? readSolid(value.solid) : undefined;
+  // One of the palette's names, or none: a colour's code, or anything else, is dropped.
+  const colour = readPaletteColour(value.colour);
   return {
     ...(solid ? { solid } : {}),
+    ...(colour ? { colour } : {}),
     id: typeof value.id === 'string' && value.id !== '' ? value.id.slice(0, 64) : newAreaId(),
     name: typeof value.name === 'string' ? value.name.slice(0, 40) : '',
     kind: AREA_KINDS.some((each) => each.value === value.kind) ? (value.kind as AreaKind) : 'other',

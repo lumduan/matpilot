@@ -319,3 +319,26 @@ Blockly lets a program replace its category class, which is how they get there
 
 Rejected: pictures alone, without names (a child has to be able to say "it is in Control", and a
 clip says the name); emoji (a system without an emoji font shows a box).
+
+## Amendment (accepted 2026-12-30): the hub, the motors and the sensors as the real parts look
+
+**Why.** The maintainer, looking at the port picker, the light window and the sensor blocks: a picture
+of the real hub, with its true proportions and buttons, says more than a drawing of one, and the faint
+hub behind the lights shows which way up it is.
+
+**What.**
+
+- The port picker and the light window draw the hub from its LDraw model (`src/lib/hub/picture.ts`), and
+  the help cards' moving pictures use the same one. The light window shows the whole hub where there is
+  room and its middle on a low window; each light keeps a finger's room, 28 px or more.
+- A motor block, a light block and a sensor block begin with a small picture of the part
+  (`PART_PICTURES` in `src/lib/blocks/fields/images.ts`, files in `public/parts/`). The sensors are
+  drawn white: as black as some of them are, they were lost on the coloured blocks.
+- The pictures are made by `scripts/part-pictures/` from the LDraw library, never drawn by hand, and
+  without LEGO's logo ([NOTICE](../../NOTICE)).
+
+**What it costs.** Six files, 52 KB. The blocks are as high as before and 7 to 26 units wider, so two
+stacks a child had put less than that apart may now touch; one of the films' programs did, and its
+stack was moved.
+
+Left as they were: the drawings in the category list, which are smaller still (the amendment above).

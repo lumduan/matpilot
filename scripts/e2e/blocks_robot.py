@@ -29,6 +29,9 @@ had No robot, so it drove on MatPilot's default ports (left A, right B), and the
   colour sensor, B left wheel, A right wheel, D Motor 1, "set movement motors" and a "set up"
   block's list too, the blocks keep their letters, No robot names nothing, the names in Thai with
   the blocks in Thai, and at a phone's width;
+- the pictures of the real hub, motor and sensors (scripts/part-pictures/): every one loads, the port
+  picker shows the hub and a small picture beside each port in use, and the light window has the hub
+  behind its lights, whole on a computer, every light in sight on a phone, and a light can be lit;
 - Thai, and a phone's width with nothing scrolling sideways.
 
 Usage: blocks_robot.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS=<dir> keeps
@@ -745,6 +748,58 @@ def port_names(page):
     size(page, dp.WIDTH, dp.HEIGHT)
 
 
+def part_pictures(page):
+    """The real hub, motor and sensors on the blocks, in the port picker and in the light window."""
+    blocks = [{"type": "mp_light_show", "id": "e2e-light"}, {"type": "mp_motor_run_for", "fields": {"PORT": "D"}}]
+    for kind, port in (("mp_sensor_color_is", "F"), ("mp_sensor_closer", "C"), ("mp_sensor_pressed", "C")):
+        blocks.append({"type": "mp_wait_until", "inputs": {"CONDITION": {"block": {
+            "type": kind, "id": f"e2e-{kind}", "fields": {"PORT": port}}}}})
+    tabs = [{"name": "main", "workspace": {"blocks": {"languageVersion": 0, "blocks": [
+        {"type": "mp_program", "x": 20, "y": 20, "next": statements(*blocks)}]}}}]
+    for locale, width, height, where in (("en", dp.WIDTH, dp.HEIGHT, "desktop"), ("th", 390, 844, "phone")):
+        size(page, width, height)
+        fresh(page, robots=library(CLAW, open_id="r-claw"), tabs=tabs,
+              meta={"name": "Parts", "github": None, "robot": CLAW}, locale=locale)
+        page.eval("window.__parts = null; Promise.all([...new Set([...document.querySelectorAll('.blocklyBlockCanvas image')]"
+                  ".map(i => i.getAttribute('href') || i.getAttributeNS('http://www.w3.org/1999/xlink', 'href'))"
+                  ".filter(h => h && h.startsWith('/parts/')))].map(h => { const i = new Image(); i.src = h;"
+                  " return i.decode().then(() => h + ' ' + (i.naturalWidth > 0), () => h + ' missing'); }))"
+                  ".then(all => { window.__parts = all.sort(); }); true")
+        page.until("!!window.__parts", timeout=15)
+        loaded = page.eval("window.__parts")
+        check(f"pictures, {where}: the blocks show the hub, the motor and the three sensors, and each loads",
+              loaded == [f"/parts/{name}.webp true" for name in ("colour", "distance", "hub-smile", "motor", "touch")],
+              json.dumps(loaded))
+        if where == "desktop":
+            open_field(page, "e2e-mp_sensor_color_is", "F")
+            shown = page.eval(f"[...{DROPDOWN}.querySelectorAll('image')].map(i => i.getAttribute('href'))")
+            check("pictures: the port picker shows the hub, and what is on each of Robot 1's five ports",
+                  shown.count("/parts/hub.webp") == 1 and shown.count("/parts/motor.webp") == 3
+                  and shown.count("/parts/colour.webp") == 2, json.dumps(shown))
+            dropdown_shot(page, "d-en-desktop-picker")
+            close_field(page)
+        page.click("document.querySelector('g[data-id=\"e2e-light\"] .mp-matrix-preview')")
+        page.until(PICKER_OPEN, timeout=10)
+        page.wait(0.5)
+        room, view = page.rect(dp.by_testid("blocks-workspace")), page.rect("document.querySelector('.mp-matrix-window')")
+        hub, cell = page.rect("document.querySelector('.mp-matrix-hub')"), page.rect("document.querySelector('.mp-matrix-grid button')")
+        shot(page, f"d-{locale}-{where}-lights")
+        # On a computer the whole hub is in sight; in a phone's small block area, all its lights are.
+        grid = page.rect("document.querySelector('.mp-matrix-grid')")
+        seen = view if where == "desktop" else grid
+        check(f"pictures, {where}: {'the whole hub' if where == 'desktop' else 'every light'} of the light window is in sight",
+              seen[1] >= room[1] - 1 and seen[1] + seen[3] <= room[1] + room[3] + 1
+              and (view[3] >= hub[3] - 1) == (where == "desktop"),
+              f"room {room} view {view} hub {hub} grid {grid}")
+        check(f"pictures, {where}: a light is big enough to press", min(cell[2], cell[3]) >= (28 if where == "desktop" else 32), str(cell))
+        lit = "document.querySelector('.mp-matrix-grid button').getAttribute('aria-pressed') + document.querySelector('.mp-matrix-grid button').getAttribute('aria-label')"
+        before = page.eval(lit)
+        page.click("document.querySelector('.mp-matrix-grid button')")
+        check(f"pictures, {where}: pressing the first light lights it", page.eval(lit) != before, f"{before} {page.eval(lit)}")
+        close_field(page)
+    size(page, dp.WIDTH, dp.HEIGHT)
+
+
 def thai_and_phone(page):
     # Thai, desktop: the ports, the notice and the question in Thai.
     fresh(page, robots=library(CLAW, ROVER, open_id="r-claw"), tabs=MOVE_TABS,
@@ -801,7 +856,7 @@ def main():
         with open(os.path.join(HERE, "fake_usb_hub.js"), encoding="utf-8") as handle:
             page.send("Page.addScriptToEvaluateOnNewDocument", {"source": handle.read()})
         steps = (new_program, no_robot, run_question, start_over_and_load, model_dialog, sensor_ports, move_ports,
-                 motor_ports, port_names, thai_and_phone)
+                 motor_ports, port_names, part_pictures, thai_and_phone)
         only = os.environ.get("E2E_ONLY", "").split()
         for step in steps:
             if only and step.__name__ not in only:

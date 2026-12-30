@@ -1249,8 +1249,44 @@ export function planPath(
 }
 
 /**
- * A block a move becomes, in the block's own words: said in the blocks' language (`useWordsAsBlocks`),
- * which may differ from the page's (ADR 0029, D5 step 3 as amended).
+ * A move in a few words, as its row in the list says it: "Forward 300 mm". `number` is its place in
+ * the list, the number a point has on the mat.
+ */
+export function itemPhrase(item: PathItem, number: number): Phrase {
+  switch (item.kind) {
+    case 'point':
+      return phrase(item.backward ? 'path.say.backTo' : 'path.say.driveTo', { n: number });
+    case 'straight':
+      return phrase(item.mm < 0 ? 'path.say.backward' : 'path.say.forward', {
+        mm: Math.abs(item.mm),
+      });
+    case 'turn':
+      return phrase(item.degrees < 0 ? 'path.say.left' : 'path.say.right', {
+        deg: Math.abs(item.degrees),
+      });
+    case 'wait':
+      return phrase('path.say.wait', { s: item.seconds });
+    case 'speed':
+      return phrase('path.say.speed', { n: item.percent });
+    case 'toLine':
+      return phrase(item.backward ? 'path.say.backUntil' : 'path.say.until', {
+        what: targetPhrase(item.target),
+      });
+    case 'follow':
+    case 'followBetween':
+      return item.until === 'mm'
+        ? phrase('path.say.follow', { mm: item.mm })
+        : phrase('path.say.followCross');
+    case 'lineUp':
+      return phrase(item.backward ? 'path.say.lineUpBack' : 'path.say.lineUp');
+    case 'wall':
+      return phrase(item.forward ? 'path.say.wallFront' : 'path.say.wallBack');
+  }
+}
+
+/**
+ * A block a move becomes, in the block's own words, said in the page's language (until 2026-12-30 in
+ * the blocks', so a Thai page had a list in English).
  */
 export function stepPhrase(step: PathStep): Phrase {
   const way = (forward: boolean) => phrase(forward ? 'path.forward' : 'path.backward');

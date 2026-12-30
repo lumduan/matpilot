@@ -209,6 +209,12 @@ entry in [NOTICE](NOTICE).
     mark in every field and every part of the saved state of every block there is, found by
     asking the blocks, so a new block is covered with nothing to add. Keep the detailed blocks: the
     simple blocks sit beside them, not instead of them.
+  - `src/lib/hub/picture.ts`: the one picture of the SPIKE Prime hub and where its lights, button and
+    ports are in it, for whatever shows a hub (the port pickers, the light window, the help
+    pictures, a run's view; the maintainer's ask of 2026-12-30). It, and the motor and sensors on
+    the blocks (`PART_PICTURES` in `blocks/fields/images.ts`), are drawn from their LDraw parts by
+    `scripts/part-pictures/` into `public/parts/`: never draw a hub by hand, never show LEGO's logo,
+    and keep the sensors white, so that they are seen on a block's colour.
   - `src/lib/blocks/from-python/`: the Python of a tab turned back into its blocks
     ([ADR 0014](docs/adr/0014-python-editing-on-blocks-page.md)), and `python-editor.ts`, the
     editor for it (CodeMirror 6, loaded only when Edit is pressed). **Every block needs a reader
@@ -249,8 +255,11 @@ entry in [NOTICE](NOTICE).
     blocks and a path's program (`line-program.ts`, cited; ADR 0021), the calibration helper's
     two programs and corrections
     (`calibrate.ts`; its dialog runs them through `useHubRunner`), its shape and turning circle
-    (`shape.ts`), the numbered arrows that show on the Robots page what each box measures
-    (`measures.ts`, 2026-12-28: a new length there needs its arrow and its number), what a robot that
+    (`shape.ts`), the arrows that show on the Robots page's drawing
+    what each box measures (`measures.ts`) and what is still to be measured on a robot made there
+    (`to-measure.ts`, marks kept in this browser, never in the robot; both 2026-12-30: a new length
+    needs its arrow, its moving picture in `src/components/robots/measure-pictures.tsx`, which begins
+    and ends at rest, and its place in `MEASURES`), what a robot that
     drives the wrong way has the other way round, from what it did (`wrong-way.ts`), competition rules checks with quoted rules (`rules.ts`), and which of a LEGO
     model's motors and sensors is on which of the hub's ports (`hub-ports.ts`,
     [ADR 0037](docs/adr/0037-ports-from-the-hub.md): the classes, the match, the steps as a
@@ -295,7 +304,12 @@ entry in [NOTICE](NOTICE).
     mat, one set per robot; `path-edit.ts`: the list being edited and how it is
     kept per mat in this browser; `path-handles.ts`: the turn dial's and drive handle's
     arithmetic; the Blocks page adds them as blocks through `src/lib/blocks/incoming.ts`, and a
-    new kind of move needs its block there too).
+    new kind of move needs its block there too), and an area's colour: the one chosen, a name from
+    `src/lib/palette.ts` (the made levels' colours too; a file holds the name, and anything else is
+    dropped as it is read), else the mat's own there (`area-colour.ts`). The side panel's pictures and
+    their colours are `src/components/mats/panel-pictures.tsx`: a new tool, kind of area or move needs
+    one there. The bar over the mat (`PathBar.tsx`) is there only where the panel is under the mat
+    (`usePanelBelow`); the panel has everything it has.
   - `src/lib/ldraw/`: a robot from its LEGO model ([ADR 0017](docs/adr/0017-lego-part-builder.md)):
     reading an LDraw `.ldr`/`.mpd` with its submodels (`model.ts`), BrickLink Studio's names for parts the LDraw library calls otherwise, each with its evidence, how to tell a Studio export, and the colours Studio gives the hub and motors (`studio.ts`: a name that means another part in LDraw changes only in a Studio export), every part's size from the size
     table and the SPIKE parts' facts (`parts.ts`: the motors' shafts, the sensors' fronts, the
@@ -578,8 +592,8 @@ entry in [NOTICE](NOTICE).
     problems, a run's review) is a `Phrase` (`phrase.ts`: a key and its values), said by the page:
     never a finished English string; tests read it with `english()`. What the simulation's worker
     runs imports `phrase` from `phrase-key.ts`: the word tables stay out of it (`page-imports.test.ts`). What names a block follows the
-    blocks' language: `useWordsAsBlocks()` for the page's words, `sentenceText()` for a sentence of
-    the blocks' code that quotes one (`src/lib/blocks/language.ts`).
+    blocks' language: `sentenceText()` for a sentence of the blocks' code that quotes one
+    (`src/lib/blocks/language.ts`); the Mats page's list of moves is in the page's (2026-12-30).
     What a run's check says is a `Said` (`src/lib/learn/said.ts`): a new message in `check.ts` is
     a `check.*` key in both tables, and a new thing on a mat needs its Thai name in
     `texts/th-labels.json` (`texts.test.ts` names any that lack one). **The blocks start in
@@ -710,14 +724,20 @@ entry in [NOTICE](NOTICE).
   Words for grown-ups go at the end of the page (`HomeAbout.tsx`), and all below the cards keeps their
   width. The top bar's pages carry the same colours, each with a little picture before its name
   (`src/components/PageIcon.tsx`, asked for the same day): a new page there needs its picture and
-  its colour in `globals.css`. They show above 75rem and in a phone's menu, by one rule for every page,
+  its colour in `globals.css`. They show above 79rem and in a phone's menu, by one rule for every page,
   since no bar may get another row because of them.
   `scripts/e2e/home_cards.py`.
 - `src/components/start/`: the drawn cards of a page with nothing on it yet (Robots, Mats; ADR 0016,
   amendment of 2026-12-30): a choice is a picture, its button's name and one short line, never a
   paragraph. `scripts/e2e/start_cards.py`.
 - `src/components/`, `src/app/`: UI only. A button's picture comes from `src/components/Icon.tsx` (SVG
-  in `currentColor`), never an emoji: a system without an emoji font shows a box instead. They must not touch `navigator.bluetooth` (ESLint
+  in `currentColor`), never an emoji: a system without an emoji font shows a box instead. The buttons
+  of the bars (a page's top bar, a run's playback, a level's row) take a picture and a colour from
+  `src/components/ButtonPicture.tsx` (the maintainer's asks of 2026-12-30): **every button has its own
+  colour, near those of the buttons it belongs with** (my work yellow to red, what the robot does
+  greens, where it is watched blues, …), the same on every page (`tonedClass`), and a view is
+  chosen from its pictures ("From above", "3D"), never one button that says 3D alone. The colour's
+  tint is on `::after`: a small button's `::before` is the room a finger may tap. They must not touch `navigator.bluetooth` (ESLint
   enforces this).
 - `src/app/error.tsx`: what a page that broke down shows, in the site's language, with the way back and a
   backup of everything. It is in every page's scripts: import nothing big there.

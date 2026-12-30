@@ -6,17 +6,20 @@
  * language; the value and the Python stay the port's letter. A detailed "set up" block's port is a
  * list (`FieldPortList`) that says the same ("F: left colour sensor"), and shows only the letter.
  *
- * The drawing follows the port letters printed on a SPIKE Prime hub, seen from the front with the
- * light matrix on top: A, C, E on the left, B, D, F on the right.
+ * The hub is a picture of the real one (../../hub/picture.ts), its ports where they are on it, with
+ * the light matrix on top: A, C, E on the left, B, D, F on the right. Beside a port with one line of
+ * words stands a picture of what is on it.
  */
 import * as Blockly from 'blockly/core';
 import { blockText } from '../language';
 import { robotRoles, type PortRole } from '../program-robot';
 import { PORTS, type PortName } from '../pybricks';
 import { tabActionsOf } from '../tabs';
+import { HUB_PICTURE, hubPlaces } from '../../hub/picture';
 import type { RobotProfile, SensorType } from '../../robots/profile';
 import { button, closePicker, htmlEl, openPicker, svgEl } from './common';
 import { getPortHints, type HintKind, type PortHints } from './hints';
+import { PART_PICTURES } from './images';
 
 const SIDE: Readonly<Record<PortName, { left: boolean; row: number }>> = {
   A: { left: true, row: 0 },
@@ -42,18 +45,26 @@ interface HubLayout {
   readonly hubX: number;
 }
 
-const HUB_WIDTH = 92;
-const HUB_TOP = 12;
-const HUB_HEIGHT = 196;
-const TAB_WIDTH = 24;
-const TAB_HEIGHT = 34;
-const rowY = (row: number) => HUB_TOP + 44 + row * 56;
+const HUB_TOP = 4;
+const HUB_HEIGHT = 228;
+const { width: HUB_WIDTH, portY } = hubPlaces(0, HUB_TOP, HUB_HEIGHT);
+/** A port's tab covers its letter on the hub and stands half out of it, like the plug in it. */
+const TAB_WIDTH = 28;
+const TAB_HEIGHT = 31;
+const TAB_OUT = 13;
+const PICKER_HEIGHT = HUB_TOP * 2 + HUB_HEIGHT;
+/** The hub in the middle of a picker `width` wide. */
+const hubIn = (width: number): HubLayout => ({
+  width,
+  height: PICKER_HEIGHT,
+  hubX: (width - HUB_WIDTH) / 2,
+});
 
 /** Where a port's tab is, and where a cable plugs into it. */
 function portGeometry(layout: HubLayout, port: PortName) {
   const { left, row } = SIDE[port];
-  const x = left ? layout.hubX - TAB_WIDTH : layout.hubX + HUB_WIDTH;
-  const y = rowY(row);
+  const x = left ? layout.hubX - TAB_OUT : layout.hubX + HUB_WIDTH - TAB_WIDTH + TAB_OUT;
+  const y = portY(row) - TAB_HEIGHT / 2;
   return { x, y, plugX: left ? x : x + TAB_WIDTH, plugY: y + TAB_HEIGHT / 2, left };
 }
 
@@ -124,6 +135,29 @@ export function robotPortNames(
   return names;
 }
 
+/** The kind of device on each port the robot uses, by port; none without a robot. */
+function robotPortKinds(robot: RobotProfile | null): Partial<Record<PortName, HintKind>> {
+  const kinds: Partial<Record<PortName, HintKind>> = {};
+  if (robot) {
+    for (const [port, role] of robotRoles(robot)) {
+      kinds[port] = role.kind === 'wheel' || role.kind === 'motor' ? 'motor' : role.kind;
+    }
+  }
+  return kinds;
+}
+
+/** What stands beside a port, by the kind of device on it. */
+const KIND_PICTURE: Readonly<
+  Record<HintKind, (typeof PART_PICTURES)[keyof typeof PART_PICTURES] | null>
+> = {
+  motor: PART_PICTURES.motor,
+  color: PART_PICTURES.colour,
+  distance: PART_PICTURES.distance,
+  force: PART_PICTURES.touch,
+  other: null,
+};
+const PICTURE_HEIGHT = 21;
+
 /** The program's robot, for a field's block: none in a Learn level or without an editor. */
 function fieldRobot(field: Blockly.Field): RobotProfile | null {
   const workspace = field.getSourceBlock()?.workspace;
@@ -156,6 +190,8 @@ function drawHub(
     readonly want: HintKind | null;
     /** What each port is on the program's robot (`robotPortNames`). */
     readonly names: Partial<Record<PortName, RobotPortName>>;
+    /** The kind of device the robot has on each port (`robotPortKinds`). */
+    readonly kinds: Partial<Record<PortName, HintKind>>;
     readonly label: (port: PortName) => string;
     readonly isSelected: (port: PortName) => boolean;
     readonly onPick: (port: PortName) => void;
@@ -163,46 +199,8 @@ function drawHub(
 ): HubDrawing {
   const { hubX } = layout;
   svgEl(
-    'rect',
-    {
-      x: hubX,
-      y: HUB_TOP,
-      width: HUB_WIDTH,
-      height: HUB_HEIGHT,
-      rx: 16,
-      fill: '#f4f5f7',
-      stroke: 'rgba(0,0,0,0.35)',
-      'stroke-width': 1.5,
-    },
-    svg,
-  );
-  // The 5×5 lights and the centre button, so it reads as the hub.
-  for (let row = 0; row < 5; row += 1) {
-    for (let column = 0; column < 5; column += 1) {
-      svgEl(
-        'rect',
-        {
-          x: hubX + 21 + column * 10.5,
-          y: HUB_TOP + 26 + row * 10.5,
-          width: 7,
-          height: 7,
-          rx: 1.5,
-          fill: '#c9ced6',
-        },
-        svg,
-      );
-    }
-  }
-  svgEl(
-    'circle',
-    {
-      cx: hubX + HUB_WIDTH / 2,
-      cy: HUB_TOP + 150,
-      r: 15,
-      fill: '#fff',
-      stroke: '#9aa3ad',
-      'stroke-width': 2,
-    },
+    'image',
+    { href: HUB_PICTURE, x: hubX, y: HUB_TOP, width: HUB_WIDTH, height: HUB_HEIGHT },
     svg,
   );
 
@@ -243,16 +241,37 @@ function drawHub(
     );
     letter.textContent = port;
     const text = hintText(options.hints, port);
-    // The robot's name for the port above what the hub sees there, when there are both.
+    // The robot's name for the port above what the hub sees there, when there are both; one line
+    // of words has a picture of the device above it.
     const own = options.names[port];
+    const kind = own ? options.kinds[port] : hint?.kind;
+    const picture = own && text !== null ? null : kind ? KIND_PICTURE[kind] : null;
+    const beside = left ? x - 6 : x + TAB_WIDTH + 6;
+    const middle = y + TAB_HEIGHT / 2;
+    if (picture) {
+      const width = (picture.width * PICTURE_HEIGHT) / picture.height;
+      svgEl(
+        'image',
+        {
+          class: 'mp-port-picture',
+          'data-port': port,
+          href: picture.src,
+          x: left ? beside - width : beside,
+          y: middle - PICTURE_HEIGHT + 3,
+          width,
+          height: PICTURE_HEIGHT,
+        },
+        group,
+      );
+    }
     if (own) {
       const name = svgEl(
         'text',
         {
           class: 'mp-port-name',
           'data-port': port,
-          x: left ? x - 6 : x + TAB_WIDTH + 6,
-          y: y + TAB_HEIGHT / 2 + (text === null ? 4 : -3),
+          x: beside,
+          y: middle + (picture ? 14 : text === null ? 4 : -3),
           'text-anchor': left ? 'end' : 'start',
           'font-size': 11.5,
           'font-weight': own.fits ? 700 : 400,
@@ -267,8 +286,8 @@ function drawHub(
         'text',
         {
           class: 'mp-port-caption',
-          x: left ? x - 6 : x + TAB_WIDTH + 6,
-          y: y + TAB_HEIGHT / 2 + (own ? 11 : 4),
+          x: beside,
+          y: middle + (picture ? 14 : own ? 11 : 4),
           'text-anchor': left ? 'end' : 'start',
           'font-size': own ? 10.5 : 11.5,
           'font-weight': matches ? 700 : 400,
@@ -284,9 +303,9 @@ function drawHub(
       'rect',
       {
         x: left ? x - 8 : x,
-        y: y - 6,
+        y: y - 3,
         width: TAB_WIDTH + 8,
-        height: TAB_HEIGHT + 12,
+        height: TAB_HEIGHT + 6,
         fill: 'transparent',
       },
       group,
@@ -301,8 +320,9 @@ function drawHub(
     });
     updates.push(() => {
       const selected = options.isSelected(port);
-      tab.setAttribute('fill', selected ? '#fff' : 'rgba(0,0,0,0.38)');
-      tab.setAttribute('stroke', selected ? '#fff' : 'rgba(255,255,255,0.75)');
+      // Clear on the white hub and on the block's colour alike.
+      tab.setAttribute('fill', selected ? '#ffd034' : '#3d4550');
+      tab.setAttribute('stroke', selected ? '#15181c' : '#fff');
       letter.setAttribute('fill', selected ? '#15181c' : '#fff');
       group.setAttribute('aria-pressed', String(selected));
       group.setAttribute('aria-label', options.label(port));
@@ -375,7 +395,7 @@ export class FieldPort extends Blockly.FieldDropdown {
     const names = robotPortNames(robot, this.want);
     const root = htmlEl('div', { class: 'mp-picker mp-port-picker' });
     htmlEl('p', { class: 'mp-picker-title' }, root, blockText('Which port is it plugged into?'));
-    const layout: HubLayout = { width: 380, height: 220, hubX: 144 };
+    const layout = hubIn(400);
     const svg = svgEl('svg', {
       viewBox: `0 0 ${layout.width} ${layout.height}`,
       width: layout.width,
@@ -386,6 +406,7 @@ export class FieldPort extends Blockly.FieldDropdown {
       hints,
       want: this.want,
       names,
+      kinds: robotPortKinds(robot),
       label: (port) => describePort(hints, port, names),
       isSelected: (port) => port === this.getValue(),
       onPick: (port) => {
@@ -458,7 +479,7 @@ export class FieldPortPair extends Blockly.FieldDropdown {
     const names = robotPortNames(robot, 'motor');
     const root = htmlEl('div', { class: 'mp-picker mp-pair-picker' });
     const title = htmlEl('p', { class: 'mp-picker-title' }, root);
-    const layout: HubLayout = { width: 470, height: 220, hubX: 189 };
+    const layout = hubIn(490);
     const svg = svgEl('svg', {
       viewBox: `0 0 ${layout.width} ${layout.height}`,
       width: layout.width,
@@ -552,6 +573,7 @@ export class FieldPortPair extends Blockly.FieldDropdown {
       hints,
       want: 'motor',
       names,
+      kinds: robotPortKinds(robot),
       label: (port) =>
         `${describePort(hints, port, names)}${port === left ? blockText(', left wheel') : ''}${port === right ? blockText(', right wheel') : ''}`,
       isSelected: (port) => port === left || port === right,
@@ -665,7 +687,7 @@ export class FieldMotorSet extends Blockly.FieldTextInput {
     const names = robotPortNames(robot, 'motor');
     const root = htmlEl('div', { class: 'mp-picker mp-port-picker' });
     htmlEl('p', { class: 'mp-picker-title' }, root, blockText('Tap the motors to run'));
-    const layout: HubLayout = { width: 380, height: 220, hubX: 144 };
+    const layout = hubIn(400);
     const svg = svgEl('svg', {
       viewBox: `0 0 ${layout.width} ${layout.height}`,
       width: layout.width,
@@ -691,6 +713,7 @@ export class FieldMotorSet extends Blockly.FieldTextInput {
       hints,
       want: 'motor',
       names,
+      kinds: robotPortKinds(robot),
       label: (port) => {
         const choice = choices.find((each) => each.port === port);
         const state = choice ? blockText(choice.reverse ? ', runs ↺' : ', runs ↻') : '';

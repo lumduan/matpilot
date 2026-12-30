@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import { selectWhole } from '@/components/select-whole';
 import { useWords } from '@/hooks/useLocale';
-import { MeasureMark } from './MeasurePicture';
 
 /** How long after the last key a number that is not right yet is said to be wrong. */
 const SETTLES_MS = 1200;
@@ -25,7 +25,6 @@ export function NumberField({
   step = 1,
   optional = false,
   testId,
-  mark,
   onActive,
 }: {
   label: string;
@@ -37,8 +36,6 @@ export function NumberField({
   step?: number;
   optional?: boolean;
   testId?: string;
-  /** Its number in the picture beside the boxes (./MeasurePicture.tsx). */
-  mark?: number;
   /** Told when the box is gone into, and left. */
   onActive?: (active: boolean) => void;
 }) {
@@ -65,7 +62,6 @@ export function NumberField({
   return (
     <div className="field robot-number">
       <label className="field-label" htmlFor={id}>
-        {mark !== undefined && <MeasureMark mark={mark} />}
         {label}
       </label>
       <span className="robot-number-input">
@@ -79,7 +75,7 @@ export function NumberField({
           aria-invalid={message ? true : undefined}
           aria-describedby={message ? `${id}-problem` : undefined}
           onFocus={(event) => {
-            event.target.select();
+            selectWhole(event.target);
             onActive?.(true);
           }}
           onBlur={() => {

@@ -2,6 +2,10 @@
  * Small pictures for the simple blocks: category icons, direction arrows and colour swatches.
  * MatPilot's own drawings, as SVG `data:` URIs (the Content Security Policy allows `data:`
  * images). White strokes, because they sit on the coloured blocks and the coloured menus.
+ *
+ * What one can hold in one's hand, a motor, a sensor and the hub, is a picture of the real part
+ * instead (the maintainer's ask of 2026-12-30): `PART_PICTURES`, files of this site drawn from the
+ * LDraw library by scripts/part-pictures/.
  */
 
 const svg = (body: string, size = 24) =>
@@ -28,23 +32,8 @@ export const ICONS = {
   movement: svg(
     '<rect x="7" y="4" width="10" height="16" rx="2.5"/><path d="M4 8v8M20 8v8"/><path d="M10 9.5 12 7.5l2 2"/>',
   ),
-  motor: svg(
-    '<circle cx="12" cy="12" r="2.6"/><path d="M19.5 12a7.5 7.5 0 1 1-2.7-5.8"/><path d="M17.3 3.2l-.5 3.1 3.1.5"/>',
-  ),
-  light: svg(
-    '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" stroke-width="2.6"/>',
-  ),
   sound: svg(
     '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
-  ),
-  colour: svg(
-    '<rect x="5" y="3.5" width="14" height="17" rx="3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 12h.01" stroke-width="2.6"/>',
-  ),
-  distance: svg(
-    '<circle cx="7.5" cy="12" r="4"/><circle cx="16.5" cy="12" r="4"/><path d="M7.5 12h.01M16.5 12h.01" stroke-width="2.6"/>',
-  ),
-  touch: svg(
-    '<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M9 11V6.5a3 3 0 0 1 6 0V11"/>',
   ),
   function: svg(
     '<rect x="3.5" y="4" width="8" height="6" rx="1.5"/><rect x="12.5" y="14" width="8" height="6" rx="1.5"/><path d="M7.5 10v4.5a2.5 2.5 0 0 0 2.5 2.5h2.5"/>',
@@ -70,8 +59,28 @@ export const ICONS = {
   ),
 } as const;
 
-export function icon(name: keyof typeof ICONS) {
-  return { type: 'field_image', src: ICONS[name], width: 24, height: 24, alt: '' };
+const part = (name: string, width: number, height: number) => ({
+  src: `/parts/${name}.webp`,
+  width,
+  height,
+});
+
+/** The real parts, at the size they have on a block. */
+export const PART_PICTURES = {
+  motor: part('motor', 34, 34),
+  light: part('hub-smile', 31, 34),
+  colour: part('colour', 34, 34),
+  distance: part('distance', 50, 30),
+  touch: part('touch', 42, 32),
+} as const;
+
+/** A simple block's first picture: the part it is about, or its category's icon. */
+export function icon(name: keyof typeof ICONS | keyof typeof PART_PICTURES) {
+  const picture =
+    name in PART_PICTURES
+      ? PART_PICTURES[name as keyof typeof PART_PICTURES]
+      : { src: ICONS[name as keyof typeof ICONS], width: 24, height: 24 };
+  return { type: 'field_image', ...picture, alt: '' };
 }
 
 /** Forward and backward, for the movement blocks. */

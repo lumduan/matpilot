@@ -66,7 +66,8 @@ Hub-direct gamepad path ..................... implemented (ADR 0003, ADR 0012)
 
 1. **Blockly editor** (`/blocks`, [ADR 0008](adr/0008-block-editor.md),
    [ADR 0010](adr/0010-simple-blocks.md)): the user builds a program from blocks. The simple
-   blocks choose devices by port and set values with pictures (`src/lib/blocks/fields/`); the
+   blocks choose devices by port and set values with pictures (`src/lib/blocks/fields/`; the hub, the
+   motors and the sensors as the real parts look, made by `scripts/part-pictures/`); the
    detailed blocks, under Advanced, are one Pybricks call each, with a "set up" block that names
    each device and its port. A program may have tabs of functions
    ([ADR 0013](adr/0013-block-tabs.md)); each tab is a Blockly workspace. Shared variables are

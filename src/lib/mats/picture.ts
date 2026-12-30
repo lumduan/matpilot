@@ -10,6 +10,7 @@
  * no PDF opened on an iPad or a Chrome a year behind (found 2026-12-28 in Chrome 113 and 138 and
  * Safari 17.4 and 18.4). What that build lacks in turn is in ./older-browsers.ts.
  */
+import type { AreaPixels } from './area-colour';
 import { MatError } from './mat';
 import {
   MM_PER_PT,
@@ -162,4 +163,73 @@ export function matPixels(
   context.fillRect(0, 0, width, height);
   context.drawImage(picture, 0, 0, width, height);
   return { width, height, data: context.getImageData(0, 0, width, height).data };
+}
+
+/** Across an area's picture: enough to tell its colour, and quick to read. */
+const AREA_SAMPLES = 40;
+/** How wide the strip round an area is that is read with it, as a share of the area's side. */
+const AROUND = 0.15;
+
+/**
+ * An area of the mat and a strip round it, small, for its colour (./area-colour.ts): points of the
+ * picture as they are, not mixed with the ones beside them. `null` when nothing of the area is on
+ * the mat.
+ */
+export function areaPixels(
+  picture: ImageBitmap,
+  mat: { readonly widthMm: number; readonly heightMm: number },
+  area: {
+    readonly xMm: number;
+    readonly yMm: number;
+    readonly widthMm: number;
+    readonly heightMm: number;
+  },
+): AreaPixels | null {
+  /** What of the area is on the mat, `more` of its sides wider all round. */
+  const box = (more: number) => ({
+    left: Math.max(0, area.xMm - area.widthMm * more),
+    right: Math.min(mat.widthMm, area.xMm + area.widthMm * (1 + more)),
+    bottom: Math.max(0, area.yMm - area.heightMm * more),
+    top: Math.min(mat.heightMm, area.yMm + area.heightMm * (1 + more)),
+  });
+  type Box = ReturnType<typeof box>;
+  const across = picture.width / mat.widthMm;
+  const down = picture.height / mat.heightMm;
+  const read = (wide: Box, without: Box | null): ImageData | null => {
+    const canvas = document.createElement('canvas');
+    canvas.width = AREA_SAMPLES;
+    canvas.height = AREA_SAMPLES;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) return null;
+    const width = wide.right - wide.left;
+    const height = wide.top - wide.bottom;
+    context.imageSmoothingEnabled = false;
+    context.drawImage(
+      picture,
+      wide.left * across,
+      // The picture's first row is the mat's far edge.
+      (mat.heightMm - wide.top) * down,
+      width * across,
+      height * down,
+      0,
+      0,
+      AREA_SAMPLES,
+      AREA_SAMPLES,
+    );
+    // The strip alone: see-through pixels are not counted.
+    if (without) {
+      context.clearRect(
+        ((without.left - wide.left) / width) * AREA_SAMPLES,
+        ((wide.top - without.top) / height) * AREA_SAMPLES,
+        ((without.right - without.left) / width) * AREA_SAMPLES,
+        ((without.top - without.bottom) / height) * AREA_SAMPLES,
+      );
+    }
+    return context.getImageData(0, 0, AREA_SAMPLES, AREA_SAMPLES);
+  };
+  const own = box(0);
+  if (own.right <= own.left || own.top <= own.bottom) return null;
+  const inside = read(own, null);
+  const around = read(box(AROUND), own);
+  return inside && around && { inside, around };
 }

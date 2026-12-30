@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { LiveReading } from '../../devices/live';
 import { registerBlocks } from '../register';
 import { hintsFromKey, hintsFromReading, hintsKey, NO_HINTS, portsWith } from './hints';
-import { FieldMatrix } from './matrix';
+import { FieldMatrix, hubWindow } from './matrix';
 import {
   BLANK_MATRIX,
   isMatrixValue,
@@ -17,6 +17,18 @@ import { FieldThrottle } from './throttle';
 import { describeSteering, describeTurn, FieldSteering, FieldTurnAngle } from './turn';
 
 beforeAll(() => registerBlocks());
+
+describe('the light window’s hub', () => {
+  it('is whole where there is room, and else its lights and its button at a size to tap', () => {
+    expect(hubWindow(null)).toEqual({ hub: 400, from: 0, shown: 400 });
+    expect(hubWindow(900)).toEqual({ hub: 400, from: 0, shown: 400 });
+    expect(hubWindow(440)).toEqual({ hub: 352, from: 0, shown: 352 });
+    for (const room of [160, 290, 347, 420]) {
+      const { hub, from, shown } = hubWindow(room);
+      expect({ hub, from, shown }, `${room}`).toEqual({ hub: 400, from: 90, shown: 260 });
+    }
+  });
+});
 
 describe('the matrix value', () => {
   it('holds 25 brightness levels and turns them into rows of percent', () => {
