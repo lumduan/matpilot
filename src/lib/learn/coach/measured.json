@@ -127,18 +127,18 @@
     "ms": 1785
   },
   "loops-3": {
-    "cases": 11,
-    "right": 5,
-    "listed": 6,
+    "cases": 34,
+    "right": 32,
+    "listed": 2,
     "wrong": 0,
     "none": 0,
-    "chance": 48,
+    "chance": 43,
     "two": {
-      "cases": 6,
+      "cases": 13,
       "wrong": 0,
-      "none": 0
+      "none": 8
     },
-    "ms": 2375,
+    "ms": 950,
     "repair": "right"
   },
   "loops-5": {
