@@ -83,6 +83,7 @@ export const EN = {
   'blocks.openInProgramConfirm':
     'Open this Python on the Program & Monitor page?\n\nIt replaces the program there. Your blocks stay here. Leaving this page disconnects the hub.',
   'blocks.aiLoading': 'Loading the AI helper…',
+  'blocks.aiFailed': 'The AI helper could not be loaded. Reload the page to try again.',
   'blocks.fromLearn':
     'From Learn: “{name}”. Open it here to run it on the real robot; Undo brings back the program open now.',
   'blocks.openedFromLearn': 'Opened “{name}” from Learn. Connect the hub, then press Run.',
