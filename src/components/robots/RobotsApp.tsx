@@ -7,7 +7,6 @@ import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { PageGuide } from '@/components/PageGuide';
-import { selectWhole } from '@/components/select-whole';
 import { StudioBrand } from '@/components/StudioNav';
 import { StartCard, StartCards } from '@/components/start/StartCards';
 import { useGitHub } from '@/hooks/useGitHub';
@@ -23,12 +22,12 @@ import {
   cleanRobotName,
   newRobot,
   newRobotId,
-  robotProblems,
   serializeRobotFile,
 } from '@/lib/robots/profile';
 import { PanelLines, PanelPicture } from '../mats/panel-pictures';
 import { RobotFacts } from './RobotFacts';
 import { RobotForm, type RobotTab } from './RobotForm';
+import { RobotName } from './RobotName';
 import { ROBOT_COLOURS } from './robot-colours';
 
 /**
@@ -102,7 +101,6 @@ export function RobotsApp() {
     }
   };
 
-  const nameProblem = robot && robotProblems(robot).find((each) => each.field === 'name');
   return (
     <main className="robots-page">
       <header className="studio-bar">
@@ -139,22 +137,11 @@ export function RobotsApp() {
           {robot && (
             <div className="robot-head">
               <PanelPicture name="robot" colour={ROBOT_COLOURS.robot} size={52} />
-              <div className="robot-name">
-                <input
-                  className="panel-name"
-                  value={robot.name}
-                  maxLength={40}
-                  aria-label={words('robots.name')}
-                  title={words('robots.kept')}
-                  // One press selects the name that is there, as a number's box does: typing
-                  // replaces it.
-                  onFocus={(event) => selectWhole(event.target)}
-                  onChange={(event) => library.save({ ...robot, name: event.target.value })}
-                  aria-invalid={nameProblem ? true : undefined}
-                  data-testid="robot-name"
-                />
-                {nameProblem && <span className="field-problem">{sayIt(nameProblem.said)}</span>}
-              </div>
+              <RobotName
+                key={robot.id}
+                name={robot.name}
+                onRename={(name) => library.save({ ...robot, name })}
+              />
               <div className="robot-pick">
                 <div className="robot-pick-face robot-choose">
                   <select
