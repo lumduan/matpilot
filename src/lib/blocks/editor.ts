@@ -45,6 +45,7 @@ import { NEW_PROGRAM_META, sameMeta, type ProgramMeta } from './program-meta';
 import { sameRobot, type RobotProfile } from '../robots/profile';
 import { DEVICE_TYPES, PORTS, type DeviceType, type PortName } from './pybricks';
 import { blockPortUses, moveProgramPorts } from './port-fields';
+import { ColumnFlyout } from './phone-flyout';
 import type { PortMove, PortUse } from './program-robot';
 import { blockText, localizeToolbox } from './language';
 import {
@@ -107,6 +108,7 @@ import {
   type FlyoutItem,
   type ToolboxState,
 } from './toolbox';
+import { registerPictureCategories } from './toolbox-category';
 
 export { loadBlockLanguage, type BlockLanguage } from './register';
 
@@ -441,6 +443,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
   // The window that asks for a value on a phone or a tablet (./value-dialog.ts, 2026-12-26).
   installValueDialog();
   registerSearchCategory();
+  registerPictureCategories();
   registerClipboard();
   const themes = getThemes();
   let dark = options.dark;
@@ -693,6 +696,10 @@ export function createEditor(options: EditorOptions): EditorHandle {
       toolbox: toolboxDefinition(),
       theme: dark ? themes.dark : themes.light,
       ...(options.toolboxOnTop ? { horizontalLayout: true, toolboxPosition: 'start' } : {}),
+      // A Learn level's few blocks stay in one row: its row is always open, over the program.
+      ...(options.toolboxOnTop && !options.toolbox
+        ? { plugins: { flyoutsHorizontalToolbox: ColumnFlyout } }
+        : {}),
       renderer: 'zelos',
       media: BLOCKLY_MEDIA_PATH,
       sounds: false,

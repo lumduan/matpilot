@@ -1,6 +1,6 @@
-// from: src/app/(site)/docs/privacy/page.tsx 03236161fe4e
+// from: src/app/(site)/docs/privacy/page.tsx f6e0bc34ab92
 
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { HOST, MATPILOT_SOURCE } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';
 import { DocsNext } from '../DocsNav';

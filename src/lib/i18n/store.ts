@@ -1,6 +1,7 @@
 /**
  * The language the site shows here (ADR 0029): the choice made with the language button, kept in
- * this browser, or else the automatic choice from the browser's settings (./locales.ts). Read
+ * this browser, or else the language of the address this tab was opened at (`/th/…`, ADR 0048), or
+ * else the automatic choice from the browser's settings (./locales.ts). Read
  * as the sound switches are (../sound/settings.ts): the same in every tab, and still working where
  * storage is blocked (the choice then lasts for this page).
  *
@@ -9,7 +10,14 @@
  * reads storage and the time zone (0.15 ms each time). The language button and a choice made in
  * another tab (a "storage" event) forget it.
  */
-import { chooseLocale, DEFAULT_LOCALE, LOCALE_STORAGE_KEY, type Locale } from './locales';
+import { addressLocale } from './addresses';
+import {
+  chooseLocale,
+  DEFAULT_LOCALE,
+  LOCALE_STORAGE_KEY,
+  LOCALE_TAB_KEY,
+  type Locale,
+} from './locales';
 import { fetchWords, wordsHere } from './tables';
 
 const listeners = new Set<() => void>();
@@ -50,6 +58,22 @@ function bring(locale: Locale, again = false): void {
   });
 }
 
+/**
+ * The language of the address this tab was opened at, if it names one: this page's own, kept for the
+ * tab's next pages, or the one kept before. A link from a Thai address to a page that has none, and
+ * that page loaded again, then stay in Thai on any device.
+ */
+function openedIn(): string | null {
+  const own = addressLocale(window.location?.pathname ?? '');
+  try {
+    if (!own) return window.sessionStorage.getItem(LOCALE_TAB_KEY);
+    window.sessionStorage.setItem(LOCALE_TAB_KEY, own);
+  } catch {
+    // Blocked storage: this page's own address still counts.
+  }
+  return own;
+}
+
 /** The language to show: the choice made here, or the automatic one. */
 export function currentLocale(): Locale {
   if (typeof window === 'undefined') return DEFAULT_LOCALE;
@@ -72,7 +96,12 @@ export function currentLocale(): Locale {
   } catch {
     // No time zone: the languages decide.
   }
-  known = chooseLocale({ saved, timeZone, languages: window.navigator.languages });
+  known = chooseLocale({
+    saved,
+    opened: openedIn(),
+    timeZone,
+    languages: window.navigator.languages,
+  });
   return known;
 }
 

@@ -35,16 +35,22 @@ const loadLabels = (locale: Locale): Promise<unknown> =>
     .catch(() => null)
     .then((table) => labelTables.set(locale, table));
 
+/**
+ * Every level's and project's words in a language, for a page built in it (ADR 0048): it is drawn
+ * with them from the start, when it is built and when the browser starts it.
+ */
+export const levelWords = (locale: Locale): Promise<unknown> =>
+  Promise.all([loadTable(locale), loadProjects(locale), loadLabels(locale)]);
+
 // A Thai visitor's first view waits for these words (src/lib/i18n/first-paint.ts), so they start
 // loading as soon as the page's scripts run, beside the page starting, and the page draws them in
 // the same pass as its other Thai words when they are in by then. Before, they loaded after the
 // page had started, and drew the whole Learn map once more: 0.7 to 1 s more, with the CPU slowed
 // 4x.
 if (typeof window !== 'undefined' && currentLocale() !== DEFAULT_LOCALE) {
-  void loadTable(currentLocale());
-  void loadProjects(currentLocale());
-  // The names too: they come with the words, and the mat is drawn with them the first time.
-  void loadLabels(currentLocale());
+  // The names on the mats too: they come with the words, and the mat is drawn with them the first
+  // time.
+  void levelWords(currentLocale());
 }
 
 /**

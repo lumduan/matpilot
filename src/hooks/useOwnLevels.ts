@@ -96,7 +96,7 @@ function freeId(): string {
 export const storedOwnLevels = (): readonly OwnLevel[] => getSnapshot().levels;
 
 /**
- * A level read from a file (or a backup, ADR 0031 D5) kept here: its proof run again (D11), then
+ * A level read from a file (or a backup, ADR 0031 D5, or a link, ADR 0042) kept here: its proof run again (D11), then
  * placed as D8 says.
  */
 export async function importOwnLevel(level: OwnLevel): Promise<Imported> {
@@ -134,6 +134,8 @@ export interface OwnLevelsStore {
   readonly fileText: (level: OwnLevel) => string;
   /** Opens a file's text, its proof checked: the level here it is, or why not. */
   readonly importText: (text: string) => Promise<Imported>;
+  /** Keeps a level from a link, checked as a file's is (ADR 0042), its proof run here. */
+  readonly importLevel: (level: OwnLevel) => Promise<Imported>;
 }
 
 export function useOwnLevels(): OwnLevelsStore {
@@ -177,5 +179,6 @@ export function useOwnLevels(): OwnLevelsStore {
     exportFile,
     fileText,
     importText,
+    importLevel: importOwnLevel,
   };
 }

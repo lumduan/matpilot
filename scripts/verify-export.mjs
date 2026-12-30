@@ -51,7 +51,13 @@
 //  12. a page does not name itself: its canonical address and its og:url must be its own address
 //      on matpilot.org, and its link card needs a title, words and a picture that is in out/
 //      (src/app/share.ts). Facebook takes every link with one og:url for one page: with the home
-//      page's address on every page, a post with a project's link showed the home page's card.
+//      page's address on every page, a post with a project's link showed the home page's card, or
+//  13. the pages' languages are wrong (docs/adr/0048-thai-addresses.md): a page under /th/ must be
+//      built in Thai, its words, title and description too, and say so in <html lang>, and every
+//      other page in English; a page with a Thai address (src/lib/i18n/addresses.ts) and that
+//      address must both be there and name the same pair, themselves included, in the page and in
+//      out/sitemap.xml, and no other page may name one. A search engine passes over a pair that
+//      only one of the two names.
 //
 // The CSP is also sent as an HTTP header by the preview image (docker/security-headers.conf;
 // src/lib/csp.test.ts keeps it equal to src/lib/csp.ts). This script cannot see the Web Workers'
@@ -73,6 +79,12 @@ import {
   VERSION_DIGITS,
   WORKER_PATH,
 } from '../src/lib/offline/files.ts';
+import {
+  addressIn,
+  addressLocale,
+  inEveryLanguage,
+  withoutLocale,
+} from '../src/lib/i18n/addresses.ts';
 import { SITE_URL } from '../src/lib/project.ts';
 import {
   HEADERS_FILE,
@@ -129,6 +141,7 @@ const isExternal = (raw) => {
 const FETCHING_TAG =
   /<(script|link|img|iframe|source|video|audio|embed|object|track|image|use|base)\b[^>]*>/gi;
 const CANONICAL = /^<link\b[^>]*\brel="canonical"/i;
+const ALTERNATE = /^<link\b[^>]*\brel="alternate" hreflang="/i;
 const META_REFRESH = /<meta\b[^>]*\bhttp-equiv\s*=\s*["']?refresh\b/i;
 const FETCHING_ATTR =
   /\b(src|href|srcset|poster|data|xlink:href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
@@ -210,8 +223,9 @@ function walk(dir) {
 function externalUrlsInHtml(html) {
   const found = [];
   for (const [tag] of html.matchAll(FETCHING_TAG)) {
-    // A page's own address, for search engines: nothing loads it (check 12 reads it).
-    if (CANONICAL.test(tag)) continue;
+    // A page's own address and its twin's in another language, for search engines: nothing loads
+    // them (checks 12 and 13 read them).
+    if (CANONICAL.test(tag) || ALTERNATE.test(tag)) continue;
     for (const match of tag.matchAll(FETCHING_ATTR)) {
       const value = match[2] ?? match[3] ?? match[4] ?? '';
       // srcset holds a comma-separated list of "url descriptor" pairs.
@@ -321,6 +335,7 @@ if (!existsSync(INDEX)) {
       // Check 9 (ADR 0034 D3).
       for (const problem of youTubeLinkProblems(html)) problems.push(`${name} ${problem}`);
       for (const problem of cardProblems(file, html)) problems.push(`${name} ${problem}`);
+      for (const problem of languageProblems(file, html)) problems.push(`${name} ${problem}`);
     } else if (file.endsWith('.css')) {
       for (const url of externalUrlsInCss(readFileSync(file, 'utf8'))) {
         problems.push(`${name} loads a third-party resource: ${url}`);
@@ -333,15 +348,115 @@ problems.push(...offlineProblems());
 problems.push(...pagesHeadersProblems());
 problems.push(...lessonProblems());
 problems.push(...olderBrowserProblems());
+problems.push(...sitemapProblems());
+
+/** A built page's address, from the site's root: out/learn.html is /learn. */
+function pagePath(file) {
+  const path = `/${relative(OUT_DIR, file).split(sep).join('/')}`;
+  return path.replace(/(?:\/?index)?\.html$/, '') || '/';
+}
+
+/** The page for a wrong address, which is nobody's own. */
+function isNotFound(path) {
+  return path === '/404' || path === '/_not-found';
+}
+
+/** An address of the site in full, as its pages and the sitemap write it. */
+function fullAddress(path) {
+  return `${SITE_URL}${path === '/' ? '' : path}`;
+}
+
+/** The addresses a page and its twins must name, by language; none for a page in English only. */
+function languagesOf(path) {
+  const page = withoutLocale(path);
+  if (!inEveryLanguage(page)) return {};
+  const english = fullAddress(page);
+  return { en: english, th: fullAddress(addressIn('th', page)), 'x-default': english };
+}
+
+/** The pairs of `<link rel="alternate" hreflang="…" href="…">` (and the sitemap's) in a text. */
+function alternatesIn(text) {
+  const links = text.matchAll(/rel="alternate" hreflang="([^"]*)" href="([^"]*)"/gi);
+  return Object.fromEntries([...links].map((link) => [link[1], link[2]]));
+}
+
+function sameLanguages(found, expected) {
+  const text = (languages) => JSON.stringify(Object.entries(languages).sort());
+  return text(found) === text(expected);
+}
+
+/** The share of a text's letters that are Thai. */
+function thaiShare(text) {
+  const thai = text.match(/[\u0E00-\u0E7F]/g)?.length ?? 0;
+  const latin = text.match(/[A-Za-z]/g)?.length ?? 0;
+  return thai + latin === 0 ? 0 : thai / (thai + latin);
+}
+
+/** Check 13: a page's language, and its address in the others (ADR 0048). */
+function languageProblems(file, html) {
+  const path = pagePath(file);
+  const locale = addressLocale(path) ?? 'en';
+  const found = [];
+  const lang = /<html lang="([^"]*)"/.exec(html)?.[1];
+  if (lang !== locale) found.push(`says it is in "${lang}" (<html lang>), not "${locale}"`);
+  if (isNotFound(path)) return found;
+  const expected = languagesOf(path);
+  if (locale !== 'en' && Object.keys(expected).length === 0) {
+    found.push(`is built in ${locale}, but is not on the list of src/lib/i18n/addresses.ts`);
+  }
+  if (!sameLanguages(alternatesIn(html.replace(/<script\b[\s\S]*?<\/script>/g, '')), expected)) {
+    found.push(`does not name its own address in each language: ${JSON.stringify(expected)}`);
+  }
+  for (const address of Object.values(expected)) {
+    const other = address.slice(SITE_URL.length) || '/index';
+    if (!existsSync(join(OUT_DIR, `${other}.html`))) {
+      found.push(`names ${address}, which is not in ${OUT_DIR}/: does src/app/th/ have its page?`);
+    }
+  }
+  if (locale === 'th') {
+    // What a reader without scripts, a search engine or a chat app reads.
+    const words = html
+      .replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ' ')
+      .replace(/<head>[\s\S]*?<\/head>|<[^>]+>/g, ' ');
+    // LEGO, SPIKE Prime, Pybricks and the blocks' own words stay English in a Thai page.
+    if (thaiShare(words) < 0.6) {
+      found.push(`is not in Thai: ${Math.round(100 * thaiShare(words))} % of its letters are`);
+    }
+    const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '';
+    const about = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '';
+    if (thaiShare(title) === 0) found.push(`has no Thai title: "${title}"`);
+    if (thaiShare(about) === 0) found.push(`has no Thai description: "${about}"`);
+  }
+  return found;
+}
+
+/** Check 13: the sitemap lists every page that has a pair at each address, with that pair. */
+function sitemapProblems() {
+  const file = join(OUT_DIR, 'sitemap.xml');
+  if (!existsSync(file)) return [`${file} is missing`];
+  const found = [];
+  const listed = new Set();
+  for (const [, entry] of readFileSync(file, 'utf8').matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const address = /<loc>([^<]*)<\/loc>/.exec(entry)?.[1] ?? '';
+    listed.add(address);
+    if (!sameLanguages(alternatesIn(entry), languagesOf(address.slice(SITE_URL.length) || '/'))) {
+      found.push(`${file} does not give ${address} its addresses in each language`);
+    }
+  }
+  for (const page of walk(OUT_DIR).filter((name) => name.endsWith('.html'))) {
+    const path = pagePath(page);
+    if (inEveryLanguage(withoutLocale(path)) && !listed.has(fullAddress(path))) {
+      found.push(`${file} does not list ${fullAddress(path)}`);
+    }
+  }
+  return found;
+}
 
 /** Check 12: a page's own address and its link card. The page for a wrong address has none. */
 function cardProblems(file, html) {
-  const path = `/${relative(OUT_DIR, file).split(sep).join('/')}`.replace(
-    /(?:\/?index)?\.html$/,
-    '',
-  );
-  if (path === '/404' || path === '/_not-found') return [];
-  const own = `${SITE_URL}${path === '/' ? '' : path}`;
+  const path = pagePath(file);
+  if (isNotFound(path)) return [];
+  const own = fullAddress(path);
   const meta = (name) =>
     new RegExp(`<meta property="og:${name}" content="([^"]*)"`).exec(html)?.[1] ?? '';
   const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1] ?? '';
@@ -514,5 +629,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), the offline copy lists every file with its hash, and the security headers, out/_headers carries the security headers for Cloudflare Pages, every link to YouTube is to MatPilot's own videos, in a new tab, no file is over Pages' 25 MiB, the lesson clips present are those on their list, outside the offline copy, and no script holds what the older browsers it is built for cannot read.`,
+  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), the offline copy lists every file with its hash, and the security headers, out/_headers carries the security headers for Cloudflare Pages, every link to YouTube is to MatPilot's own videos, in a new tab, no file is over Pages' 25 MiB, the lesson clips present are those on their list, outside the offline copy, no script holds what the older browsers it is built for cannot read, and every page under /th/ is in Thai and paired with its English.`,
 );

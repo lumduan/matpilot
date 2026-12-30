@@ -29,9 +29,18 @@ export function ColourSensorsChoice({
   return (
     <fieldset
       className={`learn-sensors${short ? ' learn-sensors-short' : ''}`}
+      aria-labelledby={short ? `${name}-title` : undefined}
       data-testid="learn-sensors"
     >
-      <legend>{words(short ? 'learn.sensors.short' : 'learn.sensors.ask')}</legend>
+      {short ? (
+        // Beside its choices, on the map: Safari keeps a <legend> on the box's top edge, whatever its
+        // float says, so there it stood across the border (seen in WebKit, 2026-12-30).
+        <span id={`${name}-title`} className="learn-sensors-title">
+          {words('learn.sensors.short')}
+        </span>
+      ) : (
+        <legend>{words('learn.sensors.ask')}</legend>
+      )}
       {CHOICES.map((each) => (
         <label key={each}>
           <input

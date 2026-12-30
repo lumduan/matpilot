@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { Icon } from '@/components/Icon';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
@@ -10,6 +10,7 @@ import { projectNextToDo, unitResult, type Progress } from '@/lib/learn/progress
 import { shownProject, type LevelTexts, type ProjectTexts } from '@/lib/learn/texts';
 import type { CertificateOf } from './Certificate';
 import { LevelBubble, UnitProgress } from './MapParts';
+import { UnitPicture } from './UnitPicture';
 
 /** A project's certificate (D4), "Project 1: Staying in the lane", in the words shown. */
 export function projectCertificate(
@@ -85,7 +86,10 @@ export function ProjectRow({
       data-testid={`learn-project-${project.id}`}
     >
       <Heading id={`project-${project.id}`}>
-        <span className="learn-unit-number learn-project-number">{projectNumber(project)}</span>{' '}
+        <span className="learn-unit-mark">
+          <UnitPicture of={project.id} />
+          <span className="learn-unit-number learn-project-number">{projectNumber(project)}</span>
+        </span>{' '}
         {shown.title}
         <UnitProgress done={result.passed} of={result.levels} />
         {result.done && (

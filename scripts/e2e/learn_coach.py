@@ -347,7 +347,7 @@ def take_to_ai(page, name, says):
 
 def before_a_run(page, name, says):
     check(f"{name}: the button is there before a run, greyed, with why as its tooltip",
-          says["ask"] in text(page, "coach-ask") and attr(page, "coach-ask", "aria-disabled") == "true"
+          says["ask"] in (attr(page, "coach-ask", "aria-label") or text(page, "coach-ask")) and attr(page, "coach-ask", "aria-disabled") == "true"
           and says["press"] in (attr(page, "coach-ask", "title") or ""), attr(page, "coach-ask", "title"))
     check(f"{name}: and it says so nowhere until it is pressed", text(page, "coach-off") == "")
     press(page, "coach-ask")

@@ -6,7 +6,7 @@
  */
 
 /** The friendly robot, its middle at (x, y), `size` times 125 wide. */
-function Robot({ x, y, size = 1 }: { x: number; y: number; size?: number }) {
+export function Robot({ x, y, size = 1 }: { x: number; y: number; size?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${size})`}>
       <ellipse cx="0" cy="58" rx="62" ry="8" fill="#000" fillOpacity="0.2" />

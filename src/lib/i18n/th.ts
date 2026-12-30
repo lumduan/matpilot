@@ -952,6 +952,14 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'notFound.try': 'ลองไปที่{home} หน้า{learn} หรือ{docs}',
   'notFound.home': 'หน้าแรก',
   'notFound.docs': 'คู่มือ',
+  'stopped.title': 'หน้านี้หยุดทำงาน',
+  'stopped.kept': 'งานที่คุณทำไว้ยังอยู่ในเครื่องนี้ เปิดหน้านี้อีกครั้งเพื่อทำต่อ',
+  'stopped.again': 'เปิดอีกครั้ง',
+  'stopped.home': 'หน้าแรก',
+  'stopped.backup': 'เก็บงานของฉันเป็นไฟล์',
+  'stopped.saved': 'บันทึก “{file}” แล้ว',
+  'stopped.failed': 'ทำไฟล์ไม่สำเร็จ งานของคุณยังอยู่ในเครื่องนี้',
+  'stopped.line': 'ถ้ายังหยุดอีก ให้ผู้ใหญ่ดูบรรทัดนี้',
 
   // --- The home page -------------------------------------------------------------------------
   'home.title': 'สร้างหุ่น เขียนโค้ด แล้วดูมันวิ่ง',
@@ -986,11 +994,6 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'home.step4.button': 'Run',
   'home.blocksPage': 'หน้าบล็อก',
   'home.blocksMore': 'เรื่องบล็อกเพิ่มเติม พร้อมภาพ',
-  'home.more': 'หุ่นยนต์และสนาม',
-  'home.robots':
-    'บอก MatPilot เกี่ยวกับหุ่นยนต์ของคุณ ทั้งล้อ มอเตอร์ และเซนเซอร์ วัดขนาดเอง หรือสร้างจากโมเดล LEGO® ที่ต่อใน BrickLink Studio',
-  'home.mats': 'วางสนามแข่งบนหน้าจอ วางหุ่นยนต์ของคุณลงไป แล้วลองโปรแกรมบนสนามก่อนรันจริง',
-  'home.docsCard': 'อธิบายทุกหน้า พร้อมภาพ สำหรับเด็ก และสำหรับผู้ใหญ่ที่ช่วยสอน',
   'home.check': 'ตรวจคอมพิวเตอร์เครื่องนี้และฮับของคุณ',
   'home.checkText':
     'สำหรับผู้ใหญ่ที่ช่วยติดตั้ง เขียน MicroPython เองได้ที่ {program} ถ้าทดสอบกับฮับจริง หน้า {test} จะพาตรวจทีละขั้นและทำรายงานให้',
@@ -998,6 +1001,9 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'home.checkTest': 'ทดสอบฮาร์ดแวร์',
   'home.later':
     'ตอนนี้ทุกอย่างเป็นภาษาไทยแล้ว ส่วนคำบนตัวบล็อกเริ่มเป็นภาษาอังกฤษเหมือนเดิม กดปุ่ม “แปลเป็นไทย” ข้างบล็อกเพื่อดูเป็นภาษาไทย โปรแกรมเป็นโปรแกรมเดิมไม่ว่าจะเปิดเป็นภาษาไหน',
+
+  // --- The Thai addresses (ADR 0048): what a page built in Thai says before it has started ------
+  'home.noScript': 'MatPilot ต้องใช้ JavaScript โปรดเปิด JavaScript ในเบราว์เซอร์ก่อน',
 
   // --- Step 4: the Robots and Mats pages (ADR 0029) ------------------------------------------
   'robots.load': 'เปิด',
@@ -1021,14 +1027,12 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'เพิ่มหุ่นยนต์ตัวอย่างของ MatPilot แล้ว: หุ่นยนต์ก้ามคีบจากบทเรียน ที่สร้างจากโมเดล LEGO® ของมัน นี่เป็นแค่ตัวอย่าง แก้ให้ตรงกับหุ่นของคุณ หรือกด หุ่นยนต์ใหม่ เพื่อใส่ข้อมูลหุ่นของคุณเอง',
   'robots.exampleFailed': 'โหลดหุ่นยนต์ตัวอย่างไม่ได้ ({error}) ตรวจว่าต่ออินเทอร์เน็ตอยู่ แล้วลองอีกครั้ง',
   'robots.unknownError': 'ไม่ทราบสาเหตุ',
-  'robots.emptyTitle': 'ใส่ข้อมูลหุ่นยนต์ของคุณ',
-  'robots.emptyText':
-    'วัดหุ่นยนต์ของคุณ แล้วพิมพ์ขนาด ล้อ และพอร์ตที่มอเตอร์กับเซนเซอร์ใช้ MatPilot จะวาดหุ่นตามสัดส่วนจริง คำนวณว่าหุ่นวิ่งเร็วแค่ไหน ต้องใช้ที่เท่าไรในการเลี้ยว และตรวจกับกติกาการแข่งขัน จากนั้นโปรแกรมบล็อกก็ใช้หุ่นตัวนี้ได้ แล้วนำไปรันบนสนามได้ทีหลัง',
+  'robots.emptyTitle': 'วางหุ่นยนต์ของคุณที่นี่',
   'robots.make': 'สร้างหุ่นยนต์',
+  'robots.makeLine': 'ใช้ไม้บรรทัดวัด',
   'robots.gettingExample': 'กำลังโหลดตัวอย่าง…',
   'robots.tryExample': 'ลองตัวอย่าง',
-  'robots.exampleHint':
-    'ยังไม่มีหุ่นให้วัดใช่ไหม {button} จะเพิ่มหุ่นยนต์ก้ามคีบของ MatPilot ตัวเดียวกับในบทเรียน ให้เห็นว่าหน้านี้ทำอะไรได้',
+  'robots.exampleLine': 'หุ่นก้ามคีบจากบทเรียน',
   'robots.howToMeasure': 'วิธีวัด',
   'robots.howToMeasureLabel': 'วิธีวัด: {what}',
   'robots.portN': 'พอร์ต {port}',
@@ -1152,6 +1156,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'ต่อหุ่นไว้ใน BrickLink Studio โปรแกรมต่อ LEGO® ฟรี แล้วใช่ไหม Export เป็นไฟล์ LDraw แล้ว MatPilot จะวัดให้: ทั้งขนาด ล้อ มอเตอร์ และเซนเซอร์',
   'robots.modelOpen': 'เปิดโมเดล LEGO®…',
   'robots.modelMake': 'สร้างจากโมเดล LEGO®…',
+  'robots.modelMakeLine': 'ใช้ไฟล์จาก Studio ไม่ต้องวัด',
   'robots.floorTitle': 'วัดบนพื้นจริง',
   'robots.floorText':
     'ขนาดล้อที่พิมพ์บนยาง และระยะที่วัดด้วยไม้บรรทัด ใกล้เคียงแต่ไม่ตรงเป๊ะ ให้หุ่นวิ่งบนพื้นสั้น ๆ 2 รอบเพื่อปรับให้ถูก แล้วหุ่นจะวิ่งไกลและเลี้ยวได้เท่ากับที่โปรแกรมบอก',
@@ -1592,16 +1597,14 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'ชิ้นส่วน {n} แบบวาดเป็นกล่องธรรมดาตามขนาดของมัน: MatPilot มีรูปทรงของชิ้นส่วน SPIKE Prime และ Technic เท่านั้น',
   'model.3d.title': 'แบบ 3D',
   'mats.add': 'เพิ่มสนาม',
+  'mats.addLine': 'ไฟล์ PDF รูปถ่าย หรือรูปภาพ',
   'mats.loadTitle': 'เปิดสนามจากคอมพิวเตอร์เครื่องนี้หรือจาก GitHub',
   'mats.saveTitle': 'บันทึกสนามนี้ไว้ในคอมพิวเตอร์เครื่องนี้หรือใน GitHub',
   'mats.saveDialog': 'บันทึกสนามนี้',
   'mats.loadDialog': 'เปิดสนาม',
   'mats.publicWarning': 'สนามแข่งขันเป็นผลงานของผู้จัด: เก็บไว้ใช้ในทีมของคุณเอง ใน repository แบบส่วนตัว',
   'mats.emptyTitle': 'วางสนามของคุณที่นี่',
-  'mats.emptyText':
-    'เพิ่มไฟล์ PDF ของสนาม (ไฟล์สำหรับพิมพ์ที่การแข่งขันแจกให้) แล้ว MatPilot จะอ่านขนาดจริงจากไฟล์ ใช้รูปถ่ายหรือรูปภาพก็ได้: คุณพิมพ์ขนาดเอง จากนั้นวางหุ่นจากหน้าหุ่นยนต์ลงบนสนาม วัดระยะ และทำเครื่องหมายพื้นที่เริ่มต้นกับเป้าหมาย',
-  'mats.exampleHint':
-    'ไม่มีไฟล์สนามใช่ไหม {button} จะเพิ่ม Harbour Town สนามของ MatPilot เอง: เมืองเล็ก ๆ ที่มีถนน เส้นสีดำ และบ้านสี 4 หลัง ใหญ่เท่าโต๊ะแข่งขัน',
+  'mats.exampleLine': 'Harbour Town เมืองเล็ก ๆ ที่มีถนน',
   'mats.fromBlocks': 'นี่คือโปรแกรมจากหน้าบล็อก',
   'mats.backToBlocks': 'กลับไปที่บล็อก',
   'mats.exampleAdded':
@@ -2187,6 +2190,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'learn.allPassed': 'ผ่านครบทุกด่านแล้ว!',
   'learn.tryProjects': 'ลองโปรเจกต์ต่อเลย',
   'learn.grownUps': 'สำหรับผู้ใหญ่',
+  'learn.find': 'ทุกบท',
+  'learn.findAll': 'ทุกบทและโปรเจกต์',
   'learn.kept': 'ดาวและโปรแกรมของผู้เรียนแต่ละคนเก็บอยู่ในเบราว์เซอร์ของเครื่องนี้',
   'learn.save': 'บันทึกดาวเป็นไฟล์',
   'learn.load': 'เปิดดาวจากไฟล์',
@@ -2414,8 +2419,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'own.proof.notEvery': 'ทำเป้าหมายไม่ครบ',
   'own.unfinished': '“{title}” ยังสร้างไม่เสร็จ:',
   'own.finish': 'ไปสร้างต่อให้เสร็จในหน้าสร้างด่าน',
-  'own.missing':
-    'ด่านนี้ไม่ได้อยู่ในเบราว์เซอร์นี้ ด่านที่คนอื่นสร้างต้องเปิดจากไฟล์: ในหน้าเรียน กด เปิดด่าน จากคอมพิวเตอร์เครื่องนี้ หรือจาก GitHub ของทีม',
+  'own.missing': 'ด่านนี้ไม่ได้อยู่ในเบราว์เซอร์นี้ ขอให้คนที่สร้างด่านกด แชร์ แล้วส่งลิงก์มาให้',
   'own.madeBy': 'สร้างโดย {name}',
   'own.backToMaker': 'กลับไปหน้าสร้างด่าน',
   'own.unproved': 'คนสร้างยังไม่ได้ผ่านด่านนี้',
@@ -2720,6 +2724,15 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'footer.about':
     '{name} เป็นซอฟต์แวร์โอเพนซอร์ส เผยแพร่ภายใต้สัญญาอนุญาต MIT License ทำงานในเบราว์เซอร์ของคุณ ไม่มีบัญชีผู้ใช้ ไม่มีคุกกี้ของตัวเอง และไม่มีระบบเก็บสถิติ งานของคุณไม่ถูกส่งไปที่ไหนเลย ยกเว้นไปที่ GitHub เมื่อคุณบันทึกหรือเปิดงานจากที่นั่น และไปที่บริษัท AI ที่ผู้ใหญ่เลือกไว้ เมื่อคุณถามผู้ช่วย AI สัญญาอนุญาตของซอฟต์แวร์ที่ MatPilot ใช้อยู่ใน {notice}',
   'footer.privacy': 'ความเป็นส่วนตัว: อะไรอยู่ในเครื่องนี้ และอะไรออกไป',
+  'footer.problem': 'มีอะไรใช้ไม่ได้ใช่ไหม บอกเราได้',
+  'problem.did': 'สิ่งที่ทำ:',
+  'problem.wanted': 'สิ่งที่คิดว่าจะเกิด:',
+  'problem.happened': 'สิ่งที่เกิดขึ้นจริง:',
+  'problem.github': 'เขียนบน GitHub',
+  'problem.copy': 'คัดลอก',
+  'problem.label': 'สิ่งที่จะบอกผู้ดูแล MatPilot',
+  'problem.copied': 'คัดลอกแล้ว ถ้าหน้า GitHub ว่างอยู่ ให้วางลงไปได้เลย',
+  'problem.copyFailed': 'เบราว์เซอร์นี้ไม่ให้หน้าเว็บคัดลอก ให้เลือกข้อความด้านบนแล้วคัดลอกเอง',
 
   // --- Ask your own AI (2026-12-24): a ready-made text to copy to an AI app of one's own ---------
   // In the text (`askAi.p.*`) the learner speaks: เรา is the learner, คุณ the AI.
@@ -3013,6 +3026,12 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'level.anotherHint': 'คำใบ้ถัดไป',
   'level.hintCount': '{which} ({n} จาก {of})',
   'level.hintN': 'คำใบ้ที่ {n}:',
+  'help.title': 'ติดตรงไหน',
+  'help.watch': 'ดูวิธี',
+  'help.think': 'ช่วยคิด',
+  'help.ask': 'ถาม AI',
+  'help.hintCount': 'คำใบ้ {n}/{of}',
+  'help.hintsShown': 'แสดงคำใบ้ครบแล้ว',
   'level.next': 'ถัดไป: {n} {title}',
   'level.backToAll': 'กลับไปดูทุกด่าน',
   'cert.brand': '{name} · เรียน',
@@ -3024,8 +3043,11 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'cert.stars': 'ได้ {stars} จาก {most} ดาว ใน {levels} ด่าน',
   'cert.levels': 'ด่านในบทนี้',
   'cert.print': 'พิมพ์',
+  'cert.picture': 'บันทึกเป็นรูป',
+  'cert.pictureSaved': 'บันทึกไว้ในโฟลเดอร์ดาวน์โหลดแล้ว',
+  'cert.pictureFailed': 'เบราว์เซอร์นี้ทำรูปไม่ได้ แต่ยังพิมพ์ได้',
   'cert.close': 'ปิด',
-  'cert.private': 'ชื่อนี้เก็บไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ได้ส่งไปที่ไหน',
+  'cert.private': 'ชื่อเก็บไว้ในเบราว์เซอร์นี้ และรูปทำขึ้นในเครื่องนี้ MatPilot ไม่ได้ส่งไปที่ไหน',
   'level.remix': 'ทำด่านนี้ในแบบของเราเอง',
   'level.chose': 'คุณเลือก {choice}:',
   'level.stoppedIn': 'หุ่นหยุดที่ {zone}',
@@ -3896,6 +3918,23 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'เปิดบล็อกในลิงก์นี้ไม่ได้ บล็อกอาจเสียหาย หรือทำด้วย MatPilot รุ่นที่ใหม่กว่า โหลดหน้านี้ใหม่ แล้วเปิดลิงก์อีกครั้ง',
   'share.oldBrowserOpen':
     'เบราว์เซอร์นี้เก่าเกินไป เปิดโปรแกรมจากลิงก์ไม่ได้ อัปเดตเบราว์เซอร์ หรือขอโปรแกรมเป็นไฟล์แทน',
+  'share.send': 'ส่งให้เพื่อน',
+  'share.sendFailed': 'เครื่องนี้ส่งให้ไม่ได้ คัดลอกลิงก์แทนได้เลย',
+  'share.level.buttonTitle': 'แชร์ด่านนี้ เป็นลิงก์และ QR code',
+  'share.level.solveFirst': 'ผ่านด่านของคุณเองให้ได้ก่อน เพื่อนจะได้รู้ว่าด่านนี้ทำได้จริง',
+  'share.level.finishFirst': 'ทำด่านนี้ให้เสร็จก่อน',
+  'share.level.holds': 'ด่านอยู่ในตัวลิงก์เลย ไม่มีการอัปโหลดอะไร',
+  'share.level.madeBy': 'ชื่อ {name} จะไปด้วย',
+  'share.level.anybody': 'ใครที่มีลิงก์นี้ก็เล่นด่านนี้ได้',
+  'share.level.tooBigQr': 'ด่านนี้ใหญ่เกินไปสำหรับ QR code ใช้ลิงก์แทนได้เลย',
+  'share.level.tooBigLink': 'ด่านนี้ใหญ่เกินไปสำหรับลิงก์ บันทึกเป็นไฟล์แทน',
+  'share.level.oldBrowserMake': 'เบราว์เซอร์นี้เก่าเกินไป ทำลิงก์ไม่ได้ บันทึกด่านเป็นไฟล์แทน',
+  'share.level.forYou': 'มีด่านมาให้คุณเล่น',
+  'share.level.keeps': 'ด่านนี้จะอยู่ในด่านของคุณ กลับมาเล่นอีกได้',
+  'share.level.notNow': 'ไว้ก่อน',
+  'share.level.tooBigOpen': 'ข้อมูลในลิงก์นี้ใหญ่เกินกว่าจะเป็นด่านของ MatPilot จึงไม่ได้เปิด',
+  'share.level.oldBrowserOpen': 'เบราว์เซอร์นี้เก่าเกินไป เปิดด่านจากลิงก์ไม่ได้ อัปเดตเบราว์เซอร์ หรือขอด่านเป็นไฟล์',
+  'share.level.unfinished': 'ด่านในลิงก์นี้ยังทำไม่เสร็จ จึงเล่นไม่ได้',
   // --- end of Share ---
 
   // --- Opened inside another app (ADR 0049; InAppNotice.tsx, RefusedFile.tsx) ---

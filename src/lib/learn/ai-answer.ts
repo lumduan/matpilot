@@ -41,6 +41,16 @@ export const judgedRight = (outcome: JudgeOutcome): boolean =>
 export const settles = (outcome: JudgeOutcome): boolean => outcome !== 'doubted';
 
 /**
+ * The answer kept with the learner's progress, when it settled the question. One that could not have
+ * (No to a right answer: a level changed since, or a file changed by hand) counts as none, and the
+ * page asks again: it once said so in words there are none for, and the level never opened.
+ */
+export const keptJudgement = (
+  answer: Pick<AiAnswer, 'right'> | undefined,
+  kept: Judgement | undefined,
+): Judgement | undefined => (answer && kept && settles(outcomeOf(answer, kept)) ? kept : undefined);
+
+/**
  * How many of a judge level's hints help to read its program. Only these are offered until the
  * robot has run it: the others, about mending, would tell whether the AI was right.
  */

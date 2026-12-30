@@ -31,7 +31,10 @@ export default function BlocksDocs() {
           alt="The Blocks page, with numbers on its parts."
           marks={[
             { at: 'search', label: 'Search: type a word, such as “wait” or “turn”.' },
-            { at: 'categories', label: 'The block categories. Tap one to see its blocks.' },
+            {
+              at: 'categories',
+              label: 'The block categories, each with its picture. Tap one to see its blocks.',
+            },
             {
               at: 'start',
               label: '“when the program starts”: put your blocks under it, in order.',
@@ -687,8 +690,10 @@ export default function BlocksDocs() {
         <p>
           <strong>Share</strong>, beside <strong>Save</strong>, shows the program as a QR code and
           as a link. Show the code big, for a class to point its tablets at, or press{' '}
-          <strong>Copy link</strong> and paste the link into a message. Whoever opens it sees the
-          same blocks, on their own computer, and can change them there: yours stay as they are.
+          <strong>Copy link</strong> and paste the link into a message. On a phone or tablet,{' '}
+          <strong>Send to a friend</strong> opens the device’s own list of apps. Whoever opens it
+          sees the same blocks, on their own computer, and can change them there: yours stay as they
+          are.
         </p>
         <ul className="doc-notes">
           <li>

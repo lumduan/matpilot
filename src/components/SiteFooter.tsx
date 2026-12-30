@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { PageLink as Link } from '@/components/PageLink';
 import { Say } from '@/components/Say';
 import { NOTICE_FILE } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';
@@ -19,6 +19,11 @@ export function SiteFooter() {
       <p>
         <Link href="/docs/privacy" data-testid="footer-privacy">
           <Say k="footer.privacy" />
+        </Link>
+      </p>
+      <p>
+        <Link href="/docs/grown-ups#problem-title" data-testid="footer-problem">
+          <Say k="footer.problem" />
         </Link>
       </p>
     </footer>

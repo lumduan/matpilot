@@ -575,6 +575,14 @@ code {
   resize: vertical;
 }
 
+.problem-report-buttons {
+  margin-top: 0.75rem;
+}
+
+.problem-report-said:empty {
+  display: none;
+}
+
 /* Program and Monitor */
 
 .button-stop {
@@ -2421,6 +2429,8 @@ code {
   color: var(--text);
   font: inherit;
   text-align: left;
+  /* On a page built in Thai (/th/…, ADR 0048) the other language is a link. */
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -2735,19 +2745,32 @@ code {
   }
 }
 
-/* The level maker's bar has the most buttons: How to gets its room from the status and, on a tablet,
-   from the words "All levels", which are an arrow there (scripts/e2e/page_guides.py). */
+/* The level maker's bar has the most buttons. How to and Share get their room from the status; on
+   a smaller computer Share is its picture alone; on a tablet "All levels" is an arrow too, and the
+   buttons are a little narrower (scripts/e2e/page_guides.py, learn_share_level.py). The words are
+   kept for a screen reader and in the titles. */
 .maker-back-mark {
   display: none;
 }
 
-@media (width <= 81rem) {
+@media (width <= 87rem) {
   .maker-bar .status-pill {
     display: none;
   }
 }
 
-@media (48rem < width <= 66rem) {
+@media (48rem < width <= 81rem) {
+  .maker-bar .share-level-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (48rem < width <= 78rem) {
   .maker-back-mark {
     display: inline;
   }
@@ -2759,6 +2782,16 @@ code {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+@media (48rem < width <= 66rem) {
+  .maker-bar .studio-actions {
+    gap: 0.3rem;
+  }
+
+  .maker-bar .studio-actions .button {
+    padding-inline: 0.5rem;
   }
 }
 
@@ -4300,6 +4333,12 @@ dialog.blocklyDialog {
   margin-top: 0;
 }
 
+/* No robot, no facts beside it: the cards have the page's width. */
+.robots-body-empty {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 62rem;
+}
+
 .robot-form {
   display: flex;
   flex-direction: column;
@@ -4725,7 +4764,7 @@ dialog.blocklyDialog {
 
 .mats-empty {
   /* A margin of its own on a phone, where the box is as wide as the screen. */
-  width: min(34rem, calc(100% - 2rem));
+  width: min(42rem, calc(100% - 2rem));
   margin: 2rem auto;
   padding: 1.25rem;
   background: var(--surface);
@@ -7028,6 +7067,62 @@ dialog.blocklyDialog {
   line-height: 1.45;
 }
 
+/* What to press on a page with nothing on it yet (src/components/start/): two or three cards. */
+.picture-cards.start-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  margin-top: 0.8rem;
+}
+
+.picture-cards.start-cards > li {
+  grid-column: auto;
+}
+
+.start-card-measure {
+  --card: #ff7a3d;
+}
+
+.start-card-model {
+  --card: #8b3ddb;
+}
+
+.start-card-claw {
+  --card: #ffc531;
+  --card-ink: #402b00;
+}
+
+.start-card-sheet {
+  --card: #35b5e8;
+}
+
+.start-card-town {
+  --card: #1f9d63;
+}
+
+.start-cards .picture-card {
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.start-cards .picture-card:disabled {
+  cursor: progress;
+}
+
+.start-cards .picture-card-picture {
+  height: 9rem;
+}
+
+.start-cards .picture-card-word {
+  flex-wrap: nowrap;
+  font-size: 1.2rem;
+}
+
+.start-cards .picture-card-word::after {
+  flex: none;
+}
+
 .home-about h3 {
   margin-top: 0;
 }
@@ -7071,6 +7166,28 @@ dialog.blocklyDialog {
   .picture-card-line {
     padding: 0.05rem 0.7rem 0.7rem;
     font-size: 0.9375rem;
+  }
+
+  /* In pairs, the first of three on a row of its own. */
+  .picture-cards.start-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .picture-cards.start-cards > li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .start-cards .picture-card-picture {
+    height: 6.5rem;
+  }
+
+  .start-cards > li:first-child:nth-last-child(odd) .picture-card-picture {
+    height: 9.5rem;
+  }
+
+  .start-cards .picture-card-word {
+    font-size: 1.05rem;
+    line-height: 1.35;
   }
 }
 
@@ -8018,6 +8135,35 @@ dialog.blocklyDialog {
   }
 }
 
+/* A category's picture before its name (src/lib/blocks/toolbox-category.ts), on its own colour. The
+   row keeps Blockly's height, so as many categories fit a low window as before. */
+.mp-category-picture {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0 6px 0 4px;
+  padding: 1px;
+  border-radius: 5px;
+  vertical-align: middle;
+}
+
+.mp-category-picture svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+/* The open category's row is in its colour: a lighter square keeps the picture's edge. */
+.blocklyToolboxSelected > * > .mp-category-picture {
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 60%);
+}
+
+.mp-category-picture ~ .blocklyToolboxCategoryIcon {
+  margin-left: 2px;
+  vertical-align: middle;
+}
+
 /* The search box at the top of the block categories (src/lib/blocks/search.ts). */
 .mp-toolbox-search-row {
   height: auto !important;
@@ -8259,6 +8405,14 @@ dialog.blocklyDialog {
   white-space: pre;
 }
 
+/* On a phone a long line goes on under itself: nothing to scroll sideways inside a page. */
+@media (max-width: 599px) {
+  .doc-python {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
 .doc-alike p {
   margin: 0.3rem 0;
 }
@@ -8470,6 +8624,11 @@ dialog.blocklyDialog {
   display: grid;
   grid-template-columns: 1.65fr 1fr;
   gap: 0.9rem;
+}
+
+.learn-go > div {
+  display: grid;
+  min-width: 0;
 }
 
 .learn-card {
@@ -8869,6 +9028,13 @@ dialog.blocklyDialog {
   font-size: 0.8rem;
 }
 
+.learn-certificate .learner-face {
+  display: block;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0.4rem auto 0;
+}
+
 .learn-certificate-name input {
   width: min(22rem, 100%);
   padding: 0.2rem 0.4rem;
@@ -8912,9 +9078,14 @@ dialog.blocklyDialog {
 
 .learn-certificate-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
   margin-top: 0.6rem;
+}
+
+.learn-certificate-said:empty {
+  display: none;
 }
 
 /* Printing a certificate prints only the certificate, on one page: the rest of the map is taken
@@ -8987,6 +9158,308 @@ dialog.blocklyDialog {
   background: var(--accent);
   color: var(--surface);
   font-size: 0.95rem;
+}
+
+/*
+ * A unit's little picture (UnitPicture, proposed 2026-12-30), with its number on its corner; and the
+ * quick way to any unit (UnitFinder): a column beside the map, or a round button on a smaller screen.
+ */
+.unit-picture {
+  --ink: #fff;
+
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.7rem;
+  background: var(--unit);
+}
+
+.unit-picture svg {
+  display: block;
+  width: 78%;
+  height: 78%;
+}
+
+.unit-picture-purple {
+  --unit: #8b3ddb;
+}
+
+.unit-picture-orange {
+  --unit: #ff7a3d;
+}
+
+.unit-picture-blue {
+  --unit: #35b5e8;
+}
+
+.unit-picture-yellow {
+  --unit: #ffc531;
+  --ink: #402b00;
+}
+
+.unit-picture-pink {
+  --unit: #ec5a8d;
+}
+
+.unit-picture-green {
+  --unit: #1f9d63;
+}
+
+.learn-unit-mark {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  margin: 0 0.35rem 0.2rem 0;
+}
+
+.learn-unit-mark .learn-unit-number {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -0.4rem;
+  width: auto;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.25rem;
+  border: 2px solid var(--surface);
+  border-radius: 0.8rem;
+  box-sizing: content-box;
+  font-size: 0.85rem;
+}
+
+/* The one a link of the finder went to: its picture nods once. */
+.learn-unit-row :target .unit-picture {
+  animation: unit-found 0.7s ease-out;
+}
+
+@keyframes unit-found {
+  30% {
+    transform: scale(1.35) rotate(-6deg);
+  }
+
+  60% {
+    transform: scale(0.95) rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn-unit-row :target .unit-picture {
+    animation: none;
+  }
+}
+
+.learn-unit-row :is(h2, h3) {
+  scroll-margin-top: 1.6rem;
+}
+
+.unit-rail {
+  position: fixed;
+  z-index: 5;
+  top: 50%;
+  left: max(0.5rem, calc(50vw - 30rem - 5.2rem));
+  transform: translateY(-50%);
+  max-height: calc(100vh - 1rem);
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.unit-rail ol,
+.unit-finder-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unit-rail ol {
+  display: flex;
+  flex-direction: column;
+}
+
+.unit-find {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.unit-rail .unit-find {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  width: 3.9rem;
+  padding: 0.05rem 0.2rem;
+  border-radius: 0.6rem;
+}
+
+/* Under the column's pictures, in line with them: every unit and project by name. */
+.unit-rail-all {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin: 0.25rem 0.1rem 0 auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.unit-find-number {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.unit-find:hover,
+.unit-find[aria-current] {
+  color: var(--text);
+}
+
+.unit-rail .unit-find[aria-current] {
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* How much of it is passed: a ring that fills, green when all of it is. */
+.unit-find-ring {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  padding: 0.24rem;
+  border-radius: 0.6rem;
+  background: conic-gradient(#e0a100 var(--share), var(--border) 0);
+}
+
+.unit-find-ring[data-passed='all'] {
+  background: var(--ok-border);
+}
+
+/* A line of the page's colour keeps the ring apart from a picture of its own colour. */
+.unit-find-ring .unit-picture {
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.unit-find-ring[data-passed='none'] {
+  background: none;
+}
+
+.unit-rail .unit-picture {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 0.4rem;
+}
+
+.unit-finder {
+  position: fixed;
+  z-index: 5;
+  right: calc(0.8rem + env(safe-area-inset-right, 0px));
+  bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px));
+  display: none;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.unit-finder > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.unit-finder .unit-picture {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+.unit-finder .unit-find-number {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.1rem;
+  min-width: 1.3rem;
+  padding: 0 0.25rem;
+  border-radius: 0.8rem;
+  background: var(--accent);
+  color: var(--surface);
+  line-height: 1.5;
+}
+
+.unit-finder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+  gap: 0.9rem 0.5rem;
+}
+
+.unit-finder-grid .unit-find {
+  position: relative;
+  flex-direction: column;
+  gap: 0.3rem;
+  height: 100%;
+  text-align: center;
+  color: var(--text);
+}
+
+.unit-finder-grid .unit-picture {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 1rem;
+}
+
+.unit-finder-grid .unit-find-ring {
+  padding: 0.35rem;
+  border-radius: 1.2rem;
+}
+
+.unit-finder-grid .unit-find-number {
+  position: absolute;
+  top: 3rem;
+  left: calc(50% + 0.9rem);
+  min-width: 1.35rem;
+  padding: 0 0.25rem;
+  border: 2px solid var(--surface);
+  border-radius: 0.8rem;
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.unit-finder-grid .unit-find[aria-current] .unit-find-title {
+  font-weight: 700;
+}
+
+.unit-find-title {
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+
+.unit-finder-projects {
+  margin: 1.2rem 0 0.7rem;
+  font-size: 1rem;
+}
+
+/* The column needs its own room beside the map (60rem) and the height of its 18 pictures and button. */
+@media (max-width: 71rem), (max-height: 41rem) {
+  .unit-rail {
+    display: none;
+  }
+
+  .unit-finder {
+    display: grid;
+  }
+}
+
+@media print {
+  .unit-rail,
+  .unit-finder {
+    display: none;
+  }
 }
 
 .learn-unit-about,
@@ -9625,6 +10098,11 @@ dialog.blocklyDialog {
   font-size: 0.88rem;
 }
 
+/* Its words stood against the box's top and bottom edge. */
+.learn-story {
+  padding-block: 0.4rem;
+}
+
 /* The whole row is the summary, so a tap anywhere in it opens it (it was its words only). */
 .learn-real-mat summary {
   padding: 0.55rem 0;
@@ -9993,6 +10471,120 @@ dialog.blocklyDialog {
   list-style: none;
 }
 
+/* Stuck? Four ways out beside a level, as little pictures with a short word (HelpTile.tsx). What a
+   press shows stands under all four, whichever part it comes from. */
+.learn-help {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.55rem 0.6rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--surface);
+}
+
+.learn-help > *,
+.learn-help .coach > * {
+  grid-column: 1 / -1;
+  order: 1;
+}
+
+.learn-help .coach,
+.learn-help .coach-row,
+.learn-help .ask-ai-row {
+  display: contents;
+}
+
+.learn-help > .learn-help-title {
+  order: 0;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.learn-help .help-tile {
+  grid-column: auto;
+  order: 0;
+}
+
+.learn-help .coach-what-button {
+  grid-column: 1 / -1;
+  order: 2;
+  justify-self: start;
+}
+
+.learn-help .coach-off:empty {
+  display: none;
+}
+
+.help-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.3rem 0.1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.help-tile:hover,
+.help-tile[aria-expanded='true'] {
+  background: var(--bg);
+}
+
+.help-tile-picture {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 0.8rem;
+  background: var(--tile);
+  color: #fff;
+}
+
+.help-tile-picture svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.help-tile-word {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.help-tile-watch {
+  --tile: #1677a8;
+}
+
+.help-tile-hint {
+  --tile: #b45309;
+}
+
+.help-tile-think {
+  --tile: #8b3ddb;
+}
+
+.help-tile-ask {
+  --tile: #1a7f52;
+}
+
+.help-tile[aria-disabled='true'] .help-tile-picture {
+  background: var(--border);
+  color: var(--muted);
+}
+
+.help-tile[aria-disabled='true'] .help-tile-word {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .learn-hints {
   display: flex;
   flex-direction: column;
@@ -10008,7 +10600,7 @@ dialog.blocklyDialog {
 }
 
 /*
- * Share (src/components/blocks/ShareDialog.tsx, ADR 0042): the QR code as big as the window
+ * Share (src/components/LinkDialog.tsx, ADR 0042): the QR code as big as the window
  * allows, since a class points its tablets at it; beside it, or under it in a narrow window, one
  * button and two sentences. The code is dark on white in both themes, as readers expect.
  */
@@ -10126,6 +10718,119 @@ dialog.blocklyDialog {
     width: min(calc(100vh - 8.5rem), 40rem, calc(100vw - 22rem));
     width: min(calc(100dvh - 8.5rem), 40rem, calc(100vw - 22rem));
     margin-inline: 0;
+  }
+}
+
+/* Copy link, and Send where the browser has the device's own share sheet. */
+.share-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.share-refused > p,
+.share-refused > ul {
+  margin: 0;
+}
+
+/* A made level's links on the map: Change it, and Share, grey until its maker has solved it. */
+.own-level-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+}
+
+.own-level-links .link-button[aria-disabled='true'] {
+  color: var(--muted);
+}
+
+/*
+ * A level that came with a link (ADR 0042, src/components/learn/SharedLevelOffer.tsx): its mat, its
+ * name and its goal, and one big button to play it. A phone has them one under the other.
+ */
+.shared-level {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.shared-level-picture {
+  --shared-level-height: 42vh;
+
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.shared-level-picture svg {
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.shared-level-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.shared-level-words h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  line-height: 1.25;
+}
+
+.shared-level-words p {
+  margin: 0;
+}
+
+.shared-level-about {
+  color: var(--muted);
+}
+
+.shared-level-goal {
+  font-size: 1.1rem;
+}
+
+.shared-level-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  width: 100%;
+  margin-top: 0.4rem;
+}
+
+.shared-level-answers .button {
+  min-height: 52px;
+  padding-inline: 1.2rem;
+  font-size: 1.1rem;
+}
+
+.shared-level-play {
+  flex: 1 1 12rem;
+}
+
+@media (min-width: 48rem) {
+  .shared-level:has(.shared-level-picture) {
+    grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
+    gap: 2rem;
+    margin-block: auto;
+  }
+
+  .shared-level-picture {
+    --shared-level-height: 66vh;
+  }
+
+  .shared-level-play {
+    flex: 0 1 auto;
   }
 }
 
@@ -11362,7 +12067,15 @@ g.mp-step-count text {
   .learn-body:not([data-columns='1'])
     :is(
       .learn-brief
-        > :is(.learn-real-mat, .learn-record, .learn-tape, .learn-hints, .learn-hints ~ *),
+        > :is(
+          .learn-real-mat,
+          .learn-record,
+          .learn-tape,
+          .learn-hints,
+          .learn-hints ~ *,
+          .learn-help,
+          .learn-help ~ *
+        ),
       .learn-stage > .learn-cameras,
       .learn-stage > .learn-controls > :nth-child(n + 3)
     ) {
@@ -11469,7 +12182,7 @@ g.mp-step-count text {
   }
 
   /* Who was right comes right under the goal, in view beside the robot, before what was asked. */
-  .learn-body-judge .learn-brief > :is(.learn-ai, .learn-real-mat, .learn-hints) {
+  .learn-body-judge .learn-brief > :is(.learn-ai, .learn-real-mat, .learn-hints, .learn-help) {
     order: 1;
   }
 
@@ -11973,6 +12686,19 @@ div.injectionDiv {
 
   .blocks-workspace .blocklyToolboxCategoryContainer {
     flex: none;
+    display: flex;
+  }
+
+  /* Advanced opens in the same row: under one another, its six took the program's height. Blockly
+     shows and hides the group with `display` in its style. */
+  .blocks-workspace .blocklyToolboxCategoryGroup .blocklyToolboxCategoryGroup {
+    flex: none;
+    overflow: visible;
+    white-space: nowrap;
+  }
+
+  .blocks-workspace .blocklyToolboxCategoryGroup .blocklyToolboxCategoryGroup > * {
+    display: inline-flex;
   }
 }
 
@@ -12211,6 +12937,34 @@ div.injectionDiv {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+/* A page that broke down (src/app/error.tsx). */
+.page-stopped {
+  align-items: center;
+  text-align: center;
+}
+
+.page-stopped-robot {
+  width: 6rem;
+  height: 6rem;
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.page-stopped-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.page-stopped-line {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* --- Where a child starts, and keeping their work (ADR 0031) ------------------------------- */
@@ -12636,12 +13390,8 @@ a.video-link:focus-visible {
   padding: 0 0.7rem;
 }
 
-.learn-sensors-short legend {
-  float: left;
-  margin-right: 0.8rem;
-  padding: 0;
+.learn-sensors-title {
   font-weight: 600;
-  line-height: 44px;
 }
 
 .learn-sensors-dots {
@@ -12833,7 +13583,7 @@ a.video-link:focus-visible {
 
 .face-ready {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.4rem;
 }
 
@@ -12850,19 +13600,23 @@ a.video-link:focus-visible {
   border-color: var(--accent);
 }
 
-.face-ready .face-choice {
+/* The picture makes its button round, not the button the picture: Safari sizes a height in per cent
+   inside a button of a given shape by other rules, and the faces were cut (WebKit, 2026-12-30). */
+.face-choice > * {
+  width: 100%;
+  height: auto;
   aspect-ratio: 1;
 }
 
 .face-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.3rem;
   padding: 0.35rem 0;
 }
 
 .face-row-colours {
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .face-row + .face-row {
@@ -12871,7 +13625,6 @@ a.video-link:focus-visible {
 
 .face-row .face-choice {
   width: min(56px, 100%);
-  aspect-ratio: 1;
 }
 
 .face-row .face-choice-colour {
@@ -12880,8 +13633,6 @@ a.video-link:focus-visible {
 
 .face-colour {
   display: block;
-  width: 100%;
-  height: 100%;
   border: 1px solid rgb(0 0 0 / 20%);
   border-radius: 50%;
 }
