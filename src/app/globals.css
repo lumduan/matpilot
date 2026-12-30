@@ -10259,6 +10259,7 @@ select:focus-visible ~ .panel-card-ring {
   display: block;
   width: 9.5rem;
   overflow: hidden;
+  color: var(--accent);
   font-weight: 600;
   text-align: center;
   text-decoration: none;
