@@ -1230,9 +1230,9 @@ Twelve ideas of one night, each on its own draft until the maintainer's yes the 
   Thai address, for search engines and the videos' links ([ADR 0048](adr/0048-thai-addresses.md)).
 - **Something does not work:** a box in the Docs writes down what to tell us, and sends nothing itself.
 - **Put right:** the 3D view draws itself again when a device gives its graphics back.
-- **The same morning, a draft until the maintainer's yes:** the Mats page's side panel as pictures
-  ([ADR 0016](adr/0016-robots-and-mats.md), "the side panel as pictures"); its Docs pictures and its
-  how-to clip are made again after it.
+- **The same day, a draft until the maintainer's yes:** the Mats page's side panel as pictures, with a
+  colour to choose for each area ([ADR 0016](adr/0016-robots-and-mats.md), "the side panel as
+  pictures"); its Docs pictures and its how-to clip are made again after it.
 
 ## Keeping this roadmap current
 

@@ -1264,15 +1264,15 @@ def mats_pictures(page, pictures, base):
     width, height = page.eval("[+document.querySelector('.mat-edge').getAttribute('width'), +document.querySelector('.mat-edge').getAttribute('height')]")
     for x, y in [(0.55, 0.3), (0.55, 0.72)]:
         mat_click(page, width * x, height * y, height)
-    page.click(by_testid("path-bar-back-to-point"))
+    page.click(by_testid("path-click-backward"))
     mat_click(page, width * 0.3, height * 0.72, height)
-    page.click(by_testid("path-bar-to-point"))
-    page.click(by_testid("path-bar-add-turn"))
+    page.click(by_testid("path-click-forward"))
+    page.click(by_testid("path-add-turn"))
     page.click(by_testid("path-turn--45"))
     page.wait(0.6)
     pictures.save("mats-path", page, clip=[0, 0, WIDTH, 900], marks={
-        "tap": centre(page, by_testid("path-bar-back-to-point"), 0.5, 1.0),
-        "add": centre(page, by_testid("path-bar-add-turn"), 0.5, 1.0),
+        "tap": centre(page, by_testid("path-click-backward"), 0.5, 1.0),
+        "add": centre(page, by_testid("path-add-turn"), 0.5, 1.0),
         "turns": centre(page, "document.querySelector('.path-presets')", 0.5, 1.0),
         "dial": centre(page, by_testid("mat-dial-handle"), 0.5, 0.5),
         "back": centre(page, by_testid("mat-plan-back"), 0.5, 0.5),
@@ -1311,24 +1311,24 @@ def mats_pictures(page, pictures, base):
     page.until(f"!!{by_testid('mat-size')}", timeout=60)
     page.wait(0.8)
     page.click(by_testid("mats-tab-path"))
-    page.click(by_testid("path-bar-clear"))
-    page.click(by_testid("path-bar-add-toLine"))
+    page.click(by_testid("path-clear"))
+    page.click(by_testid("path-add-toLine"))
     page.until(f"!!{by_testid('path-item-resets')}", timeout=10)
     # Then forward 110 mm (the sensor's distance ahead), a right turn, and follow the line's
     # right edge (its lower edge, driving right) for 500 mm.
-    page.click(by_testid("path-bar-add-forward"))
+    page.click(by_testid("path-add-forward"))
     page.click(by_testid("path-straight-more"))
-    page.click(by_testid("path-bar-add-turn"))
-    page.click(by_testid("path-bar-add-follow"))
+    page.click(by_testid("path-add-turn"))
+    page.click(by_testid("path-add-follow"))
     page.click(by_testid("path-follow-right"))
     for _ in range(4):
         page.click(by_testid("path-follow-more"))
     page.wait(0.6)
     pictures.save("mats-lines", page, clip=[0, 0, WIDTH, 900], marks={
-        "toline": centre(page, by_testid("path-bar-add-toLine"), 0.5, 1.0),
-        "follow": centre(page, by_testid("path-bar-add-follow"), 0.5, 1.0),
-        "lineup": centre(page, by_testid("path-bar-add-lineUp"), 0.5, 1.0),
-        "wall": centre(page, by_testid("path-bar-add-wall"), 0.5, 1.0),
+        "toline": centre(page, by_testid("path-add-toLine"), 0.5, 1.0),
+        "follow": centre(page, by_testid("path-add-follow"), 0.5, 1.0),
+        "lineup": centre(page, by_testid("path-add-lineUp"), 0.5, 1.0),
+        "wall": centre(page, by_testid("path-add-wall"), 0.5, 1.0),
         "stop": near_mark(page, 1, -100, 0),
         "resets": left_of(page, by_testid("path-item-resets")),
     })
@@ -1384,17 +1384,17 @@ def lines_pictures(page, pictures, base, height):
 
     # To a line: drive up until C sees the line, then turn right and drive on.
     page.click(by_testid("mats-tab-path"))
-    page.click(by_testid("path-bar-clear"))
+    page.click(by_testid("path-clear"))
     look_at(page, 980, 420, 2, height)
-    page.click(by_testid("path-bar-add-toLine"))
+    page.click(by_testid("path-add-toLine"))
     page.until(f"!!{by_testid('path-item-resets')}", timeout=10)
-    page.click(by_testid("path-bar-add-turn"))
-    page.click(by_testid("path-bar-add-forward"))
+    page.click(by_testid("path-add-turn"))
+    page.click(by_testid("path-add-forward"))
     for _ in range(5):
         page.click(by_testid("path-straight-more"))
     select_move(page, 1)
     pictures.save("lines-to-line", page, clip=[0, 0, WIDTH, 900], marks={
-        "button": centre(page, by_testid("path-bar-add-toLine"), 0.5, 1.0),
+        "button": centre(page, by_testid("path-add-toLine"), 0.5, 1.0),
         "way": centre(page, by_testid("path-toline-backward"), 0.5, -0.5),
         "target": centre(page, by_testid("path-toline-target"), 0.5, -0.5),
         "stop": near_mark(page, 1, -110, 110),
@@ -1407,15 +1407,15 @@ def lines_pictures(page, pictures, base, height):
     page.click(by_testid("mats-tab-mat"))
     place(page, 850, 570, 0)
     page.click(by_testid("mats-tab-path"))
-    page.click(by_testid("path-bar-clear"))
+    page.click(by_testid("path-clear"))
     look_at(page, 1290, 570, 2.2, height)
-    page.click(by_testid("path-bar-add-follow"))
+    page.click(by_testid("path-add-follow"))
     page.set_value("path-between-until", "cross", kind="HTMLSelectElement", event="change")
     page.until(f"!!{by_testid('path-item-resets')}", timeout=10)
-    page.click(by_testid("path-bar-add-forward"))
+    page.click(by_testid("path-add-forward"))
     page.click(by_testid("path-straight-less"))
     page.click(by_testid("path-straight-less"))
-    page.click(by_testid("path-bar-add-follow"))
+    page.click(by_testid("path-add-follow"))
     for _ in range(2):
         page.click(by_testid("path-between-less"))
     select_move(page, 1)
@@ -1433,13 +1433,13 @@ def lines_pictures(page, pictures, base, height):
     page.set_value("mat-robot-choice", "r-wide", kind="HTMLSelectElement", event="change")
     place(page, 1000, 240, 75)
     page.click(by_testid("mats-tab-path"))
-    page.click(by_testid("path-bar-clear"))
+    page.click(by_testid("path-clear"))
     look_at(page, 1000, 420, 2.4, height)
-    page.click(by_testid("path-bar-add-lineUp"))
+    page.click(by_testid("path-add-lineUp"))
     page.until(f"!!{by_testid('path-item-resets')}", timeout=10)
     page.wait(0.4)
     pictures.save("lines-line-up", page, clip=[0, 0, WIDTH, 900], marks={
-        "button": centre(page, by_testid("path-bar-add-lineUp"), 0.5, 1.0),
+        "button": centre(page, by_testid("path-add-lineUp"), 0.5, 1.0),
         "ports": centre(page, by_testid("path-lineup-left"), 0.5, -0.5),
         "start": centre(page, "document.querySelector('.mat-robot-body')", 1.1, 0.5),
         "end": near_mark(page, 1, -120, 60),
@@ -1452,14 +1452,14 @@ def lines_pictures(page, pictures, base, height):
     page.set_value("mat-robot-choice", "r-line", kind="HTMLSelectElement", event="change")
     place(page, 1800, 330, 80)
     page.click(by_testid("mats-tab-path"))
-    page.click(by_testid("path-bar-clear"))
+    page.click(by_testid("path-clear"))
     look_at(page, 1800, 250, 2.6, height)
-    page.click(by_testid("path-bar-add-wall"))
+    page.click(by_testid("path-add-wall"))
     page.until(f"!!{by_testid('path-item-resets')}", timeout=10)
-    page.click(by_testid("path-bar-add-turn"))
+    page.click(by_testid("path-add-turn"))
     select_move(page, 1)
     pictures.save("lines-wall", page, clip=[0, 0, WIDTH, 900], marks={
-        "button": centre(page, by_testid("path-bar-add-wall"), 0.5, 1.0),
+        "button": centre(page, by_testid("path-add-wall"), 0.5, 1.0),
         "push": beside(page, by_testid("path-wall-more"), "right"),
         "end": near_mark(page, 1, -105, 0),
         "resets": left_of(page, f"{path_item(1)}.querySelector('[data-testid=path-item-resets]')"),
@@ -1478,16 +1478,16 @@ def lines_pictures(page, pictures, base, height):
     page.wait(0.8)
     place(page, 400, 150, 0)
     page.click(by_testid("mats-tab-path"))
-    page.click(by_testid("path-bar-clear"))
+    page.click(by_testid("path-clear"))
     look_at(page, 1060, 430, 2.6, height)
     mat_click(page, 1000, 150, height)
     mat_click(page, 1000, 400, height)
-    page.click(by_testid("path-bar-add-toLine"))
-    page.click(by_testid("path-bar-add-forward"))
+    page.click(by_testid("path-add-toLine"))
+    page.click(by_testid("path-add-forward"))
     page.click(by_testid("path-straight-more"))
     page.click(by_testid("path-straight-more"))
-    page.click(by_testid("path-bar-add-turn"))
-    page.click(by_testid("path-bar-add-follow"))
+    page.click(by_testid("path-add-turn"))
+    page.click(by_testid("path-add-follow"))
     page.set_value("path-between-until", "cross", kind="HTMLSelectElement", event="change")
     page.until(f"!!{by_testid('path-sure-with')}", timeout=60)
     select_move(page, 3)
@@ -1553,8 +1553,8 @@ def physics_pictures(page, pictures, base):
 
     # A path that drives 1000 mm into it, run with physics on.
     page.click(by_testid("mats-tab-path"))
-    page.click(by_testid("path-bar-clear"))
-    page.click(by_testid("path-bar-add-forward"))
+    page.click(by_testid("path-clear"))
+    page.click(by_testid("path-add-forward"))
     page.eval("""(() => { const el = document.querySelector('[data-testid=path-straight-mm]');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '1000');
       el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));

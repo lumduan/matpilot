@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
 import { Say } from '@/components/Say';
 import { Icon } from '@/components/Icon';
 import { useWords } from '@/hooks/useLocale';
 import { RunButtons } from './MatRunPanel';
+import { MoveControls, MovesOffWhy, MoveTiles, PathUndo, type MovesOff } from './PathBar';
 import type { PortName } from '@/lib/blocks/pybricks';
 import { phrase, sayPhrase } from '@/lib/i18n/phrase';
-import type { WordKey } from '@/lib/i18n/words';
 import type { PathSpread } from '@/lib/mats/path-spread';
 import type { PathDraft } from '@/lib/mats/path-edit';
 import {
@@ -26,26 +26,7 @@ import {
   type LineTarget,
 } from '@/lib/robots/line-program';
 import { PanelFold, PanelTile, PanelTool } from './panel-parts';
-import {
-  MOVE_PICTURES,
-  PANEL_COLOURS,
-  PanelLines,
-  PanelPicture,
-  pictureOfMove,
-} from './panel-pictures';
-
-/** The moves to add, three to a row: driving, what a line is for, the rest. */
-const ADD: readonly { readonly kind: NewItemKind; readonly label: WordKey }[] = [
-  { kind: 'forward', label: 'path.bar.forward' },
-  { kind: 'backward', label: 'path.bar.backward' },
-  { kind: 'turn', label: 'path.bar.turn' },
-  { kind: 'follow', label: 'path.bar.follow' },
-  { kind: 'toLine', label: 'path.bar.toLine' },
-  { kind: 'lineUp', label: 'path.bar.lineUp' },
-  { kind: 'wall', label: 'path.bar.wall' },
-  { kind: 'speed', label: 'path.bar.speed' },
-  { kind: 'wait', label: 'path.bar.wait' },
-];
+import { PANEL_COLOURS, PanelLines, PanelPicture, pictureOfMove } from './panel-pictures';
 
 /** A number typed into a move: kept while typing, used when the box is left or Enter pressed. */
 function MoveNumber({
@@ -555,7 +536,8 @@ function MoveRow({
  * 2026-12-30): how a tap on the mat drives, the moves to add, the list of moves, and what to do with
  * them: run them on the mat, or send them to the Blocks page as blocks. A row says its move in a few
  * words; pressing it opens the exact numbers to type, what it becomes in blocks and how sure it is.
- * The bar over the mat (./PathBar.tsx) changes the same moves with pictures.
+ * Between the moves to add and the list is the chosen move with what changes it at a press; where
+ * the panel is under the mat (a phone), that is in the bar over the mat instead (./PathBar.tsx).
  */
 export function PathPanel({
   plan,
@@ -578,22 +560,19 @@ export function PathPanel({
   onSend,
   robotCard,
   sensorPorts,
-  toLineWhy,
-  wallWhy,
-  lineUpWhy,
+  off,
   spread,
   driftKnown,
+  chosenHere,
+  chosenRef,
+  onSlide,
   children,
 }: {
   plan: PathPlan | null;
   /** The robot's colour sensors that look down. */
   sensorPorts: readonly PortName[];
-  /** Why "To a line" cannot be added now, or `null`. */
-  toLineWhy: string | null;
-  /** Why "Wall" cannot be added now, or `null`. */
-  wallWhy: string | null;
-  /** Why "Line up" cannot be added now, or `null`. */
-  lineUpWhy: string | null;
+  /** Why some moves cannot be added now. */
+  off: MovesOff;
   /** How sure: pretend runs of the moves (ADR 0021, 14e); `null` while worked out or unknown. */
   spread: PathSpread | null;
   /** The robot's drift is on the Robots page, so how sure can be worked out. */
@@ -619,6 +598,12 @@ export function PathPanel({
   onRun: () => void;
   onStop: () => void;
   onSend: () => void;
+  /** The chosen move is shown here, not in a bar over the mat. */
+  chosenHere: boolean;
+  /** Where it is shown: a move pressed on the mat brings it into view. */
+  chosenRef: Ref<HTMLDivElement>;
+  /** The speed lever dragged, `done` when let go. */
+  onSlide: (item: PathItem, done: boolean) => void;
   /** To choose a robot here, while none stands on the mat. */
   robotCard: ReactNode;
   /** The run's result, when the path was run. */
@@ -628,18 +613,11 @@ export function PathPanel({
   const steps = plan?.steps ?? [];
   const items = draft.items;
   const selectedIndex = items.findIndex((each) => each.id === draft.selected);
+  const chosen = items[selectedIndex] ?? null;
   const full = items.length >= MAX_PATH_ITEMS;
   /** The move whose row is open; one just added is only highlighted. */
   const [openId, setOpenId] = useState<string | null>(null);
   const [showSure, setShowSure] = useState(false);
-  const whyOff = (kind: NewItemKind) =>
-    kind === 'wall'
-      ? wallWhy
-      : kind === 'lineUp'
-        ? lineUpWhy
-        : kind === 'toLine' || kind === 'follow'
-          ? toLineWhy
-          : null;
   return (
     <section
       className="mats-section path-panel panel-stack"
@@ -657,6 +635,7 @@ export function PathPanel({
               colour={backward ? PANEL_COLOURS.backward : PANEL_COLOURS.forward}
               word={backward ? words('path.bar.backward') : words('path.bar.forward')}
               pressed={clickBackward === backward}
+              title={words(backward ? 'path.bar.backToTitle' : 'path.bar.driveToTitle')}
               onPress={() => onClickBackward(backward)}
               testId={backward ? 'path-click-backward' : 'path-click-forward'}
             />
@@ -674,21 +653,24 @@ export function PathPanel({
           </span>
         </h2>
         <div className="panel-tiles">
-          {ADD.map((each) => (
-            <PanelTile
-              key={each.kind}
-              picture={MOVE_PICTURES[each.kind].name}
-              colour={MOVE_PICTURES[each.kind].colour}
-              word={words(each.label)}
-              disabled={full || whyOff(each.kind) !== null}
-              title={whyOff(each.kind) ?? undefined}
-              onPress={() => onAdd(each.kind)}
-              testId={`path-add-${each.kind}`}
-            />
-          ))}
+          <MoveTiles off={off} disabled={full} onAdd={onAdd} testId="path-add" />
         </div>
         {full && <p className="field-hint">{words('path.full', { n: MAX_PATH_ITEMS })}</p>}
       </div>
+
+      {chosenHere && chosen && (
+        <div className="path-chosen-card" ref={chosenRef}>
+          <MoveControls
+            current={chosen}
+            number={selectedIndex + 1}
+            sensorPorts={sensorPorts}
+            onChange={(item) => onChange(chosen.id, item)}
+            onSlide={onSlide}
+          />
+        </div>
+      )}
+      {/* After the chosen move, which is seen as soon as it is added, in a low window too. */}
+      <MovesOffWhy off={off} testId="path-add-why" />
 
       {items.length === 0 ? (
         <p className="panel-line">{words('path.none')}</p>
@@ -871,19 +853,11 @@ export function PathPanel({
       )}
       <div className="path-foot">
         <div className="panel-go">
-          <PanelTool
-            picture="undo"
-            label={words('path.undo')}
-            disabled={!canUndo}
-            onPress={onUndo}
-            testId="path-undo"
-          />
-          <PanelTool
-            picture="bin"
-            label={words('path.clear')}
-            disabled={items.length === 0}
-            onPress={onClear}
-            testId="path-clear"
+          <PathUndo
+            canUndo={canUndo}
+            canClear={items.length > 0}
+            onUndo={onUndo}
+            onClear={onClear}
           />
           <RunButtons
             running={running}

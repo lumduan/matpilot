@@ -15,6 +15,7 @@ import { MAX_MOMENT_WORDS, MAX_TAPE_MOMENTS } from '../controller/recorder';
 import type { Locale } from '../i18n/locales';
 import { translate, type WordKey } from '../i18n/words';
 import type { ControllerTape } from '../controller/tape';
+import { PALETTE } from '../palette';
 import { define } from './blocks';
 import { DEFAULT_LEVEL_SECONDS, type Goal, type Level } from './level';
 import {
@@ -163,15 +164,7 @@ export const OWN_UNIT = 'own';
 /** Stars for an unproved level: any pass earns three (no best is known). */
 export const UNPROVED_BEST = 1000;
 
-export const SCENE_COLOURS: readonly SceneColour[] = [
-  'green',
-  'red',
-  'blue',
-  'yellow',
-  'grey',
-  'orange',
-  'purple',
-];
+export const SCENE_COLOURS: readonly SceneColour[] = PALETTE;
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz0123456789';
 

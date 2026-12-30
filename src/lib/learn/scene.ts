@@ -9,23 +9,18 @@
  * (`sceneMat`), so what a child sees is what the robot finds.
  */
 import type { Mat, MatArea, MatPlacement } from '../mats/mat';
+import { PALETTE_RGB, type PaletteColour } from '../palette';
 import type { MatPixels } from '../sim/sensors';
 
-export type SceneColour = 'green' | 'red' | 'blue' | 'yellow' | 'grey' | 'orange' | 'purple';
+/** The colours of its zones and parcels: the list a child picks from (../palette.ts). */
+export type SceneColour = PaletteColour;
 
 /**
  * The zones' colours on the picture, as RGB. Bright, plain colours, far apart from each other and
  * from the white mat and the black roads.
  */
-export const SCENE_RGB: Readonly<Record<SceneColour, readonly [number, number, number]>> = {
-  green: [46, 164, 79],
-  red: [214, 48, 49],
-  blue: [41, 98, 216],
-  yellow: [247, 201, 40],
-  grey: [170, 176, 184],
-  orange: [240, 128, 34],
-  purple: [133, 77, 186],
-};
+export const SCENE_RGB: Readonly<Record<SceneColour, readonly [number, number, number]>> =
+  PALETTE_RGB;
 
 /** The mat's own colour, the roads', and the grid's. */
 export const MAT_RGB: readonly [number, number, number] = [250, 250, 247];

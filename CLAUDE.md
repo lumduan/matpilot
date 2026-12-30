@@ -295,9 +295,12 @@ entry in [NOTICE](NOTICE).
     mat, one set per robot; `path-edit.ts`: the list being edited and how it is
     kept per mat in this browser; `path-handles.ts`: the turn dial's and drive handle's
     arithmetic; the Blocks page adds them as blocks through `src/lib/blocks/incoming.ts`, and a
-    new kind of move needs its block there too), and an area's colour for its picture, read from the
-    mat's own picture (`area-colour.ts`). The side panel's pictures and their colours are
-    `src/components/mats/panel-pictures.tsx`: a new tool, kind of area or move needs one there.
+    new kind of move needs its block there too), and an area's colour: the one chosen, a name from
+    `src/lib/palette.ts` (the made levels' colours too; a file holds the name, and anything else is
+    dropped as it is read), else the mat's own there (`area-colour.ts`). The side panel's pictures and
+    their colours are `src/components/mats/panel-pictures.tsx`: a new tool, kind of area or move needs
+    one there. The bar over the mat (`PathBar.tsx`) is there only where the panel is under the mat
+    (`usePanelBelow`); the panel has everything it has.
   - `src/lib/ldraw/`: a robot from its LEGO model ([ADR 0017](docs/adr/0017-lego-part-builder.md)):
     reading an LDraw `.ldr`/`.mpd` with its submodels (`model.ts`), BrickLink Studio's names for parts the LDraw library calls otherwise, each with its evidence, how to tell a Studio export, and the colours Studio gives the hub and motors (`studio.ts`: a name that means another part in LDraw changes only in a Studio export), every part's size from the size
     table and the SPIKE parts' facts (`parts.ts`: the motors' shafts, the sensors' fronts, the

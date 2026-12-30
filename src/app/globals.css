@@ -4908,9 +4908,28 @@ dialog.blocklyDialog {
   stroke-dasharray: none;
 }
 
+/* A chosen colour: its outline and a light tint, and under the outline a dark one a little wider,
+   for a pale colour on a white mat. */
+.mat-area[data-colour] rect {
+  fill: var(--area);
+  fill-opacity: 0.2;
+  stroke: var(--area);
+  stroke-width: 3;
+}
+
+.mat-area[data-colour][data-kind='object'] rect {
+  fill-opacity: 0.45;
+}
+
 .mat-area[data-selected='true'] rect {
   stroke-width: 3.5;
   stroke-dasharray: none;
+}
+
+.mat-area[data-colour] rect.mat-area-under {
+  fill: none;
+  stroke: rgb(27 31 36 / 60%);
+  stroke-width: 5.5;
 }
 
 .mat-area text,
@@ -5314,6 +5333,13 @@ dialog.blocklyDialog {
   stroke: #1d4ed8;
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
+}
+
+.mat-pushed rect[data-colour],
+.mat-pushed circle[data-colour] {
+  fill: var(--area);
+  fill-opacity: 0.55;
+  stroke: rgb(27 31 36 / 70%);
 }
 
 .mat-path-done {
@@ -5876,74 +5902,44 @@ dialog.blocklyDialog {
   vector-effect: non-scaling-stroke;
 }
 
-/* The bar over the mat on the Path tab. */
+/* The bar over the mat on a phone's Path tab, where the panel is under the mat: one row of the
+   panel's own pictures that a finger moves sideways. */
 .path-bar {
   display: flex;
   flex: none;
   flex-direction: column;
   gap: 0.35rem;
-  padding: 0.45rem 0.6rem;
+  padding: 0.35rem 0.5rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
 
 .path-bar-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.9rem;
+  gap: 0.35rem 0.6rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .path-bar-group {
   display: flex;
-  gap: 0.25rem;
-}
-
-.path-bar-button {
-  display: inline-flex;
-  flex-direction: column;
+  flex: none;
   align-items: center;
-  justify-content: center;
-  gap: 0.1rem;
-  min-width: 3.6rem;
-  min-height: 3.1rem;
-  padding: 0.25rem 0.4rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
+  gap: 0.15rem;
 }
 
-.path-bar-button:hover:not(:disabled) {
-  border-color: var(--accent);
+.path-bar-group + .path-bar-group {
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--border);
 }
 
-.path-bar-button[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-text);
-}
-
-.path-bar-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.path-bar-button:focus-visible,
-.path-preset:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.path-bar-icon {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.path-bar .panel-tile {
+  min-width: 4rem;
+  min-height: 2.75rem;
+  gap: 0.2rem;
+  padding: 0.25rem 0.3rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
 }
 
 .path-bar-hint {
@@ -5952,12 +5948,44 @@ dialog.blocklyDialog {
   font-size: 0.85rem;
 }
 
+/* The chosen move: its picture, and beside it what changes it at a press. */
+.path-chosen {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.path-chosen-card {
+  padding: 0.6rem 0.5rem;
+  border-radius: 0.85rem;
+  background: var(--bg);
+}
+
 .path-controls {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.75rem;
-  min-height: 2.6rem;
+  gap: 0.35rem 0.6rem;
+  min-width: 0;
+  min-height: 2.4rem;
+}
+
+/* − , how much it is, and + stay in one row. */
+.path-chosen .button-row {
+  align-items: center;
+}
+
+.path-chosen .button-small {
+  padding-right: 0.55rem;
+  padding-left: 0.55rem;
+}
+
+.path-chosen .button-small,
+.path-chosen .segmented-option,
+.path-chosen .path-choice,
+.path-chosen .path-preset {
+  min-height: 2.75rem;
 }
 
 .path-controls-what {
@@ -5965,11 +5993,6 @@ dialog.blocklyDialog {
   align-items: center;
   gap: 0.35rem;
   font-size: 0.95rem;
-}
-
-.path-controls-what .path-bar-icon {
-  width: 22px;
-  height: 22px;
 }
 
 .path-presets {
@@ -5988,7 +6011,7 @@ dialog.blocklyDialog {
   background: var(--bg);
   color: var(--text);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   cursor: pointer;
 }
 
@@ -6020,44 +6043,32 @@ dialog.blocklyDialog {
 }
 
 .path-speed {
-  display: inline-flex;
+  display: flex;
+  flex: 1 1 10rem;
   align-items: center;
   gap: 0.4rem;
+  min-width: 0;
+  max-width: 20rem;
+  min-height: 2.75rem;
   font-size: 1.3rem;
 }
 
+/* As wide as the card has room for: a width of its own went out of the panel. */
 .path-speed input {
-  width: min(16rem, 50vw);
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 2.75rem;
+  margin: 0;
   accent-color: var(--accent);
 }
 
-/* On a phone: one row of smaller buttons that scrolls sideways, and more room for the mat. */
+/* On a phone: the turns in one row that scrolls sideways, and more room for the mat. */
 @media (max-width: 48rem) {
-  .path-bar {
-    padding: 0.35rem 0.5rem;
-  }
-
-  .path-bar-row,
   .path-presets {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: thin;
-  }
-
-  .path-bar-group {
-    flex: none;
-  }
-
-  .path-bar-button {
-    min-width: 3rem;
-    min-height: 2.75rem;
-    padding: 0.2rem 0.3rem;
-    font-size: 0.68rem;
-  }
-
-  .path-bar-button .path-bar-icon {
-    width: 20px;
-    height: 20px;
   }
 
   .path-preset {
@@ -6497,6 +6508,93 @@ select:focus-visible ~ .panel-card-ring {
   margin-top: 0.5rem;
 }
 
+/* An area's colours, two rows of four: the mat's own first, then the palette. */
+.panel-colours {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-items: center;
+  margin-top: 0.6rem;
+}
+
+.panel-colours > .panel-line {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.panel-colours strong {
+  color: var(--text);
+}
+
+.panel-colour {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.panel-colour-dot {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--picture);
+  box-shadow: inset 0 0 0 1px rgba(100, 110, 120, 0.45);
+  color: var(--ink);
+}
+
+.panel-colour-dot .panel-lines {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.panel-colour:hover:not(:disabled) .panel-colour-dot {
+  transform: scale(1.08);
+}
+
+/* The chosen one: a ring with a gap, and a tick. */
+.panel-colour[aria-pressed='true'] .panel-colour-dot {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 5px var(--text);
+}
+
+.panel-colour-tick {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.panel-colour-tick .panel-lines {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.panel-colour:disabled {
+  opacity: 0.35;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
+
+.panel-colour:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .panel-open > .panel-numbers {
   margin: 0.55rem 0;
 }
@@ -6845,7 +6943,7 @@ select:focus-visible ~ .panel-card-ring {
   padding: 0.1rem 0.4rem;
   border-left: 3px solid;
   border-radius: 3px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   line-height: 1.35;
 }
 
@@ -6863,7 +6961,7 @@ select:focus-visible ~ .panel-card-ring {
   border-radius: 3px;
   background: var(--neutral-bg);
   color: var(--neutral-text);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   line-height: 1.35;
 }
 
@@ -6873,16 +6971,11 @@ select:focus-visible ~ .panel-card-ring {
   color: var(--warn-text);
 }
 
-.path-bar-find {
-  padding-left: 0.5rem;
-  border-left: 1px solid var(--border);
-}
-
 /* How sure, on the Path tab (ADR 0021, 14e). */
 .path-item-sure {
   display: block;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -6967,7 +7060,7 @@ select:focus-visible ~ .panel-card-ring {
 }
 
 .mat-line-close {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 .measure-line {
@@ -7027,6 +7120,60 @@ select:focus-visible ~ .panel-card-ring {
     padding: 0.6rem 0.75rem;
     background: var(--surface);
     border-top: 1px solid var(--border);
+  }
+
+  /* What the Tab key reaches, or a press on the mat brings into view, is not left under the tabs or
+     the foot. */
+  .path-chosen-card,
+  .path-panel button,
+  .path-panel input,
+  .path-panel select {
+    scroll-margin: 4rem 0 9rem;
+  }
+
+  .path-foot button {
+    scroll-margin: 0;
+  }
+}
+
+/* In a low window the pictures of the Path tab are smaller, so that the chosen move is seen above Run
+   as soon as it is added. */
+@media (min-width: 48.01rem) and (max-height: 50rem) {
+  .path-panel > * + * {
+    margin-top: 0.5rem;
+  }
+
+  .path-panel .panel-tiles {
+    gap: 0.1rem;
+  }
+
+  .path-chosen-card {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .path-foot {
+    padding: 0.4rem 0.75rem;
+  }
+
+  .path-panel .panel-tile {
+    gap: 0.15rem;
+    padding: 0.3rem 0.1rem;
+  }
+
+  .path-panel .panel-pair .panel-tile {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .path-panel .panel-tile .panel-picture {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .path-panel .panel-tile .panel-lines {
+    width: 1.4rem;
+    height: 1.4rem;
   }
 }
 

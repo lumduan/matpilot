@@ -42,6 +42,9 @@ export type PanelPictureName =
   | 'wobble'
   | 'place'
   | 'sure'
+  | 'tick'
+  | 'toPoint'
+  | 'backToPoint'
   | 'down';
 
 const SOLID = { fill: 'currentColor' } as const;
@@ -179,6 +182,22 @@ const PICTURES: Readonly<Record<PanelPictureName, ReactNode>> = {
     <>
       <circle cx="12" cy="12" r="9" strokeDasharray="3 3.3" />
       <path d="M8 12.3l2.8 2.8L16 9.5" />
+    </>
+  ),
+  tick: <path d="M5 12.5l4.8 4.8L19 7.5" strokeWidth="3.6" />,
+  // A tap on the mat: the place, and the robot going there forward or backing up to it.
+  toPoint: (
+    <>
+      <path d="M8 20S2.5 14.8 2.5 10a5.5 5.5 0 0 1 11 0C13.5 14.8 8 20 8 20z" />
+      <circle cx="8" cy="10" r="1.4" {...SOLID} />
+      <path d="M19 20V5M16 8.2l3-3.2 3 3.2" />
+    </>
+  ),
+  backToPoint: (
+    <>
+      <path d="M8 20S2.5 14.8 2.5 10a5.5 5.5 0 0 1 11 0C13.5 14.8 8 20 8 20z" />
+      <circle cx="8" cy="10" r="1.4" {...SOLID} />
+      <path d="M19 4v15M16 15.8l3 3.2 3-3.2" />
     </>
   ),
   down: <path d="M6 9.5l6 6 6-6" />,

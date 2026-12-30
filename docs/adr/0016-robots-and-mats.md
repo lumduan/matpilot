@@ -766,7 +766,8 @@ down", and then "but keep what was made too, to change the details quickly".
   steps of 5°, past 180° up to a full turn either way), a **handle past the robot's nose** for the
   highlighted drive (steps of 10 mm; a drive forward stays forward), numbered points that can be
   dragged, and badges for each turn, wait and speed. The arithmetic is in
-  `src/lib/mats/path-handles.ts`.
+  `src/lib/mats/path-handles.ts`. ➡️ Proposed 2026-12-30: the bar is there on a phone only; beside the
+  mat, the panel has all of it (see "The bar over the mat, on a phone only" at the end).
 - **Exact numbers too:** the Path tab's list shows every move in order, with menus and boxes to
   type exact numbers; tapping a move's number highlights it (new moves go after it, and the faint
   robot shows where the robot is then), with ↑ ↓ ✕ to move or remove it.
@@ -1272,10 +1273,13 @@ little drawn robot, and the moves have a colour for each group.
   or in numbers opens when its row is pressed: the mat's name and exact size (the pencil), the
   robot's place in numbers, an area's kind, numbers, shape and weight (its picture), the lines and
   their readings, the competition rules, a move's numbers and its blocks, how sure the path is.
-- **An area's picture has the colour the mat has there** (`src/lib/mats/area-colour.ts`): the most
-  common clearly coloured shade of the mat's picture inside it, read again when the area or the mat
-  changes and never kept. On white, grey or black, the kind's own colour. Keep out is always the red
-  and white sign.
+- **An area's picture has the colour the mat has there** (`src/lib/mats/area-colour.ts`), until
+  another is chosen (below): the most common clearly coloured shade of the mat's picture inside it,
+  read again when the area or the mat changes and never kept. On white, grey or black, the kind's own
+  colour. Keep out is always the red and white sign. A colour that is also round the area counts only
+  where it fills at least half of it: an area over a white road took the green of the grass beside the
+  road (the maintainer's try; on the example mat, a rectangle of 300 × 300 mm over the crossing was
+  `#97d27b`, and is the kind's now).
 - **The moves' colours by group:** driving blue, turning purple, the line's moves teal, the wall
   brick, the speed yellow, waiting orange. The list draws a move as the button that added it.
 - **The robot can be chosen on every tab** while there is none, on a card.
@@ -1284,5 +1288,40 @@ little drawn robot, and the moves have a colour for each group.
   "Translate into Thai" is no longer on this tab, where it would change nothing.
 - **Run is green, Stop red, Send to Blocks purple**; the bin, Undo and Clear are grey.
 
-**Tests:** `src/lib/mats/area-colour.test.ts`, `src/components/mats/panel-pictures.test.ts`,
-`src/lib/mats/path.test.ts` (the rows' words) and `scripts/e2e/mats_panel.py` in a browser.
+### An area's colour can be chosen
+
+The maintainer drew an area, called it "orange", got a green one and could not change it ("it may
+start as green, but the user should be able to choose").
+
+- **Under the five kinds, eight swatches:** "From the mat" first, which is how every area starts, then
+  the seven colours a made level's zones have ([ADR 0023](0023-make-your-own-level.md)): one list for
+  both, `src/lib/palette.ts`. Each has its name; the chosen one has a ring and a tick, and its name is
+  said above.
+- **The colour is on the area's picture, on the kinds and on the mat:** the outline and a light tint,
+  with a darker line under a pale outline so that yellow is seen on white. A solid object has it in the
+  3D view too, and while it is pushed.
+- **Keep out stays the red and white sign:** its swatches are grey, and say why. The colour chosen before
+  is kept, and is back with another kind.
+- **Kept with the mat as a name** (`MatArea.colour`, `"orange"`), in this browser, the mat's file, a GitHub
+  save and a backup, which all go through `readMat`. Anything that is not one of the names is left out as
+  it is read, and the mat opens. The file's number stays 2: the site from before reads such a file and
+  leaves the colour out, where a greater number would make it refuse the file.
+
+### The bar over the mat, on a phone only
+
+With the panel's pictures the bar over the mat said the same a second time, in one colour. The maintainer
+said yes to leaving it out on a computer.
+
+- **Beside the mat** (wider than 48rem) there is no bar, and the mat has its place. The chosen move with
+  what changes it at a press (−10 and +10 mm, a turn's pies, the speed's lever, one sensor or two on a
+  line) stands in the panel between the moves to add and the list, which is as near for the Tab key as in
+  the bar. A move pressed on the mat brings it into view.
+- **Why a move is grey is said in words** near the pictures, in both places: a finger cannot rest on a
+  picture as a mouse can.
+- **Under the mat** (a phone) the bar stays, since the panel is out of sight while the mat is seen. It has
+  the panel's pictures, colours and order in one row that a finger moves sideways; the chosen move is
+  there, and not a second time in the panel.
+
+**Tests:** `src/lib/mats/area-colour.test.ts`, `src/lib/palette.test.ts`, `src/lib/mats/mats.test.ts` (the
+colour in storage and files), `src/components/mats/panel-pictures.test.ts`, `src/lib/mats/path.test.ts` (the
+rows' words) and `scripts/e2e/mats_panel.py` in a browser.

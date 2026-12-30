@@ -332,7 +332,7 @@ def mats_pictures(page, base, view_width=1600, view_height=960):
     page.set_value("mat-robot-choice", "r-claw", kind="HTMLSelectElement", event="change")
     place(page, *GARAGE_START)
     page.click(by_testid("mats-tab-path"))
-    page.click(by_testid("path-bar-clear"))
+    page.click(by_testid("path-clear"))
     page.click(by_testid("mat-fit"))
     height = page.eval("+document.querySelector('.mat-edge').getAttribute('height')")
     # "Drive to" is the tool at first; a tool's button is pressed only to change to it (pressing
@@ -340,7 +340,7 @@ def mats_pictures(page, base, view_width=1600, view_height=960):
     tool = "to"
     for kind, x, y in DELIVERY:
         if kind != tool:
-            page.click(by_testid("path-bar-back-to-point" if kind == "back" else "path-bar-to-point"))
+            page.click(by_testid("path-click-backward" if kind == "back" else "path-click-forward"))
             tool = kind
         mat_click(page, x, y, height)
         page.wait(0.3)

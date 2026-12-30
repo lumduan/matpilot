@@ -1792,6 +1792,8 @@ export const EN = {
   'mats.kind.avoid': 'Keep out',
   'mats.kind.object': 'Solid object',
   'mats.kind.other': 'Other',
+  'mats.colourFromMat': 'From the mat',
+  'mats.colourKeepOut': 'Keep out: always the red and white sign',
   'mats.areaSize': '{width} × {height} mm at {x}, {y}',
   'mats.area.start': 'Start',
   'mats.area.target': 'Target {n}',
@@ -1814,8 +1816,7 @@ export const EN = {
   'mats.why.toLine':
     'To a line and Follow line need a colour sensor looking down: add one on the Robots page.',
   'mats.why.picture': 'The mat’s picture is still being drawn.',
-  'mats.why.lineUp':
-    'Line up needs two colour sensors looking down, one on each side of the robot: add them on the Robots page.',
+  'mats.why.lineUp': 'Line up needs two colour sensors looking down: add them on the Robots page.',
   'mats.why.wall': 'Wall: this mat has no walls round it (Mat tab › Walls round the mat).',
   'mats.file.notJson': 'This file is not a MatPilot mat (it is not JSON).',
   'mats.file.notMat': 'This file is not a MatPilot mat.',
@@ -1852,7 +1853,6 @@ export const EN = {
   'path.bar.waitTitle': 'Stop and wait',
   'path.bar.speed': 'Speed',
   'path.bar.speedTitle': 'Faster or slower',
-  'path.findAgain': 'Find the robot’s place again',
   'path.bar.follow': 'Follow line',
   'path.bar.followTitle': 'Follow the line’s edge with a colour sensor',
   'path.bar.toLine': 'To a line',

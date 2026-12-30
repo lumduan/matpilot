@@ -1096,8 +1096,8 @@ page, looking down, at the port the program uses.
     notice says to use it from main (Functions › path); in a tab with a “define” block they go
     at the end of its last one. Call it from main and Run: the robot drives the path.
 13. More moves and pictures (added 2026-11-10): on the **Path** tab, tap two points, then choose
-    **Back up to** in the bar over the mat and tap a third: the robot turns its back to it and the
-    mat shows that part in orange. Add a **Turn**: drag the round handle around the robot (a
+    **Backward** under "Tap on the mat, and the robot goes" (on a phone, **Back up to** in the bar over
+    the mat) and tap a third: the robot turns its back to it and the mat shows that part in orange. Add a **Turn**: drag the round handle around the robot (a
     faint robot turns, and the angle shows on the mat), or tap a ready-made turn. Add a
     **Forward** and pull its handle past the robot's nose; add a **Wait** (− / +) and a **Speed**
     (the lever). Change a number in the list to an exact value. **Run it on the mat**: it ends

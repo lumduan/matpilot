@@ -141,7 +141,7 @@ Read from source on 2026-11-30 at pybricks-micropython v4.1.3, commit
 | **Wall**          | Drives close to the wall, then pushes against it for a moment so it lies flat                                      | Its heading (square to the wall) and its distance from the wall | Nothing more: the body's length and the axle's place |
 
 A move the robot cannot do is greyed out, with why (for example, "Line up needs two colour
-sensors looking down, one on each side of the robot: add them on the Robots page").
+sensors looking down: add them on the Robots page").
 
 **The blocks** (simple blocks; their place in the toolbox is D7):
 
@@ -304,7 +304,9 @@ narrow rule in `src/lib/sim/engine.ts`, for the mat's edges only (D2):
 
 ### 6. What the Path tab looks like
 
-The bar over the mat gets a second group after Speed (on a phone it wraps):
+The bar over the mat gets a second group after Speed (on a phone it wraps). ➡️ Proposed 2026-12-30: on
+a computer these are in the side panel, as pictures ([ADR 0016](0016-robots-and-mats.md), "the side
+panel as pictures"):
 
 ```
 [Drive to] [Back up to] [Forward] [Backward] [Turn] [Wait] [Speed]
