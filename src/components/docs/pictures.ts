@@ -105,7 +105,7 @@ export const PICTURES = {
   'grown-ups-github': {
     file: 'grown-ups-github.webp',
     width: 544,
-    height: 684,
+    height: 872,
     marks: {},
   },
   'learn-controller': {
