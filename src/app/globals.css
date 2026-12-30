@@ -2065,7 +2065,8 @@ code {
   border-color: var(--tone);
 }
 
-.toned::before {
+/* On `::after`: a small button's `::before` is the box a finger may tap (`--finger`, below). */
+.toned::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -2079,7 +2080,7 @@ code {
   border-color: var(--tone);
 }
 
-.toned:hover:not(:disabled, [aria-disabled='true'])::before {
+.toned:hover:not(:disabled, [aria-disabled='true'])::after {
   opacity: 0.22;
 }
 
@@ -2088,7 +2089,7 @@ code {
   box-shadow: 0 0 0 1px var(--tone);
 }
 
-.toned[aria-pressed='true']::before {
+.toned[aria-pressed='true']::after {
   opacity: 0.28;
 }
 
