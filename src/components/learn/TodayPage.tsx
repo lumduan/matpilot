@@ -85,7 +85,11 @@ function DaysLevel({ iso, today }: { readonly iso: string; readonly today: strin
         footer={
           <div className="today-foot">
             {taught && (
-              <PageLink href={`/learn/${taught.id}`} data-testid="today-taught">
+              <PageLink
+                className="link-button"
+                href={`/learn/${taught.id}`}
+                data-testid="today-taught"
+              >
                 {words('today.taught', { n: taught.number, title: shownTitle(taught, levelTexts) })}
               </PageLink>
             )}

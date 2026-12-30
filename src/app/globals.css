@@ -11148,6 +11148,11 @@ select:focus-visible ~ .panel-card-ring {
   gap: 0.8rem;
 }
 
+.today-foot > .link-button {
+  justify-self: start;
+  font-size: 0.9rem;
+}
+
 /* Under the cards: who is learning, and small tools with a picture and a word each. What the tools
    say comes on a line of its own under them. */
 .learn-strip {
