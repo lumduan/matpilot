@@ -1,5 +1,29 @@
 # ADR 0035: Supporting MatPilot
 
+- ➡️ **Amended 2026-12-30 by the maintainer: everything is free, for everyone, at the same time.**
+  Nobody gets a part of MatPilot before anyone else, and no part is kept from anyone. This is a
+  matter of who MatPilot is for: children with few chances should reach the same technology and
+  knowledge as every other child, at a low cost. Income is not what the project needs now. So:
+  - **D1 A stands**, without its second half: all of matpilot.org is free for good, and there are
+    **no early levels and no extras for supporters**.
+  - **D3 to D7, D9 and D11 are set aside**, with steps 21d, 21e and 21f. No supporter level is made.
+  - **Steps 21a, 21b and 21c are on hold.** Nobody is asked to support MatPilot. Whoever wants to
+    help may; whether there is ever a plain "Support MatPilot" link, giving nothing in return, is
+    for the maintainer to decide then.
+  - **D2, D12 and D13 stand** for that day: never in Learn, the site never knows who supports,
+    and the wording rules.
+  - YouTube's adverts stay as decided on 2026-12-25 (below), and matpilot.org has none.
+  - **YouTube: the Super Thanks button only, once the channel qualifies, and never channel
+    memberships** (the same day). A membership level must give its members at least one perk
+    ("each level must have between 1 and 5 perks",
+    [YouTube Help](https://support.google.com/youtube/answer/7544492)), which is what this decision
+    rules out. The words under a clip say that pressing it
+    gives nothing extra and shows nothing sooner, that it is only for grown-ups who feel like saying
+    thank you, that no amount is asked for, and that MatPilot carries on without it. Never "donate",
+    and never what the money would buy.
+
+  Nothing of the steps was ever built in this repository. What follows is the record of 2026-12-16.
+
 - Status: **Accepted** 2026-12-16, with every recommended option (D1 A to D13 A). The
   maintainer, after the mockup and the note on YouTube's perk rule (D9): "ตามที่แนะนำเลย" ("as
   recommended"). So:
