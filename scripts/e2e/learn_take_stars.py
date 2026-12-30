@@ -203,7 +203,7 @@ def the_tablet(page):
           link.startswith(f"{BASE}/learn#stars=1.") and link.endswith(".z") and len(link) < 80, link)
     said = text(page, "share-dialog")
     check("the window says what stays, who can see it, and how the link starts",
-          "Your programs stay on this device" in said and "Anybody with the link" in said and
+          "Your programs and the levels you made stay on this device" in said and "Anybody with the link" in said and
           text(page, "share-look").endswith(f"{BASE}/"), said)
     check("it shows 7 levels and 18 stars", "7 levels passed, 18 stars" in page.eval(f"{T('stars-held')}.textContent"), page.eval(f"{T('stars-held')}.textContent"))
     version = page.eval(f"Number({T('share-qr')}?.dataset.version ?? 99)")
