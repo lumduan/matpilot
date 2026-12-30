@@ -138,7 +138,7 @@ def times(page, seconds, every=0.25):
     return out
 
 
-def moves_on(page, seconds=12):
+def moves_on(page, seconds=30):
     """Whether the time the panel shows changes, within `seconds`. Headless Chromium draws 3D a
     frame every second or few, and the panel's time changes as each frame is drawn."""
     first = page.eval(TIME)
@@ -255,13 +255,17 @@ def holds_still(page):
     open_level(page, "moves-10", progress=kept("moves-10", "open", program(move(1500))))
     wait_playing(page)
     check("1-10 kept open: it plays", moves_on(page))
+    # The page itself notes the panel's time, ten times a second: on a slow machine the child's run is
+    # over before this script has asked twice.
+    page.eval(f"(() => {{ window.__held = []; setInterval(() => {{ if ({PANEL}?.dataset.holding === 'true') window.__held.push({TIME}); }}, 100); return true; }})()")
     page.click(T("learn-run"))
     page.until(f"{PANEL}.dataset.holding === 'true'", timeout=240)
-    page.wait(2)
-    still, seen = stands_still(page, 4)
-    check("1-10: it holds still while the child's run plays",
-          still and page.eval(f"{PANEL}.dataset.holding") == "true", repr(seen))
     page.until(f"{PANEL}.dataset.holding === 'false'", timeout=240)
+    held = page.eval("window.__held")
+    # A frame that was on its way when the hold began may still land: from the middle of it on, none.
+    rest = held[len(held) // 2:]
+    check("1-10: it holds still while the child's run plays", len(held) >= 20 and len(set(rest)) == 1,
+          f"{len(held)} looks, times {sorted(set(held))}")
     check("1-10: when the child's run ends, it plays on", moves_on(page))
 
 
@@ -371,9 +375,13 @@ def main():
     os.makedirs(SHOTS, exist_ok=True)
     port = int(os.environ.get("E2E_PORT", "9377"))
     profile = tempfile.mkdtemp(prefix="matpilot-watch-profile-")
+    # `swiftshader-webgl`: only the 3D goes through the graphics chip Chromium pretends to have, and the
+    # page is drawn as Chrome draws it on a computer that has none. With the whole page on the pretended
+    # chip, Chromium 158 on 3 or 4 cores drew nothing at all for up to a minute after the mouse came
+    # onto a button beside the playing 3D view; a real chip took 0.1 s there (2026-12-30).
     browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
-                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-angle=swiftshader",
-                                "--enable-unsafe-swiftshader", "about:blank"],
+                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-gl=angle",
+                                "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         page = dp.open_page(port)
