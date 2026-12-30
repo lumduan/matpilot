@@ -25,11 +25,11 @@ export const PICTURES = {
   'blocks-lists': {
     file: 'blocks-lists.webp',
     width: 1126,
-    height: 330,
+    height: 348,
     marks: {
-      add: [19.3, 36.5],
-      each: [25.5, 74.6],
-      python: [91.4, 72.1],
+      add: [19.3, 39.8],
+      each: [25.5, 75.9],
+      python: [91.4, 73.6],
     },
   },
   'blocks-page': {
@@ -46,7 +46,7 @@ export const PICTURES = {
       connect: [86.3, 13.5],
       devices: [37.1, 14.6],
       view: [76.8, 5.0],
-      python: [88.0, 43.7],
+      python: [88.0, 36.3],
       undo: [63.4, 32.8],
       save: [19.8, 13.0],
       tabs: [10.9, 20.6],
@@ -64,20 +64,20 @@ export const PICTURES = {
   'blocks-switch': {
     file: 'blocks-switch.webp',
     width: 1126,
-    height: 505,
+    height: 523,
     marks: {
-      plus: [9.3, 76.9],
-      python: [89.7, 87.9],
+      plus: [9.3, 77.7],
+      python: [89.7, 75.5],
     },
   },
   'blocks-tasks': {
     file: 'blocks-tasks.webp',
     width: 1126,
-    height: 368,
+    height: 386,
     marks: {
-      plus: [2.3, 58.0],
-      mode: [14.9, 21.5],
-      python: [80.2, 92.4],
+      plus: [2.3, 59.9],
+      mode: [14.9, 25.2],
+      python: [80.2, 92.9],
     },
   },
   'blocks-turn': {
@@ -89,11 +89,11 @@ export const PICTURES = {
   'blocks-when': {
     file: 'blocks-when.webp',
     width: 1142,
-    height: 500,
+    height: 502,
     marks: {
-      when: [31.6, 54.4],
-      python: [78.4, 56.0],
-      run: [92.8, 94.4],
+      when: [31.6, 54.6],
+      python: [78.4, 56.3],
+      run: [92.8, 94.5],
     },
   },
   'grown-ups-ai': {

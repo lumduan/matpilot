@@ -408,6 +408,13 @@ def open_blocks(page, base, saved=None, python=True, robots=None, robot=None, ke
     page.wait(1.2)
 
 
+def from_the_top(page, clip):
+    """The clip from the block area's top edge down: the Python panel's row of tools begins there, and
+    a clip from the blocks' own top would cut through it."""
+    top = page.rect(WS)[1]
+    return [clip[0], top, clip[2], clip[1] + clip[3] - top]
+
+
 def blocks_page_picture(page, pictures, base):
     """The Blocks page with its starter program and the Python beside it. A new program starts with
     the robot last opened on the Robots page (ADR 0016, amendment of 2026-12-18), so the page has
@@ -460,7 +467,7 @@ def blocks_pictures(page, pictures, base):
     plus = centre(page, "[...document.querySelectorAll('g[data-id=\"docs-switch\"] image')].find(i => (i.getAttribute('xlink:href') || i.getAttribute('href') || '').includes('M12%208v8'))")
     line = centre(page, line_js, 0.35, 0.5)
     clip = union(program, [python[0], program[1], python[2], program[3]], pad=12)
-    pictures.save("blocks-switch", page, clip=clip, marks={"plus": plus, "python": line})
+    pictures.save("blocks-switch", page, clip=from_the_top(page, clip), marks={"plus": plus, "python": line})
 
     # The turn dial.
     page.click(by_text("svg.blocklySvg .blocklyBlockCanvas text", "right 90°"))
@@ -574,7 +581,7 @@ def tasks_picture(page, pictures, base):
     # Down to the line that runs both parts, and no lower than the Python panel shows.
     bottom = min(python[1] + python[3], max(program[1] + program[3], run[1] + run[3] + 8))
     clip = union(program, [python[0], program[1], python[2], bottom - program[1]], pad=12)
-    pictures.save("blocks-tasks", page, clip=clip, marks={
+    pictures.save("blocks-tasks", page, clip=from_the_top(page, clip), marks={
         "plus": plus,
         "mode": centre(page, by_text("svg.blocklySvg .blocklyBlockCanvas text", "wait for all"), 0.5, 0.5),
         "python": centre(page, python_line("await multitask"), 0.3, 0.5),
@@ -601,7 +608,7 @@ def when_picture(page, pictures, base):
     blocks = union(program, when)
     bottom = min(python[1] + python[3], max(blocks[1] + blocks[3], run[1] + run[3] + 8))
     clip = union(blocks, [python[0], blocks[1], python[2], bottom - blocks[1]], pad=12)
-    pictures.save("blocks-when", page, clip=clip, marks={
+    pictures.save("blocks-when", page, clip=from_the_top(page, clip), marks={
         "when": beside(page, "document.querySelector('g[data-id=\"docs-when\"]')", "right"),
         "python": centre(page, python_line("async def when_1"), 0.6, 0.5),
         "run": centre(page, python_line("run_task(multitask"), 0.6, 0.5),
@@ -625,7 +632,7 @@ def lists_picture(page, pictures, base):
     program = page.rect(by_text("svg.blocklySvg .blocklyBlockCanvas text", "when the program starts") + ".closest('g.blocklyDraggable')")
     python = page.rect(by_testid("python-code"))
     clip = union(program, [python[0], program[1], python[2], program[3]], pad=12)
-    pictures.save("blocks-lists", page, clip=clip, marks={
+    pictures.save("blocks-lists", page, clip=from_the_top(page, clip), marks={
         "add": beside(page, "document.querySelector('g[data-id=\"docs-add\"] .blocklyPath')", "right"),
         "each": beside(page, "document.querySelector('g[data-id=\"docs-each\"] .blocklyPath')", "right", gap=45),
         "python": centre(page, python_line("for item in list(route)"), 1.12, 0.5),
