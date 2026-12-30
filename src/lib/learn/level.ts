@@ -211,7 +211,9 @@ export interface Level {
   /**
    * An open level: so many programs pass that nobody can say which has the fewest blocks. `best`
    * is then a par, a good number that earns three stars, and the page never calls it the fewest
-   * (ADR 0022, "A level's fewest blocks is the true fewest").
+   * (ADR 0022, "A level's fewest blocks is the true fewest"). So is a level that a shorter program
+   * than the one it teaches passes too: without the "stop" before the end, or with one block after
+   * an "if" in place of one in each of its ways. ./levels.test.ts finds them ("one step shorter").
    */
   readonly par?: true;
   /** Shown one at a time; the last one nearly gives the answer. */

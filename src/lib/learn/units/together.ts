@@ -162,6 +162,7 @@ const levels: Level[] = [
     program: [SLOW_CLAW, SHUT],
     goals: [...delivered('blue'), USES],
     best: 9,
+    par: true,
     seconds: DRIVE_AND_OPEN_SECONDS,
     hints: [
       'Opening the claw takes a while today. What else could the robot do while it opens?',
@@ -248,6 +249,7 @@ const levels: Level[] = [
       USES,
     ],
     best: 7,
+    par: true,
     seconds: 15,
     hints: [
       'One place drives to the park. The other repeats forever: light on, wait, light off, wait.',
@@ -372,6 +374,7 @@ const levels: Level[] = [
       USES,
     ],
     best: 15,
+    par: true,
     seconds: READY_SECONDS,
     hints: [
       'Opening, the song and the delivery one after the other take too long. The song and the delivery can happen at the same time, when the claw is open.',
@@ -493,6 +496,7 @@ const levels: Level[] = [
     program: [SLOW_CLAW, SHUT],
     goals: [...delivered('blue'), { kind: 'light-blinks', times: 8 }, { kind: 'ends' }, USES],
     best: 14,
+    par: true,
     seconds: BLINK_GO_SECONDS,
     hints: [
       'The blinking never ends, so “until the first one finishes” has to end it. The job that should finish first is the delivery.',

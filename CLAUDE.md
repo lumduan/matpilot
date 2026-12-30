@@ -484,6 +484,9 @@ entry in [NOTICE](NOTICE).
     again:** `docker compose run --rm dev pnpm test src/lib/learn/cards.test.ts -u`; the test
     fails until then. The map fetches a level's page ahead only once it has stayed in the window
     a moment (`useRestedInView`), never every level scrolled past.
+    **A level's page says "as few as it can take" only where that is true:** run
+    `SHORTER_LEVELS='^<level>$'` with `levels.test.ts` for a new level (its header says how), and give
+    it a lower `best`, or `par: true`, when a shorter program passes.
     **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best
     number of blocks, or uses a block the level does not offer. A level with other versions of its
