@@ -1,5 +1,6 @@
 'use client';
 
+import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { memo, useMemo, useRef, useState, type ReactNode } from 'react';
 import { HubFace, isPictureWords } from '@/components/HubFace';
 import { Icon } from '@/components/Icon';
@@ -412,30 +413,48 @@ export function PlaybackBar({
     >
       <button
         type="button"
-        className="button button-small"
+        className={`button button-small ${tonedClass('go')}`}
         onClick={run.playing ? run.pause : run.play}
         data-testid="playback-play"
       >
         {run.playing ? (
           <>
-            <Icon name="pause" /> <span className="button-words">{words('level.pause')}</span>
+            <ButtonPicture name="pause" />
+            <span className="button-words">{words('level.pause')}</span>
           </>
         ) : (
           <>
-            <Icon name="play" /> <span className="button-words">{words('matrun.play')}</span>
+            <ButtonPicture name="run" />
+            <span className="button-words">{words('matrun.play')}</span>
           </>
         )}
       </button>
-      <button
-        type="button"
-        className="button button-small"
-        aria-pressed={view3d}
-        onClick={() => onView3d(!view3d)}
-        title={view3d ? words('matrun.view2dTitle') : words('matrun.view3dTitle')}
-        data-testid="playback-3d"
-      >
-        {view3d ? words('level.camera.above') : '3D'}
-      </button>
+      {/* Two pictures to choose from (the maintainer's ask of 2026-12-30: a child may not know
+          what "3D" is): the mat from above, and as it stands. */}
+      <div className="playback-views" role="group" aria-label={words('matrun.views')}>
+        <button
+          type="button"
+          className={`button button-small ${tonedClass('watch')}`}
+          aria-pressed={!view3d}
+          onClick={() => onView3d(false)}
+          title={words('matrun.view2dTitle')}
+          data-testid="playback-above"
+        >
+          <ButtonPicture name="above" />
+          <span className="button-words">{words('matrun.viewAbove')}</span>
+        </button>
+        <button
+          type="button"
+          className={`button button-small ${tonedClass('watch')}`}
+          aria-pressed={view3d}
+          onClick={() => onView3d(true)}
+          title={words('matrun.view3dTitle')}
+          data-testid="playback-3d"
+        >
+          <ButtonPicture name="solid" />
+          <span className="button-words">3D</span>
+        </button>
+      </div>
       <input
         type="range"
         min={0}
@@ -449,6 +468,9 @@ export function PlaybackBar({
       <span className="mat-playback-time" data-testid="playback-text">
         {secondsIn(words, run.time)} / {secondsIn(words, run.end)}
       </span>
+      <span className="playback-rabbit" aria-hidden="true">
+        <Icon name="rabbit" />
+      </span>
       <select
         className="mat-playback-speed"
         value={run.speed}
@@ -461,7 +483,7 @@ export function PlaybackBar({
           </option>
         ))}
       </select>
-      <MotorSoundToggle className="button button-small" />
+      <MotorSoundToggle className={`button button-small ${tonedClass('sound')}`} />
     </div>
   );
 }

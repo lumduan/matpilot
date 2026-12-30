@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ButtonPicture, tonedClass, type ButtonPictureName } from '@/components/ButtonPicture';
 import { useRouter } from 'next/navigation';
 import {
   Suspense,
@@ -391,10 +392,10 @@ const SPEEDS: readonly (readonly [number, string])[] = [
   [2, '2×'],
 ];
 
-const CAMERAS: readonly (readonly [CameraView, WordKey])[] = [
-  ['whole', 'level.camera.whole'],
-  ['above', 'level.camera.above'],
-  ['follow', 'level.camera.follow'],
+const CAMERAS: readonly (readonly [CameraView, WordKey, ButtonPictureName])[] = [
+  ['whole', 'level.camera.whole', 'whole'],
+  ['above', 'level.camera.above', 'above'],
+  ['follow', 'level.camera.follow', 'follow'],
 ];
 
 /** A link of a level's page: where it goes, its words, and a picture before them if any. */
@@ -1366,11 +1367,11 @@ export function LevelPlayer({
   /** How the robot is watched. Below the blocks, a press brings the robot back into the window. */
   const camerasPart = (
     <div className="learn-cameras" role="group" aria-label={words('learn2d.cameras')}>
-      {CAMERAS.map(([value, label]) => (
+      {CAMERAS.map(([value, label, picture]) => (
         <button
           key={value}
           type="button"
-          className="button button-small"
+          className={`button button-small ${tonedClass('watch')}`}
           aria-pressed={camera === value}
           onClick={() => {
             setCamera(value);
@@ -1380,12 +1381,13 @@ export function LevelPlayer({
           title={camera === value ? words('learn2d.cameraAgain') : undefined}
           data-testid={`learn-camera-${value}`}
         >
+          <ButtonPicture name={picture} />
           {words(label)}
         </button>
       ))}
       <button
         type="button"
-        className="button button-small learn-ruler-button"
+        className={`button button-small learn-ruler-button ${tonedClass('look')}`}
         aria-pressed={ruler}
         onClick={() => {
           setRuler((on) => !on);
@@ -1396,7 +1398,8 @@ export function LevelPlayer({
         }}
         data-testid="learn-ruler"
       >
-        <Icon name="ruler" /> {words('level.measure')}
+        <ButtonPicture name="ruler" />
+        {words('level.measure')}
       </button>
       {/* Watching the run: in this row, always there and greyed before a run, so nothing
       appears where Run or another button was when a run ends (review item U1). */}
@@ -1408,7 +1411,7 @@ export function LevelPlayer({
       >
         <button
           type="button"
-          className="button button-small"
+          className={`button button-small ${tonedClass('go')}`}
           disabled={!done}
           onClick={
             run.playing
@@ -1425,12 +1428,21 @@ export function LevelPlayer({
         >
           <SwapLabel
             shown={run.playing ? 1 : 0}
-            labels={[words('level.again'), words('level.skip')]}
+            labels={[
+              <>
+                <ButtonPicture name="again" />
+                {words('level.again')}
+              </>,
+              <>
+                <ButtonPicture name="skip" />
+                {words('level.skip')}
+              </>,
+            ]}
           />
         </button>
         <button
           type="button"
-          className="button button-small"
+          className={`button button-small ${tonedClass('look')}`}
           // Pause opens Step by step where the playback is (ADR 0028).
           onClick={() => {
             void enterSteps(run.playing ? run.time : null);
@@ -1451,10 +1463,12 @@ export function LevelPlayer({
             shown={run.playing ? 1 : 0}
             labels={[
               <>
-                <Icon name="steps" /> {words('level.steps')}
+                <ButtonPicture name="steps" />
+                {words('level.steps')}
               </>,
               <>
-                <Icon name="pause" /> {words('level.pause')}
+                <ButtonPicture name="pause" />
+                {words('level.pause')}
               </>,
             ]}
           />
@@ -1475,7 +1489,7 @@ export function LevelPlayer({
             </button>
           ))}
         </div>
-        <MotorSoundToggle className="button button-small" />
+        <MotorSoundToggle className={`button button-small ${tonedClass('sound')}`} />
       </div>
     </div>
   );
@@ -1573,22 +1587,24 @@ export function LevelPlayer({
     <>
       <button
         type="button"
-        className="button"
+        className={`button ${tonedClass('code')}`}
         aria-pressed={showPython}
         onClick={() => setShowPython((was) => !was)}
         data-testid="learn-python"
       >
-        <Icon name="python" /> {words('level.python')}
+        <ButtonPicture name="python" />
+        {words('level.python')}
       </button>
       <button
         type="button"
-        className="button"
+        className={`button ${tonedClass('go')}`}
         disabled={!robot || !editor.program || editing || asking}
         onClick={toRealRobot}
         title={answerFirst ?? words('learn2d.realRobotTitle')}
         data-testid="learn-real-robot"
       >
-        <Icon name="robot" /> {words('level.realRobot')}
+        <ButtonPicture name="robot" />
+        {words('level.realRobot')}
       </button>
       {/* In Thai, the blocks start in English; this shows them in Thai (2026-12-14). */}
       {!oneColumn && <BlockWordsButton />}
@@ -1596,7 +1612,7 @@ export function LevelPlayer({
       {/* At the far end, away from Run (review item U1). Its notice offers Undo. */}
       <button
         type="button"
-        className="button learn-start-over"
+        className={`button learn-start-over ${tonedClass('fresh')}`}
         disabled={editing || asking}
         onClick={() => {
           editor.startOver(partner && which === 'B' ? partnerStart! : undefined);
@@ -1606,6 +1622,7 @@ export function LevelPlayer({
         title={answerFirst ?? words('learn2d.startOverTitle')}
         data-testid="learn-start-over"
       >
+        <ButtonPicture name="fresh" />
         {words('level.startOver')}
       </button>
     </>
@@ -1939,11 +1956,12 @@ export function LevelPlayer({
               extra={
                 <button
                   type="button"
-                  className="button"
+                  className={`button ${tonedClass('code')}`}
                   aria-pressed={showPython}
                   onClick={() => setShowPython((was) => !was)}
                 >
-                  <Icon name="python" /> {words('level.python')}
+                  <ButtonPicture name="python" />
+                  {words('level.python')}
                 </button>
               }
             />
@@ -1955,7 +1973,7 @@ export function LevelPlayer({
             <button
               id={RUN_ID}
               type="button"
-              className={`button learn-run ${run.stoppable ? 'button-stop' : 'button-primary'}`}
+              className={`button learn-run solid ${run.stoppable ? 'button-stop' : 'button-primary'}`}
               disabled={
                 run.stoppable
                   ? false
@@ -1984,11 +2002,13 @@ export function LevelPlayer({
                 shown={run.stoppable ? 2 : run.state.kind === 'running' || preparing ? 1 : 0}
                 labels={[
                   <>
-                    <Icon name="play" /> {words('level.run')}
+                    <ButtonPicture name="run" />
+                    {words('level.run')}
                   </>,
                   words('level.running'),
                   <>
-                    <Icon name="stop" /> {words('blocks.stop')}
+                    <ButtonPicture name="stop" />
+                    {words('blocks.stop')}
                   </>,
                 ]}
               />
@@ -1998,7 +2018,7 @@ export function LevelPlayer({
                 can be found before a run; it works once a run has moved the robot. */}
             <button
               type="button"
-              className="button"
+              className={`button ${tonedClass('go')}`}
               disabled={run.state.kind !== 'done'}
               onClick={() => {
                 judging.goOn();
@@ -2011,7 +2031,8 @@ export function LevelPlayer({
               }
               data-testid="learn-robot-to-start"
             >
-              <Icon name="restart" /> {words('level.toStart')}
+              <ButtonPicture name="toStart" />
+              {words('level.toStart')}
             </button>
             {!oneColumn && programButtons}
           </div>
