@@ -1038,15 +1038,17 @@ function RobotFacts({
             ? words('robots.modelMade', { file: robot.model.fileName })
             : words('robots.modelNone')}
         </p>
-        <button
-          type="button"
-          className="button"
-          onClick={() => onModel(true)}
-          data-testid="robot-model"
-        >
-          {robot.model ? words('robots.modelOpen') : words('robots.modelMake')}
-        </button>{' '}
-        <PageGuide id="robots-model" as="line" />
+        <div className="button-row">
+          <button
+            type="button"
+            className="button"
+            onClick={() => onModel(true)}
+            data-testid="robot-model"
+          >
+            {robot.model ? words('robots.modelOpen') : words('robots.modelMake')}
+          </button>
+          <PageGuide id="robots-model" as="line" />
+        </div>
       </section>
       {modelOpen && <ModelDialog robot={robot} onApply={onChange} onClose={() => onModel(false)} />}
 
