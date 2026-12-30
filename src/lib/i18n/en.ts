@@ -3345,6 +3345,7 @@ export const EN = {
   'view.flat.label': 'The run from above',
   'view.flat.no3d': 'From above: this device cannot draw 3D.',
   'view.flat.slow': 'From above: 3D is slow on this device.',
+  'view.flat.failed': 'From above: 3D did not start.',
   'check.mm': '{n} mm',
   'check.cm': '{n} cm',
   'check.seconds': '{n} s',

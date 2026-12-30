@@ -3097,6 +3097,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'view.flat.label': 'การวิ่งมองจากด้านบน',
   'view.flat.no3d': 'มองจากด้านบน เครื่องนี้วาดภาพ 3 มิติไม่ได้',
   'view.flat.slow': 'มองจากด้านบน เครื่องนี้วาดภาพ 3 มิติช้า',
+  'view.flat.failed': 'มองจากด้านบน ภาพ 3 มิติไม่ขึ้น',
   'check.mm': '{n} มม.',
   'check.cm': '{n} ซม.',
   'check.seconds': '{n} วินาที',

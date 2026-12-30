@@ -19,6 +19,7 @@ import { keepInBox, modelDistances, modelStart, type ModelBox } from './model-ca
 import { partKey, type Vec3 } from './model';
 import { TURNING_HUB } from './parts';
 import type { ModelRobot, TurningWheel } from './robot-from-model';
+import { GHOST_COLOUR, GHOST_MARK_COLOUR, TEAM_COLOURS } from './run-colours';
 import { measureEnds, snapEnd, type RulerPoint } from './ruler';
 import { rulerMarks } from './ruler-marks';
 import {
@@ -803,8 +804,11 @@ export interface RunViewSetup {
   readonly pixelRatio?: number;
   /** The whole-mat view's shadow map, pixels a side: 2048 when not given; fewer for a small view. */
   readonly shadowMapPx?: number;
-  /** Told once, shortly after the view is made, how long the device takes to draw it, ms. */
-  readonly onTimed?: (ms: number) => void;
+  /**
+   * Told shortly after the view is made how long the device takes to draw it, ms. `true` for an
+   * answer: time it once more in a moment.
+   */
+  readonly onTimed?: (ms: number) => boolean;
 }
 
 /** A picture laid flat on the mat over a rectangle (MAT frame, mm: its bottom-left corner). */
@@ -825,18 +829,11 @@ export interface RobotPose {
   readonly headingDeg: number;
 }
 
-/** The ghost's colour (where the robot thought it was), and its marks' (a line put it right). */
-export const GHOST_COLOUR = 0x0284c7;
-export const GHOST_MARK_COLOUR = 0xd97706;
-
 /** Where `show` puts the ghost: where the robot thought it was, and how many marks to show. */
 export interface GhostPose {
   readonly pose: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number } | null;
   readonly marks: number;
 }
-
-/** The rings under the robots of a team, in order: robot A, robot B (ADR 0026). */
-export const TEAM_COLOURS: readonly number[] = [0x1f6feb, 0xe8590c, 0x2f9e44, 0x9c36b5];
 
 /** A robot of a team as `show` places it: where it is, its moving parts' angles and its wheels'. */
 export interface PartnerPose {
@@ -1519,18 +1516,17 @@ export async function createRunView(
   resize();
   // How long the device takes: one picture drawn again a moment later, when the first has put all
   // it needs on the graphics chip, and waited for by reading a pixel back.
-  const timing = setup.onTimed
-    ? window.setTimeout(() => {
-        const gl = renderer.getContext();
-        const pixel = new Uint8Array(4);
-        const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-        wait();
-        const from = performance.now();
-        render();
-        wait();
-        setup.onTimed?.(performance.now() - from);
-      }, 400)
-    : 0;
+  const timeIt = () => {
+    const gl = renderer.getContext();
+    const pixel = new Uint8Array(4);
+    const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    wait();
+    const from = performance.now();
+    render();
+    wait();
+    if (setup.onTimed?.(performance.now() - from)) timing = window.setTimeout(timeIt, 1200);
+  };
+  let timing = setup.onTimed ? window.setTimeout(timeIt, 400) : 0;
 
   // The ruler (a Learn level, ADR 0022): a tap on the mat places an end, a third tap starts again.
   // An end near the robot's middle, a zone's or a parcel's snaps to it; others to 5 mm.

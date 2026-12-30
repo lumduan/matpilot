@@ -3,7 +3,6 @@
 import { useCallback, type ReactNode } from 'react';
 import { HubFaces } from '@/components/HubFace';
 import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
-import { ask3d } from '@/hooks/useFlatView';
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
 import { drawnModels } from '@/hooks/useModelView3d';
 import { useRunView3d, type LearnView } from '@/hooks/useRunView3d';
@@ -12,8 +11,17 @@ import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import type { Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import type { SimResult } from '@/lib/sim/runner';
+import type { FlatWhy } from '@/hooks/useFlatView';
 import { useWords } from '@/hooks/useLocale';
 import { sayPhrase } from '@/lib/i18n/phrase';
+import type { WordKey } from '@/lib/i18n/words';
+
+/** Why a Learn level is seen from above (ADR 0054, D4). */
+const FLAT_WORDS: Readonly<Record<FlatWhy, WordKey>> = {
+  'no-webgl': 'view.flat.no3d',
+  slow: 'view.flat.slow',
+  failed: 'view.flat.failed',
+};
 
 /**
  * A run on the mat in 3D (ADR 0020, step 13b), in place of the view from above while it is
@@ -71,7 +79,7 @@ export function MatRun3d({
       : boxes.status === 'error'
         ? null
         : undefined;
-  const { canvasRef, canvasKey, state, robotBox } = useRunView3d(
+  const { canvasRef, canvasKey, state, robotBox, again3d } = useRunView3d(
     !waiting,
     result,
     mat,
@@ -144,12 +152,12 @@ export function MatRun3d({
       )}
       {flat ? (
         <span className="mat-3d-hint mat-flat-hint" data-testid="mat-flat">
-          {words(flat === 'slow' ? 'view.flat.slow' : 'view.flat.no3d')}
-          {flat === 'slow' && (
+          {words(FLAT_WORDS[flat])}
+          {flat !== 'no-webgl' && (
             <button
               type="button"
               className={`button button-small ${tonedClass('solid')}`}
-              onClick={ask3d}
+              onClick={again3d}
               data-testid="mat-flat-3d"
             >
               <ButtonPicture name="solid" />

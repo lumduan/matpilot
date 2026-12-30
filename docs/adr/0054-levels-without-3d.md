@@ -45,12 +45,15 @@ claw's two fingers, drawn from their LEGO models by `scripts/part-pictures/` (`-
 20 kB each, asked for only when the view is flat. The fingers turn on their own axles. A test holds
 the pictures' places to the models.
 
-**D3. It comes by itself:** when the browser cannot draw in 3D, when the 3D view fails for another
-reason, and when it is slow. Slow means: one picture, drawn again 0.4 s after the view is ready and
-waited for, takes more than 250 ms.
+**D3. It comes by itself:** when the browser cannot draw in 3D, when it is slow to, and when a 3D
+view fails for another reason (its code did not come). The first two hold for every level of the
+visit; a view that failed is flat alone, and the next level tries 3D again. Slow means: a picture
+drawn again 0.4 s after the view is ready, and waited for, takes more than 250 ms, and so does a
+second one a moment later (one that takes over a second needs no second).
 
-**D4. One line says so,** in the view's corner. On a slow device a "3D" button stands beside it; who
-presses it keeps 3D on that browser (`matpilot.view-3d.v1`).
+**D4. One line says so,** in the view's corner. On a slow device, and after a failure, a "3D" button
+stands beside it. Whoever presses it on a slow device keeps 3D for that visit (this tab), not for good:
+a child who only wants to see what it does is not left with a view that hardly moves.
 
 **D5. Only the Learn levels, the made ones and "Watch how to pass".** The Mats page has a view from
 above already. The Robots page's 3D model still needs WebGL, and says so.

@@ -29,7 +29,7 @@ import { ghostAt, navTrace } from '@/lib/sim/nav-trace';
 import type { SimResult } from '@/lib/sim/runner';
 import { wheelsAt } from '@/lib/sim/wheels';
 import { drawnModels, fetchShape, loadShapes, type DrawnModel } from './useModelView3d';
-import { goFlat, SLOW_MS, useFlatWhy, type FlatWhy } from './useFlatView';
+import { ask3d, goFlat, slowJudge, useFlatWhy, type FlatWhy } from './useFlatView';
 import { poseAt } from './useMatRun';
 
 /**
@@ -210,7 +210,13 @@ export function useRunView3d(
   const [state, setState] = useState<RunView3dState>({ status: 'off' });
   // Only a Learn level is drawn flat: the Mats page has a view from above of its own.
   const flatWhy = useFlatWhy();
-  const flat = learn ? flatWhy : null;
+  const [failed, setFailed] = useState(false);
+  const flat: FlatWhy | null = learn ? (flatWhy ?? (failed ? 'failed' : null)) : null;
+  /** 3D again, on a slow device or after it failed. */
+  const again3d = useCallback(() => {
+    setFailed(false);
+    ask3d();
+  }, []);
   const waitsForBoxes =
     boxes === undefined && Boolean(robot?.model && !drawnModels.has(robot.model));
   // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
@@ -274,13 +280,7 @@ export function useRunView3d(
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
         ...(flags.length + dust.length > 0 ? { overlays: [...flags, ...dust] } : {}),
         ...drawing,
-        ...(learn && !flat
-          ? {
-              onTimed: (ms: number) => {
-                if (ms > SLOW_MS) goFlat('slow');
-              },
-            }
-          : {}),
+        ...(learn && !flat ? { onTimed: slowJudge() } : {}),
       });
       if (!live) {
         view.dispose();
@@ -292,8 +292,9 @@ export function useRunView3d(
     })().catch((error: unknown) => {
       if (!live) return;
       const failure = view3dFailure(error, 'run');
-      if (learn && !flat) goFlat(failure.why);
-      else setState(failure);
+      if (!learn || flat) setState(failure);
+      else if (failure.why === 'no-webgl') goFlat('no-webgl');
+      else setFailed(true);
     });
     return () => {
       live = false;
@@ -375,5 +376,5 @@ export function useRunView3d(
   }, [result, time]);
 
   /** A canvas drawn on in 3D cannot be drawn on flat: the page makes a new one, by this key. */
-  return { canvasRef, canvasKey: flat ? 'flat' : '3d', state, robotBox };
+  return { canvasRef, canvasKey: flat ? 'flat' : '3d', state, robotBox, again3d };
 }

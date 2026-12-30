@@ -10,7 +10,7 @@ In a browser without WebGL it checks that:
 - "Watch how to pass" plays there too;
 - it is so in Thai, on a phone, and on the next level.
 In a browser whose 3D takes long to draw it checks that the level goes over to the view from
-above by itself, that its "3D" button brings 3D back, and that this is kept.
+above by itself, that its "3D" button brings 3D back, and that this is kept for the visit.
 
 Usage: learn_without_3d.py http://127.0.0.1:3399   (CHROME names the browser)
 """
@@ -74,7 +74,7 @@ def with_browser(flags, body):
         page.go(f"{BASE}/docs")
         # The checks keep 3D however slow the machine is (docs_pictures.Page): not here.
         page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": page.keep_3d})
-        page.eval("localStorage.clear()")
+        page.eval("localStorage.clear(); sessionStorage.clear()")
         body(page)
         errors = [each for each in page.errors() if "WebGL" not in each]
         check("no errors in the console", not errors, "; ".join(errors[:2]))
@@ -189,7 +189,11 @@ def slow_3d(page):
     page.go(f"{BASE}/learn/{LEVEL}")
     page.until(READY, timeout=120)
     page.wait(3)
-    check("and that is kept", page.eval(FLAT) is None)
+    check("and that is kept for the visit", page.eval(FLAT) is None)
+    page.eval("sessionStorage.clear()")
+    page.go(f"{BASE}/learn/{LEVEL}")
+    page.until(f"{FLAT} === 'slow'", timeout=120)
+    check("but not for good: another visit is judged again", True)
     page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": script})
 
 

@@ -191,7 +191,7 @@ class Page:
         self.send("Emulation.setTimezoneOverride", {"timezoneId": os.environ.get("MATPILOT_TIMEZONE", "UTC")})
         # A Learn level on a device that draws 3D slowly goes over to a view from above (ADR 0054):
         # these pictures and checks are of the 3D view, on machines without a graphics chip.
-        self.keep_3d = self.send("Page.addScriptToEvaluateOnNewDocument", {"source": "try { localStorage.setItem('matpilot.view-3d.v1', 'always'); } catch {}"})["identifier"]
+        self.keep_3d = self.send("Page.addScriptToEvaluateOnNewDocument", {"source": "try { sessionStorage.setItem('matpilot.view-3d.tab', 'always'); } catch {}"})["identifier"]
 
     def send(self, method, params=None):
         self.next_id += 1
