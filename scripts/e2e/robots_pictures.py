@@ -301,6 +301,34 @@ def moves(page):
     check("with less motion asked for nothing moves", page.eval(RUNNING) == 0, page.eval(RUNNING))
 
 
+def backspace(page):
+    page.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Backspace", "code": "Backspace", "windowsVirtualKeyCode": 8})
+    page.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Backspace", "code": "Backspace", "windowsVirtualKeyCode": 8})
+
+
+def names(page):
+    """The name is typed a letter at a time: its space stays, and the box can be emptied."""
+    window(page, 1280, 800)
+    start(page, "en")
+    tap(page, T("robot-make"))
+    page.until(f"!!{T('robot-form')}")
+    shown = f"{T('robot-name')}.value"
+    kept = "JSON.parse(localStorage.getItem('matpilot.robots.v1')).robots[0].name"
+    tap(page, T("robot-name"))
+    key(page, "Claw robot")
+    check("a name typed a letter at a time keeps its space",
+          [page.eval(shown), page.eval(kept)] == ["Claw robot"] * 2, [page.eval(shown), page.eval(kept)])
+    page.eval(f"{T('robot-name')}.blur()")
+    tap(page, T("robot-name"))
+    backspace(page)
+    page.wait(0.2)
+    check("the box can be emptied, and says that a name is wanted",
+          page.eval(shown) == "" and page.eval(f"{T('robot-name')}.ariaInvalid === 'true'"), page.eval(shown))
+    page.eval(f"{T('robot-name')}.blur()")
+    page.wait(0.2)
+    check("left empty, it has its name again", [page.eval(shown), page.eval(kept)] == ["Claw robot"] * 2, page.eval(shown))
+
+
 def main():
     os.makedirs(SHOTS, exist_ok=True)
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
@@ -315,6 +343,7 @@ def main():
         looks(page)
         opens(page)
         to_measure(page)
+        names(page)
         moves(page)
         errors = page.errors()
         check("no errors in the console", not errors, str(errors[:3]))

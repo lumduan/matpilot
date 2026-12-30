@@ -35,8 +35,10 @@ Run all of `lint`, `typecheck`, `test`, and `build` before calling a change done
 (`Dockerfile`, `.nvmrc`) and pnpm 12.16.1 (`Dockerfile`, `packageManager`) must stay in agreement;
 CI checks this.
 
-CI also runs the browser checks (`scripts/e2e/`, job `browser`) on every pull request; look at them
-before merging. A new one goes on the list in `scripts/e2e/run.py`, which stops when it is missing.
+CI also runs the browser checks (`scripts/e2e/`, job `browser`) on every pull request, over ten
+machines (`run.py`'s seconds share them out). **Merge only when the job `All checks` is green**
+(CONTRIBUTING.md, "What a pull request must pass"): it stands for every check, and a new job goes in
+its `needs` and its list. A new one goes on the list in `scripts/e2e/run.py`, which stops when it is missing.
 They all use Chrome; `scripts/engines/run.sh out` (job `safari`) looks at every page and dialog in
 Safari's engine beside it ([scripts/engines/README.md](scripts/engines/README.md)): run it after a
 change to a page's layout.

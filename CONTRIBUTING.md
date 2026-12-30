@@ -97,6 +97,26 @@ python3 scripts/e2e/run.py out
 It also looks at every page and dialog in Safari's engine beside Chrome's
 ([scripts/engines/](scripts/engines/README.md)): `scripts/engines/run.sh out`, which needs Docker.
 
+### What a pull request must pass
+
+Every check, for everyone, the maintainer included. The job **All checks** is green only when all of
+these are, and a pull request is merged only then:
+
+| Check                        | What it looks at                                                         |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| Lint, typecheck, test, build | The code's rules, every unit test, and what the built site may hold      |
+| Docker toolchain             | The same in the pinned container                                         |
+| Browser checks               | Every page used as a child would use it, in Chrome, on a phone and wider |
+| Safari's engine              | Every page and dialog as an iPad shows them                              |
+
+They take about half an hour. A check that fails for no fault of your change is ours to mend: say so on
+the pull request, with the name of the check.
+
+What no check can say, the maintainer looks at before merging: whether a child understands it at a
+glance (a picture and one word before a sentence), and whether it stays free and open to everyone, all
+of it at the same time ([ADR 0035](docs/adr/0035-supporting-matpilot.md)). For something a child sees,
+show it first: open the pull request as a draft with pictures, and ask.
+
 Open the pull request against the `dev` branch, not `main`. A merge into `dev` goes to the dev
 site, https://dev.matpilot.pages.dev; `dev` is merged into `main` (matpilot.org) once the
 maintainer has tried it there ([ADR 0032](docs/adr/0032-cloudflare-pages.md) D6).
