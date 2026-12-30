@@ -91,9 +91,10 @@ So for the file as a whole:
   file gives an address to ask; no price was found);
 - a link to Pybricks' own installer stays fine, because then we give nothing away.
 
-**It is grey already.** MatPilot is free, but [ADR 0035](0035-supporting-matpilot.md) allows sponsors
-and adverts on the videos. Whether a free page beside those is "a commercial purpose" is a question
-for BTstack's makers. We should not answer it ourselves.
+**It is nearly clean today, and not quite.** All of MatPilot is free, and since 2026-12-30 nobody is
+asked for money ([ADR 0035](0035-supporting-matpilot.md), its amendment in PR #461). What is left is
+YouTube's adverts on the videos. Whether a free page beside those is "a commercial purpose" is a
+question for BTstack's makers. We should not answer it ourselves.
 
 ### 4. How a browser installs it
 
@@ -228,7 +229,7 @@ the same script again.
 - _Alternative: nothing, GitHub keeps it._ A repository can be made private or removed in a minute.
 
 **D2. MatPilot gives no firmware away until three answers are in:** TI's licence text; whether
-MatPilot, with its sponsors and adverts, is "non-commercial" to BTstack's makers; and whether LEGO's
+MatPilot, free but with adverts on its videos, is "non-commercial" to BTstack's makers; and whether LEGO's
 starter may come from us. Until then the site links to Pybricks, as today. If MatPilot ever charges
 for anything, the answer is no without a licence from BTstack's makers.
 
