@@ -52,8 +52,8 @@ function PybricksCreditEn({ headingLevel }: { headingLevel: 2 | 3 }) {
         </li>
       </ul>
       <p>
-        Pybricks is free for everyone, and it stays that way through its supporters. If MatPilot
-        helps your team, please{' '}
+        The parts of Pybricks that MatPilot uses, its firmware and its Python, are free for
+        everyone, and they stay that way through its supporters. If MatPilot helps your team, please{' '}
         <a href={PYBRICKS.sponsor} target="_blank" rel="noopener">
           sponsor Pybricks on GitHub
         </a>{' '}
