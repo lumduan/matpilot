@@ -2373,7 +2373,8 @@ code {
 @media (min-width: 48.01rem) {
   .studio-bar {
     position: relative;
-    padding-right: 5.5rem;
+    /* The button in Thai, its place from the edge and 5 px: at 1024 px the Mats page has no more. */
+    padding-right: 4.95rem;
   }
 
   .studio-bar > .language-menu {
