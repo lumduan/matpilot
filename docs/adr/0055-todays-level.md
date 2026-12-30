@@ -47,7 +47,7 @@ the six days before it can be played, so a day away loses nothing. A star is on 
 
 **D5. A day that has not come is not given.** `/learn/today?day=2027-01-03` opens that day's level;
 a day to come, or no day at all, opens today's. The day is the device's own, and a page left open over
-midnight keeps the level it has.
+midnight keeps the level it has, and offers the new day's beside it.
 
 **D6. Beside the course, not in it.** It does not count in the course's 180 levels, nor in a unit's
 certificate, and Carry on still goes on from the course's level played last. A link under the level

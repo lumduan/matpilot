@@ -161,7 +161,10 @@ def the_level(page):
     page.wait(0.5)
     check("at midnight the level being played stays",
           "Tuesday 5 January" in page.eval("document.querySelector('.learn-unit').innerText"))
-    page.eval(f"window.setDay('{TODAY}')")
+    link = lambda day: page.eval(f"[...{T('today-days')}.querySelectorAll('a')].filter((e) => e.dataset.testid === 'today-day-{day}').map((e) => [e.getAttribute('href'), e.innerText.trim()])[0] ?? null")
+    check("and the new day's is offered beside it", link("2027-01-06") == ["/learn/today?day=2027-01-06", "Today"]
+          and link(TODAY) == ["/learn/today", "Tue"], [link("2027-01-06"), link(TODAY)])
+    page.eval(f"window.setDay('{TODAY}'); document.dispatchEvent(new Event('visibilitychange'))")
     page.click(T("learn-run"))
     page.until(f"!!{T('learn-result')}", timeout=240)
     page.wait(1)

@@ -35,8 +35,11 @@ import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 import { useSavedLessons } from '@/hooks/useLessonSource';
 
-/** Today's level (ADR 0055) is made in the browser: the code for it comes after the map is there. */
-const TodayCard = lazy(() => import('./TodayCard'));
+/**
+ * Today's level (ADR 0055) is made in the browser: the code for it comes after the map is there. On
+ * a line that drops it there is no card, and the map stays.
+ */
+const TodayCard = lazy(() => import('./TodayCard').catch(() => ({ default: () => <></> })));
 
 /**
  * The Learn course's map (ADR 0022): its units in order, each level a bubble with its stars, and

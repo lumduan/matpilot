@@ -28,10 +28,13 @@ export function dayName(
  */
 export function TodayDays({
   today,
+  opened = today,
   shown,
   progress,
 }: {
   readonly today: string;
+  /** The day `/learn/today` stands for on this page: a page left open over midnight keeps its own. */
+  readonly opened?: string;
   /** The day that is open, or `null` on the map. */
   readonly shown: string | null;
   readonly progress: Progress;
@@ -49,7 +52,7 @@ export function TodayDays({
           return (
             <li key={iso}>
               <PageLink
-                href={todayHref(iso, today)}
+                href={todayHref(iso, opened)}
                 className="today-day"
                 aria-current={iso === shown ? 'page' : undefined}
                 aria-label={`${dayName(iso, locale)}: ${todayText(day, words).title}${
