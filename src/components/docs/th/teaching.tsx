@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/teaching/page.tsx fb5ee4dad354
+// from: src/app/(site)/docs/teaching/page.tsx 6ecafae5aa74
 
 import { PageLink as Link } from '@/components/PageLink';
 import { DocsNext } from '../DocsNav';

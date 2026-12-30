@@ -9,6 +9,7 @@
 import type { RobotTop, TopPicture } from '../learn/robot-top';
 import { measureEnds, snapEnd, type RulerPoint } from './ruler';
 import { rulerMarks } from './ruler-marks';
+import { placeTags, tagElement, type ViewTag } from './tag-places';
 import {
   GHOST_COLOUR,
   GHOST_MARK_COLOUR,
@@ -191,6 +192,13 @@ export function createFlatView(
   layer.className = 'mat-3d-ruler';
   layer.setAttribute('aria-hidden', 'true');
   canvas.parentElement?.append(layer);
+  // The colours' names (ADR 0052), under the ruler's words.
+  const tagLayer = document.createElement('div');
+  tagLayer.className = 'mat-3d-tags';
+  tagLayer.setAttribute('aria-hidden', 'true');
+  layer.before(tagLayer);
+  let tagged: { readonly element: HTMLElement; readonly tag: ViewTag; readonly solid: number }[] =
+    [];
 
   const x = (xMm: number) => place.left + xMm * place.scale;
   const y = (yMm: number) => place.top + (H - yMm) * place.scale;
@@ -443,6 +451,20 @@ export function createFlatView(
       });
     }
     drawRuler();
+    placeWords();
+  }
+
+  /** The words, each beside its thing: a pushed object's where the run has it now. */
+  function placeWords() {
+    const spot = (xMm: number, yMm: number) => ({ x: x(xMm), y: y(yMm), behind: false });
+    placeTags(
+      tagged.map(({ element, tag, solid }) => {
+        const now = setup.pushable[solid] && (shown[1]?.[solid] ?? setup.pushable[solid]);
+        return { element, tag, top: now ? spot(now.xMm, now.yMm) : null };
+      }),
+      spot,
+      { width: canvas.clientWidth, height: canvas.clientHeight },
+    );
   }
 
   const resize = () => {
@@ -488,6 +510,15 @@ export function createFlatView(
       ends.length = 0;
       draw();
     },
+    tags: (tags) => {
+      tagged = tags.map((tag) => ({
+        element: tagElement(tag),
+        tag,
+        solid: tag.onSolid ? setup.pushable.findIndex((each) => each.id === tag.id) : -1,
+      }));
+      tagLayer.replaceChildren(...tagged.map((each) => each.element));
+      placeWords();
+    },
     look: (next) => {
       view = next;
       draw();
@@ -513,6 +544,7 @@ export function createFlatView(
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointerup', onUp);
       layer.remove();
+      tagLayer.remove();
       observer.disconnect();
     },
   };

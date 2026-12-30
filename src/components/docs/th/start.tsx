@@ -1,6 +1,6 @@
 'use client';
 
-// from: src/app/(site)/docs/page.tsx 29a24956eb24
+// from: src/app/(site)/docs/page.tsx 6ade21bf5e08
 
 import { PageLink as Link } from '@/components/PageLink';
 import type { ReactNode } from 'react';
