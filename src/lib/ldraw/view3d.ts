@@ -18,6 +18,7 @@ import { buttonRing, HUB_BUTTON, isPrimeHub, lightsShape, type FaceShape } from 
 import { keepInBox, modelDistances, modelStart, type ModelBox } from './model-camera';
 import { partKey, type Vec3 } from './model';
 import { TURNING_HUB } from './parts';
+import { pageTurn, readPackedModel } from './read-model';
 import type { ModelRobot, TurningWheel } from './robot-from-model';
 import { measureEnds, snapEnd, type RulerPoint } from './ruler';
 import { rulerMarks } from './ruler-marks';
@@ -482,13 +483,13 @@ export async function createModelView(
   // faceted, and their edge lines are still drawn.
   loader.smoothNormals = false;
   await loader.preloadMaterials(ldconfigUrl);
-  const model = await new Promise<InstanceType<typeof THREE.Group>>((resolve, reject) =>
-    loader.parse(packed, resolve, reject),
-  );
+  const model = await readPackedModel(loader, packed);
   // Fewer draw calls (a robot of its own can have hundreds of parts); each submodel stays a group,
   // so the moving parts' Try it still turns them.
   const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
+  await pageTurn();
   mergeStill(THREE, mergeGeometries, model);
+  await pageTurn();
 
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 2.2));
@@ -955,14 +956,15 @@ function readRunModel(
     loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
     loader.smoothNormals = false;
     await loader.preloadMaterials(setup.ldconfigUrl);
-    const read = await new Promise<InstanceType<typeof THREE.Group>>((resolve, reject) =>
-      loader.parse(model.packed, resolve, reject),
-    );
+    const read = await readPackedModel(loader, model.packed);
     const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
     const fromStudio = isStudioExport(model.packed);
     gatherWheels(THREE, read, model.turning, { fromStudio, keep: moving });
     markHub(read, fromStudio);
+    // Merging and the first picture each take a while of their own on a phone: a turn between them.
+    await pageTurn();
     mergeStill(THREE, mergeGeometries, read, moving);
+    await pageTurn();
     return read;
   })();
   runModels.set(key, reading);
