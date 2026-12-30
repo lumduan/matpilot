@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { PageIcon } from '@/components/PageIcon';
+import type { StudioPage } from '@/components/StudioNav';
 import { useWords } from '@/hooks/useLocale';
 
 /** Controls a dialog's focus goes to first: something to type in or choose from. */
@@ -17,11 +19,14 @@ const FIELDS = [
  */
 export function Dialog({
   title,
+  page,
   onClose,
   children,
   testId,
 }: {
   readonly title: string;
+  /** The page this window's things belong to: its picture stands before the title. */
+  readonly page?: StudioPage;
   readonly onClose: () => void;
   readonly children: ReactNode;
   readonly testId?: string;
@@ -67,6 +72,7 @@ export function Dialog({
       <div className="dialog-inner">
         <div className="dialog-header">
           <h2 id={titleId} tabIndex={-1}>
+            {page && <PageIcon page={page} />}
             {title}
           </h2>
           <button

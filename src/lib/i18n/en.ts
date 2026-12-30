@@ -288,17 +288,11 @@ export const EN = {
   'files.saveProgram': 'Save your program',
   'files.loadProgram': 'Load a program',
   'files.name': 'Name',
-  'files.onComputer': 'On this computer',
   'files.onGitHub': 'On GitHub',
   'files.fromComputer': 'From this computer',
   'files.fromGitHub': 'From GitHub',
-  'files.downloadsProgram':
-    'Downloads {file}. Keep it as a backup, or send it to a friend: {load} opens it again.',
-  'files.downloadsFile': 'Downloads {file}. Load opens it again, here or on another computer.',
   'files.saveComputer': 'Save to this computer',
   'files.downloaded': 'Your browser saved {file}, usually in Downloads.',
-  'files.savesInto': 'Saves into {where}, where your team can load it.',
-  'files.savesBeside': 'Saves into {where}, beside your team’s programs.',
   'files.change': 'Change',
   'files.refresh': 'Refresh',
   'files.whatChanged': 'What did you change? (optional)',
@@ -311,8 +305,6 @@ export const EN = {
   'files.saveGitHub': 'Save to GitHub',
   'files.keepPrograms':
     'Keep programs in a GitHub repository, so a team can share them and see who changed what.',
-  'files.keepKind':
-    'Keep your {nouns} in the GitHub repository your team uses for programs, so everyone can load them.',
   'files.saved': 'Saved {name} to GitHub.',
   'files.seeIt': 'See it on GitHub',
   'files.existsProgram':
@@ -331,6 +323,7 @@ export const EN = {
   'files.public': 'This repository is public: anyone can download what is saved in it.',
   'files.publicUnknown': 'MatPilot could not tell whether this repository is public.',
   'files.loadReplaces': 'Loading replaces the blocks on the page. Changed your mind? Press {undo}.',
+  'files.teamShelf': 'Your team’s place. Set it up first.',
   'files.choose': 'Choose a file…',
   'files.looking': 'Looking on GitHub…',
   'files.cut':
@@ -338,8 +331,6 @@ export const EN = {
   'files.noPrograms': 'No programs here yet. Save one to start the folder.',
   'files.noneYet': 'No {nouns} here yet. Save one to GitHub to start.',
   'files.opening': 'Opening…',
-  'files.openTeamPrograms': 'Open programs your team saved in a GitHub repository.',
-  'files.openTeam': 'Open {nouns} your team saved in its GitHub repository.',
   'files.tooLargeProgram': 'This file is too large to be a MatPilot program.',
   'files.tooLarge': 'This file is too large to be a MatPilot {noun}.',
   'files.gone': '“{name}” is no longer on GitHub. Refresh the list.',
