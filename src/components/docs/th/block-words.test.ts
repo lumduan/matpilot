@@ -46,8 +46,11 @@ afterEach(() => {
 const HERE = join(process.cwd(), 'src', 'components', 'docs', 'th');
 const THAI = /[฀-๿]/;
 
-/** A block's Thai name that the Docs also put in bold for something else: หยุด, the Stop button. */
-const BOLD_ELSEWHERE = new Set(['หยุด']);
+/**
+ * A block's or category's Thai name that the Docs also put in bold for something else: หยุด, the Stop
+ * button; มอเตอร์ and เซนเซอร์, tabs of the Robots page.
+ */
+const BOLD_ELSEWHERE = new Set(['หยุด', 'มอเตอร์', 'เซนเซอร์']);
 
 /** The quotes of blocks the table puts in English: its Thai quotes, by their words. */
 const TABLE = TH_QUOTES as Readonly<Record<string, string>>;

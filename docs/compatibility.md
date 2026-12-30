@@ -933,22 +933,25 @@ from a LEGO model ([ADR 0017](adr/0017-lego-part-builder.md)). Checks 1 to 6 and
 checks 7 and 9 need the hub and the robot, and a ruler or a tape measure; check 10 needs the robot
 built in BrickLink Studio, and a ruler; check 12 needs the hub and the robot.
 
-1. Open **Robots** in the top bar and press **Make a robot**. Measure your robot and type in its
-   width, length and height, how far the wheel axle is from the back, the wheel diameter (the
-   number on the tyre), the wheel width, the axle track (middle of one wheel to the middle of
-   the other), the drive ports, and which motor is mounted turned round. The drawing on the right
-   looks like your robot seen from above, front up.
-2. Under **Speed**, "Work it out" shows the speeds the hub uses by default for these motors and
-   wheels (195 mm/s and 167 °/s for 56 mm wheels 112 mm apart). The numbers on the right show the
-   footprint, the circle the robot needs to turn on the spot, and the top speed.
-3. With **WRO 2026 RoboMission, Elementary**, the checks say whether the robot fits the 250 mm
-   cube and the start area; move the slider to see the start area at an angle. Type the mass to
-   check the weight. **Where these come from** quotes the rules.
-4. Add the colour sensor where it is (ahead of the wheels, left or right of the middle): a C
-   appears in the drawing at that place. Type a wrong value (an axle track of 5): it turns red
-   and says what to type.
-5. **Save robot file**, then **Load robot file** with that file: the page opens the same robot and
-   does not make a second one.
+1. Open **Robots** in the top bar and press **Make a robot**. Go through the tabs with **Next**
+   (the page is tabs with pictures since 2026-12-30). **Body** says "4 to measure" and **Wheels**
+   3: measure your robot and type in its width, length and height, how far the middle of the wheel
+   is from the back, the wheel diameter (the number on the tyre), the wheel width and the axle
+   track (middle of one wheel to the middle of the other). Each picture moves as you go into its
+   box, and each number typed takes one from what is left. On **Motors**, choose the drive ports,
+   and under **Mounted turned round** which motor is. The drawing on the right looks like your
+   robot from above, front up, and from the side.
+2. On **More**, with **The hub's own**, the **i** gives the speeds the hub uses by default for these
+   motors and wheels (195 mm/s and 167 °/s for 56 mm wheels 112 mm apart). The numbers on the right
+   show the size, the circle the robot needs to turn on the spot, and the top speed.
+3. Open **Competition rules**. With **WRO 2026 RoboMission, Elementary**, the checks say whether
+   the robot fits the 250 mm cube and the start area; move the slider to see the start area at an
+   angle. Type the mass on **More** to check the weight. **Where these come from** quotes the rules.
+4. On **Sensors**, press **Colour** and say where the sensor is (ahead of the wheels, left or right
+   of the middle): its port's letter appears in the drawing at that place. Type a wrong value (an
+   axle track of 5): it turns red and says what to type, and its tab gets a red "!".
+5. **Save** it as a file on this computer, then **Load** that file: the page opens the same robot
+   and does not make a second one.
 6. Open **Blocks**. At the end of the tab row, **Robot**: choose yours. In the Python (the
    `setup.py` file when the program has tabs), Config says `# The robot “…” (the Robots page).`,
    with its ports and wheel sizes. Change something on the Robots page and come back:
@@ -983,8 +986,8 @@ built in BrickLink Studio, and a ruler; check 12 needs the hub and the robot.
     Since 2026-12-01 MatPilot reads Studio's names for the hub, the wheels, the battery and the
     sensors ([ADR 0017](adr/0017-lego-part-builder.md#studios-names-for-parts-read-2026-12-01)):
     no note should say a SPIKE part is unknown, and check each sensor's place with the ruler.
-11. How to measure (added 2026-11-08, needs no hub): press the **i** beside **Body**: pictures
-    from above and from the side, and the steps. Press the **i** beside **Wheels**: the caliper
+11. How to measure (added 2026-11-08, needs no hub): press the **i** of the tab **Body**: pictures
+    from above and from the side, and the steps. Press the **i** of the tab **Wheels**: the caliper
     on the wheel, the axle track as (A + B) ÷ 2, and how to read a vernier (56 + 0.4 = 56.4 mm).
     Ask a child to measure the robot with only that help, and note what was unclear.
 12. The robot a program is for (added 2026-12-18, after the claw robot drove backward; ADR 0016,

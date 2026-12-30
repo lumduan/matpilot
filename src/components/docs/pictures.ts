@@ -411,14 +411,15 @@ export const PICTURES = {
   'robots-page': {
     file: 'robots-page.webp',
     width: 1280,
-    height: 1150,
+    height: 1135,
     marks: {
-      choice: [2.0, 9.5],
-      name: [55.1, 22.3],
-      drawing: [80.0, 23.5],
-      model: [85.9, 77.2],
-      calibrate: [82.0, 98.4],
-      save: [91.2, 4.7],
+      choice: [33.2, 5.0],
+      tabs: [62.0, 15.7],
+      card: [36.1, 28.7],
+      drawing: [68.2, 7.7],
+      model: [97.7, 73.3],
+      calibrate: [97.7, 85.0],
+      save: [90.6, 5.3],
     },
   },
   'robots-wrong-way': {

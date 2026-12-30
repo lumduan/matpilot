@@ -682,9 +682,9 @@ and nothing on the page showed them without opening the "i". So:
   numbered arrow for every box and the same number beside the box. The box gone into has its arrow lit
   up. It is drawn from the robot's own numbers (`src/lib/robots/measures.ts`, drawn by
   `src/components/robots/MeasurePicture.tsx`), so it is on a phone too, where the big drawing is far
-  below. A screen reader skips it: every box says in words what it asks for. ➡️ If "the Robots page
-  as pictures" (below, proposed 2026-12-30) is accepted, the numbered arrows and `MeasurePicture.tsx`
-  are gone: the one drawing of the robot carries the arrows, and each box has a moving picture.
+  below. A screen reader skips it: every box says in words what it asks for. ➡️ Superseded by "the
+  Robots page as pictures" (below, accepted 2026-12-30): the numbered arrows and `MeasurePicture.tsx`
+  are gone, the one drawing of the robot carries the arrows, and each box has a moving picture.
 - **The axle track is measured from the left side of one wheel to the left side of the other**, which
   is as far as from middle to middle and can be done with a ruler. The number means what it did.
 - **The width counts the wheels**, as the "i" already showed.
@@ -1328,12 +1328,12 @@ said yes to leaving it out on a computer.
 colour in storage and files), `src/components/mats/panel-pictures.test.ts`, `src/lib/mats/path.test.ts` (the
 rows' words) and `scripts/e2e/mats_panel.py` in a browser.
 
-## Amendment (proposed 2026-12-30): the Robots page as pictures
+## Amendment (accepted 2026-12-30): the Robots page as pictures
 
 The Robots page was one long form: twenty boxes and lists, a sentence under most of them, a column of
 facts, and the pictures that show how to measure behind an **i**. The maintainer asked for "icons and
 moving pictures" in place of the words, and for the pictures that show how to measure to come
-forward.
+forward. They tried it on its preview the same day and said yes.
 
 - **Five tabs with coloured pictures:** Body, Wheels, Motors, Sensors, More, at most four things to
   measure on each, and **Next** at the foot of a tab. Tabs rather than one page of cards: the drawing

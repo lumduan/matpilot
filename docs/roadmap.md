@@ -1236,9 +1236,9 @@ Twelve ideas of one night, each on its own draft until the maintainer's yes the 
 - **The same day, a draft until the maintainer's yes:** the Mats page's side panel as pictures, with a
   colour to choose for each area ([ADR 0016](adr/0016-robots-and-mats.md), "the side panel as
   pictures"); its Docs pictures and its how-to clip are made again after it.
-- **With it, a draft until the maintainer's yes too:** the Robots page as tabs with moving
-  pictures of how to measure ([ADR 0016](adr/0016-robots-and-mats.md), "the Robots page as pictures");
-  its Docs pictures and words, and parts of its two how-to clips, are made again after it.
+- **With it, accepted the same day:** the Robots page as tabs with moving pictures of how to measure
+  ([ADR 0016](adr/0016-robots-and-mats.md), "the Robots page as pictures"), its Docs pictures and
+  words made again. Still to do: parts of its two how-to clips, which show the old form.
 
 ## Keeping this roadmap current
 

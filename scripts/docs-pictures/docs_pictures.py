@@ -634,17 +634,24 @@ def lists_picture(page, pictures, base):
 
 
 def robots_pictures(page, pictures, base):
+    """The Robots page as it is while a robot is measured (ADR 0016, "the Robots page as pictures"): two
+    lengths of the body still to measure, and the width's box open, so its arrow is lit on the drawing."""
     page.go(f"{base}/robot")
-    page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {json.dumps(json.dumps({'robots': [ROBOT], 'openId': 'r-docs'}))})")
-    # A taller window, so the robot's sections fit without scrolling.
+    page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {robots_store(ROBOT)})")
+    left = json.dumps(json.dumps({ROBOT["id"]: ["height", "axle", "track"]}))
+    page.eval(f"localStorage.setItem('matpilot.robots.to-measure.v1', {left})")
+    # A taller window, so everything beside the form is in it.
     page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 1150, "deviceScaleFactor": 1, "mobile": False})
     page.go(f"{base}/robot")
     page.until(f"!!{by_testid('robot-model')}")
+    page.click(by_testid("robot-width"))
     page.wait(0.8)
-    pictures.save("robots-page", page, clip=[0, 0, WIDTH, 1150], marks={
-        "choice": beside(page, by_testid("robot-choice"), "left"),
-        "name": centre(page, by_testid("robot-name"), 0.9, 0.5),
-        "drawing": centre(page, by_testid("robot-drawing"), 0.5, 0.5),
+    cards = "document.querySelectorAll('.measure-card')"
+    pictures.save("robots-page", page, clip=[0, 0, WIDTH, 1135], marks={
+        "choice": beside(page, by_testid("robot-choice"), "above"),
+        "tabs": centre(page, by_testid("robot-tab-more"), 0.9, 0.3),
+        "card": centre(page, f"{cards}[1]", 0.08, 0.12),
+        "drawing": centre(page, by_testid("robot-drawing"), 0.1, 0.07),
         "model": beside(page, by_testid("robot-model"), "right"),
         "calibrate": beside(page, by_testid("robot-calibrate"), "right"),
         "save": beside(page, by_testid("robot-save"), "below"),
