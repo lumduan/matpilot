@@ -59,8 +59,8 @@ about 4 to 8 pixels high as a level opens at 1280 × 720, and a parcel has none.
 
 **On the blocks, more.** 55 levels give a block whose colour is a circle and nothing else. Its list is
 six circles, two of which look the same to somebody without green cones. This is the real gap: they
-cannot say which one they have chosen. ("move until … sees" and the detailed blocks already say it in words.) In the level maker
-the names of the colours showed only under a mouse.
+cannot say which one they have chosen. ("move until … sees" and the detailed blocks already say it in
+words.) In the level maker the names of the colours showed only under a mouse.
 
 [WCAG 2.2, 1.4.1][wcag] asks that colour is "not used as the only visual means of conveying
 information".
@@ -101,8 +101,8 @@ information".
 
 ## The question left open
 
-**Should the circles on the blocks always have their names, for everybody?** A child often does not
-know that they see colours otherwise, and so never looks for a switch. It would be right by WCAG
+**Should the circles on the blocks always have their names, for everybody?** A child may not
+know that they see colours otherwise, and so never look for a switch. It would be right by WCAG
 1.4.1, and a younger child would learn the word with the colour. It makes those blocks some 45 pixels
 wider and changes how they look in the Docs' pictures and the clips, so it is the maintainer's to
 decide. Recommended: yes, for the opened list, when the clips are next filmed.
