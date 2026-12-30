@@ -4,7 +4,8 @@ teaching clip in every menu, easy for children), in headless Chromium:
 
 1. In English and Thai, at 360, 390, 768, 1024 and 1280 px: "How to" is in the top bar of the
    Blocks, Robots, Mats and Learn pages and of a level, whole, in the window, over no other button,
-   and the page is no wider than the window. At 1024 and 1280 px it takes no new row of the bar.
+   and the page is no wider than the window. At 1024 and 1280 px it takes no new row of the bar; on
+   a phone the Mats and Robots bars are two rows.
 2. A page with nothing on it yet shows its clip as a card with a picture: Robots (two), Mats.
 3. Pressed, each opens the player under the clip's own name, in the site's language, and Escape
    puts it away, back on the button.
@@ -111,6 +112,9 @@ def bars(page, locale):
             check(f"{where}: it is over no other button, and the page is no wider", not seen["over"] and seen["page"], str(seen))
             if width >= 1024:
                 check(f"{where}: it takes no new row of the bar", seen["row"] <= 1, str(seen["row"]))
+            if width < 768 and name in ("mats", "robots"):
+                tall = page.eval("document.querySelector('.studio-bar').getBoundingClientRect().height")
+                check(f"{where}: the bar is two rows, the language button in the second", tall < 100, str(tall))
             if width in (390, 1280):
                 shot(page, f"bar-{name}-{locale}-{width}")
 
