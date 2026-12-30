@@ -36,6 +36,13 @@ run again on v4.1.3. Status: verified on hardware for one row (Google Chrome on 
 v4.0.1); the other rows are not yet verified. Each run is listed under
 [Hardware test record](#hardware-test-record).
 
+**Which kind of hub:** LEGO has shipped two kinds of SPIKE Prime hub, F4 and H5, with different main
+chips. As far as this record shows, every SPIKE check here was made on one hub, the maintainer's.
+Its kind has **not been read yet**. By the record it is an **F4**, because it ran v4.0.1, which was
+made for that chip only. A short program that only reads will settle it: `sys.implementation[2]`
+names the chip, `STM32F413` or `STM32H562` ([ADR 0050](adr/0050-not-tied-to-one-firmware.md),
+section 2, has the program). Nothing here was tried on an H5 hub.
+
 On Windows, Chrome's Web Bluetooth needs Windows 10 version 1703 (Creators Update) or later
 ([Web Bluetooth CG implementation status][impl-status]).
 
@@ -1027,18 +1034,19 @@ mat's printing file from the WRO website) and a robot made on the Robots page.
 
 1. Open **Mats** and press **Add a mat**. Choose the PDF. The dialog says its real size and where
    it came from; for the WRO 2026 Elementary mat, 2362 × 1143 mm from the trim box. Choose
-   **WRO 2026 RoboMission, Elementary** under Rules and press **Add the mat**. The mat appears in a
+   **WRO 2026 RoboMission, Elementary** under **Competition rules** and press **Add the mat**. The mat appears in a
    few seconds, looking like the printed one, with a 100 mm grid over it.
 2. Move the pointer over the mat: the corner shows x and y in mm, 0, 0 being the bottom-left
    corner. Zoom with the wheel (two fingers on a phone), drag to look around, **Fit** to see it
    all.
 3. Choose **Area** and drag a rectangle over the start area printed on the mat: it is drawn and
-   listed as "Start". Its size shows under it (WRO's is about 250 × 250 mm).
+   listed as "Start", in the colour the mat has there. Press its picture in the list: its size shows
+   (WRO's is about 250 × 250 mm), with the five kinds and the colours to choose.
 4. Under **Robot**, choose your robot: it appears in the start area, facing right. The checks say
    "On the mat ✓" and "Wholly inside “Start” ✓". Drag it out of the start area: the second check
    turns ✗. **Put it in the start area** brings it back.
-5. Drag the round handle in front of the robot to turn it; type 45 in **Facing**: a robot near
-   the 250 mm limit no longer fits the start area.
+5. Drag the round handle in front of the robot to turn it. Press **Its place in numbers** and type
+   45 in **Facing**: a robot near the 250 mm limit no longer fits the start area.
 6. Choose **Ruler** and drag between two marks on the mat whose distance you know (the rules or a
    tape measure on the printed mat): the distance shows in mm.
 7. Reload the page: the mat, the area and the robot are still there. **Save**, then **Save to
@@ -1057,8 +1065,8 @@ These check steps 7c and 7d, how sure a run is, and a path drawn on the mat
 
 1. On **Blocks**, make a short program: move forward 300 mm, turn right 90°, move forward
    200 mm. Choose your robot in **Robot**.
-2. Open **Mats**, place the robot (facing right, 0°). Under **Run a program on the mat** the
-   program is "On the Blocks page: …". Press **▶ Run on the mat**: in a moment the page says how
+2. Open **Mats**, place the robot (facing right, 0°). On the **Run** tab the program is the one
+   "From the Blocks page". Press **▶ Run on the mat**: in a moment the page says how
    long it took, draws the path in red, and plays it back; the robot ends 300 mm right and 200 mm
    down from where it started, facing down (−90°).
 3. Drag the slider under the mat: the robot stands where it was at that moment. Try 4×.
@@ -1078,7 +1086,7 @@ page, looking down, at the port the program uses.
 7. Print the colour the sensor sees over a red, a green, a blue and a white part of the mat: the
    page should say the same colours as the real robot over the same places. Reflection numbers
    will differ from the real sensor (the page guesses them from the picture): note both.
-8. Draw an area and make it a **Solid object**. With a distance sensor looking forward, print its
+8. Draw an area, press its picture in the list and make it a **Solid object**. With a distance sensor looking forward, print its
    distance with the robot facing the object: the distance from the sensor to the object, in mm.
    Drive into it: the result says "Ran into …" (the robot drives through; it does not stop).
 9. Change the program's colour sensor to a port where the robot has none: the result names the
@@ -1103,7 +1111,7 @@ page, looking down, at the port the program uses.
     the mat) and tap a third: the robot turns its back to it and the mat shows that part in orange. Add a **Turn**: drag the round handle around the robot (a
     faint robot turns, and the angle shows on the mat), or tap a ready-made turn. Add a
     **Forward** and pull its handle past the robot's nose; add a **Wait** (− / +) and a **Speed**
-    (the lever). Change a number in the list to an exact value. **Run it on the mat**: it ends
+    (the lever). Press a move in the list and change its number to an exact value. **Run it on the mat**: it ends
     where the faint robot shows, slower after a lower speed. **Send to Blocks** and add it: the
     blocks are "move backward … mm", "turn", "wait … seconds" and "set movement speed". Run them
     on the real robot from the same start and compare where it ends; reload the Mats page: the
@@ -1120,12 +1128,12 @@ group under its own heading below. Steps
 looking down, set on the Robots page at their real places. Checks 3 to 5, 7, 8, 11, 12, 14 and 15
 need the hub.
 
-1. On **Mats**, Mat tab, under **Lines on this mat**, press **Pick a line** and tap the mat's
+1. On **Mats**, Mat tab, press **Lines on this mat**, then **+ Pick a line**, and tap the mat's
    black line near its edge. A row "Black line" appears with two swatches (the line and the mat
    beside it), "estimate", and two readings, about 10 % and 90 % or more. Tap a yellow or light
    line, if the mat has one: the row warns that the sensor may not tell it from the mat.
-2. On the **Path** tab, place the robot facing the line, press **To a line**: the mat shows where
-   it stops, with the sensor on the line's edge, and the move says "✓ resets". Tap a point after
+2. On the **Path** tab, place the robot facing the line, press **To a line**: the mat shows where it stops, with the sensor on the line's edge, and the move has a green ✓ on its
+   picture in the list; press it, and it says "✓ resets" (so do the moves of the checks below). Tap a point after
    it: its turn and drive start from the stop. Turn the robot away from the line: the move says
    the sensor reaches the mat's edge. Start inside a start area with a coloured border: the move
    says the sensor stops on something that is not the chosen line.
@@ -1188,8 +1196,8 @@ sensors looking down, one on each side.
 Check 15 is step 14e, **How sure** on the Path tab (built 2026-11-30). The robot needs its drift
 on the Robots page.
 
-15. Make a path of about 2 m with a turn or two, and note "9 in 10 within … mm" at its end and
-    the With / Without numbers under **How sure**. Add a **To a line**, **Line up** or **Wall**
+15. Make a path of about 2 m with a turn or two. Press its last move and note "9 in 10 within …
+    mm"; press **How sure** under the list and note the With / Without numbers. Add a **To a line**, **Line up** or **Wall**
     in the middle: the number after it drops, and With is smaller than Without. Run the path on
     the hub five times from the same start and mark where it ends: most marks should be inside
     the end's circle. If they are not, the resets' own errors (a choice until measured, ADR 0021

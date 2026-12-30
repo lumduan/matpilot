@@ -243,7 +243,13 @@ Every page's buttons, as `th.ts` has them. Name a button with exactly these word
 | Fill in from the hub…, Use these ports, Pick by hand (ADR 0037)        | ให้ฮับบอกพอร์ต…, ใช้พอร์ตเหล่านี้, เลือกพอร์ตเอง           |
 | Try again, It is not plugged in, That was the wrong one: again         | ลองอีกครั้ง, ยังไม่ได้เสียบ, ไม่ใช่ตัวนี้: ทำใหม่             |
 | Try it (a model's motors), Put the view back                           | ลองดู, มุมมองเดิม                                   |
-| Add a mat; the tabs Mat, Path, Run; the tools Move, Ruler, Area        | เพิ่มสนาม; สนาม, เส้นทาง, การรัน; ย้าย, ไม้บรรทัด, พื้นที่  |
+| Add a mat; the tabs Mat, Path, Run                                     | เพิ่มสนาม; สนาม, เส้นทาง, การรัน                     |
+| The tools Move, Ruler, Area (Mats)                                     | ย้าย, วัดระยะ, วาดพื้นที่                              |
+| Areas; Start area, Target                                              | พื้นที่บนสนาม; จุดเริ่ม, เป้าหมาย                        |
+| Keep out, Solid object, Other (an area on Mats)                        | ห้ามเข้า, สิ่งของ, อื่น ๆ                              |
+| Its place in numbers; Colour, From the mat (an area's)                 | ตำแหน่งเป็นตัวเลข; สี, ตามสนาม                       |
+| Tap on the mat, and the robot goes; Add a move                         | แตะบนสนาม แล้วหุ่นจะ; เพิ่มท่า                         |
+| From above, 3D (a run's playback on Mats)                              | จากบน, 3D                                        |
 | Drive to, Back up to, Forward, Backward, Turn, Wait, Speed             | วิ่งไปที่, ถอยไปที่, เดินหน้า, ถอยหลัง, เลี้ยว, รอ, ความเร็ว |
 | To a line, Follow line, Line up, Wall                                  | ไปที่เส้น, ตามเส้น, จัดตรงเส้น, กำแพง                  |
 | + Pick a line, Measure on the real mat, Read, Use these readings       | + เลือกเส้น, วัดบนสนามจริง, อ่านค่า, ใช้ค่าเหล่านี้         |

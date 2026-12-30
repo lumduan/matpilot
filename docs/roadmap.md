@@ -1,6 +1,6 @@
 # Roadmap
 
-Last reviewed: 2026-12-29
+Last reviewed: 2026-12-30
 
 The site is https://matpilot.org, on Cloudflare Pages ([ADR 0032](adr/0032-cloudflare-pages.md)).
 CI deploys `main` there and `dev` to https://dev.matpilot.org. Work is merged into `dev` first,
@@ -1117,6 +1117,10 @@ a trial in PR #351: its code passed on a real board without a browser, and it wa
 maintainer's try in Chrome. Nothing is released. The maintainer accepted D1 to D7 as recommended on 2026-12-24. Its board field is also the EV3 plan's hub type
 (milestone 12, step 12a).
 
+[ADR 0050](adr/0050-not-tied-to-one-firmware.md), D5 adds four rules for 25c: the words on the blocks
+stay, a program remembers its board and never the firmware, the interface is cut in 25c and not
+earlier, and one set of programs tests every implementation.
+
 ### 26 · A helper on the device (ADR 0039 accepted 2026-12-24)
 
 A helper built into MatPilot, with no key and no internet: it asks, points at a moment of the child's
@@ -1233,12 +1237,17 @@ Twelve ideas of one night, each on its own draft until the maintainer's yes the 
   Thai address, for search engines and the videos' links ([ADR 0048](adr/0048-thai-addresses.md)).
 - **Something does not work:** a box in the Docs writes down what to tell us, and sends nothing itself.
 - **Put right:** the 3D view draws itself again when a device gives its graphics back.
-- **The same day, a draft until the maintainer's yes:** the Mats page's side panel as pictures, with a
-  colour to choose for each area ([ADR 0016](adr/0016-robots-and-mats.md), "the side panel as
-  pictures"); its Docs pictures and its how-to clip are made again after it.
+- **The same day, accepted after a try:** the Mats page's side panel as pictures, with a colour to
+  choose for each area, and the bar over the mat on a phone only
+  ([ADR 0016](adr/0016-robots-and-mats.md), "the side panel as pictures"). The Docs' words and
+  pictures are made again with it; its how-to clip is filmed again.
 - **With it, accepted the same day:** the Robots page as tabs with moving pictures of how to measure
   ([ADR 0016](adr/0016-robots-and-mats.md), "the Robots page as pictures"), its Docs pictures and
   words made again. Still to do: parts of its two how-to clips, which show the old form.
+- **Not tied to one firmware, accepted the same day, started**
+  ([ADR 0050](adr/0050-not-tied-to-one-firmware.md)): MatPilot keeps its own copies of Pybricks 4.1.3
+  and its source; an install page is prepared, not built; the same blocks run on a second board
+  (milestone 25); and a small Rust workshop for the ESP32 is in a repository of its own.
 
 ## Keeping this roadmap current
 

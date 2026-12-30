@@ -86,8 +86,9 @@ export default function LinesAndWallsDocs() {
           robots do this again and again: short runs between places they can find.
         </p>
         <p>
-          On the <strong>Path</strong> tab, the last group on the bar has four moves that do this.
-          Each says what it <strong>resets</strong>: what the robot knows again afterwards.
+          On the <strong>Path</strong> tab, four of the pictures are moves that do this. In the
+          list, such a move has a green ✓ on its picture. Press it, and it says what it{' '}
+          <strong>resets</strong>: what the robot knows again afterwards.
         </p>
         <ul className="doc-notes">
           <li>
@@ -110,7 +111,7 @@ export default function LinesAndWallsDocs() {
         </ul>
         <Shot
           name="mats-lines"
-          alt="The Path tab: the bar's four moves that find the robot's place, and a path that drives to the line, turns and follows it."
+          alt="The Path tab: the four pictures of moves that find the robot's place, and a path that drives to the line, turns and follows it."
           marks={[
             { at: 'follow', label: 'Follow line.' },
             { at: 'toline', label: 'To a line.' },
@@ -126,8 +127,8 @@ export default function LinesAndWallsDocs() {
         <p className="doc-tip">
           These moves use the colour sensors that look down, set on the{' '}
           <Link href="/docs/robots">Robots</Link> page: one for To a line and Follow line, two for
-          Line up and for following between two sensors. When one is missing, the button is greyed
-          out and the bar says why.
+          Line up and for following between two sensors. When one is missing, the picture is grey,
+          and the words near the pictures say why.
         </p>
       </section>
 
@@ -135,7 +136,7 @@ export default function LinesAndWallsDocs() {
         <h2 id="lines-title">First, the line on your mat</h2>
         <p>
           The moves need to know what the line looks like to the colour sensor. On the{' '}
-          <strong>Mat</strong> tab, under <strong>Lines on this mat</strong>:
+          <strong>Mat</strong> tab, press <strong>Lines on this mat</strong> to open it:
         </p>
         <ol className="doc-numbered">
           <li>
@@ -164,7 +165,7 @@ export default function LinesAndWallsDocs() {
         </p>
         <Shot
           name="lines-mat"
-          alt="The Mat tab: the black line picked on the mat, its readings under Lines on this mat, and Walls round the mat."
+          alt="The Mat tab: the black line picked on the mat, its readings in the opened row Lines on this mat, and Walls round the mat."
           marks={[
             { at: 'pick', label: '+ Pick a line, then tap the line on the mat.' },
             { at: 'line', label: 'The line: tap it near its edge.' },
@@ -233,18 +234,18 @@ export default function LinesAndWallsDocs() {
         <h2 id="walls-title">Walls round the mat</h2>
         <p>
           Also on the Mat tab, <strong>Walls round the mat</strong> says whether the mat lies
-          against walls, as on a competition table: what you pressed when you added it. With it on,
-          in a run on the mat, the walls stop the robot, the distance sensor sees them, and{' '}
-          <strong>Wall</strong> squares up on them. Turn it off for a practice mat on the floor: a
-          run then drives off the edge, and Wall is greyed out.
+          against walls, as on a competition table. It starts as what you pressed when you added the
+          mat. With it on, in a run on the mat, the walls stop the robot, the distance sensor sees
+          them, and <strong>Wall</strong> squares up on them. Turn it off for a practice mat on the
+          floor: a run then drives off the edge, and Wall is grey.
         </p>
       </section>
 
       <section className="doc-section" aria-labelledby="to-line-title">
         <h2 id="to-line-title">To a line</h2>
         <p>
-          Press <strong>To a line</strong> on the bar. The robot drives straight until a colour
-          sensor sees the line, then stops.
+          On the Path tab, press <strong>To a line</strong>. The robot drives straight until a
+          colour sensor sees the line, then stops.
         </p>
         <ul className="doc-notes">
           <li>
@@ -287,11 +288,11 @@ export default function LinesAndWallsDocs() {
       <section className="doc-section" aria-labelledby="follow-title">
         <h2 id="follow-title">Follow line</h2>
         <p>
-          Press <strong>Follow line</strong> on the bar. The robot drives along the line for a
-          distance (<strong>− 50 mm</strong> and <strong>+ 50 mm</strong>, or type it in the list),
-          or until it meets a crossing line. The mat draws the curve it drives, and every move after
-          it starts where it ends. Choose how it follows: with one sensor on an edge, or with two
-          sensors and the line between them.
+          On the Path tab, press <strong>Follow line</strong>. The robot drives along the line for a
+          distance (<strong>− 50 mm</strong> and <strong>+ 50 mm</strong>, or press the move in the
+          list and type it), or until it meets a crossing line. The mat draws the curve it drives,
+          and every move after it starts where it ends. Choose how it follows: with one sensor on an
+          edge, or with two sensors and the line between them.
         </p>
 
         <h3 id="follow-edge-title">One sensor, on an edge</h3>
@@ -515,11 +516,12 @@ export default function LinesAndWallsDocs() {
             robot really is, as the real robot would.
           </li>
           <li>
-            Each move says how close 9 in 10 of them end: “9 in 10 within … mm, facing within ±…°”.
+            Press a move in the list: it says how close 9 in 10 of them end, “9 in 10 within … mm,
+            facing within ±…°”.
           </li>
           <li>
-            Tap a move’s number: the mat draws where the pretend robots are after it, and the circle
-            that holds 9 in 10 of them.
+            The mat then draws where the pretend robots are after that move, and the circle that
+            holds 9 in 10 of them.
           </li>
           <li>
             The circle grows along drives and turns, and shrinks where a move finds the robot’s
@@ -528,8 +530,8 @@ export default function LinesAndWallsDocs() {
             sideways.
           </li>
           <li>
-            The panel compares the end with the path’s resets and without them: the same path driven
-            by distance and angle only.
+            Under the list, press <strong>How sure</strong> to open it. It compares the end with the
+            path’s resets and without them: the same path driven by distance and angle only.
           </li>
           <li>
             When a reset’s pretend runs end up further apart than before it, the move does not find
@@ -543,16 +545,15 @@ export default function LinesAndWallsDocs() {
         </ul>
         <Shot
           name="lines-how-sure"
-          alt="How sure on the Path tab: the pretend robots after To a line stand in a row along the line; each move says how close they end, and the panel compares the end with and without the resets."
+          alt="How sure on the Path tab: the pretend robots after To a line stand in a row along the line; the opened move says how close they end, and How sure compares the end with and without the resets."
           caption="The numbers here come from an example drift, not from a real robot."
           marks={[
             {
               at: 'circle',
-              label: 'The highlighted move’s circle: after To a line, its pretend robots in a row.',
+              label: 'The chosen move’s circle: after To a line, its pretend robots in a row.',
             },
-            { at: 'toline', label: 'How close they end after To a line…' },
-            { at: 'before', label: '…before Follow line…' },
-            { at: 'follow', label: '…and after it, stopped at the crossing line.' },
+            { at: 'toline', label: 'How close they end after that move.' },
+            { at: 'sure', label: 'How sure: press it to open it.' },
             { at: 'compare', label: 'At the end, with the resets and without them.' },
           ]}
         />

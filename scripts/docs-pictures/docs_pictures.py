@@ -424,7 +424,7 @@ def blocks_page_picture(page, pictures, base):
         "upload": beside(page, by_testid("upload"), "below"),
         "connect": beside(page, "document.querySelector('.button-connect')", "below"),
         "devices": beside(page, by_testid("device-bar") + ".querySelector('p') ?? " + by_testid("device-bar"), "right"),
-        "view": beside(page, "document.querySelector('.segmented')", "below"),
+        "view": centre(page, "document.querySelector('.segmented')", 0.0, 1.0),
         "python": centre(page, by_testid("python-code"), 0.6, 0.12),
         "undo": beside(page, by_testid("undo"), "below"),
         "save": beside(page, by_testid("save"), "below"),
@@ -1233,17 +1233,56 @@ def path_item(number):
     return f"document.querySelectorAll('[data-testid=path-item]')[{number - 1}]"
 
 
+def open_row(page, button):
+    """Opens a row of the Mats page's panel, if it is closed (its button toggles). A click from
+    script: the row may be under the panel's fold, its tabs or its foot."""
+    if page.eval(f"{button}.getAttribute('aria-expanded')") != "true":
+        page.eval(f"{button}.click()")
+    page.wait(0.4)
+
+
+def show(page, selector_js, block="center"):
+    """Brings a part of the Mats page's panel into view."""
+    page.eval(f"{selector_js}.scrollIntoView({{ block: '{block}' }})")
+    page.wait(0.4)
+
+
+def above_foot(page, selector_js):
+    """Scrolls the Path tab until the end of a part of it is above the tab's foot, which stays in
+    sight over the list."""
+    page.eval(f"""(() => {{ const el = {selector_js}; const foot = document.querySelector('.path-foot');
+      let box = el.parentElement;
+      while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      const over = el.getBoundingClientRect().bottom + 12 - foot.getBoundingClientRect().top;
+      if (over > 0) (box || document.scrollingElement).scrollBy(0, over); }})()""")
+    page.wait(0.4)
+
+
+def tile(page, testid):
+    """The corner of one of the panel's pictures, clear of its drawing and of the word under it."""
+    return centre(page, by_testid(testid), 0.86, 0.12)
+
+
+def window(page, height):
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": height, "deviceScaleFactor": 1, "mobile": False})
+    page.wait(0.4)
+
+
+# The Path tab's pictures: a window tall enough for the moves to add, the chosen move and the list.
+PATH_HEIGHT = 1100
+
+
 def select_move(page, number):
-    """Highlights move `number` (its number button toggles, so only when it is not already)."""
+    """Chooses move `number` on the Path tab and opens its row: its numbers, what it resets and how
+    sure it is. One row is open at a time."""
     button = f"{path_item(number)}.querySelector('[data-testid=path-item-number]')"
-    page.eval(f"{button}.scrollIntoView({{ block: 'nearest' }})")
-    if page.eval(f"{button}.getAttribute('aria-pressed')") != "true":
-        page.click(button)
-    page.wait(0.6)
+    open_row(page, button)
+    show(page, path_item(number), "nearest")
+    above_foot(page, path_item(number))
 
 
 def mats_pictures(page, pictures, base):
-    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+    window(page, 900)
     # The program the Blocks page hands over, and the robot.
     open_blocks(page, base, PATH_PROGRAM, python=False)
     page.eval(f"localStorage.setItem('matpilot.robots.v1', {robots_store(ROBOT, LINE_ROBOT, WIDE_ROBOT)})")
@@ -1254,6 +1293,9 @@ def mats_pictures(page, pictures, base):
     page.wait(0.4)
     page.click("document.querySelector('[data-testid=add-mat-save]')")
     page.until(f"!!{by_testid('mat-size')} && !document.querySelector('[data-testid=add-mat][open]')", timeout=60)
+    # Open the page again: the notice that the mat was added is gone.
+    page.go(f"{base}/mats")
+    page.until(f"!!{by_testid('mat-size')}", timeout=60)
     page.wait(0.8)
     page.set_value("mat-robot-choice", "r-docs", kind="HTMLSelectElement", event="change")
     page.set_value("mat-pose-x", "400")
@@ -1261,16 +1303,18 @@ def mats_pictures(page, pictures, base):
     page.set_value("mat-pose-heading", "0")
     page.wait(0.6)
     pictures.save("mats-page", page, clip=[0, 0, WIDTH, 900], marks={
-        "add": beside(page, by_testid("mat-add"), "below"),
+        "add": centre(page, by_testid("mat-add"), 0.0, 0.5),
         "robot": centre(page, "document.querySelector('.mat-robot-body')", 0.5, 0.5),
-        "pose": centre(page, by_testid("mat-pose-x"), 0.75, -0.55),
-        "tools": beside(page, "document.querySelector('[role=group][aria-label=Tool]')", "right"),
+        "pose": centre(page, by_testid("mat-pose-open"), 0.7, 0.5),
+        "tools": tile(page, "mat-tool-area"),
         "tabs": centre(page, by_testid("mats-tab-path"), 0.5, 1.0),
     })
 
     # A path on the Path tab: two points forward, one backed up to, then a turn with its dial.
     page.click(by_testid("mats-tab-path"))
+    window(page, PATH_HEIGHT)
     width, height = page.eval("[+document.querySelector('.mat-edge').getAttribute('width'), +document.querySelector('.mat-edge').getAttribute('height')]")
+    look_at(page, 830, 560, 1.6, height)
     for x, y in [(0.55, 0.3), (0.55, 0.72)]:
         mat_click(page, width * x, height * y, height)
     page.click(by_testid("path-click-backward"))
@@ -1279,18 +1323,20 @@ def mats_pictures(page, pictures, base):
     page.click(by_testid("path-add-turn"))
     page.click(by_testid("path-turn--45"))
     page.wait(0.6)
-    pictures.save("mats-path", page, clip=[0, 0, WIDTH, 900], marks={
-        "tap": centre(page, by_testid("path-click-backward"), 0.5, 1.0),
-        "add": centre(page, by_testid("path-add-turn"), 0.5, 1.0),
-        "turns": centre(page, "document.querySelector('.path-presets')", 0.5, 1.0),
+    pictures.save("mats-path", page, clip=[0, 0, WIDTH, PATH_HEIGHT], marks={
+        "tap": tile(page, "path-click-backward"),
+        "add": tile(page, "path-add-turn"),
+        "turns": centre(page, "document.querySelector('.path-presets')", 0.96, 0.2),
         "dial": centre(page, by_testid("mat-dial-handle"), 0.5, 0.5),
         "back": centre(page, by_testid("mat-plan-back"), 0.5, 0.5),
-        "list": centre(page, "document.querySelector('[data-testid=path-item] .path-item-number')", 0.5, 0.5),
+        "list": after_text(page, f"{path_item(1)}.querySelector('strong')"),
     })
 
     # Run a block program from the Run tab (a click from script: the button may be below the
     # panel's fold).
     page.click(by_testid("mats-tab-run"))
+    window(page, 900)
+    page.click(by_testid("mat-fit"))
     page.eval(f"{by_testid('run-start')}.click()")
     page.until(f"!!{by_testid('run-result')}", timeout=90)
     page.until(f"!!{by_testid('playback')}", timeout=10)
@@ -1298,8 +1344,8 @@ def mats_pictures(page, pictures, base):
     page.set_value("playback-time", "100000")
     page.wait(0.6)
     pictures.save("mats-run", page, clip=[0, 0, WIDTH, 900], marks={
-        "path": centre(page, "document.querySelector('.mat-path-all')", 0.5, 0.0),
-        "playback": centre(page, by_testid("playback"), 0.1, 0.5),
+        "path": centre(page, "document.querySelector('.mat-path-all')", 0.5, 1.0),
+        "playback": centre(page, by_testid("playback"), 0.0, 0.0),
     })
 
     # Finding the robot's place again (ADR 0021): the practice mat's black line runs from
@@ -1311,6 +1357,7 @@ def mats_pictures(page, pictures, base):
     page.set_value("mat-pose-heading", "90")
     page.wait(0.4)
     # A click from script: the button may be below the panel's fold.
+    open_row(page, by_testid("mat-lines-open"))
     page.eval(f"{by_testid('mat-line-pick')}.click()")
     page.wait(0.4)
     mat_click(page, 1000, 566, height)
@@ -1320,7 +1367,9 @@ def mats_pictures(page, pictures, base):
     page.until(f"!!{by_testid('mat-size')}", timeout=60)
     page.wait(0.8)
     page.click(by_testid("mats-tab-path"))
+    window(page, PATH_HEIGHT)
     page.click(by_testid("path-clear"))
+    look_at(page, 1000, 500, 1.6, height)
     page.click(by_testid("path-add-toLine"))
     page.until(f"!!{by_testid('path-item-resets')}", timeout=10)
     # Then forward 110 mm (the sensor's distance ahead), a right turn, and follow the line's
@@ -1332,22 +1381,23 @@ def mats_pictures(page, pictures, base):
     page.click(by_testid("path-follow-right"))
     for _ in range(4):
         page.click(by_testid("path-follow-more"))
-    page.wait(0.6)
-    pictures.save("mats-lines", page, clip=[0, 0, WIDTH, 900], marks={
-        "toline": centre(page, by_testid("path-add-toLine"), 0.5, 1.0),
-        "follow": centre(page, by_testid("path-add-follow"), 0.5, 1.0),
-        "lineup": centre(page, by_testid("path-add-lineUp"), 0.5, 1.0),
-        "wall": centre(page, by_testid("path-add-wall"), 0.5, 1.0),
+    select_move(page, 1)
+    pictures.save("mats-lines", page, clip=[0, 0, WIDTH, PATH_HEIGHT], marks={
+        "toline": tile(page, "path-add-toLine"),
+        "follow": tile(page, "path-add-follow"),
+        "lineup": tile(page, "path-add-lineUp"),
+        "wall": tile(page, "path-add-wall"),
         "stop": near_mark(page, 1, -100, 0),
         "resets": left_of(page, by_testid("path-item-resets")),
     })
 
     # The same follow, closer: the sensor rides on the line's right edge.
     look_at(page, 1060, 430, 2.2, height)
-    pictures.save("lines-follow-edge", page, clip=[0, 0, WIDTH, 900], marks={
-        "mode": centre(page, by_testid("path-follow-mode-edge"), 0.0, 0.0),
+    select_move(page, 4)
+    pictures.save("lines-follow-edge", page, clip=[0, 0, WIDTH, PATH_HEIGHT], marks={
+        "mode": centre(page, by_testid("path-follow-mode-edge"), -0.2, 0.7),
         "edge": centre(page, by_testid("path-follow-right"), 1.0, 0.0),
-        "until": beside(page, by_testid("path-follow-more"), "right"),
+        "until": beside(page, by_testid("path-follow-until"), "right"),
         "curve": near_mark(page, 4, -230, 45),
         "resets": left_of(page, f"{path_item(4)}.querySelector('[data-testid=path-item-resets]')"),
     })
@@ -1362,18 +1412,19 @@ def lines_pictures(page, pictures, base, height):
     850 mm (practice-mat.pdf). Line Rover's colour sensors are 110 mm ahead of its axle."""
     # The Mat tab, with the line picked before, and the walls.
     page.click(by_testid("mats-tab-mat"))
+    window(page, 900)
     page.set_value("mat-robot-choice", "r-line", kind="HTMLSelectElement", event="change")
     place(page, 900, 250, 90)
     page.click(by_testid("mat-fit"))
-    page.eval(f"{by_testid('mat-lines')}.scrollIntoView({{ block: 'start' }})")
-    page.wait(0.5)
+    open_row(page, by_testid("mat-lines-open"))
+    show(page, by_testid("mat-lines"))
     pictures.save("lines-mat", page, clip=[0, 0, WIDTH, 900], marks={
         "pick": beside(page, by_testid("mat-line-pick"), "right"),
         "line": mat_point(page, 1150, 570, height),
         "estimate": beside(page, by_testid("mat-line-source"), "right"),
         "readings": after_text(page, by_testid("mat-line-readings")),
-        "measure": beside(page, by_testid("mat-line-measure"), "right"),
-        "walls": after_text(page, "document.querySelector('[data-testid=mat-walls]').parentElement.querySelector('strong')"),
+        "measure": centre(page, by_testid("mat-line-measure"), 0.15, 1.0),
+        "walls": after_text(page, f"{by_testid('mat-walls-field')}.querySelector('strong')"),
     })
 
     # Measure on the real mat: the dialog, before a hub is connected.
@@ -1393,6 +1444,7 @@ def lines_pictures(page, pictures, base, height):
 
     # To a line: drive up until C sees the line, then turn right and drive on.
     page.click(by_testid("mats-tab-path"))
+    window(page, PATH_HEIGHT)
     page.click(by_testid("path-clear"))
     look_at(page, 980, 420, 2, height)
     page.click(by_testid("path-add-toLine"))
@@ -1402,10 +1454,10 @@ def lines_pictures(page, pictures, base, height):
     for _ in range(5):
         page.click(by_testid("path-straight-more"))
     select_move(page, 1)
-    pictures.save("lines-to-line", page, clip=[0, 0, WIDTH, 900], marks={
-        "button": centre(page, by_testid("path-add-toLine"), 0.5, 1.0),
+    pictures.save("lines-to-line", page, clip=[0, 0, WIDTH, PATH_HEIGHT], marks={
+        "button": tile(page, "path-add-toLine"),
         "way": centre(page, by_testid("path-toline-backward"), 0.5, -0.5),
-        "target": centre(page, by_testid("path-toline-target"), 0.5, -0.5),
+        "target": beside(page, by_testid("path-toline-target"), "right"),
         "stop": near_mark(page, 1, -110, 110),
         "after": near_mark(page, 3, 0, -45),
         "resets": left_of(page, f"{path_item(1)}.querySelector('[data-testid=path-item-resets]')"),
@@ -1428,9 +1480,9 @@ def lines_pictures(page, pictures, base, height):
     for _ in range(2):
         page.click(by_testid("path-between-less"))
     select_move(page, 1)
-    pictures.save("lines-follow-between", page, clip=[0, 0, WIDTH, 900], marks={
+    pictures.save("lines-follow-between", page, clip=[0, 0, WIDTH, PATH_HEIGHT], marks={
         "mode": centre(page, by_testid("path-follow-mode-between"), 0.5, -0.5),
-        "until": beside(page, by_testid("path-between-until"), "right"),
+        "until": left_of(page, by_testid("path-between-until")),
         "stop": near_mark(page, 1, 20, 110),
         "through": near_mark(page, 2, 70, -45),
         "resets": left_of(page, f"{path_item(1)}.querySelector('[data-testid=path-item-resets]')"),
@@ -1446,10 +1498,10 @@ def lines_pictures(page, pictures, base, height):
     look_at(page, 1000, 420, 2.4, height)
     page.click(by_testid("path-add-lineUp"))
     page.until(f"!!{by_testid('path-item-resets')}", timeout=10)
-    page.wait(0.4)
-    pictures.save("lines-line-up", page, clip=[0, 0, WIDTH, 900], marks={
-        "button": centre(page, by_testid("path-add-lineUp"), 0.5, 1.0),
-        "ports": centre(page, by_testid("path-lineup-left"), 0.5, -0.5),
+    select_move(page, 1)
+    pictures.save("lines-line-up", page, clip=[0, 0, WIDTH, PATH_HEIGHT], marks={
+        "button": tile(page, "path-add-lineUp"),
+        "ports": beside(page, by_testid("path-lineup-right"), "right"),
         "start": centre(page, "document.querySelector('.mat-robot-body')", 1.1, 0.5),
         "end": near_mark(page, 1, -120, 60),
         "resets": left_of(page, by_testid("path-item-resets")),
@@ -1467,8 +1519,9 @@ def lines_pictures(page, pictures, base, height):
     page.until(f"!!{by_testid('path-item-resets')}", timeout=10)
     page.click(by_testid("path-add-turn"))
     select_move(page, 1)
-    pictures.save("lines-wall", page, clip=[0, 0, WIDTH, 900], marks={
-        "button": centre(page, by_testid("path-add-wall"), 0.5, 1.0),
+    above_foot(page, path_item(2))
+    pictures.save("lines-wall", page, clip=[0, 0, WIDTH, PATH_HEIGHT], marks={
+        "button": tile(page, "path-add-wall"),
         "push": beside(page, by_testid("path-wall-more"), "right"),
         "end": near_mark(page, 1, -105, 0),
         "resets": left_of(page, f"{path_item(1)}.querySelector('[data-testid=path-item-resets]')"),
@@ -1476,10 +1529,8 @@ def lines_pictures(page, pictures, base, height):
     })
 
     # How sure: Line Rover with an example drift drives 600 mm right, turns and drives 250 mm up;
-    # To a line and Follow line (until the crossing line) find its place again. A taller window,
-    # so the list shows the moves from To a line on, and How sure under them.
+    # To a line and Follow line (until the crossing line) find its place again. How sure is opened.
     page.eval(f"localStorage.setItem('matpilot.robots.v1', {robots_store(ROBOT, {**LINE_ROBOT, 'drift': EXAMPLE_DRIFT}, WIDE_ROBOT)})")
-    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 1100, "deviceScaleFactor": 1, "mobile": False})
     page.go(f"{base}/mats")
     page.until(f"!!{by_testid('mats-tab-mat')}", timeout=60)
     page.click(by_testid("mats-tab-mat"))
@@ -1501,25 +1552,22 @@ def lines_pictures(page, pictures, base, height):
     page.until(f"!!{by_testid('path-sure-with')}", timeout=60)
     select_move(page, 3)
     page.until(f"!!{by_testid('mat-plan-spread')}", timeout=30)
-    page.eval(f"{by_testid('path-sure')}.scrollIntoView({{ block: 'end' }})")
-    page.wait(0.6)
-    sure = lambda number: f"{path_item(number)}.querySelector('[data-testid=path-item-sure]')"
-    pictures.save("lines-how-sure", page, clip=[0, 0, WIDTH, 1100], marks={
+    open_row(page, by_testid("path-sure-open"))
+    show(page, by_testid("path-sure-with"))
+    pictures.save("lines-how-sure", page, clip=[0, 0, WIDTH, PATH_HEIGHT], marks={
         "circle": centre(page, "document.querySelector('[data-testid=mat-plan-spread] .mat-spread-ring')", 1.0, 0.0),
-        "toline": after_text(page, sure(3)),
-        "before": after_text(page, sure(5)),
-        "follow": after_text(page, sure(6)),
+        "toline": after_text(page, f"{path_item(3)}.querySelector('[data-testid=path-item-sure]')"),
+        "sure": after_text(page, f"{by_testid('path-sure-open')}.querySelector('strong')"),
         "compare": beside(page, by_testid("path-sure-with"), "right"),
     })
-    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 900, "deviceScaleFactor": 1, "mobile": False})
-
+    window(page, 900)
 
 
 def physics_pictures(page, pictures, base):
     """Solid objects and physics (ADR 0020, steps 13a and 13b): a box of 120 g on the mat, a run
     that pushes it, and the run in 3D. Run last of the Mats pictures, and the box removed after,
     so the other pictures do not show it."""
-    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+    window(page, 900)
     page.go(f"{base}/mats")
     # The page opens on the tab used last; the mat's size shows on the Mat tab.
     page.until(f"!!{by_testid('mats-tab-mat')} || !!{by_testid('mats-empty')}", timeout=60)
@@ -1529,6 +1577,7 @@ def physics_pictures(page, pictures, base):
         page.wait(0.4)
         page.click("document.querySelector('[data-testid=add-mat-save]')")
         page.until(f"!!{by_testid('mat-size')} && !document.querySelector('[data-testid=add-mat][open]')", timeout=60)
+        page.go(f"{base}/mats")
     page.click(by_testid("mats-tab-mat"))
     page.until(f"!!{by_testid('mat-size')}", timeout=60)
     page.wait(0.8)
@@ -1540,21 +1589,20 @@ def physics_pictures(page, pictures, base):
     drag(page, mat_point(page, 650, 310, height), mat_point(page, 730, 190, height))
     page.click(by_testid("mat-tool-move"))
     last = "[...document.querySelectorAll('[data-testid=mat-areas] li')].at(-1)"
-    page.eval(f"""(() => {{ const li = {last};
-      const name = li.querySelector('input[aria-label="Area name"]');
-      const kind = li.querySelector('select[aria-label="Kind of area"]');
+    page.eval(f"""(() => {{ const name = {last}.querySelector('input[aria-label="Area name"]');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(name, 'Box');
-      name.dispatchEvent(new Event('input', {{ bubbles: true }}));
-      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(kind, 'object');
-      kind.dispatchEvent(new Event('change', {{ bubbles: true }})); }})()""")
+      name.dispatchEvent(new Event('input', {{ bubbles: true }})); }})()""")
+    open_row(page, f"{last}.querySelector('[data-testid=mat-area-open]')")
+    kind = f"{last}.querySelector('[data-testid=mat-area-kind-object]')"
+    page.eval(f"{kind}.click()")
     page.wait(0.5)
     page.set_value("mat-area-height", "60")
     page.set_value("mat-area-mass", "120")
-    page.eval(f"{by_testid('mat-area-solid')}.scrollIntoView({{ block: 'center' }})")
-    page.wait(0.5)
+    show(page, last)
     pictures.save("mats-objects", page, clip=[0, 0, WIDTH, 900], marks={
         "object": centre(page, "[...document.querySelectorAll('[data-testid=mat-area]')].at(-1)", 0.5, 0.5),
-        "kind": left_of(page, f"{last}.querySelector('select[aria-label=\"Kind of area\"]')"),
+        "kind": centre(page, kind, 0.86, 0.12),
+        "colour": after_text(page, f"{last}.querySelector('[data-testid=mat-area-colour-name]')"),
         "shape": left_of(page, by_testid("mat-area-shape")),
         "weight": left_of(page, by_testid("mat-area-mass")),
         "fixed": left_of(page, by_testid("mat-area-fixed")),
@@ -1589,7 +1637,7 @@ def physics_pictures(page, pictures, base):
     page.wait(1.5)
     view = page.rect(by_testid("mat-3d"))
     pictures.save("mats-3d", page, clip=[0, 0, WIDTH, 900], marks={
-        "button": centre(page, by_testid("playback-3d"), 0.5, 0.0),
+        "button": centre(page, by_testid("playback-3d"), 0.0, -0.1),
         # The camera follows the robot: half way through, its body is just right of the middle.
         "robot": [view[0] + view[2] * 0.53, view[1] + view[3] * 0.44],
     })
@@ -1597,8 +1645,9 @@ def physics_pictures(page, pictures, base):
     # Tidy up: back to the view from above, the box and the path removed.
     page.click(by_testid("playback-above"))
     page.click(by_testid("mats-tab-mat"))
-    page.eval(f"[...{last}.querySelectorAll('button')].find(b => b.textContent.trim() === 'Remove').click()")
+    page.eval(f"{last}.querySelector('[data-testid=mat-area-remove]').click()")
     page.wait(0.4)
+
 
 def grown_up_pictures(page, pictures, base):
     # A taller window: the settings' window, with its picture, shows whole down to its button.

@@ -328,6 +328,9 @@ def mats_pictures(page, base, view_width=1600, view_height=960):
         page.wait(0.4)
         page.click("document.querySelector('[data-testid=add-mat-save]')")
         page.until(f"!!{by_testid('mat-size')} && !document.querySelector('[data-testid=add-mat][open]')", timeout=90)
+    # Opened again, so the notice that the mat was added is gone from the panel.
+    page.go(f"{base}/mats")
+    page.until(f"!!{by_testid('mat-size')}", timeout=60)
     page.wait(1.0)
     page.set_value("mat-robot-choice", "r-claw", kind="HTMLSelectElement", event="change")
     place(page, *GARAGE_START)
@@ -335,8 +338,7 @@ def mats_pictures(page, base, view_width=1600, view_height=960):
     page.click(by_testid("path-clear"))
     page.click(by_testid("mat-fit"))
     height = page.eval("+document.querySelector('.mat-edge').getAttribute('height')")
-    # "Drive to" is the tool at first; a tool's button is pressed only to change to it (pressing
-    # the tool in use again puts it away).
+    # A tap on the mat drives forward at first; Forward and Backward are pressed only to change.
     tool = "to"
     for kind, x, y in DELIVERY:
         if kind != tool:
@@ -344,10 +346,13 @@ def mats_pictures(page, base, view_width=1600, view_height=960):
             tool = kind
         mat_click(page, x, y, height)
         page.wait(0.3)
-    # Nothing selected, so the path shows as it will run: the last move's number button lets go.
-    last = f"document.querySelectorAll('[data-testid=path-item]')[{len(DELIVERY) - 1}]?.querySelector('[data-testid=path-item-number]')"
-    if page.eval(f"{last}?.getAttribute('aria-pressed')") == "true":
-        page.eval(f"{last}.click()")
+    # Nothing chosen, so the path shows as it will run: a press on a chosen move's row opens it, and
+    # one on an open row closes it and lets go.
+    last = f"document.querySelectorAll('[data-testid=path-item]')[{len(DELIVERY) - 1}]"
+    for _ in range(2):
+        if page.eval(f"{last}?.dataset.selected") == "true":
+            page.eval(f"{last}.querySelector('[data-testid=path-item-number]').click()")
+            page.wait(0.3)
     page.eval(f"{by_testid('path-item')}?.scrollIntoView({{ block: 'nearest' }})")
     page.wait(0.8)
     count = page.eval("document.querySelectorAll('[data-testid=path-item]').length")
