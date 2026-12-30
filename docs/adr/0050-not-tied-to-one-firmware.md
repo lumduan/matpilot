@@ -2,7 +2,8 @@
 
 - Status: **Proposed.** Nothing here is built. The maintainer agreed on 2026-12-30 to the three
   parts in outline (our own copies; blocks that are not tied to one firmware; a small try in Rust).
-  The decisions D1 to D7 below are open.
+  **Step a, the copies (D1), is agreed and runs on 2026-12-30.** When Pybricks is written to is
+  decided too: later, by the maintainer (D3). The rest of D1 to D7 is open.
 - Date: 2026-12-30
 - Builds on:
   - [ADR 0038](0038-more-boards.md): other boards, the ESP32 first, and the library named `matpilot`.
@@ -14,15 +15,15 @@
 
 ## At a glance
 
-| Question                                               | Short answer                                                                                                              |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| If Pybricks stopped tomorrow, does MatPilot stop?      | **No.** Hubs that have Pybricks go on working. What would be lost is **putting it on another hub**                        |
-| May we keep copies?                                    | **Yes, privately. Now** (D1)                                                                                              |
-| May we give the firmware file away?                    | **Not yet** (D2). It is not all MIT: one part forbids commercial use, and one part's licence text we have not found       |
-| Our own install page?                                  | **Prepare it, do not build it** (D3). First ask Pybricks                                                                  |
-| Fork Pybricks' C, or write a new hub firmware in Rust? | **Fork the C, and only if Pybricks stops** (D4). A new firmware is a way to learn, not a way to be safe                   |
-| What makes MatPilot free of any one firmware?          | **The same blocks on a second board** (D5): ADR 0038's plan. LEGO [stopped selling SPIKE Prime][lego-end] on 30 June 2026 |
-| Rust on the ESP32?                                     | **Yes, small, in a repository of its own** (D6, D7), beside ADR 0038's library and not in its place                       |
+| Question                                               | Short answer                                                                                                                               |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| If Pybricks stopped tomorrow, does MatPilot stop?      | **No.** Hubs that have Pybricks go on working. What would be lost is **putting it on another hub**                                         |
+| May we keep copies?                                    | **Yes, privately. Now** (D1)                                                                                                               |
+| May we give the firmware file away?                    | **Not yet** (D2). It is not all MIT: one part forbids commercial use, and one part's licence text we have not found                        |
+| Our own install page?                                  | **Prepare it, do not build it** (D3). The maintainer asks Pybricks first, later on; until then the site links to their installer, as today |
+| Fork Pybricks' C, or write a new hub firmware in Rust? | **Fork the C, and only if Pybricks stops** (D4). A new firmware is a way to learn, not a way to be safe                                    |
+| What makes MatPilot free of any one firmware?          | **The same blocks on a second board** (D5): ADR 0038's plan. LEGO [stopped selling SPIKE Prime][lego-end] on 30 June 2026                  |
+| Rust on the ESP32?                                     | **Yes, small, in a repository of its own** (D6, D7), beside ADR 0038's library and not in its place                                        |
 
 Pybricks is well and busy today: its newest test version, v4.2.0b3, [came out][fw-420b3] two days
 before this was written. This is insurance, not an alarm.
@@ -239,12 +240,15 @@ open licence questions, to replace something that works. What makes us build it:
 - Pybricks' installer is gone, or asks for money, or no longer offers a version MatPilot works with;
 - or Pybricks says that it would welcome it.
 
-_Recommended first: ask Pybricks_, in a friendly message from the maintainer. One message, four
-questions: may matpilot.org offer the unchanged file; what do they do about TI's script; whom did
-they ask about LEGO's starter; and would they rather that we link to a certain version?
+**Ask Pybricks first, but not now** (the maintainer's word of 2026-12-30). The maintainer writes to
+them: a friendly message that says what MatPilot does and thanks them, **once MatPilot has settled and
+its teaching clips have been out for a while**. Four questions go into that message: may matpilot.org
+offer the unchanged file; what do they do about TI's script; whom did they ask about LEGO's starter;
+and would they rather that we link to a certain version? Until then nobody is asked anything, and the
+site links to Pybricks' installer as today. Nothing in this plan waits for the message except step d.
 
 - _Alternative: build it now._ Fewer steps for a child, on one site and in Thai. A good reason, but
-  a reason to ask Pybricks sooner, not to skip asking.
+  not one to skip asking.
 
 **D4. If Pybricks stops: stay on the last version, then fork the C with the smallest changes. Not
 Rust.**
@@ -293,7 +297,7 @@ Each can be the last one. Letters are for this ADR only.
 | Step                                  | What                                                                                                                                                                                                              | What it proves                                                                                                                           | Without a board?                                          |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | **a. The copies** (D1)                | One script, run once                                                                                                                                                                                              | We could put 4.1.3 on our own hubs with nobody's site                                                                                    | Yes. Trying it on a hub is a step of its own              |
-| **b. Ask Pybricks** (D2, D3)          | One message from the maintainer                                                                                                                                                                                   | Whether an install page of ours is welcome                                                                                               | Yes                                                       |
+| **b. Ask Pybricks** (D2, D3)          | The maintainer's message, with the four questions in D3. Not now: once MatPilot has settled and its teaching clips have been out for a while (the maintainer, 2026-12-30)                                         | Whether an install page of ours is welcome                                                                                               | Yes                                                       |
 | **c. The seam** (D5)                  | With ADR 0038's 25c                                                                                                                                                                                               | The same blocks on two boards                                                                                                            | Tests yes; the car no                                     |
 | **d. The install page** (D3)          | Only when a condition in D3 is met                                                                                                                                                                                |                                                                                                                                          | A pretend hub for the tests, then a real one of each kind |
 | **e. Read the chip**                  | Espressif's [web page][esptool-web], Connect. It prints a line with the chip and its version                                                                                                                      | Which way in D7                                                                                                                          | No                                                        |
