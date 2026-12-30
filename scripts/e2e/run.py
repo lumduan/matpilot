@@ -40,6 +40,7 @@ CHECKS = {
     "block_bubble_lines": 33,
     "block_help_place": 52,
     "block_help_touch": 55,
+    "block_picker_place": 45,
     "block_python": 86,
     "blocks_debug": 59,
     "blocks_from_mats": 23,

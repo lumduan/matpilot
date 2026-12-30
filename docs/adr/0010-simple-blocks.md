@@ -342,3 +342,9 @@ stacks a child had put less than that apart may now touch; one of the films' pro
 stack was moved.
 
 Left as they were: the drawings in the category list, which are smaller still (the amendment above).
+
+**Where these windows open** (2026-12-30, seen while filming the Blocks page's clip). With the whole
+hub the windows are higher, and on a laptop there is seldom room for one below or above its block:
+Blockly drew it partly outside the block area, with its title cut off, or over its own block. It opens
+beside its block then, its arrow to the letter or number pressed, and over it only where neither side
+has room, on a phone (`src/lib/blocks/fields/place.ts`; `scripts/e2e/block_picker_place.py`).
