@@ -294,8 +294,9 @@ a side of its code:
 _Recommended and built: c_ (`src/lib/share/stars-link.ts`, described at its top). Stars are so few that
 packing costs more than it saves: three levels go in one letter. A small code is read from further
 away and by a poorer camera. And it needs no `CompressionStream`, which Safari has only from 16.4
-([ADR 0042](0042-share-a-program-by-link.md) D2): **an iPad that stays on iPadOS 15, which the site
-still works on, can make and open this link**, though not a program's. Its cost is a format of our
+([ADR 0042](0042-share-a-program-by-link.md) D2): **an iPad that stays on iPadOS 15, which the site still works on, has all that this link
+needs**, though not what a program's needs. (Tried with `CompressionStream` taken away, in Chrome and
+in Safari's engine; not on such an iPad.) Its cost is a format of our
 own, about 100 lines, with four check letters that refuse a link changed on its way.
 
 **D8. Why a link kept for years still opens right.** Version 1 is for good. So:
@@ -374,7 +375,8 @@ _Asked of the maintainer:_
 3. Should the certificate of a finished unit, a moment a child is proud of, offer this too?
    Recommended: not now; see whether children find the menu.
 
-`scripts/e2e/learn_take_stars.py` plays it with two browsers, there and back.
+`scripts/e2e/learn_take_stars.py` plays it with two browsers, there and back, and
+`scripts/engines/layout.py` looks at both windows in Safari's engine.
 
 [tabs]: https://developer.android.com/develop/ui/views/layout/webapps/overview-of-android-custom-tabs
 [wk]: https://webkit.org/tracking-prevention/
