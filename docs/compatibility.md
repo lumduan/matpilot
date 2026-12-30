@@ -92,8 +92,9 @@ search and the Python editor.
 | Chrome 138            | no PDF mat, the example mat neither                              | everything               |
 | Firefox 115           | no Learn level opened, blocks lay on one another, and no PDF mat | everything but the 3D \* |
 
-\* These two engines have no 3D graphics on a server (WebGL). The level says so and still runs; an
-iPad with iPadOS 15 and a computer with Firefox 115 have them.
+\* These two engines have no 3D graphics on a server (WebGL); an iPad with iPadOS 15 and a computer with
+Firefox 115 have them. A level is drawn from straight above there
+([ADR 0054](adr/0054-levels-without-3d.md)), as on any device that cannot draw in 3D or is slow at it.
 
 These are the engines on a server, not the devices: no old iPad or phone has been tried yet.
 

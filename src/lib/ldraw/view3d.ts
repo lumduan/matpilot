@@ -13,11 +13,13 @@ import type { ObjectPose, Solid } from '../physics/world';
 import type { HubMoment } from '../sim/hub-lights';
 import type { WheelAngles } from '../sim/wheels';
 import { bodyBoxes } from './box-robot';
+import { robotFrameMatrix } from './frame-matrix';
 import { buttonRing, HUB_BUTTON, isPrimeHub, lightsShape, type FaceShape } from './hub-face';
 import { keepInBox, modelDistances, modelStart, type ModelBox } from './model-camera';
 import { partKey, type Vec3 } from './model';
 import { TURNING_HUB } from './parts';
 import type { ModelRobot, TurningWheel } from './robot-from-model';
+import { measureEnds, snapEnd, type RulerPoint } from './ruler';
 import { rulerMarks } from './ruler-marks';
 import {
   CLOSEST_MM,
@@ -716,35 +718,6 @@ function drawWhenBack(canvas: HTMLCanvasElement, render: () => void): () => void
   return () => canvas.removeEventListener('webglcontextrestored', render);
 }
 
-/**
- * The 16 numbers of the matrix that stands a model in its ROBOT frame, in three.js's axes, mm:
- * LDraw (LDU) → ROBOT frame → three.js, rows forward, up, −left, scaled (as `place` above).
- */
-function robotFrameMatrix(frame: ModelRobot['frame']): number[] {
-  const k = 0.4;
-  const o = frame.origin;
-  const dotO = (v: Vec3) => v[0] * o[0] + v[1] * o[1] + v[2] * o[2];
-  const { forward: f, up: u, left: l } = frame;
-  return [
-    k * f[0],
-    k * f[1],
-    k * f[2],
-    -k * dotO(f),
-    k * u[0],
-    k * u[1],
-    k * u[2],
-    k * (frame.floor - dotO(u)),
-    -k * l[0],
-    -k * l[1],
-    -k * l[2],
-    k * dotO(l),
-    0,
-    0,
-    0,
-    1,
-  ];
-}
-
 /** What a run on a mat is drawn with in 3D (ADR 0020, step 13b). */
 export interface RunViewSetup {
   readonly mat: {
@@ -830,6 +803,8 @@ export interface RunViewSetup {
   readonly pixelRatio?: number;
   /** The whole-mat view's shadow map, pixels a side: 2048 when not given; fewer for a small view. */
   readonly shadowMapPx?: number;
+  /** Told once, shortly after the view is made, how long the device takes to draw it, ms. */
+  readonly onTimed?: (ms: number) => void;
 }
 
 /** A picture laid flat on the mat over a rectangle (MAT frame, mm: its bottom-left corner). */
@@ -1542,31 +1517,30 @@ export async function createRunView(
   const stopWaiting = drawWhenBack(canvas, render);
   observer.observe(canvas);
   resize();
+  // How long the device takes: one picture drawn again a moment later, when the first has put all
+  // it needs on the graphics chip, and waited for by reading a pixel back.
+  const timing = setup.onTimed
+    ? window.setTimeout(() => {
+        const gl = renderer.getContext();
+        const pixel = new Uint8Array(4);
+        const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        wait();
+        const from = performance.now();
+        render();
+        wait();
+        setup.onTimed?.(performance.now() - from);
+      }, 400)
+    : 0;
 
   // The ruler (a Learn level, ADR 0022): a tap on the mat places an end, a third tap starts again.
   // An end near the robot's middle, a zone's or a parcel's snaps to it; others to 5 mm.
   let measuring: ((measured: Measured | null) => void) | null = null;
-  const ends: { xMm: number; yMm: number; label: string | null }[] = [];
+  const ends: RulerPoint[] = [];
   const rulerGroup = new THREE.Group();
   scene.add(rulerGroup);
   const rulerMaterial = new THREE.MeshBasicMaterial({ color: 0xe0245e });
   /** What the ruler measures now: its ends, and the line's way and the robot's turn to it. */
-  const measure = (): Measured | null => {
-    const [a, b] = ends;
-    if (!a) return null;
-    const angle = b ? (Math.atan2(b.yMm - a.yMm, b.xMm - a.xMm) * 180) / Math.PI : null;
-    const fromRobot = a.xMm === last.xMm && a.yMm === last.yMm;
-    return {
-      from: a,
-      to: b ?? null,
-      mm: b ? Math.round(Math.hypot(b.xMm - a.xMm, b.yMm - a.yMm)) : null,
-      angleDeg: angle === null ? null : Math.round(angle),
-      turnDeg:
-        angle === null || !fromRobot
-          ? null
-          : Math.round(((((angle - last.headingDeg) % 360) + 540) % 360) - 180),
-    };
-  };
+  const measure = () => measureEnds(ends, last);
   const drawRuler = () => {
     for (const child of [...rulerGroup.children]) {
       rulerGroup.remove(child);
@@ -1606,19 +1580,6 @@ export async function createRunView(
         rulerLabels.push({ element, at: new THREE.Vector3(label.xMm, 3, -label.yMm) });
       }
     }
-  };
-  const snapped = (xMm: number, yMm: number) => {
-    const places: RulerSnap[] = [
-      { xMm: last.xMm, yMm: last.yMm, label: 'the robot’s middle' },
-      ...(setup.snaps ?? []),
-    ];
-    const near = places
-      .map((place) => ({ place, far: Math.hypot(place.xMm - xMm, place.yMm - yMm) }))
-      .filter((each) => each.far <= 45)
-      .sort((p, q) => p.far - q.far)[0];
-    if (near) return { xMm: near.place.xMm, yMm: near.place.yMm, label: near.place.label };
-    const five = (value: number) => Math.round(value / 5) * 5;
-    return { xMm: five(xMm), yMm: five(yMm), label: null };
   };
   let pressed: { x: number; y: number } | null = null;
   /** The view as the first finger came down on it, for a touch the page takes to scroll. */
@@ -1667,7 +1628,7 @@ export async function createRunView(
     const yMm = -hit.z;
     if (xMm < 0 || xMm > W || yMm < 0 || yMm > H) return;
     if (ends.length === 2) ends.length = 0;
-    ends.push(snapped(xMm, yMm));
+    ends.push(snapEnd(xMm, yMm, last, setup.snaps ?? []));
     drawRuler();
     render();
     measuring(measure());
@@ -1785,6 +1746,7 @@ export async function createRunView(
       };
     },
     dispose: () => {
+      window.clearTimeout(timing);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onCancel);

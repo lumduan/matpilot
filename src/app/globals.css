@@ -6433,6 +6433,24 @@ dialog.blocklyDialog {
   font-size: 0.78rem;
 }
 
+/* A Learn level drawn flat, from above, in place of 3D (src/lib/ldraw/flat-view.ts). */
+[data-flat] .mat-3d-canvas {
+  touch-action: auto;
+}
+
+.mat-flat-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  top: 0.35rem;
+  right: 0.35rem;
+  max-width: calc(100% - 0.7rem);
+  z-index: 2;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.4rem;
+  background: rgb(255 255 255 / 86%);
+}
+
 /*
  * The robot's hub as a run shows it (src/components/HubFace.tsx): in a corner of the run's view, in
  * the values of a step and in the list of what a program showed. It only shows, so a tap or a drag

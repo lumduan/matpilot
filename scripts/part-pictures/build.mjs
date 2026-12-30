@@ -93,4 +93,44 @@ writeFileSync(
   join(OUT, 'index.html'),
   '<!doctype html><meta charset="utf-8"><title>Part pictures</title><script src="parts.js"></script><script src="scene.js"></script>',
 );
+
+// The course's robots from above, for a run's flat view (./robots.ts).
+const { COURSE_ROBOTS, COURSE_MOVING, readCourseRobot, movingGeometry, frameMatrix } =
+  await importCode(await bundle('scripts/part-pictures/robot-data.ts', 'es'));
+const robots = {};
+/** Where each moving part's axle is, seen from above, and which way it turns there (1: left). */
+const axles = {};
+for (const [kind, { file }] of Object.entries(COURSE_ROBOTS)) {
+  const text = read(root, 'src', 'lib', 'ldraw', 'fixtures', file);
+  const course = readCourseRobot(text, table, kind);
+  if (!course) throw new Error(`${file} could not be read.`);
+  const model = await packModel(text, file, shapes, table, async (path) =>
+    path.endsWith(LOGO) ? PLAIN : read(ldraw, 'library', path),
+  );
+  const { parts } = movingGeometry(course.model, course.found.frame, table, COURSE_MOVING);
+  robots[kind] = {
+    packed: model.text,
+    matrix: frameMatrix(course.found.frame),
+    moving: parts.map((part) => part.name),
+  };
+  axles[kind] = Object.fromEntries(
+    parts.map(({ name, point, direction }) => [
+      name,
+      { xMm: point[0], yMm: point[1], turns: Math.round(direction[2]) },
+    ]),
+  );
+}
+writeFileSync(
+  join(OUT, 'robots-scene.js'),
+  await bundle('scripts/part-pictures/robots.ts', 'iife', 'RobotScene'),
+);
+writeFileSync(
+  join(OUT, 'robots.js'),
+  `window.ROBOT_PICTURES = ${JSON.stringify({ ldconfig: read(ldraw, 'LDConfig.ldr'), robots })};`,
+);
+writeFileSync(
+  join(OUT, 'robots.html'),
+  '<!doctype html><meta charset="utf-8"><title>Robot pictures</title><script src="robots.js"></script><script src="robots-scene.js"></script>',
+);
+writeFileSync(join(OUT, 'axles.json'), JSON.stringify(axles));
 console.log(`Part pictures: ${Object.keys(packed).join(', ')} in ${join(OUT, 'index.html')}`);

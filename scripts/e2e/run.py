@@ -88,6 +88,7 @@ CHECKS = {
     "learn_tables": 73,
     "learn_visited_flags": 415,
     "learn_watch": 228,
+    "learn_without_3d": 90,
     "light_any_pixel": 93,
     "mats_first": 67,
     "mats_panel": 217,

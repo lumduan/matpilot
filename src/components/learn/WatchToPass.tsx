@@ -345,7 +345,7 @@ function PassView({
   }, [trial, names]);
   // Fewer pixels on a phone, and a smaller shadow map: a small view, drawn many times a second.
   const [drawing] = useState(() => ({ pixelRatio: smallViewPixelRatio(), shadowMapPx: 1024 }));
-  const { canvasRef, state } = useRunView3d(
+  const { canvasRef, canvasKey, state } = useRunView3d(
     picture !== undefined,
     run.robot,
     mat,
@@ -364,6 +364,7 @@ function PassView({
   return (
     <>
       <canvas
+        key={canvasKey}
         ref={canvasRef}
         className="learn-watch-canvas"
         role="img"

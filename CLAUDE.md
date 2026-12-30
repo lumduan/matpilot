@@ -334,6 +334,11 @@ entry in [NOTICE](NOTICE).
     `wheelsAt` in `src/lib/sim/wheels.ts`: never add an angle up while a run plays),
     `robot-from-model.ts` says which parts turn with a wheel (`turning`), and `gatherWheels` puts
     them in a group of their own before `mergeStill` joins the rest; `scripts/e2e/run_wheels.py`.
+    **Where 3D cannot be drawn, or is slow, a Learn level is drawn from straight above**
+    ([ADR 0054](docs/adr/0054-levels-without-3d.md)): `flat-view.ts` is a `RunView` as the 3D view is,
+    chosen by `useRunView3d` (`useFlatView.ts` keeps why), so **what a run's view gains must be drawn in
+    both**; the course robots from above are `public/parts/robots/` (`src/lib/learn/robot-top.ts`),
+    taken again when a course robot changes. `scripts/e2e/learn_without_3d.py`.
     The size table, the shapes subset
     (`library/`, `shapes.json`), the colours and the library's licence files are in
     `third_party/ldraw/`, made by
