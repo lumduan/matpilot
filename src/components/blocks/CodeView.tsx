@@ -19,25 +19,22 @@ export interface CodeBand {
   readonly colour: string | null;
 }
 
+/** One line of `.code-text`, by its line-height. The unit `lh` is newer than the oldest browsers. */
+const LINE = '1.5em';
+
 type Pieces = readonly { readonly text: string; readonly kind: TokenKind | null }[];
 
 /**
- * Brings a line to the middle of its view, and as much to the side as it must. The view alone moves:
- * the element's own scrollIntoView moves the page as well, and in a low window it went down off the
- * robot at every step of a run.
+ * Brings a line to the middle of its view. The view alone moves: the element's own scrollIntoView
+ * moves the page as well, and in a low window it went down off the robot at every step of a run.
  */
 function showLine(line: HTMLElement | null): void {
   const view = line?.closest<HTMLElement>('.code-view');
   if (!line || !view) return;
   const box = view.getBoundingClientRect();
   const at = line.getBoundingClientRect();
-  // The line numbers stay over the left edge.
-  const covered = parseFloat(getComputedStyle(view).scrollPaddingLeft) || 0;
-  const start = at.left - box.left - covered;
-  const end = at.right - box.left - view.clientWidth;
   view.scrollBy({
     top: at.top + at.height / 2 - box.top - view.clientHeight / 2,
-    left: start < 0 || at.width > view.clientWidth - covered ? start : Math.max(0, end),
     // Smooth, unless the reader asked for less motion.
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
   });
@@ -126,8 +123,8 @@ export function CodeView({
             key={from}
             className="code-band"
             style={{
-              top: `calc(0.6rem + ${from - 1} * 1lh)`,
-              height: `calc(${to - from + 1} * 1lh)`,
+              top: `calc(0.6rem + ${from - 1} * ${LINE})`,
+              height: `calc(${to - from + 1} * ${LINE})`,
             }}
             data-testid="code-band"
             data-from={from}
@@ -140,7 +137,7 @@ export function CodeView({
             key={mark.at}
             ref={markRef}
             className="code-mark"
-            style={{ top: `calc(0.6rem + ${mark.line - 1} * 1lh)` }}
+            style={{ top: `calc(0.6rem + ${mark.line - 1} * ${LINE})` }}
             data-testid="code-mark"
             aria-hidden="true"
           />

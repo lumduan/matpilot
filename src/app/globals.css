@@ -3709,7 +3709,7 @@ button.why-block:disabled {
   position: absolute;
   left: 0;
   right: 0;
-  height: 1lh;
+  height: 1.5em;
   background: var(--code-mark);
   box-shadow: inset 3px 0 0 var(--code-mark-bar);
   pointer-events: none;
@@ -4325,6 +4325,7 @@ button.why-block:disabled {
  */
 dialog.blocklyDialog {
   width: min(22rem, calc(100vw - 2rem));
+  margin-top: 10vh;
   margin-top: 10dvh;
   padding: 1rem;
   border: 1px solid var(--border);
@@ -14887,9 +14888,10 @@ select:focus-visible ~ .panel-card-ring {
   overflow: auto;
 }
 
-/* One place to scroll: the lines, under the buttons of the panel. */
+/* One place to scroll: the lines, under the buttons of the panel. Four of them always show: where the
+   names of a child's own blocks take the rest, the panel scrolls. */
 .learn-python .code-view {
-  min-height: 0;
+  min-height: 5rem;
 }
 
 .learn-python .field-hint {
@@ -15115,7 +15117,7 @@ g.mp-step-count text {
  */
 @media (min-width: 60rem) and (max-width: 79.99rem),
   (min-width: 56.25rem) and (max-width: 79.99rem) and (min-height: 32rem) {
-  .learn-blocks.learn-blocks-python {
+  .learn-body .learn-blocks.learn-blocks-python {
     min-height: 22rem;
   }
 }
@@ -15340,9 +15342,9 @@ g.mp-step-count text {
  * Side by side when there is room: the brief on the left, the stage over the blocks. Room is
  * measured by the reader's own text size (ONE_COLUMN in src/lib/learn/in-view.ts is the other half):
  * with very large text on a laptop the robot had 19 px. A large phone on its side is wide enough and
- * too low: it had 45 px. The widest of those is 956 px (59.75rem), and a small tablet lying down has
- * 960 (60rem), so a tablet whose keyboard takes half the window keeps the layout, and with it what
- * the child is typing.
+ * too low: it had 45 px. Nearly all of those are at most 956 px wide (59.75rem), and a small tablet
+ * lying down has 960 (60rem), so a tablet whose keyboard takes half the window keeps the layout, and
+ * with it what the child is typing.
  */
 @media (min-width: 60rem), (min-width: 56.25rem) and (min-height: 32rem) {
   /*
@@ -15447,8 +15449,8 @@ g.mp-step-count text {
  */
 @media (min-width: 60rem) and (max-height: 43rem),
   (min-width: 56.25rem) and (min-height: 32rem) and (max-height: 43rem) {
-  .learn-body-judge {
-    grid-template-rows: minmax(16rem, 52%) minmax(10rem, 1fr) auto;
+  .learn-body-judge .learn-blocks {
+    min-height: 10rem;
   }
 
   .learn-playback .button-words {
@@ -17220,6 +17222,7 @@ a.video-link:focus-visible {
 }
 
 body:has(> .in-app-notice) {
+  min-height: 100vh;
   min-height: 100dvh;
 }
 
