@@ -493,7 +493,7 @@ export async function createModelView(
   mergeStill(THREE, mergeGeometries, model);
   await pageTurn();
   if (!wanted()) {
-    renderer.dispose();
+    letGo(renderer, canvas);
     throw new ViewNotWantedError();
   }
 
@@ -597,13 +597,6 @@ export async function createModelView(
   const stopWaiting = drawWhenBack(canvas, render);
   observer.observe(canvas);
 
-  const disposeGroup = (group: InstanceType<typeof THREE.Object3D>) => {
-    group.traverse((object) => {
-      const mesh = object as Partial<InstanceType<typeof THREE.Mesh>>;
-      mesh.geometry?.dispose();
-    });
-  };
-
   const place: ModelView['place'] = (frame, outlines) => {
     // LDraw (LDU) → ROBOT frame (mm) → three.js: rows forward, up, −left; scaled to mm.
     const k = 0.4;
@@ -630,7 +623,7 @@ export async function createModelView(
     );
     holder.matrixWorldNeedsUpdate = true;
 
-    disposeGroup(extras);
+    disposeDrawn(extras);
     extras.clear();
     labels.replaceChildren();
     tags = [];
@@ -707,11 +700,35 @@ export async function createModelView(
       stopWaiting();
       observer.disconnect();
       controls.dispose();
-      disposeGroup(scene);
-      renderer.dispose();
+      disposeDrawn(scene);
+      letGo(renderer, canvas);
       labels.replaceChildren();
     },
   };
+}
+
+/**
+ * Unties a view that closes from what it drew. three.js ties a renderer to each geometry and
+ * material it draws until that is disposed of, and the robot's are shared by every view (runModels):
+ * those left tied kept every view a page ever had, with its canvas and its pictures on the graphics
+ * chip. They stay usable: another view that shows them takes them up again at its next picture.
+ */
+function disposeDrawn(drawn: Object3D) {
+  drawn.traverse((object) => {
+    const { geometry, material } = object as Partial<InstanceType<Three['Mesh']>>;
+    geometry?.dispose();
+    for (const each of [material ?? []].flat()) each.dispose();
+  });
+}
+
+/**
+ * Ends a view's renderer. The canvas keeps its own pictures on the graphics chip until the browser
+ * clears it away, which it does not hurry to: a canvas no longer on the page gives them back at
+ * once. On one that is, the next view is drawn.
+ */
+function letGo(renderer: InstanceType<Three['WebGLRenderer']>, canvas: HTMLCanvasElement) {
+  renderer.dispose();
+  if (!canvas.isConnected) renderer.forceContextLoss();
 }
 
 /**
@@ -1317,7 +1334,7 @@ export async function createRunView(
   const team = [main];
   for (let i = 0; i < (setup.partners ?? 0); i += 1) team.push(await makeRobot());
   if (setup.wanted && !setup.wanted()) {
-    renderer.dispose();
+    letGo(renderer, canvas);
     throw new ViewNotWantedError();
   }
   const stand = (group: InstanceType<typeof THREE.Group>, pose: RobotPose) => {
@@ -1806,16 +1823,10 @@ export async function createRunView(
       stopWaiting();
       observer.disconnect();
       controls.dispose();
-      scene.traverse((object) => {
-        const mesh = object as Partial<InstanceType<typeof THREE.Mesh>>;
-        mesh.geometry?.dispose();
-      });
       floorMaterial.map?.dispose();
-      for (const mesh of overlays) {
-        mesh.material.map?.dispose();
-        mesh.material.dispose();
-      }
-      renderer.dispose();
+      for (const mesh of overlays) mesh.material.map?.dispose();
+      disposeDrawn(scene);
+      letGo(renderer, canvas);
     },
   };
 }
