@@ -1067,7 +1067,7 @@ window of 1280 × 720, 19: a child who needs large letters did not see the robot
   screen reader and as each button's title. (The robot: 201 px at 1280 × 600, 166 at 1093 × 520.)
 - **Two columns need room, and room is measured by the reader's own text size.** Under 56.25rem of width a
   level is one column and the page scrolls, as it was under 900 px. So very large text gives the page that a
-  zoomed one had already, with the robot 504 px high. A window under 62rem wide and 32rem high is one column
+  zoomed one had already, with the robot 504 px high. A window under 60rem wide and 32rem high is one column
   too: a large phone on its side.
 - **A wider window keeps its two columns however low it gets**, and under 30rem the page scrolls. Some
   browsers make a tablet's window lower while the keyboard is open. The thinking helper, Ask your own AI and
@@ -1076,7 +1076,9 @@ window of 1280 × 720, 19: a child who needs large letters did not see the robot
   in a wider one. Beside them on a tablet lying down it left the program 117 px of width at 1180 × 820 and 26
   at 1024 × 768: the two could not be compared, which is what it is for. (Now 435 and 279.) The blocks and
   the Python have 22rem together, so there is room to edit it: the robot's view gives up to 50 px, and in a
-  low window the page scrolls, to the Python as it opens.
+  low window the page scrolls, to the Python as it opens and back to the robot on Run. Step by step scrolls
+  the lines alone.
+- **A level that asks first** keeps 10rem for the program to judge; what does not fit is scrolled to.
 - **In one column the robot leaves room for Run**: on a phone on its side the two fit in the window
   together.
 - A window 720 px high, which the how-to clips show, is as it was.

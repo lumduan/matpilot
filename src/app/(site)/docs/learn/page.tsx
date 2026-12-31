@@ -344,13 +344,13 @@ export default function LearnDocs() {
             <strong>
               <ButtonPicture name="python" /> Python
             </strong>{' '}
-            shows the Python your blocks make, beside them, as you change them. The real robot runs
-            exactly this. <strong>Edit</strong> lets you change the Python yourself; then{' '}
-            <strong>Update blocks</strong> turns it back into blocks. It can only become this
-            level’s blocks: a mistake, or a line that needs a block the level does not give you, is
-            marked in red, and your blocks stay as they are until it is fixed or you press{' '}
-            <strong>Cancel</strong>. <strong>Undo</strong>, in the notice by the buttons, puts the
-            blocks back as they were before.
+            shows the Python your blocks make, as you change them: beside them, or under them in a
+            narrow window. The real robot runs exactly this. <strong>Edit</strong> lets you change
+            the Python yourself; then <strong>Update blocks</strong> turns it back into blocks. It
+            can only become this level’s blocks: a mistake, or a line that needs a block the level
+            does not give you, is marked in red, and your blocks stay as they are until it is fixed
+            or you press <strong>Cancel</strong>. <strong>Undo</strong>, in the notice by the
+            buttons, puts the blocks back as they were before.
           </li>
           <li>
             <strong>

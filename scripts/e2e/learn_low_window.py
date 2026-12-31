@@ -106,6 +106,10 @@ def very_low(page):
         check(f"{at} the page scrolls down to the end of the blocks", page.eval("(() => { scrollTo(0, 9999); const b = document.querySelector('[data-testid=learn-workspace]').getBoundingClientRect(); const ok = b.bottom <= innerHeight + 1 && b.height > 100; scrollTo(0, 0); return ok; })()"))
 
 
+    small = window(page, 960, 400, "keyboard")
+    check("a small tablet with its keyboard open, 960 x 400: still two columns, the same help tiles", small["columns"] == "2" and page.eval("document.querySelector('.learn-help').__same === true"), small["columns"])
+
+
 def after_a_run(page):
     """Watch again had no title once there was something to watch."""
     opened(page, "th")
@@ -140,19 +144,26 @@ def python_open(page):
     page.wait(0.6)
     seen = page.eval(f"(() => {{ const box = {T('learn-python-view')}.getBoundingClientRect(); return [Math.round(box.top), Math.round(box.bottom), innerHeight]; }})()")
     check("the Python opened in a low window is in it whole", seen[0] >= 0 and seen[1] <= seen[2] + 1, seen)
+    inside = page.eval(f"(() => {{ const panel = {T('learn-python-view')}, code = panel.querySelector('.code-view').getBoundingClientRect(), box = panel.getBoundingClientRect(); return [Math.round(code.height), Math.round(box.bottom - code.bottom), panel.scrollHeight - panel.clientHeight]; }})()")
+    check("its lines are inside the panel, with one place to scroll", inside[0] >= 80 and inside[1] >= 0 and inside[2] <= 1, inside)
+    page.click(T("learn-run"))
+    page.until(f"!!{T('learn-again')} && !{T('learn-again')}.disabled", timeout=60)
+    page.wait(0.6)
+    look = page.eval(LOOK)
+    check("Run beside the open Python goes back to the robot", look["robot"]["top"] >= -5 and look["robot"]["bottom"] <= look["high"] + 5, look["robot"])
 
 
 def judge(page):
     opened(page, "th", "/learn/ai-answer-3")
     look = window(page, 1093, 520, "judge")
-    check("a level that asks first, 1093 x 520: the robot is 110 px high or more (it had 37)", look["robot"]["height"] >= 110, look["robot"])
+    check("a level that asks first, 1093 x 520: the robot is 110 px high or more (it had 37), the program to judge 150", look["robot"]["height"] >= 110 and look["blocks"]["height"] >= 150, (look["robot"], look["blocks"]))
 
 
 def on_its_side(page):
     """A large phone on its side is wide enough for two columns, and too low for them."""
     opened(page, "th")
     placed = page.eval(LOOK)["placed"]
-    for width, height in ((932, 400), (844, 390)):
+    for width, height in ((956, 440), (932, 400), (844, 390)):
         look = window(page, width, height, "side")
         at = f"a phone on its side, {width} x {height}:"
         check(f"{at} one column, the robot 250 px high or more", look["columns"] == "1" and look["robot"]["height"] >= 250, (look["columns"], look["robot"]))

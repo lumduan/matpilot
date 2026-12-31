@@ -22,6 +22,28 @@ export interface CodeBand {
 type Pieces = readonly { readonly text: string; readonly kind: TokenKind | null }[];
 
 /**
+ * Brings a line to the middle of its view, and as much to the side as it must. The view alone moves:
+ * the element's own scrollIntoView moves the page as well, and in a low window it went down off the
+ * robot at every step of a run.
+ */
+function showLine(line: HTMLElement | null): void {
+  const view = line?.closest<HTMLElement>('.code-view');
+  if (!line || !view) return;
+  const box = view.getBoundingClientRect();
+  const at = line.getBoundingClientRect();
+  // The line numbers stay over the left edge.
+  const covered = parseFloat(getComputedStyle(view).scrollPaddingLeft) || 0;
+  const start = at.left - box.left - covered;
+  const end = at.right - box.left - view.clientWidth;
+  view.scrollBy({
+    top: at.top + at.height / 2 - box.top - view.clientHeight / 2,
+    left: start < 0 || at.width > view.clientWidth - covered ? start : Math.max(0, end),
+    // Smooth, unless the reader asked for less motion.
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+  });
+}
+
+/**
  * Read-only Python with line numbers, in VS Code-like colours (src/lib/blocks/python-colors.ts,
  * loaded after the page so the plain text shows first); the line of a compile error is marked, and
  * so is a line the AI helper points at (`mark`), which is scrolled into view. `band` marks the
@@ -52,11 +74,7 @@ export function CodeView({
   const words = useWords();
   const markRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (mark) {
-      // Smooth, unless the reader asked for less motion.
-      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      markRef.current?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
-    }
+    if (mark) showLine(markRef.current);
   }, [mark]);
   const [coloured, setColoured] = useState<{
     readonly code: string;
