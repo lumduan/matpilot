@@ -122,6 +122,16 @@ def run(page):
     key(page, *ENTER)
     check("it goes to the search box, the categories' first row", page.eval(TESTID) == "block-search", str(page.eval(TESTID)))
 
+    page.click(dp.by_testid("tab-add"))
+    page.until("document.querySelectorAll('[data-testid=block-search]').length === 2", 10)
+    page.wait(0.4)
+    page.eval("document.activeElement?.blur()")
+    page.eval(f"{dp.by_testid('skip-to-blocks')}.focus()")
+    key(page, *ENTER)
+    check("with a second tab of the program open it goes to that one's box",
+          page.eval("document.activeElement?.dataset?.testid === 'block-search' && !document.activeElement.closest('[inert]')"), str(page.eval(TESTID)))
+    page.eval("localStorage.clear()")
+
     without_a_mouse(page)
 
 

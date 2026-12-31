@@ -16,10 +16,13 @@ export function SkipToBlocks() {
   );
 }
 
-/** The Blocks page's search box, its categories' first row; in a level, the blocks it gives. */
+/**
+ * The Blocks page's search box, its categories' first row; in a level, the blocks it gives. Each tab
+ * of a program has a box of its own, and only the open one's can be gone to.
+ */
 function goToBlocks() {
-  const place = document.querySelector<HTMLElement | SVGElement>(
+  const places = document.querySelectorAll<HTMLElement | SVGElement>(
     '[data-testid="block-search"], .learn-workspace .blocklyWorkspace[tabindex="0"]',
   );
-  place?.focus();
+  [...places].find((place) => !place.closest('[inert]'))?.focus();
 }
