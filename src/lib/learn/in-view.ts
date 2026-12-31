@@ -3,7 +3,8 @@
  * column and the page scrolls. Run is under the 3D view and the blocks under Run, so a child who
  * pressed Run beside the blocks saw nothing happen: the robot drove, and Success came, above the
  * window (walking level 1-1 at 390 × 844, 2026-12-26). So the page goes to the robot as a run
- * starts, and at its end to what was said about it. Side by side (a wide window) nothing moves.
+ * starts, and at its end to what was said about it. Side by side (a wide window) all of it is in the
+ * window already and nothing moves, but in a low one, where the page scrolls too.
  */
 
 /**
@@ -13,7 +14,7 @@
  * make a tablet's window lower for the keyboard, and the parts that change their place with the
  * layout (LevelPlayer) would lose what is being typed.
  */
-export const ONE_COLUMN = '(max-width: 56.24rem), (max-width: 61.99rem) and (max-height: 31.99rem)';
+export const ONE_COLUMN = '(max-width: 56.24rem), (max-width: 59.99rem) and (max-height: 31.99rem)';
 
 /** How much of a thing must be in the window for the page to stay where it is. */
 const ENOUGH = 0.9;
@@ -26,8 +27,8 @@ export const wellInWindow = (
   Math.min(box.bottom, height) - Math.max(box.top, 0) >= ENOUGH * (box.bottom - box.top);
 
 /**
- * Scrolls the page so that `seen` is in the window, with `from` (or itself) at the window's top: in
- * a level of one column, and only when more than an edge of it is outside. A page that need not
+ * Scrolls the page so that `seen` is in the window, with `from` (or itself) at the window's top, only
+ * when more than an edge of it is outside. A page that need not
  * move does not: a second press lands on Run, not on what came in its place
  * (scripts/e2e/learn_run_controls.py). At once when the device asks for less motion.
  */
@@ -36,7 +37,7 @@ export function bringIntoWindow(
   lessMotion: boolean,
   from: Element | null = null,
 ): void {
-  if (!seen || !window.matchMedia?.(ONE_COLUMN).matches) return;
+  if (!seen) return;
   if (wellInWindow(seen.getBoundingClientRect(), window.innerHeight)) return;
   (from ?? seen).scrollIntoView({ behavior: lessMotion ? 'auto' : 'smooth', block: 'start' });
 }

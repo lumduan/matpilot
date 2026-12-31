@@ -72,7 +72,7 @@ CHECKS = {
     "learn_draw": 130,
     "learn_find_unit": 22,
     "learn_level_tools": 34,
-    "learn_low_window": 75,
+    "learn_low_window": 95,
     "learn_near_miss": 86,
     "learn_own_level": 70,
     "learn_share_level": 123,

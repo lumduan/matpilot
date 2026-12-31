@@ -33,10 +33,13 @@ describe('bringIntoWindow', () => {
     expect(view.scrollIntoView).not.toHaveBeenCalled();
   });
 
-  it('moves nothing side by side, nor with nothing to show', () => {
-    const view = placed(-300, 366, false);
+  it('goes to it side by side too, in a window so low that the page scrolls', () => {
+    const view = placed(-99, 166, false);
     bringIntoWindow(view, false);
-    expect(view.scrollIntoView).not.toHaveBeenCalled();
+    expect(view.scrollIntoView).toHaveBeenCalledOnce();
+    const whole = placed(59, 231, false);
+    bringIntoWindow(whole, false);
+    expect(whole.scrollIntoView).not.toHaveBeenCalled();
     expect(() => bringIntoWindow(null, false)).not.toThrow();
   });
 
@@ -83,10 +86,10 @@ describe('bringIntoWindow', () => {
     // height that leaves the robot room: change both together.
     const css = readFileSync('src/app/globals.css', 'utf8');
     expect(css).toMatch(
-      /@media \(min-width: 62rem\), \(min-width: 56\.25rem\) and \(min-height: 32rem\) \{[^@]*?\.learn-body \{[^}]*display: grid/,
+      /@media \(min-width: 60rem\), \(min-width: 56\.25rem\) and \(min-height: 32rem\) \{[^@]*?\.learn-body \{[^}]*display: grid/,
     );
     expect(ONE_COLUMN).toBe(
-      '(max-width: 56.24rem), (max-width: 61.99rem) and (max-height: 31.99rem)',
+      '(max-width: 56.24rem), (max-width: 59.99rem) and (max-height: 31.99rem)',
     );
     expect(css).toContain(`@media ${ONE_COLUMN} {`);
   });
