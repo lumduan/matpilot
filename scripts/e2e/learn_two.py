@@ -81,8 +81,6 @@ def size(page, width, height, dark=False, less_motion=True):
     page.send("Emulation.setTouchEmulationEnabled", {"enabled": phone, "maxTouchPoints": 5 if phone else 1})
     page.send("Emulation.setEmulatedMedia", {"features": [
         {"name": "prefers-color-scheme", "value": "dark" if dark else "light"},
-        {"name": "hover", "value": "none" if phone else "hover"},
-        {"name": "pointer", "value": "coarse" if phone else "fine"},
         {"name": "prefers-reduced-motion", "value": "reduce" if less_motion else "no-preference"}]})
 
 
@@ -355,8 +353,12 @@ def looks(page):
                       box[0] >= 0 and box[1] <= width and box[2] >= 0 and box[3] <= height and box[4] >= 44, repr(box))
                 cut = page.eval(f"[...{T('pair-strip')}.querySelectorAll('.pair-job')].filter((e) => e.scrollWidth > e.clientWidth).length")
                 check(f"{where}: no word is cut", cut == 0)
-                finger = page.eval("getComputedStyle(document.querySelector('.pair-finger')).display !== 'none'")
-                check(f"{where}: {'a finger taps' if width < 900 else 'a hand on the mouse'}", finger == (width < 900))
+                # A phone has no mouse (the touch emulation says so). At a computer's width the machine answers
+                # for itself, and GitHub's have none: Chrome does not pretend `hover`.
+                finger, hand, no_mouse = page.eval("""[...['.pair-finger', '.pair-mouse'].map((part) =>
+                  getComputedStyle(document.querySelector(part)).display !== 'none'), matchMedia('(hover: none)').matches]""")
+                check(f"{where}: a finger where there is no mouse, else a hand on one",
+                      finger == no_mouse and hand != finger and (no_mouse or width > 900), repr([finger, hand, no_mouse]))
                 shot(page, f"level-{name}")
             check(f"{where}: nothing scrolls sideways", page.eval("document.documentElement.scrollWidth <= innerWidth"))
 
