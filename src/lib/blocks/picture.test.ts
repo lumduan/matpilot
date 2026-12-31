@@ -74,11 +74,11 @@ describe('a saved program that names a picture from another site', () => {
     }
   });
 
-  it.each(ELSEWHERE)('gets it into ⊕ on the page, and no further: %s', (href) => {
+  it.each(ELSEWHERE)('gets it into no ⊕ on the page, nor further: %s', (href) => {
     const { pictures, savedToo } = opened(FUNCTION_BLOCKS.define, 'ADD', href);
-    expect(pictures).toContain(href);
+    expect(pictures).not.toContain(href);
     expect(savedToo).toBe(false);
-    expect(pictures.filter((each) => isOwnPicture(each, PAGE))).not.toContain(href);
+    expect(isOwnPicture(href, PAGE)).toBe(false);
   });
 });
 
