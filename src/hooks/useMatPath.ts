@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   EMPTY_DRAFT,
   PATHS_KEY,
@@ -13,6 +13,8 @@ import {
 } from '@/lib/mats/path-edit';
 import type { PathItem } from '@/lib/mats/path';
 import { keepText } from '@/lib/storage/keep';
+import { KeptText } from '@/lib/storage/kept-text';
+import { useFollowOtherWindow } from './useFollowOtherWindow';
 
 /** How many changes Undo can take back. */
 const UNDO_LIMIT = 50;
@@ -47,6 +49,12 @@ export function forgetMatPath(matId: string): void {
     // Storage is blocked: nothing was kept.
   }
 }
+
+/** One mat's moves as they are read back, to compare: a move made on the page may order its keys otherwise. */
+const readBack = (matId: string, items: PathDraft['items']): string =>
+  JSON.stringify(
+    pathsFor(readPaths(pathsData({ [matId]: items.map((each) => each.item) })), matId),
+  );
 
 const listed = (items: readonly PathItem[]): PathDraft => ({
   items: items.map((item) => ({ id: newItemId(), item })),
@@ -86,6 +94,27 @@ export function useMatPath(matId: string | null): MatPath {
     setHistory([]);
   }
 
+  // The moves as this window read or changed them last (ADR 0031, D15).
+  const [kept] = useState(() => new KeptText(PATHS_KEY, 'paths'));
+  useEffect(() => {
+    kept.read();
+  }, [kept, matId]);
+  const keep = (items: PathDraft['items']) => {
+    if (matId) {
+      kept.keep(pathsData({ ...stored(), [matId]: items.map((each) => each.item) }));
+    }
+  };
+  // MatPilot open in a second window: coming back to this one, the mat's moves are as they were left
+  // there, and Undo brings this window's back.
+  useFollowOtherWindow(() => {
+    if (dragging.current || !matId || kept.news() === null) return;
+    kept.read();
+    const newest = pathsFor(stored(), matId);
+    if (JSON.stringify(newest) === readBack(matId, draft.items)) return;
+    setHistory([...history, draft].slice(-UNDO_LIMIT));
+    setDraft(listed(newest));
+  }, matId !== null);
+
   // From event handlers only, so `draft` and `history` are the ones on the screen. True when the
   // moves changed.
   const apply = (next: (draft: PathDraft) => PathDraft, remember: boolean): boolean => {
@@ -94,11 +123,7 @@ export function useMatPath(matId: string | null): MatPath {
     setDraft(changed);
     if (changed.items === draft.items) return false;
     if (remember) setHistory([...history, draft].slice(-UNDO_LIMIT));
-    if (matId)
-      keepMatPath(
-        matId,
-        changed.items.map((each) => each.item),
-      );
+    keep(changed.items);
     return true;
   };
   const change = (next: (draft: PathDraft) => PathDraft) => {
@@ -115,11 +140,7 @@ export function useMatPath(matId: string | null): MatPath {
     if (!previous) return;
     setDraft(previous);
     setHistory(history.slice(0, -1));
-    if (matId)
-      keepMatPath(
-        matId,
-        previous.items.map((each) => each.item),
-      );
+    keep(previous.items);
   };
 
   return {
