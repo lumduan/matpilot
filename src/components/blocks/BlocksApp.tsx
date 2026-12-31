@@ -1289,7 +1289,7 @@ export function BlocksApp() {
               </>
             }
           />
-          <div className="blocks-area">
+          <div className="blocks-area" data-low={paneCount > 0 ? '' : undefined}>
             <div
               className="blocks-workspace"
               ref={host}
