@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { useCopyBox } from '@/hooks/useAskAi';
 import { useLocale } from '@/hooks/useLocale';
 import { useSend, type ShareState } from '@/hooks/useShare';
+import { addressReach } from '@/lib/compat/address';
 import type { WordKey } from '@/lib/i18n/words';
 import { QR_QUIET, qrPath, type QrCode } from '@/lib/share/qr';
 import { sayRefusal } from './blocks/describe';
@@ -139,6 +140,7 @@ export function LinkDialog({
               />
             )}
             {share.kind === 'ready' && <LookFirst link={share.link} />}
+            {share.kind === 'ready' && <WhoCanOpen link={share.link} />}
             {children}
           </div>
         </div>
@@ -160,6 +162,22 @@ function LookFirst({ link }: { readonly link: string }) {
       <span>
         {words('share.look')} <strong>{new URL(link).origin}/</strong>
       </span>
+    </p>
+  );
+}
+
+/**
+ * Where MatPilot comes from a computer in the room (ADR 0057), its links lead there: nobody outside
+ * can open them, and a link made on that computer itself opens on no other.
+ */
+function WhoCanOpen({ link }: { readonly link: string }) {
+  const { words } = useLocale();
+  const reach = addressReach(link);
+  if (reach === 'everywhere') return null;
+  return (
+    <p className="share-look" data-testid="share-reach" data-reach={reach}>
+      <Icon name="warning" />
+      <span>{words(`share.${reach}`)}</span>
     </p>
   );
 }

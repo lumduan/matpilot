@@ -738,7 +738,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'offline.installTitle': 'ติดตั้งเป็นแอป',
   'offline.insecure': 'ที่อยู่นี้ขึ้นต้นด้วย {http} ซึ่งเบราว์เซอร์จะไม่ติดตั้งแอปให้',
   'offline.insecureOpen': '{link} เพื่อติดตั้ง MatPilot หรือเก็บไว้ใช้โดยไม่ต้องมีอินเทอร์เน็ต',
-  'offline.secureLink': 'เปิดที่อยู่แบบปลอดภัย',
+  'offline.secureLink': 'เปิด matpilot.org',
   'offline.installed': 'ติดตั้ง MatPilot ในเครื่องนี้แล้ว และจะเปิดในหน้าต่างของตัวเอง',
   'offline.canInstall':
     'MatPilot จะเปิดในหน้าต่างของตัวเองเหมือนแอป และเก็บสำเนาไว้ในเครื่องนี้เพื่อใช้โดยไม่ต้องมีอินเทอร์เน็ต',
@@ -4114,4 +4114,18 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'compat.reason.inApp':
     'หน้านี้เปิดอยู่ในแอปอื่น ซึ่งเบราว์เซอร์ในแอปไม่มี Web Bluetooth ถ้าจะเชื่อมต่อฮับ ให้เปิด MatPilot ใน Chrome',
   // --- end of Opened inside another app ---
+
+  // --- MatPilot from a computer in the room, over http:// (ADR 0057; src/lib/compat/address.ts) ---
+  'address.hub.title': 'ที่อยู่นี้เชื่อมต่อฮับไม่ได้',
+  'address.hub':
+    'ที่อยู่นี้ขึ้นต้นด้วย http:// เบราว์เซอร์จึงไม่ให้หน้าเว็บใช้ Bluetooth หรือ USB ถ้าจะสั่งหุ่นจริง ให้ใช้ Chrome หรือ Edge บนคอมพิวเตอร์เครื่องที่แจก MatPilot ให้ห้องนี้ หรือเปิด https://matpilot.org ส่วนที่นี่ยังเรียน ต่อบล็อก และรันบนสนามได้เหมือนเดิม',
+  'address.key':
+    'อย่าพิมพ์คีย์หรือโทเค็นที่นี่ ที่อยู่นี้ขึ้นต้นด้วย http:// คนที่ใช้เครือข่ายเดียวกันอาจขโมยไปได้ ให้ไปตั้งค่าที่ https://matpilot.org',
+  'offline.insecureLong': 'ที่อยู่นี้ติดตั้ง MatPilot หรือเก็บไว้ในเครื่องนี้ไม่ได้',
+  'offline.insecureRoom': 'ที่นี่ใช้ได้ตลอด ตราบใดที่คอมพิวเตอร์เครื่องที่แจก MatPilot ให้ห้องนี้ยังเปิดอยู่',
+  'lesson.saveFailed.absent': 'คลิปนี้ไม่ได้อยู่ใน MatPilot ชุดนี้ ดูได้ที่ matpilot.org',
+  'lesson.cannotSaveHere': 'ที่อยู่นี้ เบราว์เซอร์ไม่เก็บคลิปไว้ในเครื่อง',
+  'share.room': 'เปิดลิงก์นี้ได้เฉพาะเครื่องที่ใช้เครือข่ายของห้องนี้',
+  'share.computer': 'เปิดลิงก์นี้ได้เฉพาะคอมพิวเตอร์เครื่องนี้ ถ้าจะส่งให้คนอื่น ให้เปิด MatPilot ด้วยที่อยู่ที่เครื่องอื่นใช้',
+  // --- end of MatPilot from a computer in the room ---
 };

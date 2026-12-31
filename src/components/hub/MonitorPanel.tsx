@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { downloadTextFile } from '@/hooks/downloadFile';
 import { useWords } from '@/hooks/useLocale';
+import { copyText } from '@/lib/hwtest/share';
 import { formatClock, type LogLine } from '@/lib/monitor/log';
 
 /** The text monitor: program output, notes, Copy / Save / Clear, and a stdin line. */
@@ -40,10 +41,7 @@ export function MonitorPanel({
 
   const copy = () => {
     const text = exportText(showTimes);
-    void (navigator.clipboard?.writeText(text) ?? Promise.reject(new Error('no clipboard'))).then(
-      () => setCopied('ok'),
-      () => setCopied('failed'),
-    );
+    void copyText(text).then((ok) => setCopied(ok ? 'ok' : 'failed'));
   };
 
   return (

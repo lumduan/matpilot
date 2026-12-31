@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/Icon';
+import { KeyNotHere } from '@/components/KeyNotHere';
 import { Say } from '@/components/Say';
 import { TeamStrip } from '@/components/start/pictures';
 import type { GitHubStore } from '@/hooks/useGitHub';
@@ -148,6 +149,7 @@ export function GitHubSettingsDialog({
           />
           <span className="field-hint">{words('github.authorHint')}</span>
         </label>
+        <KeyNotHere />
         <label className="field">
           <span className="field-label field-label-picture">
             <Icon name="key" /> {words('github.token')}

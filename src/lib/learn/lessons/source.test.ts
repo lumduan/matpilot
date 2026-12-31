@@ -68,6 +68,20 @@ describe('where a lesson clip plays from (ADR 0030 D10)', () => {
     }
   });
 
+  it('takes a file that is not there as such, and learns nothing of the host from it', async () => {
+    const { fetch } = host({}, true);
+    const memory = sessionRangesMemory(() => ({ getItem: () => null, setItem: () => undefined }));
+    const asked = rangesHere('http://192.168.1.20:8000', '/lessons/u01-moves.mp4', memory, {
+      fetch,
+    });
+    const error = await asked.catch((e: unknown) => e);
+    expect(failureOf(error, true)).toBe('absent');
+    expect(memory.get('http://192.168.1.20:8000')).toBeUndefined();
+    const [mp4] = file('u01-moves.mp4', 'x');
+    const whole = await fetchClipFile(mp4, { fetch, digest: sha256 }).catch((e: unknown) => e);
+    expect(failureOf(whole, true)).toBe('absent');
+  });
+
   it('asks once per origin and session, remembered even where session storage is off', async () => {
     const kept = new Map<string, string>();
     const storage = {
@@ -113,6 +127,11 @@ describe('fetching a clip whole', () => {
     expect(heard.at(-1)).toBe(mp4.bytes);
     const wrong = { ...mp4, sha256: '0'.repeat(64) };
     await expect(fetchClipFile(wrong, { fetch, digest: sha256 })).rejects.toThrow(ClipError);
+    // At a plain http:// address the browser makes no SHA-256: the size alone is checked.
+    expect((await fetchClipFile(wrong, { fetch, digest: null })).size).toBe(mp4.bytes);
+    await expect(
+      fetchClipFile({ ...mp4, bytes: mp4.bytes + 1 }, { fetch, digest: null }),
+    ).rejects.toThrow(ClipError);
     await expect(
       fetchClipFile({ ...mp4, name: 'u01-moves.th.vtt' }, { fetch, digest: sha256 }),
     ).rejects.toThrow(ClipError);

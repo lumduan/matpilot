@@ -16,6 +16,7 @@ import {
 } from '@/lib/hwtest';
 import { sayPhrase, type Phrase } from '@/lib/i18n/phrase';
 import type { WordKey } from '@/lib/i18n/words';
+import { CannotConnect } from './CompatibilityPanel';
 import { ProbeStatus } from './HubPanel';
 import { Say } from './Say';
 
@@ -111,10 +112,7 @@ export function HardwareTestApp() {
 
         {summary.mode === 'unsupported' && (
           <div className="notice notice-error" role="alert">
-            <p>
-              <strong>{words('compat.cannot')}</strong>
-            </p>
-            <p>{words('compat.support')}</p>
+            <CannotConnect />
             <p>{words('hwtest.expected')}</p>
           </div>
         )}

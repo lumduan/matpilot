@@ -1,3 +1,4 @@
+export { addressReach, plainAddress, type AddressReach } from './address';
 export {
   evaluateCompatibility,
   type AvailabilityResult,

@@ -1,5 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { classifyRequestDeviceError, describeGattError, errorDetail, errorName } from './errors';
+import { usbUnavailableError } from '../usb/errors';
+import {
+  apiUnavailableError,
+  classifyRequestDeviceError,
+  describeGattError,
+  errorDetail,
+  errorName,
+} from './errors';
+
+describe('a browser without the API', () => {
+  it.each([
+    ['Bluetooth', apiUnavailableError],
+    ['USB', usbUnavailableError],
+  ])('without %s blames the address only where the address is why', (_, error) => {
+    expect(error(false).message).toContain('Chrome or Edge on');
+    expect(error(false).message).not.toContain('http://');
+    const byAddress = error(true);
+    expect(byAddress.kind).toBe('api-unavailable');
+    expect(byAddress.title).toBe('A hub cannot be connected at this address');
+    expect(byAddress.message).toContain('starts with http://');
+    expect(byAddress.message).not.toMatch(/this browser/i);
+  });
+});
 
 describe('classifyRequestDeviceError', () => {
   it('treats the spec cancellation error (NotFoundError) as a cancelled picker', () => {

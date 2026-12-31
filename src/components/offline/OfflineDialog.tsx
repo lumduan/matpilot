@@ -14,6 +14,7 @@ import type { WorkerStatus } from '@/lib/offline/protocol';
 import { percentSaved } from '@/lib/offline/words';
 import { LESSONS } from '@/lib/learn/lessons/lessons';
 import { savedLessons } from '@/lib/learn/lessons/saved';
+import { SITE_URL } from '@/lib/project';
 
 /**
  * MatPilot on this device (ADR 0024): installing it as an app, keeping a copy for use without
@@ -103,18 +104,20 @@ function InstallSection({ view, client }: { view: OfflineView; client: OfflineCl
   const { words } = useLocale();
   let body;
   if (view.support === 'insecure') {
-    const secure =
-      typeof window === 'undefined'
-        ? null
-        : `https://${window.location.host}${window.location.pathname}`;
+    // The site's own address, never this one with https://: a computer in the room that gives
+    // MatPilot away has no https:// address (ADR 0057).
+    const secure = `${SITE_URL}${typeof window === 'undefined' ? '/' : window.location.pathname}`;
     body = (
-      <p>
-        <Say k="offline.insecure" slots={{ http: <code>http://</code> }} />{' '}
-        <Say
-          k="offline.insecureOpen"
-          slots={{ link: secure && <a href={secure}>{words('offline.secureLink')}</a> }}
-        />
-      </p>
+      <>
+        <p>
+          <Say k="offline.insecure" slots={{ http: <code>http://</code> }} />{' '}
+          <Say
+            k="offline.insecureOpen"
+            slots={{ link: <a href={secure}>{words('offline.secureLink')}</a> }}
+          />
+        </p>
+        <p>{words('offline.insecureRoom')}</p>
+      </>
     );
   } else if (view.installed) {
     body = <p>{words('offline.installed')}</p>;
