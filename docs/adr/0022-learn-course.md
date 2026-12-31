@@ -375,7 +375,8 @@ hard. The map shows a unit with no levels yet as coming.
 Added while the maintainer was away ("เรื่องไหนที่คิดว่าปรับปรุงแล้วดีขึ้น ทำได้เลย", "do whatever you
 think makes it better"), for review:
 
-- **🐍 Python** shows the Python the blocks make, beside the blocks (under them on a phone), as
+- **🐍 Python** shows the Python the blocks make, beside the blocks (under them on a phone, and
+  since 2027-01-01 in any window under 80rem wide), as
   they change: the step from blocks to text, as code.org's "show code" does. It is the same
   Python the Blocks page makes, read-only here. ➡️ Editable since 2026-12-08, within the
   level's blocks: see
@@ -1071,6 +1072,11 @@ window of 1280 × 720, 19: a child who needs large letters did not see the robot
 - **A wider window keeps its two columns however low it gets**, and under 30rem the page scrolls. Some
   browsers make a tablet's window lower while the keyboard is open. The thinking helper, Ask your own AI and
   the recorder change their place with the layout and would begin again, with what the child was typing gone.
+- **The Python opens under the blocks in a window under 80rem wide**, as it does on a phone, and beside them
+  in a wider one. Beside them on a tablet lying down it left the program 117 px of width at 1180 × 820 and 26
+  at 1024 × 768: the two could not be compared, which is what it is for. (Now 435 and 279.) The blocks and
+  the Python have 22rem together, so there is room to edit it: the robot's view gives up to 50 px, and in a
+  low window the page scrolls, to the Python as it opens.
 - **In one column the robot leaves room for Run**: on a phone on its side the two fit in the window
   together.
 - A window 720 px high, which the how-to clips show, is as it was.

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { bringIntoWindow, ONE_COLUMN, wellInWindow } from './in-view';
+import { bringIntoWindow, ONE_COLUMN, showOpened, wellInWindow } from './in-view';
 
 /** An element this far down a window 844 px high, on a page of one column or not. */
 function placed(top: number, height: number, oneColumn = true) {
@@ -60,6 +60,22 @@ describe('bringIntoWindow', () => {
     bringIntoWindow(view, false, stage);
     expect(stage.scrollIntoView).toHaveBeenCalledOnce();
     expect(view.scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('shows what a press opened below a low window, side by side only', () => {
+    const below = placed(800, 158, false);
+    showOpened(below, false);
+    expect(below.scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+      behavior: 'smooth',
+      block: 'nearest',
+    });
+    const seen = placed(600, 158, false);
+    showOpened(seen, false);
+    expect(seen.scrollIntoView).not.toHaveBeenCalled();
+    const phone = placed(800, 158);
+    showOpened(phone, false);
+    expect(phone.scrollIntoView).not.toHaveBeenCalled();
+    expect(() => showOpened(null, true)).not.toThrow();
   });
 
   it('is one column where the style sheet has it so', () => {

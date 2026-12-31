@@ -40,3 +40,14 @@ export function bringIntoWindow(
   if (wellInWindow(seen.getBoundingClientRect(), window.innerHeight)) return;
   (from ?? seen).scrollIntoView({ behavior: lessMotion ? 'auto' : 'smooth', block: 'start' });
 }
+
+/**
+ * The other way round: side by side, what a press opened under the blocks (the level's Python) can be
+ * below a low window, so the page moves just far enough to show it. In one column it opens above the
+ * button that was pressed, and nothing moves.
+ */
+export function showOpened(opened: Element | null | undefined, lessMotion: boolean): void {
+  if (!opened || window.matchMedia?.(ONE_COLUMN).matches) return;
+  if (wellInWindow(opened.getBoundingClientRect(), window.innerHeight)) return;
+  opened.scrollIntoView({ behavior: lessMotion ? 'auto' : 'smooth', block: 'nearest' });
+}
