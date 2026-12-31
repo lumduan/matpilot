@@ -134,7 +134,7 @@ import {
 import { useJudgement } from '@/hooks/useJudgement';
 import { useOneColumn } from '@/hooks/useOneColumn';
 import { hintsNow, judgedRight, keptJudgement } from '@/lib/learn/ai-answer';
-import { bringIntoWindow } from '@/lib/learn/in-view';
+import { bringIntoWindow, showOpened } from '@/lib/learn/in-view';
 import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
 
 /**
@@ -1053,6 +1053,10 @@ export function LevelPlayer({
   useEffect(() => {
     if (running) showRobot();
   }, [running, showRobot]);
+  const pythonRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (showPython) showOpened(pythonRef.current, lessMotion);
+  }, [showPython, lessMotion]);
   const said = Boolean(judging.outcome) || passed;
   useEffect(() => {
     if (!done || !run.finished || !verdict || broughtFor.current === done) return;
@@ -2193,7 +2197,7 @@ export function LevelPlayer({
             />
           )}
           {showPython && (
-            <div className="learn-python" data-testid="learn-python-view">
+            <div className="learn-python" ref={pythonRef} data-testid="learn-python-view">
               <div className="learn-python-head">
                 <p className="field-hint">
                   {editing

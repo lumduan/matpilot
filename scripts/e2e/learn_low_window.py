@@ -4,7 +4,8 @@ A level in a low window (ADR 0022, amendment of 2027-01-01): the robot keeps its
 laptop has when its screen is enlarged, on a large phone on its side, and with the browser's text at
 its largest. The buttons that show only their picture there still say what they are, no button is lost,
 and the blocks stay as they were while the window changes. A tablet's keyboard, which makes the window
-lower in some browsers, leaves everything in its place. A window 720 px high is as it was.
+lower in some browsers, leaves everything in its place. The Python opens under the blocks where the
+window is too narrow for both. A window 720 px high is as it was.
 
     CHROME=... uv run --with websocket-client --with pillow python scripts/e2e/learn_low_window.py http://127.0.0.1:3400
 """
@@ -115,6 +116,32 @@ def after_a_run(page):
     check("after a run too every button without words has a title", bare and not nameless, nameless or "no picture alone")
 
 
+# The program's own width (the workspace less the level's blocks), and the Python's place.
+PYTHON = """(() => { const box = (q) => document.querySelector(q).getBoundingClientRect(), work = box('[data-testid=learn-workspace]'), blocks = box('.learn-workspace .blocklyFlyout'), python = box('[data-testid=learn-python-view]');
+  const undo = box('.learn-blocks .learn-history'); return { program: Math.round(work.right - blocks.right), under: python.top >= work.bottom - 1, beside: python.left >= work.right - 1, python: [Math.round(python.width), Math.round(python.height)], undo: undo.bottom <= work.bottom + 1 && undo.right <= work.right + 1 }; })()"""
+
+
+def python_open(page):
+    """On a tablet lying down the program keeps its width when the Python opens."""
+    opened(page, "th")
+    page.click(T("learn-python"))
+    page.until(f"!!{T('learn-python-view')}", timeout=20)
+    for width, height, program, side in ((1180, 820, 400, "under"), (1024, 768, 250, "under"), (1093, 520, 250, "under"), (1280, 720, 160, "beside")):
+        window(page, width, height, "python")
+        at = page.eval(PYTHON)
+        check(f"the Python at {width} x {height}: {side} the blocks, the program {program} px wide or more", at[side] and at["program"] >= program and at["python"][1] >= 150, at)
+        check(f"the Python at {width} x {height}: Undo and Redo are on the blocks", at["undo"], at)
+    window(page, 1093, 520, "python-again")
+    page.click(T("learn-python"))
+    page.until(f"!{T('learn-python-view')}", timeout=20)
+    page.eval("scrollTo(0, 0)")
+    page.click(T("learn-python"))
+    page.until(f"!!{T('learn-python-view')}", timeout=20)
+    page.wait(0.6)
+    seen = page.eval(f"(() => {{ const box = {T('learn-python-view')}.getBoundingClientRect(); return [Math.round(box.top), Math.round(box.bottom), innerHeight]; }})()")
+    check("the Python opened in a low window is in it whole", seen[0] >= 0 and seen[1] <= seen[2] + 1, seen)
+
+
 def judge(page):
     opened(page, "th", "/learn/ai-answer-3")
     look = window(page, 1093, 520, "judge")
@@ -165,6 +192,7 @@ def main():
         judge(page)
         after_a_run(page)
         very_low(page)
+        python_open(page)
         on_its_side(page)
     finally:
         dp.stop_browser(browser)

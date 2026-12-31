@@ -15103,7 +15103,19 @@ g.mp-step-count text {
   min-width: 0;
 }
 
-@media (min-width: 62rem), (min-width: 56.25rem) and (min-height: 32rem) {
+/*
+ * Beside the blocks only in a window wide enough for the level's blocks, the program and the Python in
+ * a row: on a tablet lying down the program had 117 px, or 26. Else under them, as on a phone, and
+ * the two get room to work in: the robot gives some of its own, and in a low window the page scrolls.
+ */
+@media (min-width: 62rem) and (max-width: 79.99rem),
+  (min-width: 56.25rem) and (max-width: 79.99rem) and (min-height: 32rem) {
+  .learn-blocks.learn-blocks-python {
+    min-height: 22rem;
+  }
+}
+
+@media (min-width: 80rem) {
   .learn-blocks-python .learn-workspace {
     bottom: 0;
     right: 42%;
@@ -15132,13 +15144,13 @@ g.mp-step-count text {
   z-index: 31;
 }
 
-@media (max-width: 56.24rem), (max-width: 61.99rem) and (max-height: 31.99rem) {
+@media (max-width: 79.99rem) {
   .learn-blocks.learn-blocks-python .learn-history {
     bottom: calc(45% + 1.75rem);
   }
 }
 
-@media (min-width: 62rem), (min-width: 56.25rem) and (min-height: 32rem) {
+@media (min-width: 80rem) {
   .learn-blocks.learn-blocks-python .learn-history {
     flex-direction: column;
     right: calc(42% + 5.25rem);
