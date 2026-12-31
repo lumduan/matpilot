@@ -47,7 +47,7 @@ CHECKS = {
     "blocks_history": 27,
     "blocks_lists": 120,
     "blocks_phone_columns": 54,
-    "blocks_picture": 75,
+    "blocks_picture": 50,
     "blocks_robot": 171,
     "blocks_share": 96,
     "blocks_upload": 27,

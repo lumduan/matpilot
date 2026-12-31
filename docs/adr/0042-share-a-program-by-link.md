@@ -304,6 +304,8 @@ the button is pressed. A made level's window and a learner's stars have no such 
 - **All its stacks**: first those that run, from top to bottom as they lie on the page, then the loose
   ones, in grey. Blockly's own pattern for a loose block, pale with yellow lines, leaves white letters
   that cannot be read on paper.
+- **The program's whole name**, smaller or in two lines when it is long. The site
+  keeps 60 letters of a program's name (`cleanProgramName`), so a longer one was shortened before.
 - **The blocks as they are**, in the language they are shown in, a collapsed block collapsed. Always on
   white, in the light theme's colours.
 - **Nothing of the page**: no selection, no warning sign, no step's glow, not the zoom. So the blocks
