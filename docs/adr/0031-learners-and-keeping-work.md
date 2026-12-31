@@ -401,10 +401,13 @@ _Built:_
 - **A window keeps only what was changed in it** (`src/lib/storage/kept-text.ts`).
 - **Coming back to a window shows the newest**, as the robots, the stars and the made levels do already.
   On the Blocks page a notice says "MatPilot is open in two windows. This is the newest program, from the
-  other one.", and its Undo puts this window's own program back. The Path tab's Undo does the same for
+  other one.", and its Undo puts this window's own program back, also after the other one was followed
+  several times. The Path tab's Undo does the same for
   a mat's moves. A mat's areas need no such way back: each window had them before it changed them.
 - **Not under the child's hands:** while a program runs, or its Python is being edited, the page waits
-  until that has ended. Two windows side by side follow once the other has been quiet for half a second.
+  until that has ended. Two windows side by side follow once the other has been quiet for half a second;
+  a mat's areas and lines follow when somebody comes back to the window, for the browser tells one window
+  of changes to its small texts only, not to the store the mats are in.
 - **The Mats page runs the newest program**, since an older window no longer hands over its Python.
 
 _Not taken:_ a program of its own for each window. At closing one of them would have to go, and nobody
