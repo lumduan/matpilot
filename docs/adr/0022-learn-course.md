@@ -1052,3 +1052,24 @@ The map of the levels is some fifteen windows long on a computer and more on a p
 
 `scripts/e2e/learn_find_unit.py` checks both. The Learn how-to clip and the Docs' pictures of the map
 show it without the pictures and are made again if this is accepted.
+
+## Amendment (proposed 2027-01-01): a level in a low window
+
+Beside the brief, the robot, its buttons and the blocks share the window's height. The page was looked at
+in windows 720 px high and more; the window of a laptop with a full HD screen enlarged to 150 %, as
+Windows sets many of them, is about 1280 × 600. There the robot had 165 px. On an older screen at 125 %
+(1093 × 520) it had 82, on a large phone on its side 45, and with the browser's text at its largest, on a
+window of 1280 × 720, 19: a child who needs large letters did not see the robot at all.
+
+- **The buttons give way before the robot does.** In a window up to 43rem high, those that watch a run
+  show only their picture, and in one that is narrower too, all but Run: one row each. The words stay for a
+  screen reader and as each button's title. (The robot: 201 px at 1280 × 600, 166 at 1093 × 520.)
+- **Two columns need room, and room is measured by the reader's own text size.** Under 56.25rem of width
+  or 32rem of height a level is one column and the page scrolls, as it was under 900 px. So very large text
+  gives the page that a zoomed one had already, with the robot 504 px high.
+- **In one column the robot leaves room for Run**: on a phone on its side the two fit in the window
+  together.
+- A window 720 px high, which the how-to clips show, is as it was.
+
+`scripts/e2e/learn_low_window.py` checks it. The one place where the width and height are written, beside
+the style sheet, is `ONE_COLUMN` in `src/lib/learn/in-view.ts`.

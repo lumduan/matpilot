@@ -14072,11 +14072,12 @@ select:focus-visible ~ .panel-card-ring {
 /*
  * One under the other (a phone, a narrow window), the stage grows with its buttons, which wrap
  * into several rows there, and the 3D view keeps a height of its own: in a stage of fixed height
- * the buttons left it a strip of about 65 px on a 390 px phone.
+ * the buttons left it a strip of about 65 px on a 390 px phone. On a phone on its side it is no
+ * higher than leaves room for Run under it.
  */
 .learn-stage .mat-view-3d {
   flex: none;
-  height: clamp(13rem, 62vw, 22rem);
+  height: clamp(13rem, min(62vw, 70vh), 22rem);
   border: 1px solid var(--border);
   border-radius: 0.6rem;
 }
@@ -14499,7 +14500,7 @@ select:focus-visible ~ .panel-card-ring {
   font-size: 1rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 56.25rem) and (min-height: 32rem) {
   .learn-step-values-bar {
     display: none;
   }
@@ -14588,7 +14589,7 @@ g.mp-step-count text {
   min-width: 0;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 56.25rem) and (min-height: 32rem) {
   .learn-blocks-python .learn-workspace {
     bottom: 0;
     right: 42%;
@@ -14617,13 +14618,13 @@ g.mp-step-count text {
   z-index: 31;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 56.24rem), (max-height: 31.99rem) {
   .learn-blocks.learn-blocks-python .learn-history {
     bottom: calc(45% + 1.75rem);
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 56.25rem) and (min-height: 32rem) {
   .learn-blocks.learn-blocks-python .learn-history {
     flex-direction: column;
     right: calc(42% + 5.25rem);
@@ -14729,7 +14730,7 @@ g.mp-step-count text {
  * `touch-action: none`, and three.js's OrbitControls writes it on the canvas (so !important): both
  * kept a child who swiped there at the top of the page (2026-12-26).
  */
-@media (max-width: 899px) {
+@media (max-width: 56.24rem), (max-height: 31.99rem) {
   .learn-stage .mat-view-3d,
   .learn-stage .mat-3d-canvas {
     touch-action: pan-y !important;
@@ -14744,7 +14745,7 @@ g.mp-step-count text {
   .learn-stage > .learn-loading {
     display: grid;
     place-items: center;
-    height: clamp(13rem, 62vw, 22rem);
+    height: clamp(13rem, min(62vw, 70vh), 22rem);
     margin: 0;
     border: 1px solid var(--border);
     border-radius: 0.6rem;
@@ -14803,8 +14804,13 @@ g.mp-step-count text {
   font-size: 0.9rem;
 }
 
-/* Side by side when there is room: the brief on the left, the stage over the blocks. */
-@media (min-width: 900px) {
+/*
+ * Side by side when there is room: the brief on the left, the stage over the blocks. Room is
+ * measured by the reader's own text size, and is height too (ONE_COLUMN in src/lib/learn/in-view.ts
+ * is the other half): with very large text on a laptop the robot had 19 px, and on a large phone on
+ * its side 45 px.
+ */
+@media (min-width: 56.25rem) and (min-height: 32rem) {
   /*
    * The window's height, and no more: the brief scrolls on its own. `flex: none`, as .studio and
    * .mats-page have, for `main`'s flex: 1 would otherwise let a long brief make the page taller
@@ -14893,6 +14899,34 @@ g.mp-step-count text {
     grid-template-areas:
       'brief stage'
       'brief stage';
+  }
+}
+
+/*
+ * A low window: a full HD laptop enlarged to 150 % has about 1280 x 600 of the page, and the robot had
+ * 165 px of it; at 125 % on an older screen 82 px. So there the buttons that watch a run show their
+ * picture, and in a narrower one all but Run do, each a single row: the room goes to the robot. The
+ * words stay for a screen reader, and as each button's title. A window 720 px high keeps the words.
+ */
+@media (min-width: 56.25rem) and (min-height: 32rem) and (max-height: 43rem) {
+  .learn-playback .button-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 56.25rem) and (max-width: 79rem) and (min-height: 32rem) and (max-height: 43rem) {
+  .learn-stage :is(.learn-cameras, .learn-controls) .button-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 
@@ -16485,7 +16519,7 @@ a.video-link:focus-visible {
 }
 
 /* So is a level where the brief is beside the stage. */
-@media (min-width: 900px) {
+@media (min-width: 56.25rem) and (min-height: 32rem) {
   .in-app-notice + .learn-level {
     flex: 1 1 0;
     height: auto;

@@ -9,11 +9,11 @@ import type { WordKey } from '@/lib/i18n/words';
 import type { LookAnswer } from '@/lib/learn/coach/look';
 import { fill, type AnswerKey, type Line } from '@/lib/learn/coach/talk';
 import { canTell, toldOf } from '@/lib/learn/coach/tell';
+import { ONE_COLUMN } from '@/lib/learn/in-view';
 import { MAX_REASON_LENGTH } from '@/lib/learn/progress';
 import { HelpTile } from './HelpTile';
 
 /** Under this width the robot is above what the helper says, not beside it (globals.css). */
-const NARROW = '(max-width: 899px)';
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
 /**
@@ -118,7 +118,7 @@ export default function ThinkingHelper({
     // A conversation longer than there is room for shows its end: what is new, and the answers.
     const box = panel.current;
     const room = Math.min(window.innerHeight, box?.closest('.learn-brief')?.clientHeight ?? 0);
-    const under = window.matchMedia?.(NARROW).matches;
+    const under = window.matchMedia?.(ONE_COLUMN).matches;
     const block = under || (box && box.offsetHeight > room) ? 'end' : 'nearest';
     // On a phone the way to their own AI, the same in every step, waits just below: more robot.
     (under ? controls.current : box)?.scrollIntoView({ block, behavior });
