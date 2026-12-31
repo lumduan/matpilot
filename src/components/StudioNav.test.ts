@@ -6,8 +6,15 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { VIDEOS_OUT } from '@/lib/video-programs/out';
-import { PAGES, StudioNav } from './StudioNav';
+import { PAGES, StudioNav, type StudioPage } from './StudioNav';
+
+/** Whether a film is out (ADR 0051). */
+const films = vi.hoisted(() => ({ out: true }));
+vi.mock('@/lib/video-programs/out', () => ({
+  get VIDEOS_OUT() {
+    return films.out;
+  },
+}));
 
 vi.mock('@/hooks/useLocale', async () => {
   const { wordsFor } = await import('@/lib/i18n/words');
@@ -46,25 +53,54 @@ beforeEach(async () => {
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
-  await act(async () => root.render(createElement(StudioNav, { current: null })));
 });
+
+async function draw(current: StudioPage | null, out: boolean) {
+  films.out = out;
+  await act(async () => root.render(createElement(StudioNav, { current })));
+}
 
 afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
 });
 
+const names = (where: string) =>
+  [...host.querySelectorAll<HTMLElement>(`${where} a`)].map((a) => a.dataset.testid!.slice(4));
+
 describe('the pages’ menu on a phone', () => {
   it('closes when a page is chosen in it', async () => {
+    await draw(null, true);
     const menu = host.querySelector('details')!;
-    const links = [...menu.querySelectorAll<HTMLElement>('a')];
-    // Every page but Videos, which is linked once an episode is out (ADR 0044 D6).
-    const shown = PAGES.filter((page) => page.id !== 'videos' || VIDEOS_OUT);
-    expect(links.map((link) => link.dataset.testid)).toEqual(shown.map((page) => `nav-${page.id}`));
-    for (const link of links) {
+    expect(names('details')).toEqual(PAGES.map((page) => page.id));
+    for (const link of menu.querySelectorAll<HTMLElement>('a')) {
       menu.open = true;
       await act(async () => link.click());
       expect(menu.open, link.dataset.testid).toBe(false);
+    }
+  });
+});
+
+describe('Videos among the pages (ADR 0051 D6)', () => {
+  const five = PAGES.map((page) => page.id).filter((id) => id !== 'videos');
+
+  it('is nowhere before the first film is out, but on its own page', async () => {
+    await draw('learn', false);
+    expect(names('.studio-nav')).toEqual(five);
+    expect(names('details')).toEqual(five);
+    await draw('videos', false);
+    expect(names('.studio-nav')).toEqual([...five, 'videos']);
+  });
+
+  it('comes last, and not into the bar of an editor, only into its menu', async () => {
+    for (const page of ['learn', 'docs', null] as const) {
+      await draw(page, true);
+      expect(names('.studio-nav')).toEqual([...five, 'videos']);
+    }
+    for (const page of ['blocks', 'robots', 'mats'] as const) {
+      await draw(page, true);
+      expect(names('.studio-nav'), page).toEqual(five);
+      expect(names('details'), page).toEqual([...five, 'videos']);
     }
   });
 });

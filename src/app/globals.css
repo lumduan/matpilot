@@ -3038,7 +3038,15 @@ code {
   }
 }
 
-/* Above that, the pictures have the status's room on the pages with buttons in the bar: the Blocks
+/* Videos comes into the bars by itself with the first film (ADR 0051 D6). On a tablet there is no
+   room for it beside the buttons, so only its own page names it there. */
+@media (48rem < width < 64rem) {
+  .studio-nav [data-testid='nav-videos']:not([aria-current]) {
+    display: none;
+  }
+}
+
+/* On a wider window, the pictures have the status's room on the pages with buttons in the bar: the Blocks
    page's first row holds How to and its two views as well, each with its picture. */
 @media (70rem < width < 86rem) {
   main > .studio-bar .status-pill {

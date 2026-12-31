@@ -2,14 +2,16 @@
  * MatPilot's own videos on YouTube (ADR 0034): the one list of them, and the only place in src/
  * that writes a YouTube address (D1; `videos.test.ts` reads src/ for any other).
  *
- * - An id goes on the list in a pull request, and only after the video is public or unlisted: a
- *   private video's page says it is unavailable. Nothing asks YouTube whether an id is ours; a
- *   person checks the list, as only the maintainer uploads to the channel.
+ * - An id goes on the list in a pull request, any day before its film is out. The pages link to it
+ *   from the first build after YouTube says it is public (ADR 0051), and no longer once it is not:
+ *   nobody writes a day here. Nothing asks YouTube whether an id is ours; a person checks the list,
+ *   as only the maintainer uploads to the channel.
  * - A link is `https://www.youtube.com/watch?v=<id>`, with no tracking or sharing parameters, in a
  *   new tab, `rel="noopener noreferrer"` (D2). Never a player, and no picture from YouTube (D3):
  *   `scripts/verify-export.mjs` check 9 holds every exported page to it with `youTubeLinkProblems`.
  *
- * It imports nothing at run time: scripts/verify-export.mjs reads it as it is.
+ * It imports nothing at run time: scripts/verify-export.mjs and scripts/videos-public.mjs read it as
+ * it is.
  */
 import type { WordKey } from './i18n/words';
 
@@ -34,10 +36,26 @@ export interface MatPilotVideo {
 }
 
 /**
- * The videos, in the order they went on the list. Empty until the first is public: episode 1,
- * "Staying in the lane", for project 1 (ADR 0033 step 20c, ADR 0034 step 4).
+ * The list, in the order the videos went on it: public ones, and ones still private that are to
+ * become public (**never unlisted**: this list is public, and whoever has an unlisted video's id can
+ * watch it). The pages never read this one, but `MATPILOT_VIDEOS`.
  */
-export const MATPILOT_VIDEOS: readonly MatPilotVideo[] = [];
+export const LISTED_VIDEOS: readonly MatPilotVideo[] = [
+  {
+    id: 'Or-GAtvGnl8',
+    title: 'video.title.lane-keeping',
+    project: 'lane-keeping',
+    listed: '2026-12-31',
+  },
+];
+
+/** The ids that were public on YouTube when the site was built (next.config.ts, ADR 0051). */
+const PUBLIC: readonly string[] = (process.env.VIDEOS_PUBLIC ?? '').split(',');
+
+/** The videos the pages link to: those of the list that are public. */
+export const MATPILOT_VIDEOS: readonly MatPilotVideo[] = LISTED_VIDEOS.filter((video) =>
+  PUBLIC.includes(video.id),
+);
 
 /** A YouTube video id. */
 export const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;

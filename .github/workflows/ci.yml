@@ -6,6 +6,8 @@ on:
   push:
     branches: [main, dev]
   pull_request:
+  # videos.yml starts one for main when a film has come out on YouTube (ADR 0051).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -50,6 +52,15 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      # Which of our videos are public now: the pages link to these and no others, and are built
+      # again when it changes (docs/adr/0051-films-follow-youtube.md, videos.yml). After the tests,
+      # which must not depend on the day. A pull request's code is not given the key: it takes what
+      # the live site says.
+      - name: Ask YouTube which of our videos are public
+        env:
+          YOUTUBE_API_KEY: ${{ github.event_name != 'pull_request' && secrets.YOUTUBE_API_KEY || '' }}
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/videos-public.mjs >> "$GITHUB_ENV"
 
       - name: Build static export
         run: |
@@ -274,7 +285,7 @@ jobs:
     name: Deploy to Cloudflare Pages (ADR 0032)
     needs: [ci, docker]
     if: >-
-      (github.event_name == 'push' &&
+      (github.event_name != 'pull_request' &&
        (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')) ||
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository)

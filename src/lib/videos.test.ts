@@ -6,6 +6,7 @@ import { PROJECTS } from './learn/projects';
 import { EPISODES } from './video-programs/list';
 import {
   CHANNEL_URL,
+  LISTED_VIDEOS,
   MATPILOT_VIDEOS,
   VIDEO_ID,
   episodeVideo,
@@ -39,9 +40,9 @@ function files(dir: string): string[] {
 
 describe('MatPilot’s own videos (ADR 0034)', () => {
   it('lists each video once, by an id YouTube gives, for a project or an episode, with its title’s words', () => {
-    const ids = MATPILOT_VIDEOS.map((video) => video.id);
+    const ids = LISTED_VIDEOS.map((video) => video.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const video of MATPILOT_VIDEOS) {
+    for (const video of LISTED_VIDEOS) {
       expect(video.id).toMatch(VIDEO_ID);
       expect(Object.keys(EN)).toContain(video.title);
       // For a project, or for an episode of the series that no project has (ADR 0044 D5).
@@ -87,7 +88,7 @@ describe('MatPilot’s own videos (ADR 0034)', () => {
     expect(videoLinkState(null, false)).toBe('coming');
     expect(videoLinkState(SAMPLE[0]!, false)).toBe('offline');
     expect(videoLinkState(SAMPLE[0]!, true)).toBe('ready');
-    // Every project has no video yet: its link says it is coming (ADR 0033 D9).
+    // A build that was told of no public video says each is coming (ADR 0033 D9, ADR 0051).
     for (const project of PROJECTS) {
       expect(videoLinkState(projectVideo(project.id), true), project.id).toBe(
         MATPILOT_VIDEOS.some((video) => video.project === project.id) ? 'ready' : 'coming',

@@ -2464,6 +2464,7 @@ export const EN = {
   'video.needsInternet': 'Needs the internet',
   'video.newTab': 'opens a new tab',
   'video.guidePage': 'Video: {title}',
+  'video.title.lane-keeping': 'Staying in the lane',
 
   // --- The videos' programs (ADR 0044) ---
   'nav.videos': 'Videos',

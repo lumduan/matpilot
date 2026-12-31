@@ -1,0 +1,57 @@
+name: Films
+
+# When one of MatPilot's films becomes public on YouTube, the site shows it by itself
+# (docs/adr/0051-films-follow-youtube.md). Four times an hour this asks YouTube which of the listed
+# videos are public; when the live site does not say the same, it has ci.yml build and deploy `main`
+# again. It changes nothing in the repository, and what is deployed is `main` as it is, checked as
+# ever. GitHub runs a timer from the default branch only, may start it late when it is busy, and
+# switches it off after 60 days without any change to the repository
+# (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # To see whether a build is on its way, and to start one. Nothing else here can write.
+  actions: write
+
+concurrency:
+  group: films
+  cancel-in-progress: false
+
+jobs:
+  look:
+    name: Ask YouTube which films are public
+    # A fork has no site of ours to build.
+    if: github.repository == 'lumduan/matpilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # The script and the two files it reads. It imports nothing but these and Node.js, and no
+      # package is installed.
+      - name: Check out the script and the list of videos
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .nvmrc
+            package.json
+            scripts/videos-public.mjs
+            src/lib/videos.ts
+            src/lib/video-programs/public.ts
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Node.js (version from .nvmrc)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Ask, and have the site built again if it should be
+        env:
+          # A key that reads public data only, and that Google lets call nothing but this API.
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/videos-public.mjs --look

@@ -11,6 +11,8 @@
   for every link to our videos, and D5 is the change to ADR 0023 D16. A static mockup of a
   project level's page with the link was made for the maintainer with
   [ADR 0033](0033-projects-in-learn.md) (its "The mockup").
+  ➡️ [ADR 0051](0051-films-follow-youtube.md), proposed 2026-12-31, changes D1: a private video may be on
+  the list, and the pages link to it once YouTube says it is public.
 - Date: 2026-12-16
 - Builds on:
   - `CLAUDE.md`, hard constraint 3: no runtime requests to third-party origins;
