@@ -27,7 +27,9 @@ students.
 **D1. "Two of us", in the menu on one's own face.** The Learn map's button of the one learning opens
 the menu it had; its first line is a picture of two faces and "Two of us". It asks "Who is with you?" in
 faces: the other learners here, and a new one. Where nobody else is, the new one is made at once.
-"Just me" stands in the same place while two are here. No new button is on the map.
+"Just me" stands in the same place while two are here. No new button is on the map. The menu, a line
+longer, now opens wholly in the window: on a phone its end was below it, and a second learner's menu
+stood out at its side.
 
 **D2. The page stays the first child's.** The map, its stars, Carry on, today's row, certificates, the
 programs opened, the stars taken to another device and the learner's file are those of the child whose

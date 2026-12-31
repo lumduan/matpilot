@@ -67,8 +67,13 @@ export function LearnersPicker({
   // The menu closes when a press lands outside it, as the top bar's menus do.
   useEffect(() => {
     if (!menu) return;
-    // On a phone it opens near the window's end: all of it is to be seen.
-    box.current?.querySelector('.learner-menu')?.scrollIntoView({ block: 'nearest' });
+    // All of it is to be seen: on a phone the one learning may stand at the window's side or its end.
+    const shown = box.current?.querySelector<HTMLElement>('.learner-menu');
+    if (shown) {
+      const room = document.documentElement.clientWidth - 8 - shown.getBoundingClientRect().right;
+      if (room < 0) shown.style.left = `${room}px`;
+      shown.scrollIntoView({ block: 'nearest' });
+    }
     const close = (event: PointerEvent) => {
       if (!box.current?.contains(event.target as Node)) setMenu(false);
     };

@@ -220,6 +220,15 @@ def on_the_map(page):
     page.eval(f"localStorage.removeItem('{PROGRESS}')")
     the_map(page)
     check("one learner's map is the same before and after", same(alone, shot(page, "map-one-again-1280")))
+    size(page, 390, 844)
+    store(page, LEARNERS, {**THREE, "current": "mint0001"})
+    the_map(page)
+    menu(page)
+    page.wait(0.3)
+    box = page.eval(f"(() => {{ const r = {T('learner-menu')}.getBoundingClientRect(); return [r.x, r.right, r.y, r.bottom, innerWidth, innerHeight, scrollX]; }})()")
+    check("on a phone the menu of a learner at the side is wholly in the window, and the page stays 390 px wide",
+          box[0] >= 0 and box[1] <= 390 and box[2] >= 0 and box[3] <= 844 and box[4:] == [390, 844, 0], repr(box))
+    shot(page, "menu-side-390")
 
 
 def open_level(page, ident):
