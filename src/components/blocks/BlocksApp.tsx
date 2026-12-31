@@ -800,7 +800,7 @@ export function BlocksApp() {
 
   return (
     <main className="studio" data-view={view}>
-      <SkipToBlocks />
+      {view === 'blocks' && editorReady && <SkipToBlocks />}
       <header className="studio-bar">
         <StudioBrand current="blocks">
           <Link
