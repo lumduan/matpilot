@@ -82,7 +82,7 @@ CHECKS = {
     "learn_read_aloud": 188,
     "learn_result_first": 242,
     "learn_robot_file": 11,
-    "learn_run_controls": 192,
+    "learn_run_controls": 200,
     "learn_shower": 267,
     "learn_slow_line": 60,
     "learn_start_keep": 180,
