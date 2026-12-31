@@ -65,6 +65,7 @@ import { installValueDialog } from './value-dialog';
 import { registerSearchCategory } from './search';
 import { watchBlockSounds } from './sound-events';
 import type { BlockCue } from '../sound/block-cues';
+import { sleepsUnlessPlayed } from '../sound/sleep';
 import {
   deleteSharedVariable as deleteShared,
   syncSharedVariables,
@@ -743,6 +744,11 @@ export function createEditor(options: EditorOptions): EditorHandle {
       grid: { spacing: 24, length: 2, colour: 'rgba(128, 128, 128, 0.25)', snap: false },
     });
     hideShutBinScrollbar(workspace);
+    // Its own sounds are off (`sounds`), yet it makes a sound engine for itself and each flyout.
+    for (const each of Blockly.common.getAllWorkspaces()) {
+      const engine = each instanceof Blockly.WorkspaceSvg && each.getAudioManager()['context'];
+      if (engine) sleepsUnlessPlayed(engine);
+    }
     for (const [category, build] of [
       ['MP_OUTPUT', outputFlyout],
       ['MP_INPUT', inputFlyout],
