@@ -20,6 +20,8 @@ export function usePressCatchesUp(
     // A press with Enter or the space bar is a click too.
     const press = ({ target }: MouseEvent) => {
       if (target instanceof Node && host.current?.contains(target)) return;
+      // The browser has set a checkbox by now, and React, drawing in between, would put it back.
+      if (target instanceof HTMLInputElement && /^(checkbox|radio)$/.test(target.type)) return;
       const handle = editor.current;
       if (handle) flushSync(() => setProgram(handle.catchUp()));
     };

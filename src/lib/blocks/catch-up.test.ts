@@ -77,6 +77,34 @@ it('hands over what was just changed, once', () => {
   editor.dispose();
 });
 
+it('has a loose block just put in the program, and not one just taken out', () => {
+  const told: GeneratedProgram[] = [];
+  const text = { type: 'text', id: 'text', fields: { TEXT: 'first' } };
+  const says = { type: 'mp_print', id: 'says', inputs: { VALUE: { shadow: text } } };
+  const loose = { ...says, x: 300, y: 300, disabledReasons: ['ORPHANED_BLOCK'] };
+  const workspace = { blocks: { languageVersion: 0, blocks: [{ type: 'mp_program' }, loose] } };
+  const editor = createEditor({
+    host: document.body.appendChild(document.createElement('div')),
+    dark: false,
+    saved: { tabs: [{ name: 'main', workspace }] },
+    meta: NEW_PROGRAM_META,
+    onChange: (program) => told.push(program),
+    onMeta: () => undefined,
+    onHistory: () => undefined,
+    onTabs: () => undefined,
+    onProgramChange: () => undefined,
+  });
+  const block = Blockly.Workspace.getAll().flatMap((each) => each.getBlockById('says') ?? [])[0]!;
+  expect(told.at(-1)?.code).not.toContain('first');
+  block.workspace
+    .getBlocksByType('mp_program')[0]!
+    .nextConnection!.connect(block.previousConnection!);
+  expect(editor.catchUp()?.code).toContain('first');
+  block.unplug();
+  expect(editor.catchUp()?.code).not.toContain('first');
+  editor.dispose();
+});
+
 it('has the robot just chosen, though the blocks are the same', () => {
   const told: GeneratedProgram[] = [];
   const workspace = {
