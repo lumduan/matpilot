@@ -60,7 +60,7 @@ CHECKS = {
     "hub_stop_twice": 48,
     "in_app_browser": 198,
     "kept_on_leaving": 10,
-    "keyboard": 7,
+    "keyboard": 20,
     "language": 143,
     "learn_ai_answer": 679,
     "learn_ask_ai": 148,

@@ -512,6 +512,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'nav.pages': 'หน้า',
   'nav.home': 'กลับไปหน้าแรกของ {name}',
   'nav.menu': 'หน้า: {page} หน้าอื่น ๆ',
+  'nav.skipToBlocks': 'ไปที่บล็อก',
   'lang.label': 'ภาษา',
   'lang.button': 'ภาษา: {name} เปลี่ยนภาษา',
   'sound.title': 'เสียง',

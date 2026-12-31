@@ -572,6 +572,7 @@ export const EN = {
   'nav.pages': 'Pages',
   'nav.home': 'Back to {name}',
   'nav.menu': 'Page: {page}. Other pages',
+  'nav.skipToBlocks': 'To the blocks',
   'lang.label': 'Language',
   'lang.button': 'Language: {name}. Change the language',
   'sound.title': 'Sounds',
