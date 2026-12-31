@@ -24,6 +24,7 @@ import {
 } from '@/lib/ldraw/view-error';
 import type { Scene, Zone } from '@/lib/learn/scene';
 import { dustPicture } from '@/lib/learn/dust-picture';
+import { paperTiles } from '@/lib/learn/paper-picture';
 import { visitedPicture } from '@/lib/learn/scene-picture';
 import type { LabelTexts } from '@/lib/learn/texts';
 import { cleaningOf } from '@/lib/learn/tiles';
@@ -38,6 +39,7 @@ import type { SimResult } from '@/lib/sim/runner';
 import { wheelsAt } from '@/lib/sim/wheels';
 import { slowLine } from '@/lib/slow-line';
 import { drawnModels, fetchShape, loadShapes, type DrawnModel } from './useModelView3d';
+import { paperNow, useDrawing } from './useDrawing';
 import { useWords } from './useLocale';
 import { ask3d, goFlat, slowJudge, useFlatWhy, type FlatWhy } from './useFlatView';
 import { poseAt } from './useMatRun';
@@ -73,6 +75,8 @@ export interface LearnView {
   };
   /** A mat with a floor of tiles to clean (project 6): dusty until the robot has been there. */
   readonly floor?: Scene;
+  /** The mat is paper (ADR 0059): the robot leaves a line, over the dots of a picture to try. */
+  readonly paper?: true;
 }
 
 /** Each flag's faded picture, laid over it; none where the browser cannot draw them. */
@@ -112,6 +116,15 @@ function dustOverlay(
         repaint: () => dust.paint(now()),
       },
     ];
+  } catch {
+    return [];
+  }
+}
+
+/** The line the robot draws, and the dots to follow; none likewise. */
+function paperOverlays(mat: Mat, frames: readonly Frame[], now: () => number): MatOverlay[] {
+  try {
+    return paperTiles(mat, frames, now, paperNow);
   } catch {
     return [];
   }
@@ -237,12 +250,13 @@ export function useRunView3d(
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
   /**
-   * The time the view shows, for the dust; and how many overlays it has: the flags, which fade, and
-   * those shown all the time, the dust and a made mat's areas.
+   * The time the view shows, for the dust and the drawn line; and how many overlays it has: the
+   * flags, which fade, and those shown all the time, the dust, the paper and a made mat's areas.
    */
   const drawnTime = useRef(time);
   const flagsDrawn = useRef(0);
   const steadyDrawn = useRef(0);
+  const paperShown = useDrawing();
   const words = useWords();
   const sayNow = useRef(words);
   useEffect(() => {
@@ -308,7 +322,9 @@ export function useRunView3d(
       const dust = dustOverlay(learn?.floor, result.frames, () => drawnTime.current);
       flagsDrawn.current = flags.length;
       const areas = learn ? [] : areaOverlay(mat, (kind) => sayNow.current(`mats.kind.${kind}`));
-      steadyDrawn.current = dust.length + areas.length;
+      const paper = learn?.paper ? paperOverlays(mat, result.frames, () => drawnTime.current) : [];
+      const steady = [...dust, ...paper, ...areas];
+      steadyDrawn.current = steady.length;
       view = await make(canvas, {
         mat: { widthMm: mat.widthMm, heightMm: mat.heightMm, walls: mat.walls, picture },
         robot: {
@@ -331,9 +347,7 @@ export function useRunView3d(
           : { colours: solidColours(mat) }),
         ...(partners.length > 0 ? { partners: partners.length } : {}),
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
-        ...(flags.length + dust.length + areas.length > 0
-          ? { overlays: [...flags, ...dust, ...areas] }
-          : {}),
+        ...(flags.length + steady.length > 0 ? { overlays: [...flags, ...steady] } : {}),
         ...drawing,
         wanted: () => live,
         ...(learn && !flat ? { onTimed: slowJudge() } : {}),
@@ -426,8 +440,8 @@ export function useRunView3d(
       : null;
     if (pose) {
       drawnTime.current = time;
-      // The flags by how far each is visited, then the dust, whose picture itself changes, and the
-      // areas.
+      // The flags by how far each is visited, then the dust and the paper, whose pictures
+      // themselves change, and the areas.
       const flags = Array.from({ length: flagsDrawn.current }, (_, i) => visited?.[i] ?? 0);
       view.show(
         pose,
@@ -440,7 +454,8 @@ export function useRunView3d(
         hubOf(result),
       );
     }
-  }, [time, result, state, partners, trace, visited, stepping]);
+    // `paperShown`: the line in another colour, or a picture to try, is drawn at once.
+  }, [time, result, state, partners, trace, visited, stepping, paperShown]);
 
   /** Where the robot is in the view at `time` (../lib/ldraw/sign-side.ts); `null` before it is drawn. */
   const robotBox = useCallback(() => {

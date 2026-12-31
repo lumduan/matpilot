@@ -178,13 +178,13 @@ export interface Trial {
 export interface Level {
   /**
    * Unique among the course's and the projects' levels, and part of the page's address:
-   * "moves-1". Never `make`, `play`, `projects` or `today`, the pages beside the levels'
-   * (ADR 0033 D2, ADR 0055).
+   * "moves-1". Never `make`, `play`, `projects`, `today` or `draw`, the pages beside the levels'
+   * (ADR 0033 D2, ADR 0055, ADR 0059).
    */
   readonly id: string;
   /**
    * Its unit's id, or its project's (./projects.ts, ADR 0033); a made level's is `own`, and a
-   * day's level's (./today.ts, ADR 0055) `today`.
+   * day's level's (./today.ts, ADR 0055) `today`, and the drawing page's (./draw.ts) `draw`.
    */
   readonly unit: string;
   readonly title: string;
@@ -193,6 +193,11 @@ export interface Level {
   readonly story: string;
   /** What to do, in one sentence. */
   readonly goal: string;
+  /**
+   * Nothing is asked (./draw.ts, ADR 0059): the level has no goals, a run is neither passed nor
+   * failed, and it is beside the course, as `today` is. The mat is paper: the robot leaves a line.
+   */
+  readonly free?: true;
   readonly scene: Scene;
   /**
    * The course robot it uses (./course-robot.ts): the claw robot when not given; unit 12's

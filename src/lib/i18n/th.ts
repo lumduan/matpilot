@@ -4139,4 +4139,29 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'compat.reason.inApp':
     'หน้านี้เปิดอยู่ในแอปอื่น ซึ่งเบราว์เซอร์ในแอปไม่มี Web Bluetooth ถ้าจะเชื่อมต่อฮับ ให้เปิด MatPilot ใน Chrome',
   // --- end of Opened inside another app ---
+
+  // --- Draw with the robot (ADR 0059; DrawPage.tsx, Drawing.tsx, DrawCard.tsx) ---
+  'draw.name': 'วาดรูปด้วยหุ่น',
+  'draw.card': 'รูปของคุณเอง ไม่มีถูก ไม่มีผิด',
+  'draw.play': 'เล่นสนุก ๆ',
+  'draw.story': 'หุ่นขับไปทางไหน เส้นก็ไปทางนั้น อยากวาดอะไรก็วาดได้เลย',
+  'draw.try': 'อยากได้จุดไว้วาดตามไหม',
+  'draw.shape.square': 'สี่เหลี่ยม',
+  'draw.shape.triangle': 'สามเหลี่ยม',
+  'draw.shape.star': 'ดาว',
+  'draw.shape.circle': 'วงกลม',
+  'draw.shape.flower': 'ดอกไม้',
+  'draw.shape.spiral': 'ก้นหอย',
+  'draw.inks': 'สีของเส้น',
+  'draw.rainbow': 'สีรุ้ง',
+  'draw.yours': 'รูปของคุณ',
+  'draw.none': 'ยังไม่มีเส้น หุ่นต้องขับไปก่อน',
+  'draw.save': 'บันทึกรูป',
+  'draw.saveFailed': 'เบราว์เซอร์นี้ทำรูปไม่ได้',
+  'draw.teaches': 'การวาดสอนเรื่องมุม: วาดสี่เหลี่ยม สามเหลี่ยม หรือวงกลมจนครบรอบ มุมที่หุ่นเลี้ยวรวมกันได้ 360° เสมอ',
+  'draw.paper':
+    'ลองวาดบนกระดาษจริงได้ด้วย: ติดปากกากับหุ่นจริงด้วยเทป ให้ใกล้กึ่งกลางระหว่างล้อ แล้ววางหุ่นบนกระดาษแผ่นใหญ่',
+  'draw.logo':
+    'ความคิดนี้มีมานานแล้ว Logo ภาษาสำหรับเด็กที่ Seymour Papert ร่วมสร้างในปี 1967 มีเต่าให้ขับ และเต่าตัวแรก ๆ เป็นหุ่นยนต์บนพื้น',
+  // --- end of Draw with the robot ---
 };

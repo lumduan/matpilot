@@ -4488,6 +4488,32 @@ export const EN = {
   'compat.reason.inApp':
     'This page is open inside another app, whose own browser has no Web Bluetooth. Open MatPilot in Chrome to connect a hub.',
   // --- end of Opened inside another app ---
+
+  // --- Draw with the robot (ADR 0059; DrawPage.tsx, Drawing.tsx, DrawCard.tsx) ---
+  'draw.name': 'Draw with the robot',
+  'draw.card': 'Your own pictures: nothing is right or wrong',
+  'draw.play': 'Just for fun',
+  'draw.story': 'The robot leaves a line where it drives. Draw anything you like.',
+  'draw.try': 'Want dots to follow?',
+  'draw.shape.square': 'Square',
+  'draw.shape.triangle': 'Triangle',
+  'draw.shape.star': 'Star',
+  'draw.shape.circle': 'Circle',
+  'draw.shape.flower': 'Flower',
+  'draw.shape.spiral': 'Spiral',
+  'draw.inks': 'The line’s colour',
+  'draw.rainbow': 'Rainbow',
+  'draw.yours': 'Your drawing',
+  'draw.none': 'No line yet: the robot has to drive.',
+  'draw.save': 'Save the picture',
+  'draw.saveFailed': 'This browser could not make the picture.',
+  'draw.teaches':
+    'Drawing teaches angles: once round a square, a triangle or a circle, the robot’s turns add up to 360°.',
+  'draw.paper':
+    'You can try it on paper: tape a pen to a real robot, close to the middle between its wheels, and stand it on a big sheet.',
+  'draw.logo':
+    'The idea is an old one. Logo, a language for children that Seymour Papert helped to make in 1967, had a turtle to drive, and the first turtles were robots on the floor.',
+  // --- end of Draw with the robot ---
 } as const;
 
 /** A key of the words' tables. */

@@ -11509,6 +11509,233 @@ select:focus-visible ~ .panel-card-ring {
   font-size: 0.9rem;
 }
 
+/*
+ * Draw with the robot (ADR 0059): its card on the map, after unit 2, and what its page has in place
+ * of a goal and a verdict (DrawPage.tsx, Drawing.tsx).
+ */
+.draw-row {
+  display: grid;
+  min-width: 0;
+}
+
+.draw-card {
+  --card: #9b6bd3;
+
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 8rem;
+}
+
+.draw-card-picture {
+  flex: none;
+  width: min(42%, 14rem);
+}
+
+.draw-card-picture svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.draw-card-line {
+  stroke-dasharray: 1;
+}
+
+.draw-card-play {
+  background: #9b6bd3;
+  color: #fff;
+}
+
+.draw-shapes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.draw-shapes > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 700;
+}
+
+.draw-shape {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.4rem 0.2rem;
+  border: 2px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* White, as the mat is, in the dark theme too. */
+.draw-shape svg {
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: 0.3rem;
+  border-radius: 0.5rem;
+  background: #fbfbf7;
+}
+
+.draw-shape:is(:hover, [aria-pressed='true']) {
+  border-color: #9b6bd3;
+}
+
+.draw-shape[aria-pressed='true'] {
+  background: rgb(155 107 211 / 18%);
+}
+
+/* The colours among the views' buttons, before the run's own; on a phone, whose views' buttons are
+   further down, right under the robot. */
+.draw-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.draw-tools > .learn-cameras {
+  display: contents;
+}
+
+.draw-tools .learn-playback {
+  order: 2;
+}
+
+.draw-inks {
+  display: flex;
+  order: 1;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.draw-ink {
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+
+.draw-ink[data-ink='rainbow'] {
+  background: conic-gradient(#d63031, #f08022, #f7c928, #2ea44f, #2962d8, #854dba, #d63031);
+}
+
+.draw-ink[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--text);
+}
+
+.learn-result.draw-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  border-left-color: #9b6bd3;
+  background: var(--surface);
+}
+
+.draw-done canvas {
+  flex: none;
+  width: 9.5rem;
+  height: 9.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.draw-done > div {
+  display: grid;
+  flex: 1 1 8rem;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.draw-grown-ups {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.draw-grown-ups h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.draw-grown-ups p {
+  margin: 0 0 0.5rem;
+}
+
+/* The robot on the card draws its star again, once, and rests at its end: four and a half seconds,
+   a little less than a picture moves for on a touch screen (useMovesInView). */
+@media (prefers-reduced-motion: no-preference) {
+  .draw-card:is(:hover, :focus-visible, [data-moving]) .draw-card-line {
+    animation: draw-card-line 0.65s linear backwards;
+  }
+
+  .draw-card:is(:hover, :focus-visible, [data-moving]) .draw-card-robot {
+    animation: draw-card-robot 4.5s linear;
+  }
+}
+
+@keyframes draw-card-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Along each line as it is drawn (0.65 s), then a turn of 144° (0.25 s). */
+@keyframes draw-card-robot {
+  0% {
+    transform: translate(125px, 85px) rotate(0deg);
+  }
+
+  14.4% {
+    transform: translate(275px, 85px) rotate(0deg);
+  }
+
+  20% {
+    transform: translate(275px, 85px) rotate(144deg);
+  }
+
+  34.4% {
+    transform: translate(153.6px, 173.2px) rotate(144deg);
+  }
+
+  40% {
+    transform: translate(153.6px, 173.2px) rotate(288deg);
+  }
+
+  54.4% {
+    transform: translate(200px, 30.5px) rotate(288deg);
+  }
+
+  60% {
+    transform: translate(200px, 30.5px) rotate(432deg);
+  }
+
+  74.4% {
+    transform: translate(246.4px, 173.2px) rotate(432deg);
+  }
+
+  80% {
+    transform: translate(246.4px, 173.2px) rotate(576deg);
+  }
+
+  94.4% {
+    transform: translate(125px, 85px) rotate(576deg);
+  }
+
+  100% {
+    transform: translate(125px, 85px) rotate(720deg);
+  }
+}
+
 /* Under the cards: who is learning, and small tools with a picture and a word each. What the tools
    say comes on a line of its own under them. */
 .learn-strip {
@@ -15028,6 +15255,7 @@ g.mp-step-count text {
           .learn-help ~ *
         ),
       .learn-stage > .learn-cameras,
+      .draw-tools > .learn-cameras,
       .learn-stage > .learn-controls > :nth-child(n + 3)
     ) {
     display: none;

@@ -70,6 +70,7 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
   'matpilot.blockWords.v1': 'a setting',
   'matpilot.theme.v1': 'a setting',
   'matpilot.colourNames.v1': 'a setting',
+  'matpilot.draw.ink.v1': 'a setting: the colour of the drawn line',
   'matpilot.view-3d.tab': '3D asked for on a slow device, gone with the tab',
   'matpilot.sound.effects.v1': 'a setting',
   'matpilot.sound.motors.v1': 'a setting',
