@@ -111,6 +111,7 @@ CHECKS = {
     "robots_wrong_way": 53,
     "run_hub_lights": 170,
     "run_wheels": 208,
+    "school_copy": 90,
     "sim_worker": 40,
     "sounds_and_history": 94,
     "start_cards": 27,
@@ -171,14 +172,15 @@ def serve(out):
 
 def browser_that_stays_here(folder):
     """A command that starts the browser with every name unknown to it, so that no check can reach
-    another site, whatever it presses (as docs_pictures.stay_here, for the checks that ask for it)."""
+    another site, whatever it presses. A check may give the rule itself, for the address it serves
+    (docs_pictures.stay_here): the browser takes the last one."""
     browser = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     if not browser:
         sys.exit("Chromium or Chrome is needed: set CHROME.")
     path = os.path.join(folder, "browser")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("#!/bin/sh\n"
-                     f"exec {shlex.quote(browser)} \"$@\" --host-resolver-rules='MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost'\n")
+                     f"exec {shlex.quote(browser)} --host-resolver-rules='MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost' \"$@\"\n")
     os.chmod(path, 0o755)
     return path
 
@@ -196,8 +198,9 @@ def once(name, out, base, browser, folder):
         "PYTHONUNBUFFERED": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
     }
-    # offline.py serves its own copy of the site, to switch the server off.
-    argument = out if name == "offline" else base
+    # These serve a copy of their own: offline.py to switch its server off, school_copy.py with
+    # the copy's own server.
+    argument = out if name in ("offline", "school_copy") else base
     started = time.monotonic()
     log = os.path.join(folder, "output.txt")
     with open(log, "w", encoding="utf-8") as handle:

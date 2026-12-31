@@ -818,7 +818,7 @@ export const EN = {
   'offline.installTitle': 'Install as an app',
   'offline.insecure': 'This address starts with {http}, where browsers do not install apps.',
   'offline.insecureOpen': '{link} to install MatPilot or keep it for use without the internet.',
-  'offline.secureLink': 'Open the secure address',
+  'offline.secureLink': 'Open matpilot.org',
   'offline.installed': 'MatPilot is installed on this device, and opens in its own window.',
   'offline.canInstall':
     'MatPilot opens in its own window, like an app, and keeps a copy on this device for use without the internet.',
@@ -4524,6 +4524,21 @@ export const EN = {
   'draw.logo':
     'The idea is an old one. Logo, a language for children that Seymour Papert helped to make in 1967, had a turtle to drive, and the first turtles were robots on the floor.',
   // --- end of Draw with the robot ---
+  // --- MatPilot from a computer in the room, over http:// (ADR 0057; src/lib/compat/address.ts) ---
+  'address.hub.title': 'A hub cannot be connected at this address',
+  'address.hub':
+    'The address starts with http://, and browsers let no page there use Bluetooth or USB. To drive a robot, use Chrome or Edge on the computer that gives MatPilot to this room, or open https://matpilot.org. Here you can still learn, build programs and run them on a mat.',
+  'address.key':
+    'Do not type a key or token here. This address starts with http://, so someone on the same network could take it. Set this up at https://matpilot.org.',
+  'offline.insecureLong': 'MatPilot cannot be installed or kept on this device from this address',
+  'offline.insecureRoom':
+    'Here it works for as long as the computer that gives it to this room is on.',
+  'lesson.saveFailed.absent': 'This clip is not in this copy of MatPilot. It is on matpilot.org.',
+  'lesson.cannotSaveHere': 'From this address, browsers keep no clips on a device.',
+  'share.room': 'Only devices on this room’s network can open this link.',
+  'share.computer':
+    'Only this computer can open this link. To give it to others, open MatPilot at the address they use.',
+  // --- end of MatPilot from a computer in the room ---
 } as const;
 
 /** A key of the words' tables. */

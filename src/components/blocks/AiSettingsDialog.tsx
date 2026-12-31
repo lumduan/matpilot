@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { KeyNotHere } from '@/components/KeyNotHere';
 import { Say } from '@/components/Say';
 import type { AiHelper } from '@/hooks/useAiHelper';
 import { useLocale } from '@/hooks/useLocale';
@@ -211,6 +212,7 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
           ))}
         </fieldset>
 
+        <KeyNotHere />
         <label className="field">
           <span className="field-label">{words('ai.set.key', { name: info.name })}</span>
           <input

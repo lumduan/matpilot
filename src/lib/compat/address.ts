@@ -1,0 +1,33 @@
+/**
+ * What a page's address decides (ADR 0057, a copy for a school). MatPilot can come from a computer
+ * in the same room, over plain http://. Browsers call such a page "not a secure context" and take
+ * Bluetooth, USB, the copy on this device and the clipboard away from it, in every browser alike, so
+ * the page must say that it is the address, never that the browser is too old. The computer that
+ * gives MatPilot away has all of them at http://localhost: "Is origin potentially trustworthy?",
+ * https://www.w3.org/TR/secure-contexts/#is-origin-trustworthy.
+ */
+
+/** Who can open an address: anybody, the devices of this network, or this computer alone. */
+export type AddressReach = 'everywhere' | 'room' | 'computer';
+
+/** Who can open this address, from its own words: a link made on the page starts with it. */
+export function addressReach(address: string): AddressReach {
+  const { protocol, hostname } = new URL(address);
+  if (protocol !== 'http:') return 'everywhere';
+  const here =
+    hostname === 'localhost' ||
+    hostname.endsWith('.localhost') ||
+    hostname === '[::1]' ||
+    /^127(?:\.\d+){3}$/.test(hostname);
+  return here ? 'computer' : 'room';
+}
+
+/**
+ * Whether the browser takes those things away from this page because of its address. Only when it
+ * says so itself: `false` where there is no such word (a test, the static export).
+ */
+export function plainAddress(
+  globals: { readonly isSecureContext?: boolean } = globalThis,
+): boolean {
+  return globals.isSecureContext === false;
+}

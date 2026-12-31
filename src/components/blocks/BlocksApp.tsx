@@ -42,6 +42,7 @@ import {
 } from '@/lib/blocks/program-robot';
 import { sameRobot, type RobotProfile } from '@/lib/robots/profile';
 import { useRobots } from '@/hooks/useRobots';
+import { copyText } from '@/lib/hwtest/share';
 import { WhyStopped } from '@/components/WhyStopped';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { hubDebugCopy, plainLineOfDebug, type HubDebugCopy } from '@/lib/debug/copy';
@@ -596,10 +597,7 @@ export function BlocksApp() {
   };
 
   const copy = () => {
-    void (navigator.clipboard?.writeText(code) ?? Promise.reject(new Error('no clipboard'))).then(
-      () => setCopied('ok'),
-      () => setCopied('failed'),
-    );
+    void copyText(code).then((ok) => setCopied(ok ? 'ok' : 'failed'));
   };
 
   const openInPythonEditor = () => {
