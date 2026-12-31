@@ -63,9 +63,15 @@ each tile paints only what the robot has added since the last picture, and is cl
 time goes back or the colour changes. Both views, 3D and from above, draw the same overlays.
 
 Measured in the tests' simulation: a square of 200 mm takes the robot 8 seconds, a star 13, a circle
-of 36 steps 21, and a flower of eight squares of 150 mm 62. A run may be 180 seconds (a level has 30
-unless it says more), so a program without an end stops by itself after that, with its drawing. The
-page plays at twice the speed until another is chosen.
+of 36 steps 21, and a flower of eight squares of 150 mm 62. A run may be 120 seconds (a level has 30
+unless it says more): twelve squares of 200 mm take 103. A program without an end stops by itself
+after that, with its drawing. The page plays at twice the speed until another is chosen.
+
+A run is worked out before it plays. An endless program of short moves takes the development server
+about 4 seconds of work for its 120, and a run may keep a device working for 60 seconds here (30 on a
+level), so a device some fifteen times slower still draws it. One slower than that is told that the
+drawing is too long for it, and to try fewer repeats: a level's words for such a run, that a loop may
+be empty, would not be true.
 
 ## Left out
 

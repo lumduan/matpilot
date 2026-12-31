@@ -10,15 +10,24 @@ import { movingGeometry } from '../ldraw/moving';
 import { realBoxTable } from '../ldraw/test-models';
 import { footprint } from '../robots/shape';
 import { loadRapier } from '../sim/expect-runs';
+import { busyRun } from '../sim/run';
 import { runProgram, type LoadMicroPython } from '../sim/runner';
 import { changeVariable, forever, move, moveBy, repeat, setNumber, turn, variable } from './blocks';
 import { ALL_LEVELS, UNITS } from './cards';
 import { checkRun } from './check';
 import { coachHelps } from './coach/scope';
 import { COURSE_MOVING, COURSE_ROBOTS, readCourseRobot } from './course-robot';
-import { DRAW_HREF, DRAW_LEVEL, SHAPES, shapePoints, type Point, type ShapeId } from './draw';
+import {
+  DRAW_HREF,
+  DRAW_LEVEL,
+  drawingSays,
+  SHAPES,
+  shapePoints,
+  type Point,
+  type ShapeId,
+} from './draw';
 import { hasLine, lineOf } from './drawn-line';
-import { startWorkspace } from './level';
+import { runLimitMs, startWorkspace } from './level';
 import { programShape, programWorkspace, type BlockState, type WorkspaceState } from './program';
 import { RESERVED_LEVEL_IDS } from './projects';
 import { levelSimInput } from './run-input';
@@ -126,14 +135,35 @@ describe('Draw with the robot (ADR 0059)', () => {
       expect(offLine([line[0]!, line[0]!], line.at(-1)!)).toBeLessThan(2);
     }
     // The longest, the flower's eight squares, is done well before the time is up.
-    expect(result.timeMs).toBeLessThan((DRAW_LEVEL.seconds! * 1000) / 2);
+    expect(result.timeMs).toBeLessThan(DRAW_LEVEL.seconds! * 1000 * 0.6);
   });
 
   it('stops a program without an end, and says so without calling it a failure', async () => {
     const { result, verdict } = await runBlocks([forever([move(20), turn(10)])]);
     expect(result.end.reason).toBe('time');
     expect(verdict.passed).toBe(true);
-    expect(verdict.endedSaid).toEqual([{ key: 'check.timeUp', values: { seconds: 180 } }]);
+    expect(verdict.endedSaid).toEqual([{ key: 'check.timeUp', values: { seconds: 120 } }]);
     expect(hasLine(lineOf(result.frames))).toBe(true);
+  });
+
+  it('says a device is too slow for a drawing, not that the robot stood or a loop is empty', () => {
+    // Twice the time of a level's run, before that is said.
+    expect(runLimitMs(DRAW_LEVEL)).toBe(60_000);
+    expect(runLimitMs({})).toBeUndefined();
+    const state = programWorkspace([repeat(1000, [move(20), turn(10)])], [], []);
+    const input = levelSimInput(DRAW_LEVEL, robot, [], scenePixels(DRAW_LEVEL.scene), parts);
+    const result = busyRun(input);
+    const verdict = checkRun(DRAW_LEVEL, result, programShape(state), footprint(robot));
+    // What a level says of it, which is not true here.
+    expect(verdict.endedSaid).toEqual([{ key: 'check.busy' }]);
+    const drawn = hasLine(lineOf(result.frames));
+    const said = verdict.endedSaid.map((each) => each.key);
+    expect(drawingSays(result.end.reason, drawn, said)).toEqual({
+      title: 'draw.tooLong',
+      said: [],
+    });
+    // The other ends are as they were.
+    expect(drawingSays('finished', false, ['x'])).toEqual({ title: 'draw.none', said: ['x'] });
+    expect(drawingSays('time', true, ['x'])).toEqual({ title: 'draw.yours', said: ['x'] });
   });
 });

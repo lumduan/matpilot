@@ -4515,6 +4515,7 @@ export const EN = {
   'draw.rainbow': 'Rainbow',
   'draw.yours': 'Your drawing',
   'draw.none': 'No line yet: the robot has to drive.',
+  'draw.tooLong': 'This drawing is too long for this device: try fewer repeats.',
   'draw.save': 'Save the picture',
   'draw.saveFailed': 'This browser could not make the picture.',
   'draw.teaches':

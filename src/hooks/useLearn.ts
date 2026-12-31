@@ -19,7 +19,7 @@ import {
   readCourseRobot,
   type CourseRobotKind,
 } from '@/lib/learn/course-robot';
-import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
+import { levelTrials, runLimitMs, type Level, type Trial } from '@/lib/learn/level';
 import { isProved, withoutProof, type OwnLevel } from '@/lib/learn/own-level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
 import { readRobotPack, robotPackUrl } from '@/lib/learn/robot-pack';
@@ -506,7 +506,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
             each,
             controller,
           );
-          const result = await runOnMat(input, undefined, stopper.signal);
+          const result = await runOnMat(input, runLimitMs(level), stopper.signal);
           const verdict = checkRun(level, result, programShape(program), footprint(robot), each);
           return { trial: each, result, verdict };
         });
@@ -631,7 +631,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
         each,
         controller,
       );
-      return { result: await runOnMat(input), team: null };
+      return { result: await runOnMat(input, runLimitMs(level)), team: null };
     },
     [level, robot, parts, trials, shownTrial],
   );

@@ -330,6 +330,14 @@ export interface Unit {
 
 export const DEFAULT_LEVEL_SECONDS = 30;
 
+/**
+ * How long a level's run may keep this device working, ms of real time; none said: as long as any
+ * run on a mat (../sim/run.ts, 30 s). Where nothing is asked a drawing may be long, so a slow
+ * device gets as much time as for a team's run.
+ */
+export const runLimitMs = (level: Pick<Level, 'free'>): number | undefined =>
+  level.free ? 60_000 : undefined;
+
 /** The program a level starts with, as the editor holds it. */
 export const startWorkspace = (level: Level): WorkspaceState =>
   programWorkspace(level.program, level.defines ?? [], level.variables ?? []);
