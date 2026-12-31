@@ -369,6 +369,8 @@ def main():
         urls = [event["params"]["request"]["url"] for event in page.events if event.get("method") == "Network.requestWillBeSent"]
         others = sorted({url[:120] for url in urls if not url.startswith((BASE, "blob:", "data:", "about:"))})
         check("no request to another origin", urls and not others, repr(others))
+        # A Blocks page left open would keep its own program over the next one's.
+        page.go("about:blank")
         from_elsewhere(dp.open_page(port))
     finally:
         dp.stop_browser(browser)
