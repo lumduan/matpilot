@@ -94,6 +94,9 @@ enough, some queued jobs may be dropped" ([schedule]). So it cannot be what a fi
   `workflow_dispatch` ([token]).
 - **Tried first** (2026-12-31, a trial branch, the wait at 2 minutes): the job began 2 minutes and 2
   seconds after it was held back, and with `deployment: false` it left no deployment record.
+  Then once with the real 10 minutes: it worked, and began about 5 minutes late, because our own checks
+  filled the 20 machines GitHub gives us at once. **A look waits its turn like any other job:** on an
+  evening when a film comes out, start no big round of checks.
 - **One chain.** A look begun by hand, or by GitHub's own timer, looks at once and leaves the waiting to
   the one that waits already.
 - **When the chain breaks** (GitHub down, a run cancelled), GitHub's own timer begins it again, hours
