@@ -159,7 +159,7 @@ def start_and_carry_on(page):
     top = json.loads(page.eval("""JSON.stringify((() => {
       const seen = (el) => el.checkVisibility() && el.getBoundingClientRect().width > 1;
       const intro = document.querySelector('.learn-intro');
-      const cards = [...intro.querySelectorAll('.learn-card')].map((el) => el.getBoundingClientRect());
+      const cards = [...intro.querySelectorAll('.learn-card:not(.today-card)')].map((el) => el.getBoundingClientRect());
       const walk = document.createTreeWalker(intro, NodeFilter.SHOW_TEXT);
       let words = '';
       while (walk.nextNode()) if (seen(walk.currentNode.parentElement)) words += ' ' + walk.currentNode.data;

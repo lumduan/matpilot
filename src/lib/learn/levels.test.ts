@@ -37,7 +37,13 @@ import {
   type Level,
   type Trial,
 } from './level';
-import { programShape, programWorkspace, type BlockState, type WorkspaceState } from './program';
+import {
+  chain,
+  programShape,
+  programWorkspace,
+  type BlockState,
+  type WorkspaceState,
+} from './program';
 import { levelSimInput, teamSimInputs } from './run-input';
 import { runTeam } from '../sim/team';
 import { teamGenerate, type TeamRobot } from './team';
@@ -587,6 +593,117 @@ describe.each(
     },
     RUNS_MS,
   );
+});
+
+/** The blocks from this one down, each on its own. */
+function listOf(first: BlockState | undefined): BlockState[] {
+  const list: BlockState[] = [];
+  for (let at = first; at; at = at.next?.block) list.push({ ...at, next: undefined });
+  return list;
+}
+
+/** The blocks inside a block, by the name of the place they are in: `DO0`, `ELSE`, … */
+const STATEMENTS = /^(DO\d*|ELSE)$/;
+const insides = (block: BlockState) =>
+  Object.entries(block.inputs ?? {})
+    .filter(([name, input]) => STATEMENTS.test(name) && input.block)
+    .map(([name, input]) => [name, listOf(input.block)] as const);
+const withInside = (block: BlockState, name: string, list: readonly BlockState[]): BlockState => ({
+  ...block,
+  inputs: { ...block.inputs, [name]: { block: chain(list) } },
+});
+
+/**
+ * The programs one step shorter than this one: a block left out, a block's inside without the block, or
+ * the block both ways of an "if" begin or end with, put before or after it.
+ */
+function shorterPrograms(list: readonly BlockState[]): { how: string; program: BlockState[] }[] {
+  return list.flatMap((block, i) => {
+    const put = (how: string, ...now: BlockState[]) => ({
+      how,
+      program: [...list.slice(0, i), ...now, ...list.slice(i + 1)],
+    });
+    const inside = insides(block);
+    const found = [
+      put(`without block ${i + 1}, ${block.type}`),
+      ...inside.flatMap(([name, body]) => [
+        put(`only what is inside block ${i + 1}, ${name}`, ...body),
+        ...shorterPrograms(body).map((each) =>
+          put(`in block ${i + 1}, ${name}: ${each.how}`, withInside(block, name, each.program)),
+        ),
+      ]),
+    ];
+    const [yes, no] = ['DO0', 'ELSE'].map((way) => inside.find(([name]) => name === way)?.[1]);
+    if (block.type !== 'controls_if' || !yes || !no) return found;
+    const both = (yesNow: BlockState[], noNow: BlockState[]) =>
+      withInside(withInside(block, 'DO0', yesNow), 'ELSE', noNow);
+    const same = (a?: BlockState, b?: BlockState) => JSON.stringify(a) === JSON.stringify(b);
+    if (same(yes.at(-1), no.at(-1))) {
+      found.push(
+        put(`${BOTH_WAYS} ${i + 1} end`, both(yes.slice(0, -1), no.slice(0, -1)), yes.at(-1)!),
+      );
+    }
+    if (same(yes[0], no[0])) {
+      found.push(put(`${BOTH_WAYS} ${i + 1} begin`, yes[0]!, both(yes.slice(1), no.slice(1))));
+    }
+    return found;
+  });
+}
+const BOTH_WAYS = 'one block for how both ways of block';
+
+/** The levels whose page says "as few as it can take". */
+const CALLED_FEWEST = ALL_LEVELS.filter(
+  (level) => hasProgram(level) && !level.par && level.kind !== 'predict',
+);
+
+describe('"as few as it can take" is said only where it is true', () => {
+  it('and not where both ways of an "if" begin or end with the same block', () => {
+    const shorter = CALLED_FEWEST.flatMap((level) =>
+      shorterPrograms(level.solution)
+        .filter(({ how }) => how.includes(BOTH_WAYS))
+        .map(({ how }) => `${level.id}: ${how}`),
+    );
+    expect(shorter).toEqual([]);
+  });
+
+  /**
+   * Not part of the tests, as it takes some minutes for all the levels: with `SHORTER_LEVELS` set it runs
+   * every program one step shorter than the solution of each level whose id it matches. A level it
+   * names is not at its fewest blocks: it needs a lower `best`, or `par`.
+   *
+   *     docker compose run --rm -e SHORTER_LEVELS='^sensors-' dev \
+   *       pnpm vitest run src/lib/learn/levels.test.ts -t 'one step shorter'
+   */
+  const wanted = process.env.SHORTER_LEVELS;
+  const TAKES_TIME = /move|turn|wait|drive|motor|sound|note|follow|step|call|repeat_ext/;
+  // Nothing here stops a program that goes round for ever and takes no time.
+  const stuck = (list: readonly BlockState[]): boolean =>
+    list.some(
+      (block) =>
+        (/forever|whileUntil/.test(block.type) &&
+          !TAKES_TIME.test(JSON.stringify(insides(block)))) ||
+        insides(block).some(([, body]) => stuck(body)),
+    );
+  if (wanted) {
+    const named = CALLED_FEWEST.filter(
+      (level) => !level.controller && new RegExp(wanted).test(level.id),
+    );
+    it.each(named.map((level) => [level.id, level] as const))(
+      '%s does not pass with a program one step shorter than its solution',
+      async (_, level) => {
+        const passing: string[] = [];
+        for (const { how, program } of shorterPrograms(level.solution)) {
+          if (stuck(program)) continue;
+          const defines = level.solutionDefines ?? level.defines ?? [];
+          const state = programWorkspace(program, defines, level.variables ?? []);
+          if (!level.partner && python(state, level).problems.length > 0) continue;
+          if ((await runAll(level, state)).verdict.passed) passing.push(how);
+        }
+        expect(passing).toEqual([]);
+      },
+      10 * 60_000,
+    );
+  }
 });
 
 describe('project 7 asks for the idea of its level (a second reader found these ways round, 2026-12-24)', () => {

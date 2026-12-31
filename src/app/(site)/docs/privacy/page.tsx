@@ -119,6 +119,11 @@ export default function PrivacyDocs() {
             who has it can see the program.
           </li>
           <li>
+            <strong>Take my stars to another device</strong>, in a learner’s menu on Learn, does the
+            same with the drawn face, the levels passed, their stars and the level played last. The
+            name is left out.
+          </li>
+          <li>
             <strong>The loudspeaker beside a goal, a hint or a result</strong> in Learn reads it
             aloud only with a voice that the browser says is on this device.
           </li>

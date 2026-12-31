@@ -14,6 +14,17 @@ export class NoWebGlError extends Error {
 }
 
 /**
+ * What ./view3d.ts throws when the page has gone on to another view while this one was still being
+ * made: the two share a canvas, so the late one must not draw on it. The page shows nothing for it.
+ */
+export class ViewNotWantedError extends Error {
+  constructor() {
+    super('This view is no longer wanted.');
+    this.name = 'ViewNotWantedError';
+  }
+}
+
+/**
  * A 3D view that failed: `no-webgl` when the browser cannot draw in 3D, else `failed`. `said` is
  * what the page shows, in the site's language (`sayPhrase`); what another error said (the
  * browser's or three.js's own words) goes in its slot as it is. `message` is `said` in English.

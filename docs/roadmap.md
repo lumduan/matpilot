@@ -1,6 +1,6 @@
 # Roadmap
 
-Last reviewed: 2026-12-30
+Last reviewed: 2026-12-31
 
 The site is https://matpilot.org, on Cloudflare Pages ([ADR 0032](adr/0032-cloudflare-pages.md)).
 CI deploys `main` there and `dev` to https://dev.matpilot.org. Work is merged into `dev` first,
@@ -1251,6 +1251,31 @@ Twelve ideas of one night, each on its own draft until the maintainer's yes the 
   ([ADR 0050](adr/0050-not-tied-to-one-firmware.md)): MatPilot keeps its own copies of Pybricks 4.1.3
   and its source; an install page is prepared, not built; the same blocks run on a second board
   (milestone 25); and a small Rust workshop for the ESP32 is in a repository of its own.
+
+### The ideas of 2026-12-31
+
+Twelve ideas of one night, most for children with a slow line, an old computer, a cheap phone, or no
+computer. The maintainer took ten of them the next morning, 2026-12-31; two wait:
+
+- **Today's level**, a new small level every day, the same for every child, made in the browser from the
+  date ([ADR 0055](adr/0055-todays-level.md)).
+- **Take my stars to another device:** a learner's progress by a QR code or a link
+  ([ADR 0031](adr/0031-learners-and-keeping-work.md), D6 to D14). To be tried on a real phone.
+- **A slow line:** the level's picture first, and the blocks before the robot
+  ([ADR 0056](adr/0056-a-level-on-a-slow-line.md)); a page that loses one part on the way goes on
+  without it; the robot is read in turns, so that the page answers in between.
+- **A level where 3D cannot be drawn** ([ADR 0054](adr/0054-levels-without-3d.md)): on a computer without
+  a working graphics chip a Learn level, and "Watch how to pass", are drawn from straight above in
+  place of an empty view.
+- **Colours by name** ([ADR 0052](adr/0052-colours-by-name.md)): a switch that writes the colours' names on
+  a Learn mat and on the blocks, for a child who cannot tell some colours apart.
+- **Mats:** the areas a child draws are in the 3D view too ([ADR 0016](adr/0016-robots-and-mats.md)).
+- **Learn's goals:** "as few as it can take" is said only where it is true, and level 2-3 needs the drive
+  round the park ([ADR 0022](adr/0022-learn-course.md), "A search for shorter programs").
+- **Waiting: MatPilot on paper** (pull request #478), cards, a floor and four games to print, for a room
+  without computers: for a real print and a try with three children.
+- **Waiting: the films show on the site by themselves** (pull request #475): taken, but with no dates
+  written on the site. It is to follow YouTube instead.
 
 ## Keeping this roadmap current
 

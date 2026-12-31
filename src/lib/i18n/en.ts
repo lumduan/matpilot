@@ -83,6 +83,7 @@ export const EN = {
   'blocks.openInProgramConfirm':
     'Open this Python on the Program & Monitor page?\n\nIt replaces the program there. Your blocks stay here. Leaving this page disconnects the hub.',
   'blocks.aiLoading': 'Loading the AI helper…',
+  'blocks.aiFailed': 'The AI helper could not be loaded. Reload the page to try again.',
   'blocks.fromLearn':
     'From Learn: “{name}”. Open it here to run it on the real robot; Undo brings back the program open now.',
   'blocks.openedFromLearn': 'Opened “{name}” from Learn. Connect the hub, then press Run.',
@@ -2411,6 +2412,97 @@ export const EN = {
   'model.reason.body': 'The body is longer on this side of the wheels.',
   'model.reason.turned': 'You turned it round.',
 
+  // --- Today's level (ADR 0055; src/lib/learn/today.ts) ---------------------------------------
+  'today.name': 'Today’s level',
+  'today.short': 'Today',
+  'today.new': 'A new one every day',
+  'today.days': 'The last days’ levels',
+  'today.passed': 'passed',
+  'today.nextDay': '{day}’s level',
+  'today.taught': 'New to this? Try level {n} first: {title}',
+  'today.house.green': 'Green house',
+  'today.house.blue': 'Blue house',
+  'today.house.yellow': 'Yellow house',
+  'today.house.red': 'Red house',
+  'today.colour.green': 'green',
+  'today.colour.blue': 'blue',
+  'today.colour.yellow': 'yellow',
+  'today.colour.red': 'red',
+  'today.left': 'left',
+  'today.right': 'right',
+  'today.thing.letter': 'A letter',
+  'today.thing.cake': 'A cake',
+  'today.thing.book': 'A book',
+  'today.thing.toy': 'A toy',
+  'today.thing.medicine': 'Medicine',
+  'today.thing.milk': 'Milk',
+  'today.thing.bread': 'Bread',
+  'today.go.title': 'Which way, how far?',
+  'today.go.story': '{thing} for the {house}. Which way is it, and how far?',
+  'today.go.goal': 'Drive into the {house}.',
+  'today.go.hint1': 'Turn to face the {house} first. Then drive straight to it.',
+  'today.go.hint2':
+    'Press Measure, then tap the robot’s middle and the {house}’s middle: the ruler says how far, and at what angle.',
+  'today.go.hint3': 'Turn {side} {deg}°, then drive forward {mm} mm.',
+  'today.around.title': 'Round the flowers',
+  'today.around.story': '{thing} for the {house}, but a flower bed is in the way.',
+  'today.around.goal': 'Drive into the {house} without touching the flower bed.',
+  'today.around.hint1':
+    'First drive past the flowers. Then turn the corner and drive to the house.',
+  'today.around.hint2': 'Count the squares on the mat: each one is 100 mm.',
+  'today.around.hint3': 'Forward {a} mm, turn {side} 90°, forward {b} mm.',
+  'today.loop.title': 'Again and again',
+  'today.loop.story': 'The night guard passes every flag and comes home. Every side is the same.',
+  'today.loop.goal': 'Pass the {n} flags and come back to the depot, with a repeat block.',
+  'today.loop.hint1': 'One side is: drive to the next flag, then turn.',
+  'today.loop.hint2': 'Put one side inside the repeat block. How many sides are there?',
+  'today.loop.hint3': 'Repeat {times} times: forward {a} mm, turn {side} {deg}°.',
+  'today.stairs.title': 'Up the stairs',
+  'today.stairs.story':
+    '{thing} for the {house}, at the end of the stairs. Every step is the same.',
+  'today.stairs.goal': 'Pass every flag and drive into the {house}, with a repeat block.',
+  'today.stairs.hint1': 'Build one step first: forward, turn, forward, turn back.',
+  'today.stairs.hint2': 'Put the step inside the repeat block. How many steps are there?',
+  'today.stairs.hint3':
+    'Repeat {times} times: forward {a} mm, turn {side} 90°, forward {b} mm, turn {other} 90°.',
+  'today.line.title': 'Look for the line',
+  'today.line.story':
+    'The {colour} line is never in the same place, and the {house} is always beside it. Do not guess: let the robot look.',
+  'today.line.goal': 'Drive to the {colour} line, then into the {house}, wherever they are.',
+  'today.line.hint1': 'There are two mats. The line moves, and the house moves with it.',
+  'today.line.hint2':
+    'Drive until the colour sensor sees the line. Then turn and drive to the house.',
+  'today.line.hint3': 'Drive until D sees {colour}, turn {side} 90°, forward {b} mm.',
+  'today.line.near': 'Line near',
+  'today.line.far': 'Line far',
+  'today.mistake.title': 'Find the mistake',
+  'today.mistake.story':
+    'This program should bring the robot to the {house}, but one block is wrong. Run it and watch.',
+  'today.mistake.goal': 'Mend the program: into the {house}, without touching the flower bed.',
+  'today.mistake.hint1': 'Watch for the moment it goes wrong. Which block is the robot doing then?',
+  'today.mistake.hint2': 'Look at {which}.',
+  'today.mistake.hint3': 'Forward {a} mm, turn {side} 90°, forward {b} mm.',
+  'today.mistake.first': 'the first block: how far must the robot go before the corner?',
+  'today.mistake.turn': 'the turn block: which way is the house?',
+  'today.mistake.last': 'the last block: how far is it from the corner to the house?',
+  'today.claw.title': 'Carry it home',
+  'today.claw.story': 'A small parcel waits on the road. It belongs in the {house}.',
+  'today.claw.goal': 'Carry the parcel into the {house} with the claw, and let it go there.',
+  'today.claw.hint1':
+    'Drive until the parcel is between the claw’s fingers. Close the claw, carry it, open the claw.',
+  'today.claw.hint2':
+    'Stop 80 mm before the parcel’s middle: any further, and the claw knocks it away.',
+  'today.claw.hint3':
+    'Forward {a} mm, close the claw, turn {side} {deg}°, forward {b} mm, open the claw.',
+  'today.card.title': 'Read the card',
+  'today.card.story': 'A card lies at the crossroads. Its colour says which house to go to.',
+  'today.card.goal': 'Drive onto the card, then go to the house of its colour.',
+  'today.card.hint1': 'Drive {a} mm first, so that the colour sensor is over the card.',
+  'today.card.hint2': 'If D sees {colour}, turn one way. If not, turn the other way.',
+  'today.card.hint3':
+    'Forward {a} mm. If D sees {colour}, turn {side} 90°; if not, turn {other} 90°. Then forward {b} mm.',
+  'today.card.of': 'The {colour} card',
+
   // --- The Learn map -------------------------------------------------------------------------
   'learn.title': 'Learn to program a robot, one level at a time',
   'learn.intro':
@@ -3261,12 +3353,14 @@ export const EN = {
 
   // --- The theme (light, dark, auto) ---------------------------------------------------------
   // The top bar's light or dark menu (src/components/ThemeMenu.tsx, src/lib/theme/).
-  'theme.title': 'Light or dark',
+  'theme.title': 'Light or dark, and the colours’ names',
   'theme.button': 'Screen: {name}. Choose light or dark',
   'theme.auto': 'Auto',
   'theme.autoHint': 'As this device is set',
   'theme.light': 'Light',
   'theme.dark': 'Dark',
+  'theme.colourNames': 'Colours’ names',
+  'theme.colourNamesHint': 'Words on the mat and on the blocks, for eyes that mix up colours',
 
   // --- A Learn level's buttons and sign --------------------------------------------------------
   'level.unit': 'Unit {n}',
@@ -3342,6 +3436,10 @@ export const EN = {
   'level.stoppedNone': 'the robot stopped in none of the choices.',
   'level.setUp': 'Set it up for real',
   'view.dragHint': 'Drag to turn, scroll or pinch to zoom.',
+  'view.flat.label': 'The run from above',
+  'view.flat.no3d': 'From above: this device cannot draw 3D.',
+  'view.flat.slow': 'From above: 3D is slow on this device.',
+  'view.flat.failed': 'From above: 3D did not start.',
   'check.mm': '{n} mm',
   'check.cm': '{n} cm',
   'check.seconds': '{n} s',
@@ -4313,6 +4411,31 @@ export const EN = {
     'This browser is too old to open a level from a link. Update it, or ask for the level as a file.',
   'share.level.unfinished': 'The level in this link is not finished, so it cannot be played.',
   // --- end of Share ---
+
+  // --- Stars taken to another device (ADR 0031, amendment of 2026-12-31; TakeStars.tsx, StarsOffer.tsx) ---
+  'stars.take': 'Take my stars to another device',
+  'stars.none': 'No stars yet. Pass a level first.',
+  'stars.mine': 'My stars in MatPilot',
+  'stars.point': 'Point the other device’s camera at the code.',
+  'stars.goes':
+    'Your face and the course’s stars go along. Your programs and the levels you made stay on this device.',
+  'stars.anybody': 'Anybody with the link can see them.',
+  'stars.send': 'Send the link',
+  'stars.title': 'Stars from another device',
+  'stars.holds': '{levels} levels passed, {stars} stars',
+  'stars.whose': 'Whose stars are these?',
+  'stars.keep': 'Keep them here',
+  'stars.gains': '{n} more stars',
+  'stars.hasAll': 'has them all',
+  'stars.here': '{name} has all of these stars.',
+  'stars.someoneElse': 'They are someone else’s',
+  'stars.stay': 'They stay in this browser. If you play in another one, open this link there.',
+  'stars.unknown': 'This MatPilot does not have {n} of the levels. Their stars are kept too.',
+  'stars.kept': '{name} has them now.',
+  'stars.notKept': 'This browser would not keep the stars. They are still in the link.',
+  'stars.newer':
+    'These stars are from a newer MatPilot. Reload the page to update, then open the link again.',
+  // --- end of Stars ---
 
   // --- Opened inside another app (ADR 0049; InAppNotice.tsx, RefusedFile.tsx) ---
   'inApp.label': 'MatPilot is open inside another app',

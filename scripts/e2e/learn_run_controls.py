@@ -251,7 +251,11 @@ def start_over(page):
     changed = saved_types(page, level)
     check("a block added after Start over is saved", changed is not None and changed != mine and len(changed) < len(mine), changed)
     page.click(T("learn-change-undo"))
-    page.wait(1.0)
+    # The save follows the blocks a moment later: longer on a slow machine.
+    for _ in range(40):
+        page.wait(0.25)
+        if shown_types(page) == 4 and saved_types(page, level) == mine:
+            break
     check("Undo after a change still brings the child's blocks back, saved too",
           shown_types(page) == 4 and saved_types(page, level) == mine, f"{shown_types(page)} {saved_types(page, level)}")
 
@@ -268,9 +272,11 @@ def stop(page):
     page.go(f"{BASE}/learn")
     page.eval("localStorage.clear()")
     set_programs(page, {"together-1": STUCK, "team-1": TO_AND_FRO, "team-1:b": TO_AND_FRO, "sensors-1": STUCK,
-                        "moves-1": workspace([move(200)])})
+                        "moves-1": workspace([move(450)])})
 
-    # A double click on Run: one run, worked out and played, not stopped.
+    # A double click on Run: one run, worked out and played, not stopped. The program passes: after one
+    # that does not, Watch how to pass opens and works out a run of its own, counted here as well when
+    # the browser had a moment to begin it.
     open_level(page, "moves-1")
     page.eval(RECORD)
     workers = page.eval("window.__mpWorkers.made")

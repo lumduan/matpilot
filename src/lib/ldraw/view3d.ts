@@ -13,12 +13,17 @@ import type { ObjectPose, Solid } from '../physics/world';
 import type { HubMoment } from '../sim/hub-lights';
 import type { WheelAngles } from '../sim/wheels';
 import { bodyBoxes } from './box-robot';
+import { robotFrameMatrix } from './frame-matrix';
 import { buttonRing, HUB_BUTTON, isPrimeHub, lightsShape, type FaceShape } from './hub-face';
 import { keepInBox, modelDistances, modelStart, type ModelBox } from './model-camera';
 import { partKey, type Vec3 } from './model';
 import { TURNING_HUB } from './parts';
+import { pageTurn, readPackedModel } from './read-model';
 import type { ModelRobot, TurningWheel } from './robot-from-model';
+import { GHOST_COLOUR, GHOST_MARK_COLOUR, TEAM_COLOURS } from './run-colours';
+import { measureEnds, snapEnd, type RulerPoint } from './ruler';
 import { rulerMarks } from './ruler-marks';
+import { placeTags, tagElement, type ViewTag } from './tag-places';
 import {
   CLOSEST_MM,
   MAX_POLAR,
@@ -30,7 +35,7 @@ import {
 } from './run-camera';
 import type { ViewBox } from './sign-side';
 import { isStudioExport, libraryName } from './studio';
-import { NoWebGlError } from './view-error';
+import { NoWebGlError, ViewNotWantedError } from './view-error';
 
 export type { CameraView } from './run-camera';
 
@@ -443,13 +448,14 @@ const toThree = (p: Vec3): [number, number, number] => [p[0], p[2], -p[1]];
 /**
  * Draws `packed` (an LDraw text from ./pack.ts) on `canvas`, with the tags in `labels` (an
  * element over the canvas). Throws `NoWebGlError` (./view-error.ts) when the browser cannot draw
- * 3D.
+ * 3D, and `ViewNotWantedError` when, the model read, `wanted` says that the page has gone on.
  */
 export async function createModelView(
   canvas: HTMLCanvasElement,
   labels: HTMLElement,
   packed: string,
   ldconfigUrl: string,
+  wanted: () => boolean = () => true,
 ): Promise<ModelView> {
   const THREE = await import('three');
   const { LDrawLoader } = await import('three/addons/loaders/LDrawLoader.js');
@@ -479,13 +485,17 @@ export async function createModelView(
   // faceted, and their edge lines are still drawn.
   loader.smoothNormals = false;
   await loader.preloadMaterials(ldconfigUrl);
-  const model = await new Promise<InstanceType<typeof THREE.Group>>((resolve, reject) =>
-    loader.parse(packed, resolve, reject),
-  );
+  const model = await readPackedModel(loader, packed);
   // Fewer draw calls (a robot of its own can have hundreds of parts); each submodel stays a group,
   // so the moving parts' Try it still turns them.
   const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
+  await pageTurn();
   mergeStill(THREE, mergeGeometries, model);
+  await pageTurn();
+  if (!wanted()) {
+    renderer.dispose();
+    throw new ViewNotWantedError();
+  }
 
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 2.2));
@@ -716,35 +726,6 @@ function drawWhenBack(canvas: HTMLCanvasElement, render: () => void): () => void
   return () => canvas.removeEventListener('webglcontextrestored', render);
 }
 
-/**
- * The 16 numbers of the matrix that stands a model in its ROBOT frame, in three.js's axes, mm:
- * LDraw (LDU) → ROBOT frame → three.js, rows forward, up, −left, scaled (as `place` above).
- */
-function robotFrameMatrix(frame: ModelRobot['frame']): number[] {
-  const k = 0.4;
-  const o = frame.origin;
-  const dotO = (v: Vec3) => v[0] * o[0] + v[1] * o[1] + v[2] * o[2];
-  const { forward: f, up: u, left: l } = frame;
-  return [
-    k * f[0],
-    k * f[1],
-    k * f[2],
-    -k * dotO(f),
-    k * u[0],
-    k * u[1],
-    k * u[2],
-    k * (frame.floor - dotO(u)),
-    -k * l[0],
-    -k * l[1],
-    -k * l[2],
-    k * dotO(l),
-    0,
-    0,
-    0,
-    1,
-  ];
-}
-
 /** What a run on a mat is drawn with in 3D (ADR 0020, step 13b). */
 export interface RunViewSetup {
   readonly mat: {
@@ -830,6 +811,16 @@ export interface RunViewSetup {
   readonly pixelRatio?: number;
   /** The whole-mat view's shadow map, pixels a side: 2048 when not given; fewer for a small view. */
   readonly shadowMapPx?: number;
+  /**
+   * Whether the page still wants this view: asked once, when the robots have been read. When it does
+   * not, nothing is drawn and `ViewNotWantedError` (./view-error.ts) is thrown.
+   */
+  readonly wanted?: () => boolean;
+  /**
+   * Told shortly after the view is made how long the device takes to draw it, ms. `true` for an
+   * answer: time it once more in a moment.
+   */
+  readonly onTimed?: (ms: number) => boolean;
 }
 
 /** A picture laid flat on the mat over a rectangle (MAT frame, mm: its bottom-left corner). */
@@ -850,18 +841,11 @@ export interface RobotPose {
   readonly headingDeg: number;
 }
 
-/** The ghost's colour (where the robot thought it was), and its marks' (a line put it right). */
-export const GHOST_COLOUR = 0x0284c7;
-export const GHOST_MARK_COLOUR = 0xd97706;
-
 /** Where `show` puts the ghost: where the robot thought it was, and how many marks to show. */
 export interface GhostPose {
   readonly pose: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number } | null;
   readonly marks: number;
 }
-
-/** The rings under the robots of a team, in order: robot A, robot B (ADR 0026). */
-export const TEAM_COLOURS: readonly number[] = [0x1f6feb, 0xe8590c, 0x2f9e44, 0x9c36b5];
 
 /** A robot of a team as `show` places it: where it is, its moving parts' angles and its wheels'. */
 export interface PartnerPose {
@@ -930,6 +914,8 @@ export interface RunView {
    * measure) or off (`null`).
    */
   readonly ruler: (onMeasure: ((measured: Measured | null) => void) | null) => void;
+  /** Words over things on the mat, for the eye only, in place of the last ones; `[]`: none. */
+  readonly tags: (tags: readonly ViewTag[]) => void;
   /** Moves the camera of a whole-mat view; does nothing otherwise. */
   readonly look: (view: CameraView) => void;
   /** The box around the robot standing at `pose`, in the view's pixels from its top-left corner. */
@@ -977,14 +963,15 @@ function readRunModel(
     loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
     loader.smoothNormals = false;
     await loader.preloadMaterials(setup.ldconfigUrl);
-    const read = await new Promise<InstanceType<typeof THREE.Group>>((resolve, reject) =>
-      loader.parse(model.packed, resolve, reject),
-    );
+    const read = await readPackedModel(loader, model.packed);
     const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
     const fromStudio = isStudioExport(model.packed);
     gatherWheels(THREE, read, model.turning, { fromStudio, keep: moving });
     markHub(read, fromStudio);
+    // Merging and the first picture each take a while of their own on a phone: a turn between them.
+    await pageTurn();
     mergeStill(THREE, mergeGeometries, read, moving);
+    await pageTurn();
     return read;
   })();
   runModels.set(key, reading);
@@ -1329,6 +1316,10 @@ export async function createRunView(
   const modelGroup = main.model;
   const team = [main];
   for (let i = 0; i < (setup.partners ?? 0); i += 1) team.push(await makeRobot());
+  if (setup.wanted && !setup.wanted()) {
+    renderer.dispose();
+    throw new ViewNotWantedError();
+  }
   const stand = (group: InstanceType<typeof THREE.Group>, pose: RobotPose) => {
     group.position.set(pose.xMm, 0, -pose.yMm);
     group.rotation.y = (pose.headingDeg * Math.PI) / 180;
@@ -1497,6 +1488,20 @@ export async function createRunView(
     readonly element: HTMLElement;
     readonly at: InstanceType<typeof THREE.Vector3>;
   }[] = [];
+  // The tags (`tags`), over things on the mat, under the ruler's words.
+  const tagLayer = document.createElement('div');
+  tagLayer.className = 'mat-3d-tags';
+  tagLayer.setAttribute('aria-hidden', 'true');
+  layer.before(tagLayer);
+  let tagLabels: {
+    readonly element: HTMLElement;
+    readonly tag: ViewTag;
+    /** What it is over, when that can move. */
+    readonly solid: {
+      readonly group: InstanceType<typeof THREE.Group>;
+      readonly heightMm: number;
+    } | null;
+  }[] = [];
   const placeLabels = () => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -1506,6 +1511,18 @@ export async function createRunView(
       element.style.left = `${((p.x + 1) / 2) * width}px`;
       element.style.top = `${((1 - p.y) / 2) * height}px`;
     }
+    const spot = (xMm: number, yMm: number, upMm = 0) => {
+      const p = new THREE.Vector3(xMm, upMm, -yMm).project(camera);
+      return { x: ((p.x + 1) / 2) * width, y: ((1 - p.y) / 2) * height, behind: p.z > 1 };
+    };
+    placeTags(
+      tagLabels.map(({ element, tag, solid }) => {
+        const at = solid?.group.position;
+        return { element, tag, top: at ? spot(at.x, -at.z, at.y + solid!.heightMm / 2) : null };
+      }),
+      spot,
+      { width, height },
+    );
   };
   const render = () => {
     renderer.render(scene, camera);
@@ -1542,31 +1559,29 @@ export async function createRunView(
   const stopWaiting = drawWhenBack(canvas, render);
   observer.observe(canvas);
   resize();
+  // How long the device takes: one picture drawn again a moment later, when the first has put all
+  // it needs on the graphics chip, and waited for by reading a pixel back.
+  const timeIt = () => {
+    const gl = renderer.getContext();
+    const pixel = new Uint8Array(4);
+    const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    wait();
+    const from = performance.now();
+    render();
+    wait();
+    if (setup.onTimed?.(performance.now() - from)) timing = window.setTimeout(timeIt, 1200);
+  };
+  let timing = setup.onTimed ? window.setTimeout(timeIt, 400) : 0;
 
   // The ruler (a Learn level, ADR 0022): a tap on the mat places an end, a third tap starts again.
   // An end near the robot's middle, a zone's or a parcel's snaps to it; others to 5 mm.
   let measuring: ((measured: Measured | null) => void) | null = null;
-  const ends: { xMm: number; yMm: number; label: string | null }[] = [];
+  const ends: RulerPoint[] = [];
   const rulerGroup = new THREE.Group();
   scene.add(rulerGroup);
   const rulerMaterial = new THREE.MeshBasicMaterial({ color: 0xe0245e });
   /** What the ruler measures now: its ends, and the line's way and the robot's turn to it. */
-  const measure = (): Measured | null => {
-    const [a, b] = ends;
-    if (!a) return null;
-    const angle = b ? (Math.atan2(b.yMm - a.yMm, b.xMm - a.xMm) * 180) / Math.PI : null;
-    const fromRobot = a.xMm === last.xMm && a.yMm === last.yMm;
-    return {
-      from: a,
-      to: b ?? null,
-      mm: b ? Math.round(Math.hypot(b.xMm - a.xMm, b.yMm - a.yMm)) : null,
-      angleDeg: angle === null ? null : Math.round(angle),
-      turnDeg:
-        angle === null || !fromRobot
-          ? null
-          : Math.round(((((angle - last.headingDeg) % 360) + 540) % 360) - 180),
-    };
-  };
+  const measure = () => measureEnds(ends, last);
   const drawRuler = () => {
     for (const child of [...rulerGroup.children]) {
       rulerGroup.remove(child);
@@ -1606,19 +1621,6 @@ export async function createRunView(
         rulerLabels.push({ element, at: new THREE.Vector3(label.xMm, 3, -label.yMm) });
       }
     }
-  };
-  const snapped = (xMm: number, yMm: number) => {
-    const places: RulerSnap[] = [
-      { xMm: last.xMm, yMm: last.yMm, label: 'the robot’s middle' },
-      ...(setup.snaps ?? []),
-    ];
-    const near = places
-      .map((place) => ({ place, far: Math.hypot(place.xMm - xMm, place.yMm - yMm) }))
-      .filter((each) => each.far <= 45)
-      .sort((p, q) => p.far - q.far)[0];
-    if (near) return { xMm: near.place.xMm, yMm: near.place.yMm, label: near.place.label };
-    const five = (value: number) => Math.round(value / 5) * 5;
-    return { xMm: five(xMm), yMm: five(yMm), label: null };
   };
   let pressed: { x: number; y: number } | null = null;
   /** The view as the first finger came down on it, for a touch the page takes to scroll. */
@@ -1667,7 +1669,7 @@ export async function createRunView(
     const yMm = -hit.z;
     if (xMm < 0 || xMm > W || yMm < 0 || yMm > H) return;
     if (ends.length === 2) ends.length = 0;
-    ends.push(snapped(xMm, yMm));
+    ends.push(snapEnd(xMm, yMm, last, setup.snaps ?? []));
     drawRuler();
     render();
     measuring(measure());
@@ -1755,6 +1757,16 @@ export async function createRunView(
       drawRuler();
       render();
     },
+    tags: (tags) => {
+      tagLabels = tags.map((tag) => {
+        const index = tag.onSolid ? setup.pushable.findIndex((solid) => solid.id === tag.id) : -1;
+        const group = pushed[index];
+        const heightMm = setup.pushable[index]?.heightMm ?? 0;
+        return { element: tagElement(tag), tag, solid: group ? { group, heightMm } : null };
+      });
+      tagLayer.replaceChildren(...tagLabels.map((each) => each.element));
+      placeLabels();
+    },
     look: (next) => {
       if (!setup.whole) return;
       view = next;
@@ -1785,10 +1797,12 @@ export async function createRunView(
       };
     },
     dispose: () => {
+      window.clearTimeout(timing);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onCancel);
       layer.remove();
+      tagLayer.remove();
       stopWaiting();
       observer.disconnect();
       controls.dispose();

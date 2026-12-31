@@ -10,6 +10,9 @@ break down here by one browser call that throws while the page is drawn; nothing
 - "Save my work as a file" gives the backup, with the learner's progress in it;
 - the line for a screenshot says what went wrong; the way home leads home.
 
+And a page that lost one part on the way does not break down: the file of the thinking helper, of a
+Docs page's Thai and of the AI helper are each dropped, and the rest of the page is there.
+
     python3 scripts/e2e/page_stopped.py http://127.0.0.1:3399
 """
 import glob
@@ -19,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs-pictures"))
 import docs_pictures as dp  # noqa: E402
@@ -108,6 +112,33 @@ def stopped(page, locale, width, folder):
     check(f"{name}: the way home leads home", True)
 
 
+def file_with(text):
+    """The site's script that holds this text, found in its own list of files."""
+    names = [f[0] for f in json.load(urllib.request.urlopen(f"{BASE}/offline-files.json"))["files"]]
+    return [n for n in names if n.endswith(".js") and "/_next/" in n and text in urllib.request.urlopen(BASE + n).read().decode()]
+
+
+def dropped(page, what, locale, path, text, there, then=None):
+    """`path` opened with the script holding `text` lost on the way: `there` is what must be on it."""
+    lost = file_with(text)
+    page.go(BASE + "/robots.txt")
+    page.eval(f"(localStorage.clear(), sessionStorage.clear(), localStorage.setItem('matpilot.locale.v1', '{locale}'))")
+    page.send("Network.setBlockedURLs", {"urls": ["*" + name for name in lost]})
+    page.go(f"{BASE}{path}")
+    if then:
+        page.until(f"!!({then})", 60)
+        page.click(then)
+    try:
+        page.until(f"!!{STOPPED} || !!({there})", 60)
+    except TimeoutError:
+        pass
+    page.wait(1)
+    shot(page, f"dropped-{what.replace(' ', '-')}")
+    check(f"{what} dropped on the way: the rest of the page is there", len(lost) == 1 and page.eval(f"!{STOPPED} && !!({there})"),
+          (lost, page.eval("document.body.innerText.slice(0, 200)")))
+    page.send("Network.setBlockedURLs", {"urls": []})
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     port = int(os.environ.get("E2E_PORT", "9391"))
@@ -123,6 +154,16 @@ def main():
         page.send("Page.setDownloadBehavior", {"behavior": "allow", "downloadPath": folder})
         for locale, width in (("en", 1280), ("th", 390)):
             stopped(page, locale, width, folder)
+        window(page, 1280)
+        page.send("Network.enable")
+        page.send("Network.setCacheDisabled", {"cacheDisabled": True})
+        dropped(page, "the thinking helper", "en", f"/learn/{LEVEL}", "coach-what-text",
+                "document.querySelector('[data-testid=learn-level] .blocklyDraggable')")
+        dropped(page, "a Docs page's Thai", "th", "/docs/teaching", "สอนด้วย MatPilot",
+                "!document.documentElement.hasAttribute('data-words-wait') && document.querySelector('.docs-main h1')")
+        dropped(page, "the AI helper", "en", "/blocks", "ai-open-settings",
+                "document.querySelector('[data-testid=ai-missing]') && document.querySelector('.blocklyDraggable')",
+                "document.querySelector('[data-testid=toggle-ai]')")
     finally:
         dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)

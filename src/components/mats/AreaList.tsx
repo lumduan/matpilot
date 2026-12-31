@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, type CSSProperties } from 'react';
+import { useMemo, type CSSProperties, type RefObject } from 'react';
 import { NumberField } from '@/components/robots/NumberField';
 import { useWords } from '@/hooks/useLocale';
 import { areaColour, chosenColour, type PictureColour } from '@/lib/mats/area-colour';
@@ -29,6 +29,7 @@ export function AreaList({
   picture,
   selected,
   open,
+  openRow,
   onOpen,
   onSelect,
   onChange,
@@ -41,6 +42,8 @@ export function AreaList({
   selected: string | null;
   /** The area whose row is open. */
   open: string | null;
+  /** Given that row's element, for the page to bring it into view. */
+  openRow: RefObject<HTMLLIElement | null>;
   onOpen: (id: string | null) => void;
   onSelect: (id: string) => void;
   onChange: (id: string, next: Partial<MatArea>) => void;
@@ -59,6 +62,7 @@ export function AreaList({
             area={area}
             selected={area.id === selected}
             open={area.id === open}
+            row={area.id === open ? openRow : undefined}
             onOpen={(next) => onOpen(next ? area.id : null)}
             onSelect={() => onSelect(area.id)}
             onChange={(next) => onChange(area.id, next)}
@@ -76,6 +80,7 @@ function AreaRow({
   area,
   selected,
   open,
+  row,
   onOpen,
   onSelect,
   onChange,
@@ -86,6 +91,7 @@ function AreaRow({
   area: MatArea;
   selected: boolean;
   open: boolean;
+  row: RefObject<HTMLLIElement | null> | undefined;
   onOpen: (open: boolean) => void;
   onSelect: () => void;
   onChange: (next: Partial<MatArea>) => void;
@@ -106,13 +112,13 @@ function AreaRow({
   );
   const kind = words(`mats.kind.${area.kind}`);
   return (
-    <li data-selected={selected}>
+    <li ref={row} data-selected={selected}>
       <div className="panel-area">
         <button
           type="button"
           className="panel-kind"
           aria-expanded={open}
-          aria-label={words('mats.kindOf', { name: area.name, kind })}
+          aria-label={words('mats.kindOf', { name: area.name || kind, kind })}
           title={kind}
           onClick={() => {
             onOpen(!open);
@@ -129,6 +135,7 @@ function AreaRow({
         <input
           className="panel-name"
           value={area.name}
+          placeholder={kind}
           maxLength={40}
           aria-label={words('mats.areaName')}
           onChange={(event) => onChange({ name: event.target.value })}
@@ -139,7 +146,7 @@ function AreaRow({
         />
         <PanelTool
           picture="bin"
-          label={`${words('robots.remove')}: ${area.name}`}
+          label={`${words('robots.remove')}: ${area.name || kind}`}
           onPress={onRemove}
           testId="mat-area-remove"
         />

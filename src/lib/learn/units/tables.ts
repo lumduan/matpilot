@@ -575,6 +575,7 @@ const levels: Level[] = [
       { label: 'Red code', scene: codeScene('red'), goals: codeGoals('red') },
     ],
     best: 22,
+    par: true,
     seconds: 120,
     hints: [
       'The code card is 250 mm ahead, under the colour sensors. Stop on it and “set code to (colour sensor D colour)”.',
@@ -618,6 +619,7 @@ const levels: Level[] = [
     program: [],
     goals: otherGoals('blue-start'),
     best: 12,
+    par: true,
     seconds: 120,
     hints: [
       'Look before moving: if D sees green, the robot is in the green area, down below; else it is in the blue one.',

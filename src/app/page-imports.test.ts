@@ -172,6 +172,8 @@ describe('what a page loads before anything is pressed (the 2026-12-14 review, P
   const course = join(SRC, 'lib', 'learn', 'course.ts');
   const projects = join(SRC, 'lib', 'learn', 'projects.ts');
   const units = join(SRC, 'lib', 'learn', 'units');
+  // What the early units' mats are made of: a depot, a flag, the mat's size. No level.
+  const pieces = join(units, 'town.ts');
 
   it.each(all.map((file) => [relative(APP, file), file]))(
     '%s brings no level but its own to the browser: not the course, nor its projects (ADR 0033)',
@@ -182,7 +184,7 @@ describe('what a page loads before anything is pressed (the 2026-12-14 review, P
           (module) =>
             module === course ||
             module === projects ||
-            module.startsWith(units) ||
+            (module.startsWith(units) && module !== pieces) ||
             module.startsWith(join(SRC, 'lib', 'learn', 'projects')),
         ),
       );
