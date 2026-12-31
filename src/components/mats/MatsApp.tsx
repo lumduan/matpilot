@@ -701,21 +701,27 @@ export function MatsApp() {
               </div>
               {sideTab === 'mat' && (
                 <>
-                  {/* The tools first: Area was below the window's edge on a small screen. */}
+                  {/* The tools first, and they stay under the tabs as the panel scrolls: Area was below
+                      the window's edge on a small screen, and above it once an area was drawn and its
+                      row came into view, just when a child draws the next one. */}
+                  <div
+                    className="panel-tiles mats-tools"
+                    role="group"
+                    aria-label={words('mats.tool')}
+                  >
+                    {TOOLS.map((each) => (
+                      <PanelTile
+                        key={each.value}
+                        picture={each.value}
+                        colour={PANEL_COLOURS[each.value]}
+                        word={words(each.label)}
+                        pressed={tool === each.value}
+                        onPress={() => setTool(each.value)}
+                        testId={`mat-tool-${each.value}`}
+                      />
+                    ))}
+                  </div>
                   <section className="mats-section" aria-label={words('mats.tools')}>
-                    <div className="panel-tiles" role="group" aria-label={words('mats.tool')}>
-                      {TOOLS.map((each) => (
-                        <PanelTile
-                          key={each.value}
-                          picture={each.value}
-                          colour={PANEL_COLOURS[each.value]}
-                          word={words(each.label)}
-                          pressed={tool === each.value}
-                          onPress={() => setTool(each.value)}
-                          testId={`mat-tool-${each.value}`}
-                        />
-                      ))}
-                    </div>
                     <p className="tool-how">
                       <ToolPicture tool={tool} />
                       <span>{words(TOOLS.find((each) => each.value === tool)!.hint)}</span>

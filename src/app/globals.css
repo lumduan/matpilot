@@ -6370,6 +6370,11 @@ dialog.blocklyDialog {
     position: static;
     order: 0;
   }
+
+  .mats-side .mats-tools {
+    position: relative;
+    top: 0;
+  }
 }
 
 /* A run on the mat (ADR 0016, step 7c): its path, the playback bar, the results. */
@@ -7361,6 +7366,40 @@ dialog.blocklyDialog {
   margin-top: 0;
 }
 
+/* Move, Ruler, Area: they stay under the tabs (a tab's height, less the panel's own padding). At the
+   panel's top they stand as if they were the first thing of the section after them. */
+.mats-tools {
+  position: sticky;
+  top: calc(0.2rem + 35px);
+  z-index: 3;
+  flex: none;
+  margin: -0.375rem -0.75rem;
+  padding: 0.375rem 0.75rem;
+  background: var(--surface);
+}
+
+.mats-tools + .mats-section {
+  margin-top: -0.75rem;
+}
+
+/* What passes under them goes softly. */
+.mats-tools::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.2rem;
+  background: linear-gradient(var(--surface), transparent);
+  pointer-events: none;
+}
+
+/* A low window: the panel needs its height for what is under them. */
+@media (max-height: 32rem) {
+  .mats-tools {
+    position: relative;
+    top: 0;
+  }
+}
+
 .mats-tab {
   position: relative;
   isolation: isolate;
@@ -7865,6 +7904,8 @@ select:focus-visible ~ .panel-card-ring {
 }
 
 .panel-areas > li {
+  /* A row brought into view stops under the tabs and the tools. */
+  scroll-margin-top: 9rem;
   min-width: 0;
   border-radius: 0.85rem;
 }
