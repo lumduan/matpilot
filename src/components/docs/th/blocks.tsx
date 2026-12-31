@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/blocks/page.tsx 3bfac12586aa
+// from: src/app/(site)/docs/blocks/page.tsx 6e7e7aa9cd86
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
@@ -719,6 +719,58 @@ export default function BlocksDocsTh() {
             ให้บันทึกเป็นไฟล์แล้วส่งไฟล์นั้นแทน
           </li>
         </ul>
+      </section>
+
+      <section className="doc-section" aria-labelledby="keys-title">
+        <h2 id="keys-title">ใช้แป้นพิมพ์อย่างเดียว ไม่ต้องใช้เมาส์</h2>
+        <p>
+          แป้นพิมพ์อย่างเดียวก็สร้างโปรแกรมได้ทั้งโปรแกรม ทั้งที่หน้านี้และในด่านของหน้าเรียน เปิดหน้าแล้วกด <kbd>Tab</kbd>{' '}
+          หนึ่งครั้ง ปุ่ม <strong>ไปที่บล็อก</strong> จะขึ้นมาตรงมุม กด <kbd>Enter</kbd> แล้วไปที่บล็อกได้เลย
+        </p>
+        <dl className="doc-keys">
+          <dt>
+            <kbd>↑</kbd> <kbd>↓</kbd>
+          </dt>
+          <dd>
+            ไปทีละบล็อก ในหน้าบล็อกจะไปทีละหมวด แล้วกด <kbd>→</kbd> เพื่อเข้าไปในหมวดนั้น
+          </dd>
+          <dt>
+            <kbd>Enter</kbd>
+          </dt>
+          <dd>หยิบบล็อก ใช้ลูกศรเลือกที่วาง แล้วกด Enter อีกครั้งเพื่อวาง</dd>
+          <dt>
+            <kbd>←</kbd> <kbd>→</kbd>
+          </dt>
+          <dd>ไปที่ตัวเลขหรือเมนูในบล็อก กด Enter เพื่อเปิด แก้เสร็จแล้วกด Enter อีกครั้ง</dd>
+          <dt>
+            <kbd>M</kbd>
+          </dt>
+          <dd>ย้ายบล็อกที่อยู่ในโปรแกรมแล้ว ใช้ลูกศรเลือกที่ แล้วกด Enter</dd>
+          <dt>
+            <kbd>Delete</kbd>
+          </dt>
+          <dd>เอาบล็อกออก</dd>
+          <dt>
+            <kbd>T</kbd>
+          </dt>
+          <dd>กลับไปที่บล็อกให้เลือกหยิบ</dd>
+          <dt>
+            <kbd>W</kbd>
+          </dt>
+          <dd>กลับไปที่โปรแกรมของคุณ</dd>
+          <dt>
+            <kbd>Esc</kbd>
+          </dt>
+          <dd>ไม่เอาแล้ว: วางสิ่งที่กำลังย้ายกลับที่เดิม หรือปิดเมนู</dd>
+          <dt>
+            <kbd>Ctrl</kbd> <kbd>Z</kbd>
+          </dt>
+          <dd>เลิกทำ ถ้าใช้เครื่อง Mac กด ⌘ Z</dd>
+        </dl>
+        <p>
+          ในด่าน กด <kbd>Shift</kbd> <kbd>Tab</kbd> เพื่อถอยจากบล็อกกลับไปที่ปุ่ม <strong>Run</strong>{' '}
+          โปรแกรมอ่านหน้าจอจะบอกด้วยว่าบล็อกจะไปอยู่ตรงไหน (เป็นภาษาอังกฤษเมื่อบล็อกเป็นภาษาอังกฤษ)
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="safe-title">

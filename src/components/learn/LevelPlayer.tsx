@@ -29,6 +29,7 @@ import { StudioBrand } from '@/components/StudioNav';
 import { HistoryButtons } from '@/components/HistoryButtons';
 import { ReadAloud } from '@/components/ReadAloud';
 import { MotorSoundToggle } from '@/components/SoundMenu';
+import { SkipToBlocks } from '@/components/SkipToBlocks';
 import { SwapLabel } from '@/components/SwapLabel';
 import { WhyStopped } from '@/components/WhyStopped';
 import { useAhead } from '@/hooks/useAhead';
@@ -44,6 +45,7 @@ import { useRunViewSoon } from '@/hooks/useRunView3d';
 import { useShowStopped } from '@/hooks/useShowStopped';
 import { useStoppedBlock, type StoppedProgram } from '@/hooks/useStoppedBlock';
 import {
+  hasProgram,
   levelTrials,
   partnerProgressId,
   startWorkspace,
@@ -1696,6 +1698,7 @@ export function LevelPlayer({
 
   return (
     <main className="learn-level" data-testid="learn-level" data-level={level.id}>
+      {hasProgram(level) && <SkipToBlocks />}
       <header className="studio-bar">
         <StudioBrand current="learn" heading={false} ahead={ahead} />
         <div className="studio-actions">

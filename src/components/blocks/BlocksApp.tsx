@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { ConnectButton } from '@/components/hub/ConnectButton';
+import { SkipToBlocks } from '@/components/SkipToBlocks';
 import { DeviceBar } from '@/components/hub/DeviceBar';
 import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
@@ -799,6 +800,7 @@ export function BlocksApp() {
 
   return (
     <main className="studio" data-view={view}>
+      <SkipToBlocks />
       <header className="studio-bar">
         <StudioBrand current="blocks">
           <Link
