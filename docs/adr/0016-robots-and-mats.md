@@ -1386,6 +1386,8 @@ areas are gone: until now that view had the mat's own picture and the solid obje
 - **The row of an area just drawn comes into view.** It opened under the panel's edge, so the five kinds
   that are to be chosen next were not seen. Not on a phone, where the panel is under the mat: the page
   would leave the mat the child is drawing on.
+  Move, Ruler and Area stay under the tabs as the panel scrolls: the row coming into view pushed them
+  out of sight, just when a child wants Area again. Not on a phone, nor in a low window.
 
 **Tests:** `src/lib/mats/areas-picture.test.ts` (the looks are the ones in `globals.css`) and
 `scripts/e2e/mats_areas_3d.py` in a browser.

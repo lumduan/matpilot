@@ -8,7 +8,8 @@ own, a program run on it from the Blocks page:
 - the same mat without areas has none of those colours;
 - the view from above still shows them, and an area without a name has its kind's, in the page's
   language;
-- the row of an area just drawn is in view with its kinds, without scrolling the panel.
+- the row of an area just drawn is in view with its kinds, without scrolling the panel, and the tools
+  above it too, so that the next area can be drawn at once.
 
 Usage: mats_areas_3d.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS a folder)
 """
@@ -138,6 +139,17 @@ def drawn_row(page):
       const kinds = [...document.querySelectorAll('.panel-areas li[data-selected=true] [data-testid^=mat-area-kind]')].map((e) => e.getBoundingClientRect());
       return { many: kinds.length, seen: kinds.filter((e) => e.top >= side.top && e.bottom <= Math.min(side.bottom, innerHeight) + 0.5).length }; })()""")
     check("the kinds of an area just drawn are in view", kinds["many"] >= 5 and kinds["seen"] == kinds["many"], kinds)
+    tools = page.eval("""[...document.querySelectorAll('.mats-tools button')].map((button) => {
+      const box = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)); })""")
+    scrolled = page.eval("document.querySelector('.mats-side').scrollTop")
+    check("and Move, Ruler and Area are still under the tabs, though the panel scrolled", scrolled > 60 and tools == [True] * 3, [scrolled, tools])
+    page.click(T("mat-tool-area"))
+    dp.drag(page, (x + w * 0.45, y + h * 0.6), (x + w * 0.6, y + h * 0.85))
+    page.wait(1.5)
+    many = page.eval("document.querySelectorAll('[data-testid=mat-area]').length")
+    check("so that the next area is drawn with no scrolling", many == 7, many)
+    page.shot().save(os.path.join(SHOTS, "drawn-again.png"))
 
 
 def main():
