@@ -81,7 +81,7 @@ change to a page's layout.
    An id may go on the list any day before, while its video is private (**never unlisted**: the
    repository is public). The pages link to it from the first build after YouTube says it is public
    ([ADR 0051](docs/adr/0051-films-follow-youtube.md)): `scripts/videos-public.mjs` asks before each
-   build of `main` and `dev`, and `.github/workflows/videos.yml` four times an hour, which has `main`
+   build of `main` and `dev`, and `.github/workflows/videos.yml` about every ten minutes, which has `main`
    built again when a film has come out. Never a film's day in the site, never a question to YouTube
    from a page. Pages read `MATPILOT_VIDEOS` (public), never `LISTED_VIDEOS`.
 
