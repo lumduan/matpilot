@@ -100,8 +100,10 @@ it('has a loose block just put in the program, and not one just taken out', () =
     .getBlocksByType('mp_program')[0]!
     .nextConnection!.connect(block.previousConnection!);
   expect(editor.catchUp()?.code).toContain('first');
+  expect(block.isEnabled()).toBe(true);
   block.unplug();
   expect(editor.catchUp()?.code).not.toContain('first');
+  expect(block.isEnabled()).toBe(false);
   editor.dispose();
 });
 
