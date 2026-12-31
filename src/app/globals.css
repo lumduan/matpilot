@@ -1478,11 +1478,13 @@ kbd {
   min-width: 0;
 }
 
-/* The blocks under the tabs. Each tab is a Blockly workspace; only the open one shows. */
+/* The blocks under the tabs. Each tab is a Blockly workspace; only the open one shows. Undo and redo
+   stay in it: a panel open on a phone leaves it a few pixels, and they stood over the tabs. */
 .blocks-area {
   position: relative;
   flex: 1;
   min-height: 0;
+  overflow: clip;
 }
 
 .blocks-workspace {
@@ -1747,7 +1749,11 @@ kbd {
 }
 
 /* The output drawer: Monitor and Plotter, side by side when both are open. */
+/* Over the tabs and what is above them where a phone has no room for both: they lay over its title and
+   its buttons. The sheet of the Python (85) stays above it. */
 .studio-drawer {
+  position: relative;
+  z-index: 22;
   display: grid;
   flex: none;
   grid-template-columns: minmax(0, 1fr);
@@ -2403,6 +2409,14 @@ kbd {
     top: auto;
     right: 6.5rem;
     bottom: 1.75rem;
+  }
+}
+
+/* Over an open Monitor or Plotter the blocks are low, and Blockly's own buttons reach the top: beside
+   them, not among them. */
+@media (min-width: 900px) {
+  .blocks-area[data-low] .history-buttons {
+    right: 6.5rem;
   }
 }
 

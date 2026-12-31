@@ -4,9 +4,12 @@ Chromium: nothing covers them, they cover none of Blockly's own buttons (re-cent
 they sit inside the workspace, and Undo takes back a change. Under 600 px the categories go along
 the top, and once hid them (accessibility review 2026-12, fixed 2026-12-06). From 900 px up the
 workspace's scrollbar runs down its right edge beside them, 25 px wide on a touch screen, and
-covered Redo's right side (fixed 2026-12-21): a tablet's widths are checked by touch.
+covered Redo's right side (fixed 2026-12-21): a tablet's widths are checked by touch. On a phone an open
+Monitor leaves the blocks a few pixels: its title and buttons lay under the tabs, and Undo and Redo over
+them; on a laptop Blockly's re-centre stood between the two (all fixed 2027-01-01).
 
-Usage: blocks_history.py http://127.0.0.1:3399   (CHROME names the browser)
+Usage: blocks_history.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS a folder for
+the pictures)
 """
 import json
 import os
@@ -20,6 +23,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
 import docs_pictures as dp  # noqa: E402
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
+SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="blocks-history-shots-")
 # Width, height, and whether by touch: Blockly draws its scrollbars 25 px wide on a touch screen
 # and 15 px otherwise, as it decides when it loads.
 WIDTHS = [(360, 740, True), (390, 844, True), (600, 900, True), (768, 1024, True), (899, 900, True),
@@ -94,10 +98,54 @@ def run(page):
     check("390 px: Undo brings back a block taken away", after < before and page.eval(count) == before, f"{before} -> {after}")
 
 
+# Every button and field of the Monitor, and its title, topmost at its own middle; and whether Undo or Redo
+# is topmost anywhere on its circle outside the blocks' area.
+MONITOR = """(() => {
+  const drawer = document.querySelector('.studio-drawer');
+  const parts = [...drawer.querySelectorAll('h2, h3, button, input, .monitor-output, [data-testid=monitor]')].filter((e) => e.getClientRects().length);
+  const top = (x, y) => document.elementFromPoint(x, y);
+  const under = parts.filter((e) => { e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); const seen = top(b.left + b.width / 2, b.top + b.height / 2); return !drawer.contains(seen); }).map((e) => (e.textContent || e.tagName).trim().slice(0, 20));
+  scrollTo(0, 0);
+  const area = document.querySelector('.blocks-area').getBoundingClientRect();
+  const out = [...document.querySelectorAll('.history-button')].filter((e) => { const b = e.getBoundingClientRect(), x = b.left + b.width / 2; return [b.top + 6, b.top + b.height / 2, b.bottom - 6].some((y) => (y < area.top || y > area.bottom) && top(x, y)?.closest('.history-button')); }).length;
+  return { parts: parts.length, under, out, height: Math.round(area.height) }; })()"""
+
+
+# How far each of Blockly's own buttons is to the right of Redo, or over or under both, in pixels: less than
+# nothing where they meet. Each is a part of one picture, cut out by its clipPath: the picture's box is larger.
+BESIDE = """(() => {
+  const g = document.querySelector('.history-buttons').getBoundingClientRect();
+  return [...document.querySelectorAll('.blocks-tab[data-active=true] :is(.blocklyZoom, .blocklyTrash) clipPath rect')].map((e) => {
+    const m = e.closest('g').getScreenCTM(), n = (k) => e[k].baseVal.value;
+    const l = m.e + m.a * n('x'), t = m.f + m.d * n('y'), r = l + m.a * n('width'), b = t + m.d * n('height');
+    return Math.round(Math.max(l - g.right, g.left - r, t - g.bottom, g.top - b)); }); })()"""
+
+
+def monitor_open(page):
+    """The Monitor on a phone is over what has no room beside it, and Undo and Redo keep to the blocks."""
+    for width, height in ((360, 640), (390, 844), (844, 390), (1024, 768), (1280, 720), (1366, 768)):
+        page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 900})
+        page.go(BASE + "/blocks")
+        page.until("document.querySelector('[data-testid=blocks-workspace]')?.dataset.status === 'ready'", timeout=60)
+        page.eval("document.querySelector('[data-testid=toggle-monitor]').click()")
+        page.until("!!document.querySelector('.studio-drawer')", timeout=10)
+        page.wait(0.5)
+        page.shot().save(os.path.join(SHOTS, f"monitor-{width}x{height}.png"))
+        seen = page.eval(MONITOR)
+        check(f"{width} x {height}, the Monitor open: its title and buttons lie under nothing", seen["parts"] >= 5 and not seen["under"], seen)
+        check(f"{width} x {height}, the Monitor open: Undo and Redo are not outside the blocks", seen["out"] == 0, seen)
+        if width >= 900:
+            beside = page.eval(BESIDE)
+            check(f"{width} x {height}, the Monitor open: they are beside Blockly's buttons, not among them", len(beside) >= 4 and min(beside) >= 0, beside)
+        page.eval("document.querySelector('[data-testid=toggle-monitor]').click()")
+        page.until("!document.querySelector('.studio-drawer')", timeout=10)
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     port = int(os.environ.get("E2E_PORT", "9364"))
     profile = tempfile.mkdtemp(prefix="history-e2e-")
+    os.makedirs(SHOTS, exist_ok=True)
     browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
                                 "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-angle=swiftshader",
                                 "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "about:blank"],
@@ -105,6 +153,7 @@ def main():
     try:
         page = dp.open_page(port)
         run(page)
+        monitor_open(page)
         errors = page.errors()
         check("no console errors", not errors, "; ".join(errors[:5]))
     finally:

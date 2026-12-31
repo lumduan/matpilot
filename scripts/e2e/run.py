@@ -44,7 +44,7 @@ CHECKS = {
     "block_python": 86,
     "blocks_debug": 59,
     "blocks_from_mats": 23,
-    "blocks_history": 27,
+    "blocks_history": 42,
     "blocks_lists": 120,
     "blocks_phone_columns": 54,
     "blocks_picture": 50,
