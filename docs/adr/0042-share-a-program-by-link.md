@@ -354,13 +354,18 @@ code is a picture without one, and a line on it says so; one too big for a link 
 `https://matpilot.org/`, taken from the link itself. A camera shows the address before it opens it, and
 the paper says what it should be.
 
-**Tried:** the code of each finished picture read by a program (jsQR) and compared with the link letter
-for letter, in English and Thai, light and dark, in Chromium and in Safari's engine.
-`scripts/e2e/blocks_picture.py` compares the code's squares with the window's on every pull request.
+**Tried, 2026-12-31:** the codes of 17 finished pictures read by a program (jsQR) and compared with
+their links letter for letter, in English and Thai, light and dark, from Chromium and from Safari's
+engine (WebKit 27.2): all the same. Made smaller, as a chat app does, to 2,048 pixels and saved as a
+JPEG, all 17 were still read; at 1,280 pixels, 16. `scripts/e2e/blocks_picture.py` compares the code's
+squares with the window's on every pull request.
 
 **Not tried:** paper. Nobody has printed one and held a phone to it, nor saved one on a real iPhone or
-iPad. A chat app makes pictures smaller: whether the code still reads after LINE or Messenger is not
-known.
+iPad, nor sent one through a real chat app. jsQR often failed on pictures made as small as a camera sees
+them from half a metre (two or three points a square). A phone's own reader may do better, or the
+phone has to come closer.
+
+**Known:** a block's comment is on the picture as its sign only, not its words.
 
 _Asked of the maintainer:_
 
