@@ -49,12 +49,21 @@ const PROGRAM_STORAGE_KEY = 'matpilot.blocks.tabs.v2';
 const WORKSPACE_STORAGE_KEY = 'matpilot.blocks.workspace.v1';
 const META_STORAGE_KEY = 'matpilot.blocks.program.v1';
 
+/** The tabs of a kept program, without which of them is open. */
+const programsTabs = (text: string): string => {
+  try {
+    return JSON.stringify((JSON.parse(text) as Partial<SavedProgram>).tabs);
+  } catch {
+    return text;
+  }
+};
+
 /**
  * The kept program as this page read or changed it last, so that another window's newer one is
  * neither written over nor missed (ADR 0031, D15).
  */
 const newKept = () => ({
-  program: new KeptText(PROGRAM_STORAGE_KEY, 'blocks'),
+  program: new KeptText(PROGRAM_STORAGE_KEY, 'blocks', programsTabs),
   meta: new KeptText(META_STORAGE_KEY, 'blocks'),
 });
 type Kept = ReturnType<typeof newKept>;
@@ -342,7 +351,10 @@ export function useBlocksEditor(
     try {
       handle.follow(newest ?? handle.save(), readSavedMeta(kept));
     } catch (error) {
-      // Blocks this page does not know, from a newer MatPilot in the other window: these stay.
+      // Blocks this page does not know, from a newer MatPilot in the other window: these stay, and
+      // are not kept over the newer ones until something is changed here.
+      kept.program.notShown();
+      kept.meta.notShown();
       console.warn('The other window’s program could not be shown.', error);
     }
   }, [kept]);

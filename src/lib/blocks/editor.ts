@@ -458,6 +458,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
   let programTabs: ProgramTab[] = [];
   let active: Tab | null = null;
   let previous: ProgramSnapshot | null = null;
+  /** The program as `follow` last showed it, to see whether anything was changed here since. */
+  let followed: string | null = null;
   const programChange = (said: Said) => options.onProgramChange(say(said), said);
   /** The blocks showSteps marked, to unmark (ADR 0028). */
   let stepped: Blockly.BlockSvg[] = [];
@@ -943,11 +945,19 @@ export function createEditor(options: EditorOptions): EditorHandle {
       replace({ tabs: next }, nextMeta);
     },
     follow(next, nextMeta) {
+      const shown = () => JSON.stringify([save().tabs, meta]);
+      const untouched = followed === shown();
       if (JSON.stringify(next.tabs) === JSON.stringify(save().tabs)) {
         applyMeta(nextMeta);
+        if (untouched) followed = shown();
         return;
       }
+      const mine = untouched ? previous : null;
       replace(next, nextMeta);
+      // Followed again with nothing changed here between: Undo still gives this window's own back,
+      // not the other window's program of a moment ago.
+      previous = mine ?? previous;
+      followed = shown();
       programChange({ key: 'blocks.openTwice' });
     },
     undoProgramChange() {

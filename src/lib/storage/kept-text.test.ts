@@ -15,7 +15,8 @@ function browser() {
     },
   };
   const watch = new KeepWatch({ storage: () => undefined, hasBeenActive: () => false });
-  const open = () => new KeptText('k', 'blocks', () => storage, watch);
+  const open = (made?: (text: string) => string) =>
+    new KeptText('k', 'blocks', made, () => storage, watch);
   return { kept, state, watch, open };
 }
 
@@ -58,6 +59,35 @@ describe('KeptText', () => {
     here.keep('here');
     expect(kept.get('k')).toBe('here');
     expect(here.news()).toBeNull();
+  });
+
+  it('does not write over newer work for a look around this window', () => {
+    const { kept, open } = browser();
+    // A capital letter is work, a small one only where somebody looks.
+    const page = open((text) => text.replace(/[a-z]/g, ''));
+    kept.set('k', 'Aa');
+    page.read();
+    page.keep('Ab');
+    expect(kept.get('k')).toBe('Ab');
+    kept.set('k', 'Bz');
+    page.keep('Ac');
+    expect(kept.get('k')).toBe('Bz');
+    expect(page.news()).toBe('Bz');
+    page.keep('Cc');
+    expect(kept.get('k')).toBe('Cc');
+  });
+
+  it('is left as it was when what it read could not be shown', () => {
+    const { kept, open } = browser();
+    kept.set('k', 'one');
+    const page = open();
+    page.read();
+    kept.set('k', 'from a newer MatPilot');
+    page.read();
+    page.notShown();
+    page.keep('one');
+    expect(kept.get('k')).toBe('from a newer MatPilot');
+    expect(page.news()).toBe('from a newer MatPilot');
   });
 
   it('has no news when what was kept has been cleared', () => {
