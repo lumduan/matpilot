@@ -709,6 +709,9 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
     picture on every button and the real parts on the blocks ([ADR 0016](0016-robots-and-mats.md)).
     Mats and the two for Robots first, in `page-guides-2026-12-30b`; Blocks, Learn and the level
     maker's in `page-guides-2026-12-31`, with Python's own logo on the Python buttons.
+  - The last time that year, the evening of 2026-12-31: the Mats page's three tools stay in sight, so
+    Mats was filmed again there; the others end on the pages as they are. What changed of all six is in
+    `page-guides-2026-12-31b`.
 - **A still for each language** (2026-12-30): a page guide's still shows the site, so a Thai child saw
   an English page before pressing play. Each of these clips has two, `guide-<id>.en.jpg` and
   `guide-<id>.th.jpg` (`Lesson.showsSite`). The units' clips and the one about installing keep one:
