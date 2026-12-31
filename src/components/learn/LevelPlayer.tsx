@@ -1466,7 +1466,10 @@ export function LevelPlayer({
                   showRobot();
                 }
           }
-          title={done ? undefined : words('learn2d.afterRun')}
+          // In a low window the words give way to the picture, and the title says them.
+          title={
+            done ? words(run.playing ? 'level.skip' : 'level.again') : words('learn2d.afterRun')
+          }
           data-testid={run.playing ? 'learn-skip' : 'learn-again'}
         >
           <SwapLabel

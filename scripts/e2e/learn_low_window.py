@@ -3,7 +3,8 @@
 A level in a low window (ADR 0022, amendment of 2027-01-01): the robot keeps its room in the page a
 laptop has when its screen is enlarged, on a large phone on its side, and with the browser's text at
 its largest. The buttons that show only their picture there still say what they are, no button is lost,
-and the blocks stay as they were while the window changes. A window 720 px high is as it was.
+and the blocks stay as they were while the window changes. A tablet's keyboard, which makes the window
+lower in some browsers, leaves everything in its place. A window 720 px high is as it was.
 
     CHROME=... uv run --with websocket-client --with pillow python scripts/e2e/learn_low_window.py http://127.0.0.1:3400
 """
@@ -93,6 +94,27 @@ def side_by_side(page, lang):
         check(f"{at} the blocks are as they were", look["placed"] == before["placed"], (look["placed"], before["placed"]))
 
 
+def very_low(page):
+    """A tablet whose browser makes the window lower for the keyboard: nothing changes its place."""
+    opened(page, "en")
+    page.eval("document.querySelector('.learn-help').__same = true")
+    for height in (400, 330):
+        look = window(page, 1180, height, "keyboard")
+        at = f"a tablet with its keyboard open, 1180 x {height}:"
+        check(f"{at} still two columns, the same help tiles, and the robot 120 px high or more", look["columns"] == "2" and page.eval("document.querySelector('.learn-help').__same === true") and look["robot"]["height"] >= 120, (look["columns"], look["robot"]))
+        check(f"{at} the page scrolls down to the end of the blocks", page.eval("(() => { scrollTo(0, 9999); const b = document.querySelector('[data-testid=learn-workspace]').getBoundingClientRect(); const ok = b.bottom <= innerHeight + 1 && b.height > 100; scrollTo(0, 0); return ok; })()"))
+
+
+def after_a_run(page):
+    """Watch again had no title once there was something to watch."""
+    opened(page, "th")
+    window(page, 1093, 520, "before-run")
+    page.click(T("learn-run"))
+    page.until(f"!!{T('learn-again')} && !{T('learn-again')}.disabled", timeout=60)
+    bare, nameless = named(page.eval(LOOK))
+    check("after a run too every button without words has a title", bare and not nameless, nameless or "no picture alone")
+
+
 def judge(page):
     opened(page, "th", "/learn/ai-answer-3")
     look = window(page, 1093, 520, "judge")
@@ -141,6 +163,8 @@ def main():
         side_by_side(page, "th")
         side_by_side(page, "en")
         judge(page)
+        after_a_run(page)
+        very_low(page)
         on_its_side(page)
     finally:
         dp.stop_browser(browser)

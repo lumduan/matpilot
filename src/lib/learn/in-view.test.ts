@@ -67,9 +67,11 @@ describe('bringIntoWindow', () => {
     // height that leaves the robot room: change both together.
     const css = readFileSync('src/app/globals.css', 'utf8');
     expect(css).toMatch(
-      /@media \(min-width: 56\.25rem\) and \(min-height: 32rem\) \{[^@]*?\.learn-body \{[^}]*display: grid/,
+      /@media \(min-width: 62rem\), \(min-width: 56\.25rem\) and \(min-height: 32rem\) \{[^@]*?\.learn-body \{[^}]*display: grid/,
     );
-    expect(ONE_COLUMN).toBe('(max-width: 56.24rem), (max-height: 31.99rem)');
+    expect(ONE_COLUMN).toBe(
+      '(max-width: 56.24rem), (max-width: 61.99rem) and (max-height: 31.99rem)',
+    );
     expect(css).toContain(`@media ${ONE_COLUMN} {`);
   });
 });

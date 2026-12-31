@@ -15014,7 +15014,7 @@ select:focus-visible ~ .panel-card-ring {
   font-size: 1rem;
 }
 
-@media (min-width: 56.25rem) and (min-height: 32rem) {
+@media (min-width: 62rem), (min-width: 56.25rem) and (min-height: 32rem) {
   .learn-step-values-bar {
     display: none;
   }
@@ -15103,7 +15103,7 @@ g.mp-step-count text {
   min-width: 0;
 }
 
-@media (min-width: 56.25rem) and (min-height: 32rem) {
+@media (min-width: 62rem), (min-width: 56.25rem) and (min-height: 32rem) {
   .learn-blocks-python .learn-workspace {
     bottom: 0;
     right: 42%;
@@ -15132,13 +15132,13 @@ g.mp-step-count text {
   z-index: 31;
 }
 
-@media (max-width: 56.24rem), (max-height: 31.99rem) {
+@media (max-width: 56.24rem), (max-width: 61.99rem) and (max-height: 31.99rem) {
   .learn-blocks.learn-blocks-python .learn-history {
     bottom: calc(45% + 1.75rem);
   }
 }
 
-@media (min-width: 56.25rem) and (min-height: 32rem) {
+@media (min-width: 62rem), (min-width: 56.25rem) and (min-height: 32rem) {
   .learn-blocks.learn-blocks-python .learn-history {
     flex-direction: column;
     right: calc(42% + 5.25rem);
@@ -15244,7 +15244,7 @@ g.mp-step-count text {
  * `touch-action: none`, and three.js's OrbitControls writes it on the canvas (so !important): both
  * kept a child who swiped there at the top of the page (2026-12-26).
  */
-@media (max-width: 56.24rem), (max-height: 31.99rem) {
+@media (max-width: 56.24rem), (max-width: 61.99rem) and (max-height: 31.99rem) {
   .learn-stage .mat-view-3d,
   .learn-stage .mat-3d-canvas {
     touch-action: pan-y !important;
@@ -15321,11 +15321,12 @@ g.mp-step-count text {
 
 /*
  * Side by side when there is room: the brief on the left, the stage over the blocks. Room is
- * measured by the reader's own text size, and is height too (ONE_COLUMN in src/lib/learn/in-view.ts
- * is the other half): with very large text on a laptop the robot had 19 px, and on a large phone on
- * its side 45 px.
+ * measured by the reader's own text size (ONE_COLUMN in src/lib/learn/in-view.ts is the other half):
+ * with very large text on a laptop the robot had 19 px. A large phone on its side is wide enough and
+ * too low: it had 45 px. No tablet is as narrow as that lying down, so a tablet whose keyboard takes
+ * half the window keeps the layout, and with it what the child is typing.
  */
-@media (min-width: 56.25rem) and (min-height: 32rem) {
+@media (min-width: 62rem), (min-width: 56.25rem) and (min-height: 32rem) {
   /*
    * The window's height, and no more: the brief scrolls on its own. `flex: none`, as .studio and
    * .mats-page have, for `main`'s flex: 1 would otherwise let a long brief make the page taller
@@ -15336,6 +15337,8 @@ g.mp-step-count text {
     flex: none;
     height: 100vh;
     height: 100dvh;
+    /* Lower than this the page scrolls, and the robot keeps its room. */
+    min-height: 30rem;
   }
 
   .learn-body {
@@ -15423,7 +15426,8 @@ g.mp-step-count text {
  * picture, and in a narrower one all but Run do, each a single row: the room goes to the robot. The
  * words stay for a screen reader, and as each button's title. A window 720 px high keeps the words.
  */
-@media (min-width: 56.25rem) and (min-height: 32rem) and (max-height: 43rem) {
+@media (min-width: 62rem) and (max-height: 43rem),
+  (min-width: 56.25rem) and (min-height: 32rem) and (max-height: 43rem) {
   .learn-playback .button-words {
     position: absolute;
     width: 1px;
@@ -15434,7 +15438,8 @@ g.mp-step-count text {
   }
 }
 
-@media (min-width: 56.25rem) and (max-width: 79rem) and (min-height: 32rem) and (max-height: 43rem) {
+@media (min-width: 62rem) and (max-width: 79rem) and (max-height: 43rem),
+  (min-width: 56.25rem) and (max-width: 79rem) and (min-height: 32rem) and (max-height: 43rem) {
   .learn-stage :is(.learn-cameras, .learn-controls) .button-words {
     position: absolute;
     width: 1px;
@@ -17182,7 +17187,7 @@ a.video-link:focus-visible {
 }
 
 /* So is a level where the brief is beside the stage. */
-@media (min-width: 56.25rem) and (min-height: 32rem) {
+@media (min-width: 62rem), (min-width: 56.25rem) and (min-height: 32rem) {
   .in-app-notice + .learn-level {
     flex: 1 1 0;
     height: auto;

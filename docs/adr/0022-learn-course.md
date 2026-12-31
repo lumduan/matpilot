@@ -1064,9 +1064,13 @@ window of 1280 × 720, 19: a child who needs large letters did not see the robot
 - **The buttons give way before the robot does.** In a window up to 43rem high, those that watch a run
   show only their picture, and in one that is narrower too, all but Run: one row each. The words stay for a
   screen reader and as each button's title. (The robot: 201 px at 1280 × 600, 166 at 1093 × 520.)
-- **Two columns need room, and room is measured by the reader's own text size.** Under 56.25rem of width
-  or 32rem of height a level is one column and the page scrolls, as it was under 900 px. So very large text
-  gives the page that a zoomed one had already, with the robot 504 px high.
+- **Two columns need room, and room is measured by the reader's own text size.** Under 56.25rem of width a
+  level is one column and the page scrolls, as it was under 900 px. So very large text gives the page that a
+  zoomed one had already, with the robot 504 px high. A window under 62rem wide and 32rem high is one column
+  too: a large phone on its side.
+- **A wider window keeps its two columns however low it gets**, and under 30rem the page scrolls. Some
+  browsers make a tablet's window lower while the keyboard is open. The thinking helper, Ask your own AI and
+  the recorder change their place with the layout and would begin again, with what the child was typing gone.
 - **In one column the robot leaves room for Run**: on a phone on its side the two fit in the window
   together.
 - A window 720 px high, which the how-to clips show, is as it was.
