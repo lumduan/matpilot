@@ -3786,6 +3786,15 @@ export const EN = {
     'Remove {name}? Their stars and the programs they left in the levels on this computer will be deleted. To keep them, press Back up first.',
   'learners.onlyOne': 'There is always one learner. Add another before removing this one.',
   'learners.full': 'This computer has {n} learners, as many as it keeps.',
+  // Two children at one computer (ADR 0060): on the Learn map, then on a level's page.
+  'pair.two': 'Two of us',
+  'pair.alone': 'Just me',
+  'pair.who': 'Who is with you?',
+  'pair.both': '{a} and {b}',
+  'pair.press': 'Press',
+  'pair.tell': 'Tell',
+  'pair.now': '{presses} presses, {tells} tells.',
+  'pair.change': 'Change over',
   // Back up everything, and Restore (D5).
   'backup.save': 'Back up',
   'backup.restore': 'Restore',
@@ -3850,6 +3859,7 @@ export const EN = {
   'keep.and': ' and ',
   'keep.what.blocks': 'your blocks',
   'keep.what.progress': 'your Learn progress',
+  'keep.what.friend': 'your friend’s stars',
   'keep.what.robots': 'your robots',
   'keep.what.mats': 'your mats',
   'keep.what.paths': 'your path on the mat',

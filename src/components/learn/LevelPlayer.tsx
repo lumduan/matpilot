@@ -54,7 +54,6 @@ import {
 } from '@/lib/learn/level';
 import {
   levelProgress,
-  withPass,
   withPlayed,
   withProgram,
   withReason,
@@ -121,6 +120,7 @@ import { videoAt } from '@/lib/videos';
 import { GuideVideoLink } from './VideoLink';
 import { HelpTile } from './HelpTile';
 import { LearningNow } from './LearningNow';
+import { PairStrip } from './PairStrip';
 import { WatchToPass } from './WatchToPass';
 import {
   AiRequest,
@@ -525,7 +525,7 @@ export function LevelPlayer({
   };
   const course = useCourseRobot(level.robot ?? 'claw');
   const robot = course.status === 'ready' ? course.robot : null;
-  const { progress, loaded, update } = useLearnProgress();
+  const { progress, loaded, update, pass } = useLearnProgress();
   const mine = levelProgress(progress, level.id);
   const host = useRef<HTMLDivElement>(null);
   // A level with two robots (ADR 0026): whose program the editor shows, robot A's or robot B's.
@@ -539,6 +539,13 @@ export function LevelPlayer({
         ? programWorkspace(partner.program, level.defines ?? [], level.variables ?? [])
         : null,
     [partner, level.defines, level.variables],
+  );
+  const starts = useMemo(
+    () => ({
+      [level.id]: startWorkspace(level),
+      ...(partnerStart ? { [partnerProgressId(level.id)]: partnerStart } : {}),
+    }),
+    [level, partnerStart],
   );
   const programOf = (who: TeamRobot): WorkspaceState =>
     who === 'A'
@@ -924,8 +931,8 @@ export function LevelPlayer({
   const passed = Boolean(verdict?.passed && predicted && !asking);
   // A guide passes when every step is ticked.
   useEffect(() => {
-    if (guideDone) update((was) => withPass(was, level.id, 3, 0));
-  }, [guideDone, update, level.id]);
+    if (guideDone) pass(level.id, 3, 0);
+  }, [guideDone, pass, level.id]);
   // Carry on, on the map, goes on from the level last run (ADR 0031, D1).
   const running = run.state.kind === 'running';
   useEffect(() => {
@@ -934,12 +941,12 @@ export function LevelPlayer({
   // Record a pass when the run has played.
   useEffect(() => {
     if (run.finished && verdict && passed && !level.free) {
-      update((was) => withPass(was, level.id, verdict.stars, verdict.blocks));
+      pass(level.id, verdict.stars, verdict.blocks, starts);
       if (ranWith.current) {
         passedWith.current?.(ranWith.current, verdict.blocks, ranTape.current);
       }
     }
-  }, [run.finished, verdict, passed, update, level]);
+  }, [run.finished, verdict, passed, pass, level, starts]);
   // A short sound as the run's verdict shows, once a run: not again when it is watched again.
   const soundedFor = useRef<object | null>(null);
   useEffect(() => {
@@ -1630,6 +1637,8 @@ export function LevelPlayer({
       )}
     </>
   );
+  // Two at this computer (ADR 0060): whose turn it is, over the goal; on a phone, over the blocks.
+  const pairPart = <PairStrip level={level.id} ready={blocksCame} />;
   /** What is done with the program besides running it: on a phone, one row under the blocks. */
   const programButtons = (
     <>
@@ -1765,6 +1774,7 @@ export function LevelPlayer({
             </h1>
             <LearningNow />
           </div>
+          {(!oneColumn || guide) && pairPart}
           {note}
           {shown.story.trim() && <p className="learn-story">{shown.story}</p>}
           {free ? (
@@ -2138,6 +2148,7 @@ export function LevelPlayer({
         {oneColumn && resultPart}
         {oneColumn && watchUnderRun && watchPart}
         {oneColumn && tapePart}
+        {oneColumn && !guide && pairPart}
 
         <section
           className={`learn-blocks${showPython ? ' learn-blocks-python' : ''}${partner ? ' learn-blocks-team' : ''}`}

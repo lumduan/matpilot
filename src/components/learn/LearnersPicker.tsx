@@ -4,11 +4,13 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '@/components/Icon';
 import { useLearners } from '@/hooks/useLearners';
 import { useWords } from '@/hooks/useLocale';
+import { usePair } from '@/hooks/usePair';
 import { freeFace } from '@/lib/learn/faces';
 import { MAX_LEARNERS, faceOf, type Learner } from '@/lib/learn/learners';
 import { hasCourseStars, type Progress } from '@/lib/learn/progress';
 import { LearnerDialog } from './LearnerDialog';
 import { LearnerFace } from './LearnerFace';
+import { PairDialog } from './PairDialog';
 import { TakeStarsDialog } from './TakeStars';
 
 /** A learner's name as shown: theirs, or "Learner 2" until they have one. */
@@ -25,7 +27,8 @@ const SHOWN = 8;
  * their drawn face and name, the one learning pressed, and + for another. The one learning opens a
  * menu of what is theirs alone: their face and name, their stars taken to another device by a code
  * and a link (./TakeStars.tsx) or as a file, and removing them
- * (asked first). Each learner has their own stars and the programs they left in the levels.
+ * (asked first). Each learner has their own stars and the programs they left in the levels. "Two of
+ * us" in the menu puts a friend beside them (ADR 0060): both faces are on their button then.
  */
 export function LearnersPicker({
   progress,
@@ -41,8 +44,15 @@ export function LearnersPicker({
   const learners = useLearners();
   const words = useWords();
   const label = useLearnerLabel();
-  /** The dialog open: a new learner, or the one learning's face and name, or their stars. */
-  const [asking, setAsking] = useState<'add' | 'change' | 'take' | null>(null);
+  /**
+   * The dialog open: a new learner, or the one learning's face and name, or their stars; or who
+   * the friend beside them is, one of the learners here or a new one.
+   */
+  const [asking, setAsking] = useState<'add' | 'change' | 'take' | 'friend' | 'newFriend' | null>(
+    null,
+  );
+  const { pair, sitDown, alone } = usePair();
+  const friend = pair?.partner ?? null;
   const [menu, setMenu] = useState(false);
   const [all, setAll] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -57,6 +67,13 @@ export function LearnersPicker({
   // The menu closes when a press lands outside it, as the top bar's menus do.
   useEffect(() => {
     if (!menu) return;
+    // All of it is to be seen: on a phone the one learning may stand at the window's side or its end.
+    const shown = box.current?.querySelector<HTMLElement>('.learner-menu');
+    if (shown) {
+      const room = document.documentElement.clientWidth - 8 - shown.getBoundingClientRect().right;
+      if (room < 0) shown.style.left = `${room}px`;
+      shown.scrollIntoView({ block: 'nearest' });
+    }
     const close = (event: PointerEvent) => {
       if (!box.current?.contains(event.target as Node)) setMenu(false);
     };
@@ -84,12 +101,17 @@ export function LearnersPicker({
     if (!window.confirm(words('learners.removeConfirm', { name: label(current, index) }))) return;
     learners.remove(current.id);
   };
-  // The one learning is always among those shown.
-  const few = learners.list
-    .map((learner, k) => ({ learner, k }))
+  const everyone = learners.list.map((learner, k) => ({ learner, k }));
+  // The one learning is always among those shown; a friend beside them is on their button.
+  const few = everyone
     .filter(({ k }) =>
       all || count <= SHOWN ? true : k < (index < SHOWN ? SHOWN : SHOWN - 1) || k === index,
-    );
+    )
+    .filter(({ learner }) => learner.id !== friend?.id);
+  const more = everyone.filter(
+    ({ learner }) => learner.id !== friend?.id && !few.some((each) => each.learner === learner),
+  ).length;
+  const friendName = friend && label(friend, learners.list.indexOf(friend));
   return (
     <div
       className="learners"
@@ -99,10 +121,11 @@ export function LearnersPicker({
     >
       {few.map(({ learner, k }) => {
         const here = learner.id === current.id;
+        const beside = here ? friend : null;
         const chip = (
           <button
             type="button"
-            className="learner-chip"
+            className={`learner-chip${beside ? ' learner-chip-pair' : ''}`}
             aria-pressed={here}
             aria-expanded={here ? menu : undefined}
             title={here ? words('learners.menu', { name: label(learner, k) }) : undefined}
@@ -118,7 +141,12 @@ export function LearnersPicker({
             data-learner={learner.id}
           >
             <LearnerFace face={faceOf(learner)} />
-            <span className="learner-name">{label(learner, k)}</span>
+            {beside && <LearnerFace face={faceOf(beside)} />}
+            <span className="learner-name">
+              {beside
+                ? words('pair.both', { a: label(learner, k), b: friendName ?? '' })
+                : label(learner, k)}
+            </span>
             {here && <Icon name="dots" />}
           </button>
         );
@@ -127,6 +155,25 @@ export function LearnersPicker({
             {chip}
             {menu && (
               <div className="learner-menu" data-testid="learner-menu">
+                <button
+                  type="button"
+                  className="learner-menu-pair"
+                  onClick={pick(() => {
+                    if (friend) alone();
+                    else setAsking(only ? 'newFriend' : 'friend');
+                  })}
+                  data-testid={friend ? 'pair-alone' : 'pair-two'}
+                >
+                  <span className="pair-faces">
+                    <LearnerFace face={faceOf(current)} />
+                    {!friend && (
+                      <span className="pair-somebody">
+                        <Icon name="plus" />
+                      </span>
+                    )}
+                  </span>
+                  {words(friend ? 'pair.alone' : 'pair.two')}
+                </button>
                 <button
                   type="button"
                   onClick={pick(() => setAsking('change'))}
@@ -165,15 +212,15 @@ export function LearnersPicker({
           <div key={learner.id}>{chip}</div>
         );
       })}
-      {few.length < count && (
+      {more > 0 && (
         <button
           type="button"
           className="learner-chip learner-more"
-          aria-label={words('learners.more', { n: count - few.length })}
+          aria-label={words('learners.more', { n: more })}
           onClick={() => setAll(true)}
           data-testid="learners-more"
         >
-          +{count - few.length}
+          +{more}
         </button>
       )}
       <button
@@ -201,15 +248,40 @@ export function LearnersPicker({
           onClose={closed}
         />
       )}
-      {(asking === 'add' || asking === 'change') && (
+      {asking === 'friend' && (
+        <PairDialog
+          others={everyone
+            .filter(({ learner }) => learner.id !== current.id)
+            .map(({ learner, k }) => ({ learner, name: label(learner, k) }))}
+          onPick={(id) => {
+            sitDown(id);
+            closed();
+          }}
+          onNew={() => setAsking('newFriend')}
+          onClose={closed}
+        />
+      )}
+      {(asking === 'add' || asking === 'change' || asking === 'newFriend') && (
         <LearnerDialog
-          title={words(asking === 'add' ? 'learners.new' : 'learners.change')}
-          name={asking === 'add' ? '' : current.name}
-          face={asking === 'add' ? freeFace(learners.list.map(faceOf)) : faceOf(current)}
-          unnamed={words('learners.unnamed', { n: (asking === 'add' ? count : index) + 1 })}
+          // The window opened before, for the faces here, is another one.
+          key={asking}
+          title={words(
+            asking === 'change'
+              ? 'learners.change'
+              : asking === 'add'
+                ? 'learners.new'
+                : 'pair.who',
+          )}
+          name={asking === 'change' ? current.name : ''}
+          face={asking === 'change' ? faceOf(current) : freeFace(learners.list.map(faceOf))}
+          unnamed={words('learners.unnamed', { n: (asking === 'change' ? index : count) + 1 })}
           onDone={(name, face) => {
-            if (asking === 'add') learners.add(name, face);
-            else learners.change(current.id, name, face);
+            if (asking === 'change') learners.change(current.id, name, face);
+            else if (asking === 'add') learners.add(name, face);
+            else {
+              const id = learners.addBeside(name, face);
+              if (id) sitDown(id);
+            }
             closed();
           }}
           onClose={closed}

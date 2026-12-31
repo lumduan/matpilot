@@ -68,6 +68,13 @@ export const OTHER_CREDITS = [
   { name: 'Next.js and React', what: 'the pages', url: 'https://nextjs.org' },
 ] as const;
 
+/**
+ * For teachers: two children at one computer, the driver and the navigator (ADR 0060). A two-page
+ * summary of the research, by the Raspberry Pi Foundation (2023; read on 2026-12-31).
+ */
+export const PAIR_PROGRAMMING =
+  'https://static.raspberrypi.org/files/curriculum/quickreads/3-Pedagogy_Summary_Pair_Programming_V6_2023.pdf';
+
 /** Who serves matpilot.org (ADR 0032), and its privacy policy (opened 2026-12-27). */
 export const HOST = {
   name: 'Cloudflare',

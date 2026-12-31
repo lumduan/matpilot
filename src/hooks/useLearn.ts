@@ -32,6 +32,7 @@ import {
   progressFileName,
   progressFileText,
   readProgress,
+  withPass,
   type ParsedProgressFile,
   type Progress,
 } from '@/lib/learn/progress';
@@ -53,6 +54,7 @@ import { keepText } from '@/lib/storage/keep';
 import { useRunWait } from './useRunWait';
 import { downloadBlob, downloadTextFile } from './downloadFile';
 import { useLearners } from './useLearners';
+import { passedTogether, type StartPrograms } from './usePair';
 import { useLabelTexts, useMatNames } from './useLevelTexts';
 import { loadBoxTable } from './useLdrawBoxes';
 import { drawnModels } from './useModelView3d';
@@ -115,6 +117,17 @@ export function useLearnProgress() {
       return { key: was.key, progress: next };
     });
   }, []);
+  /**
+   * A level passed: by this learner, and by the friend at the same computer (ADR 0060), who gets
+   * the programs too. `starts`: what these start as; a guide and a race have none.
+   */
+  const pass = useCallback(
+    (level: string, stars: number, blocks: number, starts: StartPrograms = {}) => {
+      update((was) => withPass(was, level, stars, blocks));
+      passedTogether({ level, stars, blocks }, starts);
+    },
+    [update],
+  );
   /** Saves the progress as a file, through the browser's download, named for the learner. */
   const saveFile = useCallback(() => {
     downloadTextFile(
@@ -131,7 +144,7 @@ export function useLearnProgress() {
     },
     [update],
   );
-  return { progress, loaded, update, saveFile, loadFile, learner };
+  return { progress, loaded, update, pass, saveFile, loadFile, learner };
 }
 
 export type CourseRobotState =

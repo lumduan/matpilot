@@ -16714,6 +16714,7 @@ a.video-link:focus-visible {
 
 /* The menu of the one learning: over the units below it, never over a dialog. */
 .learner-menu {
+  scroll-margin-block: 0.5rem;
   position: absolute;
   top: calc(100% + 0.35rem);
   left: 0;
@@ -16758,6 +16759,153 @@ a.video-link:focus-visible {
   color: var(--muted);
   cursor: default;
   opacity: 0.65;
+}
+
+/* Two children at one computer (ADR 0060): both faces on the button of the one learning. */
+.learner-chip-pair .learner-face + .learner-face {
+  margin-left: -0.95rem;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.learner-menu .pair-faces {
+  display: flex;
+  flex: none;
+}
+
+.pair-faces .learner-face,
+.pair-somebody {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.pair-somebody {
+  display: grid;
+  place-items: center;
+  margin-left: -0.35rem;
+  border: 2px dashed var(--muted);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.pair-somebody .icon {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.dialog[data-testid='pair-dialog'] {
+  width: min(31rem, calc(100vw - 1.25rem));
+}
+
+.pair-choices {
+  max-height: 60vh;
+}
+
+/*
+ * On a level: who presses and who tells. The two places stay, and the faces move between them: a
+ * face's box is as wide as from one place to the other, so 100 % of it is the way across.
+ */
+.pair {
+  max-width: 24rem;
+}
+
+.learn-body > .pair {
+  width: 100%;
+  align-self: center;
+}
+
+.pair-strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  min-height: 54px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 1.8rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pair-strip:hover {
+  border-color: var(--muted);
+}
+
+.pair-strip:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pair-strip > .icon {
+  justify-self: center;
+  color: var(--muted);
+}
+
+.pair-job {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 46px;
+  padding: 0 0.6rem 0 48px;
+  border-radius: 1.5rem;
+  text-align: start;
+}
+
+.pair-job-press {
+  background: var(--tint-blue-bg);
+  color: var(--tint-blue);
+}
+
+.pair-picture,
+.pair-picture svg {
+  display: block;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+/* A mouse where there is one, a finger on a touch screen. */
+.pair-picture .pair-finger {
+  display: none;
+}
+
+@media (hover: none) {
+  .pair-picture .pair-mouse {
+    display: none;
+  }
+
+  .pair-picture .pair-finger {
+    display: block;
+  }
+}
+
+.pair-face {
+  position: absolute;
+  top: 50%;
+  left: 7px;
+  z-index: 1;
+  width: calc(50% - 4px + 1rem);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.pair-face .learner-face {
+  width: 40px;
+  height: 40px;
+}
+
+.pair-face-tells {
+  z-index: 0;
+  transform: translate(100%, -50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pair-face {
+    transition: transform 0.55s ease-in-out;
+  }
 }
 
 /* A learner's face and name (src/components/learn/LearnerDialog.tsx). */

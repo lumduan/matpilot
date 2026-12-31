@@ -8,6 +8,8 @@
   ➡️ Built with this ADR in PR #244 (merged 2026-12-15, 02:17 ICT).
   - ➡️ **Amendment accepted 2026-12-31:** a learner's stars to another device by a QR code and a link
     (D6 to D14, the section at the end).
+  - ➡️ Two learners at one computer at the same time, both with the stars of a level they pass:
+    [ADR 0060](0060-two-at-one-computer.md) (proposed 2026-12-31).
 - Date: 2026-12-15
 - Builds on:
   - [ADR 0022](0022-learn-course.md): the Learn course, its progress kept in the browser and its

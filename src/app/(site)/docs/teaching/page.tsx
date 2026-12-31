@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { languagePair } from '@/app/share';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { CoursePlan, MeetingPicture } from '@/components/docs/Teaching';
+import { PAIR_PROGRAMMING } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
@@ -42,6 +43,38 @@ export default function TeachingDocs() {
           A unit is about ten short levels. Take one in a meeting, or spread it over a few: nothing
           is locked, and <strong>Carry on</strong> finds the place again. No robot, or one robot for
           many? Everything runs on the screen too, and the robot goes round from pair to pair.
+        </p>
+      </section>
+
+      <section className="doc-section" aria-labelledby="two-title">
+        <h2 id="two-title">Two children at one computer</h2>
+        <ol className="doc-numbered">
+          <li>
+            On the Learn page, a child presses their own face, then <strong>Two of us</strong>, and
+            the friend’s face.
+          </li>
+          <li>
+            On a level, the two faces show who presses and who tells. They change places at each new
+            level, and whenever somebody presses them.
+          </li>
+          <li>
+            Both get the stars of a level they pass, and each keeps their own best. To check one
+            child alone, let them play a level alone.
+          </li>
+          <li>
+            <strong>Just me</strong>, in the same menu, ends it. So does closing the tab, or an hour
+            in which nobody uses the page: the next class starts afresh.
+          </li>
+        </ol>
+        <p>
+          Programmers work in twos as well, and call it <em>pair programming</em>. The one who
+          presses is the <strong>driver</strong>, and the one who tells is the{' '}
+          <strong>navigator</strong>. The{' '}
+          <a href={PAIR_PROGRAMMING} target="_blank" rel="noopener">
+            Raspberry Pi Foundation’s two pages for teachers
+          </a>{' '}
+          say why it helps, and what to look out for: change over often, and let neither of the two
+          do it all.
         </p>
       </section>
 

@@ -11,7 +11,7 @@ import { useBoxDrag, useRace, useWidth } from '@/hooks/useRace';
 import { useLessMotion } from '@/hooks/useWatchToPass';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import type { Level } from '@/lib/learn/level';
-import { levelProgress, withPass, withPlayed } from '@/lib/learn/progress';
+import { levelProgress, withPlayed } from '@/lib/learn/progress';
 import {
   aiPlan,
   canEdit,
@@ -31,6 +31,7 @@ import { playEffect } from '@/lib/sound/player';
 import { AskAboutRace } from './AskYourOwnAi';
 import { KIND_WORDS, PlaceLabel, type LevelPlace } from './LevelPlayer';
 import { BoxFace, RaceChart, RacePlace, RaceWaits, shownJob, type ChartHands } from './RaceChart';
+import { PairStrip } from './PairStrip';
 import { RacePicture } from './RacePicture';
 import { Stars } from './Stars';
 
@@ -74,7 +75,7 @@ export function RacePlayer({
 }) {
   const words = useWords();
   const shown = shownLevel(level, useLevelTexts());
-  const { progress, loaded, update } = useLearnProgress();
+  const { progress, loaded, update, pass } = useLearnProgress();
   const mineWas = levelProgress(progress, level.id);
   const race = level.race!;
   const rules = RACES[race];
@@ -204,10 +205,10 @@ export function RacePlayer({
   const best = stage === 'late' || stage === 'done';
   useEffect(() => {
     if (best) {
-      update((was) => withPass(was, level.id, 3, 0));
+      pass(level.id, 3, 0);
       playEffect('success');
     }
-  }, [best, update, level.id]);
+  }, [best, pass, level.id]);
   const wrong = !playing && mineRan && message.tone === 'bad';
   useEffect(() => {
     if (wrong) playEffect('fail');
@@ -281,6 +282,7 @@ export function RacePlayer({
             </span>
             <span>{words(rules.few)}</span>
           </p>
+          <PairStrip level={level.id} />
         </div>
         <ol className="race-steps">
           {(

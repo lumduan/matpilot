@@ -1,6 +1,7 @@
-// from: src/app/(site)/docs/teaching/page.tsx 0aa4c6c34b12
+// from: src/app/(site)/docs/teaching/page.tsx dc38e722e05d
 
 import { PageLink as Link } from '@/components/PageLink';
+import { PAIR_PROGRAMMING } from '@/lib/links';
 import { DocsNext } from '../DocsNav';
 import { CoursePlan, MeetingPicture } from '../Teaching';
 
@@ -35,6 +36,35 @@ export default function TeachingDocsTh() {
           หนึ่งบทมีด่านสั้น ๆ ประมาณสิบด่าน จะเรียนจบในครั้งเดียวหรือแบ่งหลายครั้งก็ได้: ไม่มีด่านไหนล็อก และปุ่ม{' '}
           <strong>เล่นต่อ</strong> พากลับไปที่เดิม ไม่มีหุ่น หรือมีหุ่นตัวเดียวแต่เด็กหลายคนใช่ไหม? ทุกด่านรันบนจอได้ด้วย
           ส่วนหุ่นให้เวียนกันใช้ทีละคู่
+        </p>
+      </section>
+
+      <section className="doc-section" aria-labelledby="two-title">
+        <h2 id="two-title">เด็กสองคนต่อคอมพิวเตอร์หนึ่งเครื่อง</h2>
+        <ol className="doc-numbered">
+          <li>
+            ในหน้าเรียน ให้เด็กกดหน้าของตัวเอง กด <strong>มากันสองคน</strong> แล้วกดหน้าของเพื่อน
+          </li>
+          <li>
+            ในด่าน หน้าของทั้งสองคนบอกว่าใครเป็นคนกด ใครเป็นคนบอก และจะสลับที่กันทุกครั้งที่ขึ้นด่านใหม่
+            หรือเมื่อไรก็ได้ที่มีคนกดตรงนั้น
+          </li>
+          <li>
+            ผ่านด่านแล้วได้ดาวทั้งสองคน และแต่ละคนเก็บผลที่ดีที่สุดของตัวเองไว้ ถ้าอยากรู้ว่าเด็กคนหนึ่งทำเองได้แค่ไหน
+            ให้ลองเล่นคนเดียวหนึ่งด่าน
+          </li>
+          <li>
+            <strong>คนเดียว</strong> ในเมนูเดิม คือเลิกเล่นด้วยกัน ปิดแท็บก็เลิกเหมือนกัน
+            หรือเมื่อไม่มีใครใช้หน้านี้นานหนึ่งชั่วโมง: ห้องถัดไปจึงเริ่มใหม่ได้เลย
+          </li>
+        </ol>
+        <p>
+          โปรแกรมเมอร์ก็ทำงานกันสองคนแบบนี้ เรียกว่า <em>pair programming</em> คนที่กดเรียกว่า{' '}
+          <strong>driver</strong> (คนขับ) คนที่บอกเรียกว่า <strong>navigator</strong> (คนนำทาง){' '}
+          <a href={PAIR_PROGRAMMING} target="_blank" rel="noopener">
+            เอกสารสองหน้าสำหรับครูของ Raspberry Pi Foundation
+          </a>{' '}
+          (ภาษาอังกฤษ) อธิบายว่าทำไมถึงช่วยได้ และครูควรดูอะไร: ให้สลับกันบ่อย ๆ และอย่าให้คนใดคนหนึ่งทำอยู่คนเดียว
         </p>
       </section>
 

@@ -65,6 +65,8 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
     'a reminder of which lengths of a robot are still to be measured, beside the robot itself',
   'matpilot.mats.open.v1': 'which mat is open',
   'matpilot.locale.v1': 'a setting',
+  'matpilot.learn.pair.tab':
+    'which two sit at this computer now, gone with the tab: each one’s stars are in the backup',
   'matpilot.locale.tab': 'the language of the address a tab was opened at, gone with the tab',
   'matpilot.learn.colourSensors.v1': 'a setting: how the robot beside this computer is built',
   'matpilot.blockWords.v1': 'a setting',
