@@ -1419,11 +1419,12 @@ export function LevelPlayer({
             setCameraAsked((asked) => asked + 1);
             showRobot();
           }}
-          title={camera === value ? words('learn2d.cameraAgain') : undefined}
+          // In a low window the words give way to the picture, and the title says them.
+          title={camera === value ? words('learn2d.cameraAgain') : words(label)}
           data-testid={`learn-camera-${value}`}
         >
           <ButtonPicture name={picture} />
-          {words(label)}
+          <span className="button-words">{words(label)}</span>
         </button>
       ))}
       <button
@@ -1437,10 +1438,11 @@ export function LevelPlayer({
           if (!ruler) setCamera('above');
           showRobot();
         }}
+        title={words('level.measure')}
         data-testid="learn-ruler"
       >
         <ButtonPicture name="ruler" />
-        {words('level.measure')}
+        <span className="button-words">{words('level.measure')}</span>
       </button>
       {/* Watching the run: in this row, always there and greyed before a run, so nothing
       appears where Run or another button was when a run ends (review item U1). */}
@@ -1472,11 +1474,11 @@ export function LevelPlayer({
             labels={[
               <>
                 <ButtonPicture name="again" />
-                {words('level.again')}
+                <span className="button-words">{words('level.again')}</span>
               </>,
               <>
                 <ButtonPicture name="skip" />
-                {words('level.skip')}
+                <span className="button-words">{words('level.skip')}</span>
               </>,
             ]}
           />
@@ -1505,11 +1507,11 @@ export function LevelPlayer({
             labels={[
               <>
                 <ButtonPicture name="steps" />
-                {words('level.steps')}
+                <span className="button-words">{words('level.steps')}</span>
               </>,
               <>
                 <ButtonPicture name="pause" />
-                {words('level.pause')}
+                <span className="button-words">{words('level.pause')}</span>
               </>,
             ]}
           />
@@ -1647,10 +1649,11 @@ export function LevelPlayer({
         className={`button ${tonedClass('python')}`}
         aria-pressed={showPython}
         onClick={() => setShowPython((was) => !was)}
+        title={words('level.python')}
         data-testid="learn-python"
       >
         <ButtonPicture name="python" />
-        {words('level.python')}
+        <span className="button-words">{words('level.python')}</span>
       </button>
       <button
         type="button"
@@ -1661,7 +1664,7 @@ export function LevelPlayer({
         data-testid="learn-real-robot"
       >
         <ButtonPicture name="robot" />
-        {words('level.realRobot')}
+        <span className="button-words">{words('level.realRobot')}</span>
       </button>
       {/* In Thai, the blocks start in English; this shows them in Thai (2026-12-14). */}
       {!oneColumn && <BlockWordsButton />}
@@ -1680,7 +1683,7 @@ export function LevelPlayer({
         data-testid="learn-start-over"
       >
         <ButtonPicture name="fresh" />
-        {words('level.startOver')}
+        <span className="button-words">{words('level.startOver')}</span>
       </button>
     </>
   );
@@ -2122,7 +2125,7 @@ export function LevelPlayer({
               data-testid="learn-robot-to-start"
             >
               <ButtonPicture name="toStart" />
-              {words('level.toStart')}
+              <span className="button-words">{words('level.toStart')}</span>
             </button>
             {!oneColumn && programButtons}
           </div>

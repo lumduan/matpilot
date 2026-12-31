@@ -63,9 +63,13 @@ describe('bringIntoWindow', () => {
   });
 
   it('is one column where the style sheet has it so', () => {
-    // The level's grid starts at 900 px: change both together.
+    // The level's grid starts at 900 px, or as much more as the reader's text is larger, and at a
+    // height that leaves the robot room: change both together.
     const css = readFileSync('src/app/globals.css', 'utf8');
-    expect(css).toMatch(/@media \(min-width: 900px\) \{[^@]*?\.learn-body \{[^}]*display: grid/);
-    expect(ONE_COLUMN).toBe('(max-width: 899px)');
+    expect(css).toMatch(
+      /@media \(min-width: 56\.25rem\) and \(min-height: 32rem\) \{[^@]*?\.learn-body \{[^}]*display: grid/,
+    );
+    expect(ONE_COLUMN).toBe('(max-width: 56.24rem), (max-height: 31.99rem)');
+    expect(css).toContain(`@media ${ONE_COLUMN} {`);
   });
 });

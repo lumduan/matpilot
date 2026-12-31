@@ -6,8 +6,12 @@
  * starts, and at its end to what was said about it. Side by side (a wide window) nothing moves.
  */
 
-/** A level is one column up to this width, as src/app/globals.css has it. */
-export const ONE_COLUMN = '(max-width: 899px)';
+/**
+ * A level is one column in a window this narrow, or this low: side by side, a low window left the
+ * robot a strip of 45 px (a large phone on its side). As src/app/globals.css has it, and by the
+ * reader's own text size, which is what the buttons between the robot and the blocks grow with.
+ */
+export const ONE_COLUMN = '(max-width: 56.24rem), (max-height: 31.99rem)';
 
 /** How much of a thing must be in the window for the page to stay where it is. */
 const ENOUGH = 0.9;
