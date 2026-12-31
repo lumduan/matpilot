@@ -136,10 +136,9 @@ def own_robot(page):
             number = "[...document.querySelectorAll('.blocklyBlockCanvas .blocklyEditableField')].find((each) => each.textContent.trim() === '345')"
             page.click(number)
             page.until("!!document.querySelector('.blocklyHtmlInput')")
-            page.eval(f"""(() => {{ const input = document.querySelector('.blocklyHtmlInput');
+            python = page.eval(f"""(() => {{ const input = document.querySelector('.blocklyHtmlInput');
               input.value = '350'; input.dispatchEvent(new InputEvent('input', {{ bubbles: true }}));
-              {T('try-on-screen')}.click(); }})()""")
-            python = page.eval("localStorage.getItem('matpilot.blocks.python.v1')") or ""
+              {T('try-on-screen')}.click(); return localStorage.getItem('matpilot.blocks.python.v1'); }})()""") or ""
             check("a number typed just before the press is in the program that runs", "350" in python and "345" not in python, python[:300])
         else:
             page.click(T("try-on-screen"))

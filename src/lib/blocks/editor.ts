@@ -604,6 +604,25 @@ export function createEditor(options: EditorOptions): EditorHandle {
     });
   };
 
+  /**
+   * Which blocks are loose, and so have no Python: Blockly's own rule (`disableOrphans`, a listener
+   * of every tab), which it goes by one frame after a block is put in the program or taken out.
+   */
+  const settleLoose = () => {
+    for (const { workspace } of tabs) {
+      for (const top of workspace.getTopBlocks(false)) {
+        const loose = top.outputConnection || top.previousConnection;
+        // In the program, parents first: a block is loose no more once the one above it is not.
+        const settling = loose
+          ? [top]
+          : top.getDescendants(false).filter((each) => each.hasDisabledReason('ORPHANED_BLOCK'));
+        for (const block of settling) {
+          Blockly.Events.disableOrphans(new Blockly.Events.BlockMove(block));
+        }
+      }
+    }
+  };
+
   const show = (tab: Tab, visible: boolean) => {
     tab.element.dataset.active = String(visible);
     tab.element.inert = !visible;
@@ -899,6 +918,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
   return {
     restoredStarter,
     catchUp() {
+      settleLoose();
       // A frame on its way: another robot changes the Python and leaves the blocks as they were.
       if (frame || JSON.stringify(save()) !== JSON.stringify(told)) {
         cancelAnimationFrame(frame);

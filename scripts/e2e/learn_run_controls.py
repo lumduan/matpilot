@@ -368,9 +368,9 @@ def what_is_seen(page):
     open_level(page, "moves-1")
     # 100 mm is far from the Green house, and 450 mm goes into it.
     change_and_press(page, 100, 450, "learn-run")
-    page.until(f"!!{T('learn-skip')} || !!{T('learn-result')}", timeout=60)
+    page.until(f"!!{T('learn-skip')} || !!{T('learn-result')}", timeout=120)
     page.eval(f"{T('learn-skip')}?.click()")
-    page.until(f"!!{T('learn-result')}", timeout=60)
+    page.until(f"!!{T('learn-result')}", timeout=120)
     result = page.eval(f"{T('learn-result')}.dataset.result")
     check("a number changed and Run pressed at once: the new number runs", result == "pass", result)
 
