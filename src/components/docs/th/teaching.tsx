@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/teaching/page.tsx 7dcd489d6ecb
+// from: src/app/(site)/docs/teaching/page.tsx e03b456d5af4
 
 import { PageLink as Link } from '@/components/PageLink';
 import { DocsNext } from '../DocsNav';
@@ -40,6 +40,7 @@ export default function TeachingDocsTh() {
 
       <section className="doc-section" aria-labelledby="plan-title">
         <h2 id="plan-title">แผนของทั้งหลักสูตร</h2>
+        <p>กดที่ชื่อบทเพื่อเปิดแผ่นของบทนั้น พิมพ์ออกมาได้: มีกิจกรรมสองนาทีที่ไม่ใช้คอมพิวเตอร์ และคำถามที่ควรถาม</p>
         <CoursePlan
           stretches={[
             {
@@ -72,7 +73,8 @@ export default function TeachingDocsTh() {
           ]}
         />
         <p>
-          อยากต่อหุ่นก่อนใช่ไหม? บทที่ 0 มีคู่มือการต่อหุ่นให้ เด็กโตอาจชอบ
+          อยากต่อหุ่นก่อนใช่ไหม? <Link href="/docs/teaching/units#unit-build">บทที่ 0</Link> มีคู่มือการต่อหุ่นให้
+          เด็กโตอาจชอบ
           <Link href="/learn/projects">โปรเจกต์</Link>: เรื่องละไม่กี่ด่าน ว่าของจริงทำงานอย่างไร เช่น
           รถที่วิ่งอยู่ในเลน
         </p>

@@ -3664,6 +3664,25 @@ export const EN = {
   'clips.note':
     'The clips are not part of the copy above: each one is saved on its own, and takes space of its own.',
 
+  // --- A sheet for the teacher of each unit (ADR 0058) --------------------------------------
+  'sheet.units': 'The units',
+  'sheet.open': 'Open the unit',
+  'sheet.print': 'Print',
+  'sheet.printOne': 'Print unit {n}',
+  'sheet.printAll': 'Print all {n} sheets',
+  'sheet.robot': '{level} with the real robot',
+  'sheet.clip': 'lesson clip {time}',
+  'sheet.idea': 'The idea',
+  'sheet.play': 'Two minutes without a computer',
+  'sheet.before': 'Ask before Run',
+  'sheet.wrong': 'Ask when it went wrong',
+  'sheet.slip': 'Easy to get wrong',
+  'sheet.today': 'Where it is used today',
+  'sheet.time': 'Short of time?',
+  'sheet.time.bonus': 'Leave out the bonus levels ({bonus}).',
+  'sheet.time.later': 'Leave out the bonus levels first ({bonus}), then {later}.',
+  'sheet.time.optional': 'No robot yet? Leave out the whole unit, and start with unit 1.',
+
   // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------
   'docs.next': 'Next:',
   'docs.search': 'Search the Docs',
@@ -3694,6 +3713,9 @@ export const EN = {
   'docs.page.teaching.title': 'Teaching',
   'docs.page.teaching.about':
     'For a class, a club or a family: a meeting in four steps, the course as a plan, and what to do when somebody is stuck.',
+  'docs.page.units.title': 'Unit by unit',
+  'docs.page.units.about':
+    'A sheet for each unit, to print: two minutes without a computer, what to ask, and what is easy to get wrong.',
   'docs.page.grownUps.title': 'For grown-ups',
   'docs.page.grownUps.about':
     'Saving on GitHub, the AI helper, using it without the internet, and checking a computer.',

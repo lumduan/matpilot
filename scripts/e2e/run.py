@@ -116,6 +116,7 @@ CHECKS = {
     "thai_sentences": 52,
     "together": 56,
     "try_on_screen": 56,
+    "unit_sheets": 100,
     "videos": 403,
     "why_it_stopped": 123,
 }

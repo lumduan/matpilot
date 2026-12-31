@@ -3388,6 +3388,25 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'clips.removeAll': 'ลบทั้งหมด',
   'clips.note': 'คลิปไม่ได้อยู่ในสำเนาด้านบน: แต่ละคลิปเก็บแยกกัน และใช้พื้นที่ของตัวเอง',
 
+  // --- A sheet for the teacher of each unit (ADR 0058) --------------------------------------
+  'sheet.units': 'บททั้งหมด',
+  'sheet.open': 'เปิดบทนี้',
+  'sheet.print': 'พิมพ์',
+  'sheet.printOne': 'พิมพ์บทที่ {n}',
+  'sheet.printAll': 'พิมพ์ทั้ง {n} แผ่น',
+  'sheet.robot': '{level} ใช้หุ่นจริง',
+  'sheet.clip': 'คลิปบทเรียน {time} นาที',
+  'sheet.idea': 'แก่นของบทนี้',
+  'sheet.play': 'สองนาทีแบบไม่ใช้คอมพิวเตอร์',
+  'sheet.before': 'ถามก่อนกด Run',
+  'sheet.wrong': 'ถามเมื่อหุ่นทำไม่สำเร็จ',
+  'sheet.slip': 'จุดที่พลาดง่าย',
+  'sheet.today': 'ทุกวันนี้ใช้ที่ไหน',
+  'sheet.time': 'ถ้าเวลาน้อย',
+  'sheet.time.bonus': 'ข้ามด่านโบนัสได้ ({bonus})',
+  'sheet.time.later': 'ข้ามด่านโบนัสก่อน ({bonus}) แล้วค่อยข้าม {later}',
+  'sheet.time.optional': 'ยังไม่มีหุ่นจริง? ข้ามทั้งบทได้เลย แล้วเริ่มที่บทที่ 1',
+
   // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------
   'docs.next': 'ถัดไป:',
   'docs.search': 'ค้นหาในคู่มือ',
@@ -3414,6 +3433,9 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'docs.page.teaching.title': 'การสอน',
   'docs.page.teaching.about':
     'สำหรับห้องเรียน ชมรม หรือที่บ้าน: หนึ่งครั้งในสี่ขั้น แผนของทั้งหลักสูตร และทำอย่างไรเมื่อเด็กติด',
+  'docs.page.units.title': 'ทีละบท',
+  'docs.page.units.about':
+    'บทละหนึ่งแผ่น พิมพ์ได้: กิจกรรมสองนาทีที่ไม่ใช้คอมพิวเตอร์ คำถามที่ควรถาม และจุดที่พลาดง่าย',
   'docs.page.grownUps.title': 'สำหรับผู้ใหญ่',
   'docs.page.grownUps.about':
     'การบันทึกบน GitHub ผู้ช่วย AI การใช้งานโดยไม่มีอินเทอร์เน็ต และการตรวจคอมพิวเตอร์',
