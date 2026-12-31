@@ -1,9 +1,42 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { downloadTextFile } from '@/hooks/downloadFile';
 import { useWords } from '@/hooks/useLocale';
-import { formatClock, type LogLine } from '@/lib/monitor/log';
+import {
+  formatClock,
+  groupLines,
+  sameGroup,
+  type LineGroup,
+  type LogLine,
+} from '@/lib/monitor/log';
+
+/**
+ * A hundred lines of the log, drawn again only when they changed: with all 5,000 drawn for each new
+ * line, a program that prints in a loop slowed the page until it fell behind the robot.
+ */
+const LogLines = memo(
+  function LogLines({
+    group,
+    showTimes,
+  }: {
+    readonly group: LineGroup;
+    readonly showTimes: boolean;
+  }) {
+    return (
+      <div>
+        {group.lines.map((line) => (
+          <div key={line.id} className={`monitor-line monitor-${line.kind}`}>
+            {showTimes && <span className="monitor-time">{formatClock(line.time)}</span>}
+            {line.kind === 'in' && '> '}
+            {line.text}
+          </div>
+        ))}
+      </div>
+    );
+  },
+  (was, now) => was.showTimes === now.showTimes && sameGroup(was.group, now.group),
+);
 
 /** The text monitor: program output, notes, Copy / Save / Clear, and a stdin line. */
 export function MonitorPanel({
@@ -106,12 +139,8 @@ export function MonitorPanel({
         {lines.length === 0 && partial === '' ? (
           <div className="monitor-line monitor-info">{words('hub.outputHere')}</div>
         ) : null}
-        {lines.map((line) => (
-          <div key={line.id} className={`monitor-line monitor-${line.kind}`}>
-            {showTimes && <span className="monitor-time">{formatClock(line.time)}</span>}
-            {line.kind === 'in' && '> '}
-            {line.text}
-          </div>
+        {groupLines(lines).map((group) => (
+          <LogLines key={group.key} group={group} showTimes={showTimes} />
         ))}
         {partial !== '' && (
           <div className="monitor-line monitor-out monitor-partial">{partial}</div>
