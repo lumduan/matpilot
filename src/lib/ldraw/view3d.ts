@@ -14,6 +14,7 @@ import type { HubMoment } from '../sim/hub-lights';
 import type { WheelAngles } from '../sim/wheels';
 import { bodyBoxes } from './box-robot';
 import { robotFrameMatrix } from './frame-matrix';
+import { watchGraphics } from './graphics-lost';
 import { buttonRing, HUB_BUTTON, isPrimeHub, lightsShape, type FaceShape } from './hub-face';
 import { keepInBox, modelDistances, modelStart, type ModelBox } from './model-camera';
 import { partKey, type Vec3 } from './model';
@@ -594,7 +595,7 @@ export async function createModelView(
     render();
   };
   const observer = new ResizeObserver(resize);
-  const stopWaiting = drawWhenBack(canvas, render);
+  const stopWaiting = watchGraphics(canvas, { onBack: render });
   observer.observe(canvas);
 
   const disposeGroup = (group: InstanceType<typeof THREE.Object3D>) => {
@@ -714,18 +715,6 @@ export async function createModelView(
   };
 }
 
-/**
- * A phone or tablet short of memory takes a page's graphics away, often while another app is in
- * front, and gives them back later. three.js then sets itself up again, but nothing here draws until
- * something changes, so the view stayed empty: draw once when they are back. three.js listens first
- * (from its constructor), so it is ready by then. Call what this gives when the view goes: the next
- * one may be drawn on the same canvas.
- */
-function drawWhenBack(canvas: HTMLCanvasElement, render: () => void): () => void {
-  canvas.addEventListener('webglcontextrestored', render);
-  return () => canvas.removeEventListener('webglcontextrestored', render);
-}
-
 /** What a run on a mat is drawn with in 3D (ADR 0020, step 13b). */
 export interface RunViewSetup {
   readonly mat: {
@@ -821,6 +810,8 @@ export interface RunViewSetup {
    * answer: time it once more in a moment.
    */
   readonly onTimed?: (ms: number) => boolean;
+  /** Told when the device took the graphics away and keeps them (./graphics-lost.ts). */
+  readonly onGone?: () => void;
 }
 
 /** A picture laid flat on the mat over a rectangle (MAT frame, mm: its bottom-left corner). */
@@ -1556,7 +1547,7 @@ export async function createRunView(
     render();
   };
   const observer = new ResizeObserver(resize);
-  const stopWaiting = drawWhenBack(canvas, render);
+  const stopWaiting = watchGraphics(canvas, { onBack: render, onGone: setup.onGone });
   observer.observe(canvas);
   resize();
   // How long the device takes: one picture drawn again a moment later, when the first has put all

@@ -47,6 +47,8 @@ const NO_PARTNERS: readonly SimResult[] = [];
 
 /** No words over the mat. */
 const NO_TAGS: readonly ViewTag[] = [];
+/** How often a view whose graphics the device took is made anew before a level is drawn flat. */
+const NEW_CANVASES = 2;
 
 /** A Learn level's view (ADR 0022): the whole mat, its parcels' colours and its town. */
 export interface LearnView {
@@ -250,6 +252,8 @@ export function useRunView3d(
     setFailed(false);
     ask3d();
   }, []);
+  /** How many times the device took this view's graphics away for good. */
+  const [gone, setGone] = useState(0);
   const waitsForBoxes =
     boxes === undefined && Boolean(robot?.model && !drawnModels.has(robot.model));
   // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
@@ -318,6 +322,12 @@ export function useRunView3d(
         ...drawing,
         wanted: () => live,
         ...(learn && !flat ? { onTimed: slowJudge() } : {}),
+        // A new canvas gets graphics of its own; a device that takes those too has none to give.
+        ...(gone < NEW_CANVASES
+          ? { onGone: () => setGone(gone + 1) }
+          : learn
+            ? { onGone: () => goFlat('no-webgl') }
+            : {}),
       });
       if (!live) {
         view.dispose();
@@ -352,6 +362,7 @@ export function useRunView3d(
     trace,
     drawing,
     flat,
+    gone,
   ]);
 
   // The camera of a Learn level's view, once the view is ready and each time the child picks a
@@ -418,6 +429,9 @@ export function useRunView3d(
     return (pose && viewRef.current?.robotBox(pose)) ?? null;
   }, [result, time]);
 
-  /** A canvas drawn on in 3D cannot be drawn on flat: the page makes a new one, by this key. */
-  return { canvasRef, canvasKey: flat ? 'flat' : '3d', state, robotBox, again3d };
+  /**
+   * A canvas drawn on in 3D cannot be drawn on flat, nor again once its graphics are gone: the page
+   * makes a new one, by this key.
+   */
+  return { canvasRef, canvasKey: flat ? 'flat' : `3d-${gone}`, state, robotBox, again3d };
 }
