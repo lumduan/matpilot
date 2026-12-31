@@ -4,6 +4,7 @@
  * served from this site (scripts/vendor-assets.mjs) and loaded here, not bundled; so is the
  * physics engine (ADR 0020, step 13a), and only when the mat has an object the robot can push.
  *
+ * What goes wrong until both are loaded is told apart (`loading`): it is the line, not the program.
  * Once both are loaded, and before any of the program runs, the worker is closed off (./lockdown.ts):
  * the program's Python cannot reach this site's storage or the network.
  */
@@ -26,6 +27,7 @@ const answer = postMessage.bind(globalThis) as (message: object) => void;
 addEventListener('message', (event: MessageEvent<Request>) => {
   void (async () => {
     const { input, team, base } = event.data;
+    let loading = true;
     try {
       const url = `${base}vendor/micropython/micropython.js`;
       const micropython = (await import(
@@ -43,7 +45,10 @@ addEventListener('message', (event: MessageEvent<Request>) => {
       const options = {
         wasmUrl: `${base}vendor/micropython/micropython.wasm`,
         loadRapier,
-        beforeStart: lockDown,
+        beforeStart: () => {
+          loading = false;
+          lockDown();
+        },
       };
       if (team) {
         const result = await runTeam(micropython.loadMicroPython, team, options);
@@ -54,7 +59,8 @@ addEventListener('message', (event: MessageEvent<Request>) => {
       const result = await runProgram(micropython.loadMicroPython, input, options);
       answer({ ok: true, result });
     } catch (error) {
-      answer({ ok: false, message: error instanceof Error ? error.message : String(error) });
+      const message = error instanceof Error ? error.message : String(error);
+      answer({ ok: false, message, loading });
     }
   })();
 });

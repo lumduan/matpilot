@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SimStopped, runOnMat, runTeamOnMat } from './run';
+import { SimNotLoaded, SimStopped, runOnMat, runTeamOnMat, whyNoRun } from './run';
 import type { SimInput, SimResult } from './runner';
 
 /** A worker that never answers (a program stuck in a loop), or answers when told. */
@@ -22,6 +22,9 @@ class FakeWorker {
   }
   answer(data: unknown) {
     for (const listener of this.listeners.get('message') ?? []) listener({ data });
+  }
+  fail(message: string) {
+    for (const listener of this.listeners.get('error') ?? []) listener({ message });
   }
 }
 
@@ -47,6 +50,27 @@ describe('running a program on the mat in a worker', () => {
     await expect(run).resolves.toBe(result);
     expect(FakeWorker.made[0]!.terminated).toBe(true);
     expect(FakeWorker.made[0]!.posted).toEqual([{ input, base: 'http://127.0.0.1:3000/' }]);
+  });
+
+  it('says that the simulation did not load, in place of the browser’s words', async () => {
+    const told = vi.fn();
+    vi.stubGlobal('window', { dispatchEvent: told });
+    const noWorker = runOnMat(input);
+    FakeWorker.made[0]!.fail("Uncaught NetworkError: Failed to execute 'importScripts'");
+    const lost: unknown = await noWorker.catch((error: unknown) => error);
+    expect(lost).toBeInstanceOf(SimNotLoaded);
+    expect(whyNoRun(lost)).toEqual({ key: 'matrun.notLoaded' });
+    // The page may have been open over a release: it finds out (src/lib/renewed.ts).
+    expect(told).toHaveBeenCalledTimes(1);
+
+    const noPython = runOnMat(input);
+    FakeWorker.made[1]!.answer({ ok: false, message: 'Failed to fetch', loading: true });
+    await expect(noPython).rejects.toBeInstanceOf(SimNotLoaded);
+
+    const ran = runOnMat(input);
+    FakeWorker.made[2]!.answer({ ok: false, message: 'Out of memory', loading: false });
+    expect(whyNoRun(await ran.catch((error: unknown) => error))).toBe('Out of memory');
+    expect(told).toHaveBeenCalledTimes(1);
   });
 
   it('ends a run that keeps the computer busy after its time, the robot at its start', async () => {

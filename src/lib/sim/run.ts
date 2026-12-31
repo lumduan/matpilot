@@ -5,6 +5,7 @@
  * with an `AbortSignal` (a Learn level's Stop, review item U8 of 2026-12-14): the worker is ended
  * at once and the run rejects with `SimStopped`.
  */
+import { phrase, type Phrase } from '../i18n/phrase-key';
 import { workerFailed } from '../renewed';
 import type { SimInput, SimResult } from './runner';
 import type { TeamMember, TeamResult } from './team';
@@ -15,6 +16,20 @@ export class SimStopped extends Error {
     super('The run was stopped.');
     this.name = 'SimStopped';
   }
+}
+
+/** The simulation did not load, so nothing ran: no internet at the page's first run, mostly. */
+export class SimNotLoaded extends Error {
+  constructor(why: string) {
+    super(why);
+    this.name = 'SimNotLoaded';
+  }
+}
+
+/** Why there is no run, as the page says it: the browser's own words on a file are no help to a child. */
+export function whyNoRun(error: unknown): Phrase | string {
+  if (error instanceof SimNotLoaded) return phrase('matrun.notLoaded');
+  return error instanceof Error ? error.message : String(error);
 }
 
 /** A run that kept the computer busy too long: the robot still at its start, ended `busy`. */
@@ -81,17 +96,18 @@ function inWorker<T>(
     signal?.addEventListener('abort', onAbort, { once: true });
     worker.addEventListener(
       'message',
-      (event: MessageEvent<{ ok: boolean; result?: T; message?: string }>) => {
+      (event: MessageEvent<{ ok: boolean; result?: T; message?: string; loading?: boolean }>) => {
         finish();
-        if (event.data.ok && event.data.result) resolve(event.data.result);
-        else reject(new Error(event.data.message ?? failed));
+        const { ok, result, message: why = failed, loading } = event.data;
+        if (ok && result) resolve(result);
+        else reject(loading ? new SimNotLoaded(why) : new Error(why));
       },
     );
     worker.addEventListener('error', (event) => {
       finish();
-      // What a run itself goes wrong with comes as a message: this is mostly a file that is missing.
+      // What goes wrong in a run comes as a message, so the worker's own files did not load.
       workerFailed();
-      reject(new Error(event.message || failed));
+      reject(new SimNotLoaded(event.message || failed));
     });
     worker.postMessage({ ...message, base: new URL('/', location.href).href });
   });

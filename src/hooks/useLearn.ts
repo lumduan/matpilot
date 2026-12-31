@@ -44,7 +44,8 @@ import { solidsOfMat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import { runEachTrial } from '@/lib/learn/trial-runs';
-import { SimStopped, runOnMat, runTeamOnMat } from '@/lib/sim/run';
+import type { Phrase } from '@/lib/i18n/phrase-key';
+import { SimStopped, runOnMat, runTeamOnMat, whyNoRun } from '@/lib/sim/run';
 import type { SimFile, SimResult } from '@/lib/sim/runner';
 import type { TeamResult } from '@/lib/sim/team';
 import { playEffect } from '@/lib/sound/player';
@@ -312,7 +313,7 @@ export type LevelRunState =
     }
   /** The child pressed Stop while the run was being worked out (review item U8, 2026-12-14). */
   | { readonly kind: 'stopped' }
-  | { readonly kind: 'error'; readonly message: string };
+  | { readonly kind: 'error'; readonly said: Phrase | string };
 
 /**
  * How long Run says "Running…" before it becomes Stop (review item U8): a run that is quick to work
@@ -514,10 +515,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       } catch (error) {
         // Stopped: Stop has said so already, or a newer run took its place.
         if (error instanceof SimStopped) return;
-        setState({
-          kind: 'error',
-          message: error instanceof Error ? error.message : String(error),
-        });
+        setState({ kind: 'error', said: whyNoRun(error) });
       } finally {
         window.clearTimeout(arm);
         if (working.current === stopper) {

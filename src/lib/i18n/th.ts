@@ -1977,6 +1977,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'mats.fit': 'พอดีจอ',
   'matrun.label': 'รันโปรแกรม',
   'matrun.program': 'โปรแกรม',
+  'matrun.notLoaded': 'โหลดการจำลองไม่ได้ ตรวจว่าต่ออินเทอร์เน็ตอยู่ แล้วกด Run อีกครั้ง',
   'matrun.fromBlocks': 'จากหน้าบล็อก: {name}',
   'matrun.fromBlocksNone': 'จากหน้าบล็อก (ยังไม่มี)',
   'matrun.none': 'ยังไม่มีโปรแกรม',

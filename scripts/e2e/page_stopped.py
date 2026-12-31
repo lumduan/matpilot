@@ -188,19 +188,28 @@ def renewed(page, locale, width, says):
     check(f"{name}: Reload now opens the page anew, and the press works", page.eval(f"!{notice}"))
 
 
+# A worker whose own files are not on the server: their names, in its address, are changed. What the page is told to
+# block does not reach a worker's requests, so blocking them here would check nothing.
+NO_WORKER = """(() => { const Real = window.Worker; window.asked = 0;
+  window.Worker = class extends Real { constructor(address, options) {
+    window.asked += 1; super(String(address).replace(/chunks(\\/|%2F)(?!turbopack-worker)/g, 'chunks$1gone-'), options); } }; })()"""
+
+
 def renewed_run(page):
     """A level, open while the site was renewed: Run's worker cannot load its files."""
     notice, run = dp.by_testid("update-notice"), dp.by_testid("learn-run")
-    workers = [n for n in file_with("Missing worker bootstrap config") if "worker" in n]
     page.go(BASE + "/robots.txt")
     page.eval("(localStorage.clear(), sessionStorage.clear())")
     page.go(f"{BASE}/learn/{LEVEL}")
     page.until(f"!!{run} && !{run}.disabled && !!document.querySelector('[data-testid=learn-level] .blocklyDraggable')", 60)
     page.wait(1)
-    page.send("Network.setBlockedURLs", {"urls": ["*" + name for name in workers]})
+    page.eval(NO_WORKER)
     page.click(run)
-    page.wait(2)
-    check("renewed, Run: a worker lost on the way shows no notice", len(workers) == 1 and page.eval(f"!{notice}"), workers)
+    page.wait(3)
+    check("renewed, Run: a worker lost on the way shows no notice, and the page says that the simulation did not load",
+          page.eval(f"window.asked > 0 && !{notice} && [...document.querySelectorAll('[role=alert]')].some((e) => e.innerText.startsWith('The simulation did not load.'))"),
+          page.eval("window.asked + document.body.innerText.slice(0, 300)"))
+    shot(page, "renewed-run-lost")
     page.eval(GONE)
     page.click(run)
     try:
@@ -209,7 +218,6 @@ def renewed_run(page):
         pass
     shot(page, "renewed-run")
     check("renewed, Run: a worker that is gone shows it", page.eval(f"!!{notice}"), page.eval("document.body.innerText.slice(0, 300)"))
-    page.send("Network.setBlockedURLs", {"urls": []})
 
 
 def main():

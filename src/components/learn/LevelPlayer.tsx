@@ -111,6 +111,7 @@ import { LanguageMenu } from '@/components/LanguageMenu';
 import { Say } from '@/components/Say';
 import { useLocale, useWords } from '@/hooks/useLocale';
 import type { WordKey, Words } from '@/lib/i18n/words';
+import { sayPhrase } from '@/lib/i18n/phrase';
 import { useGuidePageWords } from '@/hooks/useGuidePageWords';
 import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
@@ -1367,7 +1368,7 @@ export function LevelPlayer({
       )}
       {run.state.kind === 'error' && (
         <p className="notice notice-error" role="alert">
-          {run.state.message}
+          {typeof run.state.said === 'string' ? run.state.said : sayPhrase(words, run.state.said)}
         </p>
       )}
     </>

@@ -24,9 +24,10 @@ const sim = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/sim/run', async (original) => {
-  const { SimStopped } = await original<typeof import('@/lib/sim/run')>();
+  const { SimStopped, whyNoRun } = await original<typeof import('@/lib/sim/run')>();
   return {
     SimStopped,
+    whyNoRun,
     runOnMat: (_input: SimInput, _timeoutMs?: number, signal?: AbortSignal) =>
       new Promise((resolve, reject) => {
         if (signal?.aborted) {
