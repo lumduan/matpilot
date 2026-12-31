@@ -18,8 +18,8 @@ import {
   NAME_SIZE,
   PAD,
   blocksBetween,
-  codeSquare,
   layoutPicture,
+  layoutWithCode,
   nameLines,
   pixelsPerPoint,
   readableOnPaper,
@@ -48,7 +48,7 @@ export interface PictureWords {
   readonly tabs: readonly string[];
   readonly shown: string;
   /** Said where the code would be, when the program is too big for one. */
-  readonly noCode: string;
+  readonly noCode: string | null;
 }
 
 /** The link's code, and how the link starts (ADR 0042 D17). */
@@ -84,10 +84,15 @@ const headHeight = (words: PictureWords, lines: number): number =>
 
 const squaresOf = (code: QrCode) => code.size + 2 * QR_QUIET;
 
-function cardOf(code: PictureCode | null): Card {
-  if (!code) return { width: LEAST_WIDTH - 2 * MARGIN, height: 60 };
-  const side = squaresOf(code.code) * codeSquare(squaresOf(code.code));
-  return { width: side, height: side + CODE_WORDS };
+/** The line that says there is no code. */
+const NO_CODE: Card = { width: LEAST_WIDTH - 2 * MARGIN, height: 60 };
+
+/** Where everything goes, and how big a square of the code is (0: there is none). */
+function layoutOf({ stacks, code, words }: ProgramPicture, nameHeight: number) {
+  const head = headHeight(words, nameHeight);
+  if (code) return layoutWithCode(stacks, squaresOf(code.code), CODE_WORDS, head);
+  const layout = layoutPicture(stacks, NO_CODE, head);
+  return layout && { layout, square: 0 };
 }
 
 const two = (value: number) => String(Math.round(value * 100) / 100);
@@ -265,12 +270,12 @@ function drawCode(
   { code, start }: PictureCode,
   x: number,
   y: number,
-  card: Card,
+  points: number,
   pixels: number,
 ) {
   const squares = squaresOf(code);
-  const side = card.width;
-  const square = Math.floor((side * pixels) / squares);
+  const side = squares * points;
+  const square = Math.floor(points * pixels);
   const left = Math.round(x * pixels + (side * pixels - squares * square) / 2);
   const top = Math.round(y * pixels);
   pen.save();
@@ -318,7 +323,6 @@ const MARGIN_CODE = 10;
 /** Makes the picture. Throws when this browser cannot, rather than hand over a blank one. */
 export async function makePicture(program: ProgramPicture): Promise<MadePicture> {
   const { stacks, lang, words, code } = program;
-  const card = cardOf(code);
   const canvas = document.createElement('canvas');
   const pen = canvas.getContext('2d');
   if (!pen) throw new Error('no canvas');
@@ -327,11 +331,10 @@ export async function makePicture(program: ProgramPicture): Promise<MadePicture>
     pen.font = `800 ${NAME_SIZE}px ${FONT}`;
     return nameLines((text) => pen.measureText(text).width, words.name, layout.width - 2 * MARGIN);
   };
-  let layout = layoutPicture(stacks, card, headHeight(words, 1));
-  if (layout && nameIn(layout).lines.length > 1) {
-    layout = layoutPicture(stacks, card, headHeight(words, 2));
-  }
-  if (!layout) return { ok: false, why: 'too-big' };
+  let found = layoutOf(program, 1);
+  if (found && nameIn(found.layout).lines.length > 1) found = layoutOf(program, 2);
+  if (!found) return { ok: false, why: 'too-big' };
+  const { layout, square } = found;
   const name = nameIn(layout);
   const pixels = pixelsPerPoint(layout);
   const drawings = layout.pieces.map((piece) =>
@@ -365,11 +368,11 @@ export async function makePicture(program: ProgramPicture): Promise<MadePicture>
       drawJoin(pen, piece.goesOnAt, piece.x, end + JOIN / 2 + 10);
     }
   });
-  if (code) drawCode(pen, code, layout.card.x, layout.card.y, card, pixels);
-  else {
+  if (code) drawCode(pen, code, layout.card.x, layout.card.y, square, pixels);
+  else if (words.noCode) {
     pen.textAlign = 'left';
     pen.fillStyle = MUTED;
-    fit(pen, words.noCode, card.width, 34, '400');
+    fit(pen, words.noCode, NO_CODE.width, 34, '400');
     pen.fillText(words.noCode, layout.card.x, layout.card.y + 40);
   }
   // A canvas the browser gave no room to is clear where the paper is white: no blank picture.

@@ -3,7 +3,7 @@
 picture-draw.ts, src/lib/blocks/picture.ts), on the built site, in headless Chromium.
 
 - the Share window has the button; what draws the picture comes only when it is pressed, from this
-  site, and the page's own blocks stay as they were, the chosen one still chosen;
+  site, and the page's own blocks stay as they were and go on working;
 - the PNG that is saved has the program on white, with the QR code of the window: its squares are
   read out of the picture and compared one by one with those on the page (the code is also read as
   a link where the browser or OpenCV can);
@@ -64,6 +64,7 @@ PARTS = program(
     {"type": "mp_print", "inputs": {"VALUE": {"block": {"type": "mp_sensor_color", "fields": {"PORT": "D"}}}}},
     {"type": "mp_print", "inputs": {"VALUE": {"block": {"type": "mp_sensor_distance"}}}},
     {"type": "mp_print", "inputs": {"VALUE": {"block": {"type": "mp_sensor_pressed"}}}})
+BEEP = "[...document.querySelectorAll('.blocklyDraggable text')].find((text) => text.textContent.trim() === 'beep')"
 LOOSE_REASON = {"disabledReasons": ["ORPHANED_BLOCK"]}
 
 
@@ -208,15 +209,22 @@ def on_a_computer(page):
 
     # The page's state is not on it: a chosen block, the zoom, the dark theme.
     size(page, 1280, 720, dark=True)
-    page.click("[...document.querySelectorAll('.blocklyDraggable text')].find((text) => text.textContent.trim() === 'beep')")
-    page.wait(0.5)
+    page.click(BEEP)
     chosen = page.eval("document.querySelectorAll('.blocklySelected').length")
     open_dialog(page)
     dark, _ = picture(page, "square-dark")
     check("with a block chosen and in the dark theme it is the same picture", chosen == 1 and dark is not None and same(light, dark), repr(chosen))
     code_is_right(page, dark, "in the dark theme")
     close_dialog(page)
-    check("the block is still chosen", page.eval("document.querySelectorAll('.blocklySelected').length") == 1)
+    # The page's keys still go to its own blocks.
+    page.click(BEEP)
+    count = page.eval(WS_BLOCKS)
+    share.key(page, "Delete", 46)
+    page.wait(0.5)
+    gone = page.eval(WS_BLOCKS)
+    page.click(T("undo"))
+    check("afterwards a block is still taken away with Delete, and Undo brings it back",
+          gone == count - 1 and page.eval(WS_BLOCKS) == count, repr([count, gone, page.eval(WS_BLOCKS)]))
     size(page, 1280, 720)
 
     # The blocks in Thai.

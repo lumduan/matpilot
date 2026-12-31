@@ -8,6 +8,8 @@
     own share sheet (D9 to D16, the section at the end).
   - ➡️ **Proposed 2026-12-31:** a learner's stars in a link, with a shorter writing of its own:
     [ADR 0031](0031-learners-and-keeping-work.md), its amendment of that day (D6 to D14).
+  - ➡️ **Amendment 2026-12-31, proposed:** a program as a picture, with its blocks and its code (D18 to
+    D23, the last section).
 - Date: 2026-12-26
 - Builds on:
   - [ADR 0011](0011-save-load-github.md): the program file, whose format and checks a link uses;
@@ -143,7 +145,7 @@ window allows, one button (Copy link) and two sentences: what the link holds, an
   amendment at the end, D9 to D15.
 - **A project** or several programs in one link: no, a link holds one program.
 - The device's own share sheet (`navigator.share`; ➡️ built on 2026-12-29, D16), and printing the
-  code.
+  code (➡️ proposed on 2026-12-31 as a picture to print, D18).
 
 ## Consequences
 
@@ -275,3 +277,93 @@ was is not noted.
 **Not tried:** real chat apps. Two things to look at there: that LINE, Messenger and Facebook keep the
 part after the `#` when a person taps the link; and that an app's own browser, which keeps its levels
 apart from the phone's browser, does not confuse a child.
+
+## Amendment 2026-12-31: a program as a picture
+
+Status: **Proposed**, built on a branch of its own.
+
+A link and a code say nothing about what they open. A child who is proud of a program wants it seen:
+on the wall, in a notebook, in the family's chat. A teacher wants a worksheet with a program on it.
+
+**D18. Save as a picture**, the last thing in the Blocks page's Share window: one PNG with the
+program's name, its blocks, the QR code of its link and `matpilot.org`. Who holds a phone's camera on
+the paper has the program. It is made on the device, and nothing is sent. What makes it loads when
+the button is pressed. A made level's window and a learner's stars have no such button.
+
+- On a computer the file goes to Downloads. With a finger as the pointer it goes to the device's share
+  sheet, where "save the picture" is one of the choices; that is how the certificate does it, and
+  both now use the same code (`src/hooks/keepPicture.ts`). The page says "saved" only when a file was
+  saved (ADR 0049).
+
+**D19. What is on it.**
+
+- **The open tab**, and a row of tabs under the name when there are others, the open one filled. _The
+  other way:_ every tab on one picture. The setup and the functions of a big program would then make
+  the blocks a child wants to show small. Each tab can be opened and saved by itself; the code holds
+  them all.
+- **All its stacks**: first those that run, from top to bottom as they lie on the page, then the loose
+  ones, in grey. Blockly's own pattern for a loose block, pale with yellow lines, leaves white letters
+  that cannot be read on paper.
+- **The blocks as they are**, in the language they are shown in, a collapsed block collapsed. Always on
+  white, in the light theme's colours.
+- **Nothing of the page**: no selection, no warning sign, no step's glow, not the zoom. So the blocks
+  are not copied from the page: they are made again from the saved tab in a workspace nobody sees, then
+  drawn (`src/lib/blocks/picture.ts`). The page's own workspace is not touched.
+
+**D20. How it is drawn.** An SVG shown as a picture reads nothing from outside itself: no style sheet,
+no file. So each block's shapes and words are written down with the styles they have on the page, and
+the pictures on them (a motor, a sensor, an arrow) are drawn on the canvas after it, each from this
+site's own file. Letters are the device's own, as on the page, so Thai marks stand where they stand
+there. Only shapes and words from a fixed list are written, and a text goes in escaped: a program from
+somebody else's link cannot put anything else in the picture.
+
+**D21. How big, and what happens to a long program** (`src/lib/share/picture.ts`). The sheet is what a
+printer can fill of A4, 190 × 277 mm at 12 points a millimetre, upright or lying, cut to what is on it.
+The blocks are as big as fits, from letters of 5.6 mm down.
+
+- A stack stays in one piece while its letters are 3.2 mm or more: about 25 blocks. A longer one is
+  **cut between two blocks and goes on in the next column**, with the same number at both ends. The cut
+  goes round a "repeat" where that costs little. _The other ways:_ one long ribbon, which nobody can
+  print; several files, which a phone's share sheet and a chat put in any order.
+- **Too small for paper**: under 1.2 mm for a small letter without a tail, the least the EU asks of the
+  words on a packet of food
+  ([Regulation 1169/2011, article 13(2)](https://www.legislation.gov.uk/eur/2011/1169/article/13)).
+  By the layout's own sums that is from 50 blocks under a big code to 90 under a small one, in one stack. The
+  picture is made all the same, since a screen can zoom in, and the page says that its words are small
+  on A4. Such a picture gets 16 points a millimetre.
+- **Too big for any picture**: over 200 very wide blocks, over 450 usual ones. The page says so.
+- **The canvas.** The biggest picture is 3,040 × 4,432, 13.5 million pixels. An iPhone's browser gives
+  no memory to a canvas over a limit, says so only in its console and draws nothing: 4,096 × 4,096 in
+  [Safari 17's branch](https://github.com/WebKit/WebKit/blob/safari-7618-branch/Source/WebCore/html/CanvasBase.cpp),
+  8,192 × 8,192
+  [today](https://github.com/WebKit/WebKit/blob/1929e08d619160be44bd7a7f154477dec454569d/Source/WebCore/html/CanvasBase.cpp).
+  The page also looks at one pixel before it saves: a canvas with nothing on it is an error in words,
+  never a blank picture.
+
+**D22. The code** is the window's own, so it holds the same link. Its squares are 0.83 mm on A4 (10
+points, on whole pixels) or more: up to 1.17 mm, or a code of 8 cm, where that costs the blocks next to
+nothing; round it are the four white
+squares the standard wants ([DENSO WAVE](https://www.qrcode.com/en/howto/code.html)). DENSO WAVE gives
+no distance for a size and says to print it
+[as large as possible](https://www.qrcode.com/en/howto/cell.html). 0.83 mm is worked out: a phone's
+picture is about 1,920 points wide, and from half a metre it sees some 64 cm, so a square is about two
+and a half of them. The biggest code there is (version 25) is then 10 cm wide. A program too big for a
+code is a picture without one, and a line on it says so; one too big for a link still gets its picture.
+
+**D23. Looking first is taught here too** (D17): under the code stand an eye and how the link starts,
+`https://matpilot.org/`, taken from the link itself. A camera shows the address before it opens it, and
+the paper says what it should be.
+
+**Tried:** the code of each finished picture read by a program (jsQR) and compared with the link letter
+for letter, in English and Thai, light and dark, in Chromium and in Safari's engine.
+`scripts/e2e/blocks_picture.py` compares the code's squares with the window's on every pull request.
+
+**Not tried:** paper. Nobody has printed one and held a phone to it, nor saved one on a real iPhone or
+iPad. A chat app makes pictures smaller: whether the code still reads after LINE or Messenger is not
+known.
+
+_Asked of the maintainer:_
+
+- The open tab only, or every tab? Recommended: the open tab.
+- The same button for a made level (its mat instead of blocks)? Recommended: later, if this one is
+  used; its window has been filmed as it is.

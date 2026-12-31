@@ -33,6 +33,8 @@ export function useProgramPicture(editor: BlocksEditor, share: ShareState): Prog
   const { name } = editor.meta;
   // The window is over the page while it is open: the blocks stay as they are.
   const [empty] = useState(tabIsEmpty);
+  // A browser too old to make a link: the program is not too big, so nothing is said of a code.
+  const oldBrowser = share.kind === 'refused' && share.refusal.said.key === 'share.oldBrowserMake';
   const off = empty ? 'share.picture.empty' : share.kind === 'making' ? 'share.making' : null;
   const save = useCallback(async () => {
     setMaking(true);
@@ -49,7 +51,7 @@ export function useProgramPicture(editor: BlocksEditor, share: ShareState): Prog
           name,
           tabs: tabs.map((tab) => tab.name),
           shown: tabs.find((tab) => tab.id === activeTab)?.name ?? '',
-          noCode: words('share.picture.noCode'),
+          noCode: oldBrowser ? null : words('share.picture.noCode'),
         },
         code:
           share.kind === 'ready' && share.code
@@ -71,6 +73,6 @@ export function useProgramPicture(editor: BlocksEditor, share: ShareState): Prog
     } finally {
       setMaking(false);
     }
-  }, [drawBlocks, blockLocale, name, tabs, activeTab, words, share]);
+  }, [drawBlocks, blockLocale, name, tabs, activeTab, words, share, oldBrowser]);
   return { save: () => void save(), off, making, said };
 }

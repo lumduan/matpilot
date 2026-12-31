@@ -9,9 +9,10 @@ import {
   READABLE,
   SHEET,
   blocksBetween,
-  codeSquare,
   cutStack,
   layoutPicture,
+  layoutWithCode,
+  leastSquare,
   nameLines,
   pixelsPerPoint,
   readableOnPaper,
@@ -147,9 +148,34 @@ describe('where everything goes on the picture', () => {
   });
 
   it('has room for the biggest code there is', () => {
-    const squares = 17 + 4 * SHARE_QR_MAX_VERSION + 2 * QR_QUIET;
-    const side = squares * codeSquare(squares);
-    expect(layoutPicture([stackOf(100)], { width: side, height: side + 72 }, 344)).not.toBeNull();
+    expect(layoutWithCode([stackOf(100)], BIGGEST_CODE, 72, 344)).not.toBeNull();
+  });
+});
+
+const SMALLEST_CODE = 21 + 2 * QR_QUIET;
+const BIGGEST_CODE = 17 + 4 * SHARE_QR_MAX_VERSION + 2 * QR_QUIET;
+
+describe('the code on the picture', () => {
+  const mm = (points: number) => points / POINTS_PER_MM;
+
+  it('has squares that a phone can read from paper, and never takes half the sheet', () => {
+    for (let squares = SMALLEST_CODE; squares <= BIGGEST_CODE; squares += 4) {
+      expect(mm(leastSquare(squares))).toBeGreaterThan(0.8);
+      expect(mm(leastSquare(squares)) * squares).toBeLessThan(105);
+    }
+    expect(mm(leastSquare(SMALLEST_CODE)) * SMALLEST_CODE).toBeLessThanOrEqual(45);
+  });
+
+  it('is bigger beside a small program, and no bigger than it must be beside a long one', () => {
+    expect(layoutWithCode([stackOf(6)], 65, 72, HEAD)?.square).toBe(14);
+    const long = layoutWithCode([stackOf(150)], 65, 72, HEAD)!;
+    const least = layoutPicture([stackOf(150)], { width: 650, height: 722 }, HEAD)!;
+    expect(long.layout.scale).toBeGreaterThan(least.scale * 0.92);
+    expect(long.square).toBeGreaterThanOrEqual(10);
+  });
+
+  it('is left as big as it must be when that is a lot already', () => {
+    expect(layoutWithCode([stackOf(6)], BIGGEST_CODE, 72, HEAD)?.square).toBe(10);
   });
 });
 
@@ -219,16 +245,6 @@ describe('the program’s name', () => {
       expect(size).toBeGreaterThan(0);
     }
   });
-});
-
-it('makes the code’s squares big enough for a phone from paper', () => {
-  const mm = (squares: number) => codeSquare(squares) / POINTS_PER_MM;
-  const smallest = 21 + 2 * QR_QUIET;
-  const biggest = 17 + 4 * SHARE_QR_MAX_VERSION + 2 * QR_QUIET;
-  expect(mm(biggest)).toBeGreaterThan(0.8);
-  expect(mm(biggest) * biggest).toBeLessThan(110);
-  expect(mm(smallest) * smallest).toBeLessThanOrEqual(45);
-  expect(Number.isInteger(codeSquare(57))).toBe(true);
 });
 
 it('knows how high a stack is', () => {

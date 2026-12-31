@@ -345,11 +345,48 @@ export function nameLines(
 export const pixelsPerPoint = (layout: PictureLayout): number =>
   readableOnPaper(layout) ? 1 : 4 / 3;
 
+/** The code on a picture: a square's side, and where everything is with it. */
+export interface CodeLayout {
+  readonly square: number;
+  readonly layout: PictureLayout;
+}
+
 /**
- * The code's squares: 10 points, 0.83 mm on A4, or more while the whole code stays under 45 mm.
- * A phone's camera takes a picture about 1,920 points wide of what it sees; from half a metre that
- * is some 64 cm, so a square of 0.83 mm is about two and a half of them, as in ./part.ts.
+ * The least a square of the code is: 10 points, 0.83 mm on A4, or more while the whole code stays
+ * under 45 mm. A phone's camera takes a picture about 1,920 points wide of what it sees; from half a
+ * metre that is some 64 cm, so a square of 0.83 mm is about two and a half of them, as in ./part.ts.
  */
-export function codeSquare(squares: number): number {
-  return Math.max(10, Math.floor((45 * POINTS_PER_MM) / squares));
+export const leastSquare = (squares: number): number =>
+  Math.max(10, Math.floor((45 * POINTS_PER_MM) / squares));
+
+/** Bigger is easier to read, and 14 points (1.17 mm) are enough, or a code of 80 mm. */
+const GOOD_SQUARE = 14;
+const GOOD_CODE = 80 * POINTS_PER_MM;
+
+/**
+ * Where everything goes with a code this many squares wide, and `under` points of words under it.
+ * The code is bigger than it must be where that costs the blocks next to nothing.
+ */
+export function layoutWithCode(
+  stacks: readonly StackDrawing[],
+  squares: number,
+  under: number,
+  head: number,
+): CodeLayout | null {
+  const withSquare = (square: number): CodeLayout | null => {
+    const side = squares * square;
+    const layout = layoutPicture(stacks, { width: side, height: side + under }, head);
+    return layout && { square, layout };
+  };
+  const least = withSquare(leastSquare(squares));
+  let best = least;
+  for (let square = GOOD_SQUARE; least && square > least.square; square -= 1) {
+    if (square * squares > GOOD_CODE) continue;
+    const found = withSquare(square);
+    if (!found || found.layout.pieces.length > least.layout.pieces.length) continue;
+    if (found.layout.scale < least.layout.scale * 0.93) continue;
+    best = found;
+    break;
+  }
+  return best;
 }
