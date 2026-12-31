@@ -2,7 +2,7 @@
  * The blocks of a tab as drawings on their own, for a picture of the program (ADR 0042 D18,
  * ../share/picture.ts). They are made again in a workspace nobody sees, from what the tab saves, so
  * nothing of the page is on them: no selection, no warning sign, no step's glow, the light theme
- * always; what belongs to the program is (a collapsed block, a loose one's pattern, the blocks'
+ * always; what belongs to the program is (a collapsed block, a loose one in grey, the blocks'
  * language). The tab itself is not touched.
  *
  * Each block's part of Blockly's SVG is written down with the styles the page's style sheets give
@@ -12,7 +12,7 @@
  * Loaded when the picture is asked for (./editor.ts).
  */
 import * as Blockly from 'blockly/core';
-import type { BlockDrawing, BlockImage, StackDrawing } from '../share/picture';
+import type { BlockDrawing, BlockImage, StackCut, StackDrawing } from '../share/picture';
 
 type Matrix = BlockImage['matrix'];
 
@@ -57,6 +57,13 @@ const INHERITED: Readonly<Record<string, string>> = {
 /** What each shape has for itself. */
 const OWN: Readonly<Record<string, string>> = { opacity: '1', 'dominant-baseline': 'auto' };
 
+/**
+ * The grey of a loose block, and of the values typed in it, whose letters are dark. Blockly's own is
+ * a pale pattern of yellow lines, on which the white letters cannot be read on paper.
+ */
+const LOOSE = '#6e7781';
+const LOOSE_VALUE = '#d8dee4';
+
 /** What XML cannot hold would make the whole picture unreadable: shown as the sign for "unknown". */
 const NOT_XML = /[^\t\n\r\u{20}-\u{D7FF}\u{E000}-\u{FFFD}\u{10000}-\u{10FFFF}]/gu;
 
@@ -85,13 +92,20 @@ function matrixOf(element: SVGGraphicsElement): Matrix {
 
 type Styles = Readonly<Record<string, string>>;
 
-/** Writes down a shape and what is in it, but not the blocks in it (`others`). */
+interface Writing {
+  /** The other blocks of the stack, some of them in this one: each is written by itself. */
+  readonly others: ReadonlySet<Element>;
+  /** What a pattern becomes. */
+  readonly loose: string;
+  readonly images: BlockImage[];
+}
+
+/** Writes down a shape and what is in it. */
 function write(
   element: SVGGraphicsElement,
   around: Styles,
   place: Matrix,
-  others: ReadonlySet<Element>,
-  images: BlockImage[],
+  writing: Writing,
 ): string {
   const tag = element.tagName.toLowerCase();
   const computed = getComputedStyle(element);
@@ -104,7 +118,7 @@ function write(
     const height = image.height.baseVal.value;
     // Only this site's own files and drawings.
     if (!/^(data:image\/|\/(?!\/))/.test(href) || !(width > 0) || !(height > 0)) return '';
-    images.push({
+    writing.images.push({
       href,
       width,
       height,
@@ -120,10 +134,15 @@ function write(
   }
   const styles: Record<string, string> = {};
   for (const name of Object.keys(INHERITED)) {
-    const value = computed.getPropertyValue(name) || around[name]!;
-    // The one pattern there is: a loose block's (../share/picture-draw.ts has it as `#off`).
-    styles[name] = value.startsWith('url(') ? 'url(#off)' : value;
-    if (styles[name] !== around[name]) attributes += ` ${name}="${xmlText(styles[name])}"`;
+    styles[name] = computed.getPropertyValue(name) || around[name]!;
+  }
+  // The one pattern there is: a loose block's, half seen through.
+  if (styles.fill!.startsWith('url(')) {
+    styles.fill = writing.loose;
+    styles['fill-opacity'] = '1';
+  }
+  for (const [name, value] of Object.entries(styles)) {
+    if (value !== around[name]) attributes += ` ${name}="${xmlText(value)}"`;
   }
   for (const [name, usual] of Object.entries(OWN)) {
     const value = computed.getPropertyValue(name);
@@ -132,8 +151,8 @@ function write(
   let inside = '';
   for (const child of element.childNodes) {
     if (child instanceof SVGElement) {
-      if (!others.has(child)) {
-        inside += write(child as SVGGraphicsElement, styles, here, others, images);
+      if (!writing.others.has(child)) {
+        inside += write(child as SVGGraphicsElement, styles, here, writing);
       }
     } else if (child.nodeType === Node.TEXT_NODE && (tag === 'text' || tag === 'tspan')) {
       inside += xmlText(child.nodeValue ?? '');
@@ -143,12 +162,19 @@ function write(
   return `<${tag}${attributes}>${inside}</${tag}>`;
 }
 
+/** How many blocks a block is in. */
+function depthOf(block: Blockly.Block): number {
+  let depth = 0;
+  for (let around = block.getSurroundParent(); around; around = around.getSurroundParent()) depth++;
+  return depth;
+}
+
 /** A stack's blocks, each by itself, from the stack's left top corner. */
 function drawStack(top: Blockly.BlockSvg): StackDrawing {
   const blocks = top.getDescendants(true) as Blockly.BlockSvg[];
-  const roots = new Set<Element>(blocks.map((block) => block.getSvgRoot()));
+  const others = new Set<Element>(blocks.map((block) => block.getSvgRoot()));
   const origin = top.getRelativeToSurfaceXY();
-  const cuts = new Set<number>();
+  const cuts: StackCut[] = [];
   const drawings: BlockDrawing[] = [];
   /** The blocks inside a collapsed one are there, and not shown. */
   const hidden = new Set<Blockly.Block>();
@@ -162,23 +188,27 @@ function drawStack(top: Blockly.BlockSvg): StackDrawing {
     const at = block.getRelativeToSurfaceXY();
     const x = at.x - origin.x;
     const y = at.y - origin.y;
-    if (parent && block.previousConnection) cuts.add(y);
+    // Between a block and the next one; before the first block in a "do" its word would be cut.
+    if (parent && parent.getNextBlock() === block) cuts.push({ at: y, depth: depthOf(block) });
+    const next = block.getNextBlock() as Blockly.BlockSvg | null;
     const images: BlockImage[] = [];
+    const writing = { others, loose: block.isShadow() ? LOOSE_VALUE : LOOSE, images };
     let svg = '';
     for (const child of root.children) {
-      if (roots.has(child)) continue;
-      svg += write(child as SVGGraphicsElement, INHERITED, [1, 0, 0, 1, x, y], roots, images);
+      if (others.has(child)) continue;
+      svg += write(child as SVGGraphicsElement, INHERITED, [1, 0, 0, 1, x, y], writing);
     }
     drawings.push({
       left: x,
       top: y,
       right: x + block.childlessWidth,
-      bottom: y + block.height,
+      // Its height has the tab in it that hangs down into the next one.
+      bottom: next ? next.getRelativeToSurfaceXY().y - origin.y : y + block.height,
       svg: `<g transform="translate(${x} ${y})">${svg}</g>`,
       images,
     });
   }
-  return { blocks: drawings, cuts: [...cuts].sort((a, b) => a - b) };
+  return { blocks: drawings, cuts: cuts.sort((a, b) => a.at - b.at) };
 }
 
 /**

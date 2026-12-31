@@ -28,12 +28,19 @@ export interface BlockDrawing {
   readonly images: readonly BlockImage[];
 }
 
+/** Where a stack may be cut: over a block that follows another. */
+export interface StackCut {
+  readonly at: number;
+  /** How many blocks the cut goes through. */
+  readonly depth: number;
+}
+
 /** Blocks that hang together, in the workspace's own units (a block's letters are 16 of them). */
 export interface StackDrawing {
   /** A block before those inside it and after it, so that the later one is drawn on top. */
   readonly blocks: readonly BlockDrawing[];
-  /** Where the stack may be cut: the top of each block that stands under or in another. */
-  readonly cuts: readonly number[];
+  /** From the top. */
+  readonly cuts: readonly StackCut[];
 }
 
 /**
@@ -111,23 +118,41 @@ export const blocksBetween = (stack: StackDrawing, from: number, to: number) =>
 const widthBetween = (stack: StackDrawing, from: number, to: number): number =>
   Math.max(0, ...blocksBetween(stack, from, to).map((block) => block.right));
 
+/** The least room a stack needs, in square units, however it is cut: at each height its width. */
+function roomFor(stack: StackDrawing): number {
+  const widths = new Float64Array(Math.ceil(stackHeight(stack)));
+  for (const block of stack.blocks) {
+    const end = Math.floor(block.bottom);
+    for (let at = Math.ceil(block.top); at < end; at += 1) {
+      widths[at] = Math.max(widths[at]!, block.right);
+    }
+  }
+  return widths.reduce((sum, width) => sum + width, 0);
+}
+
 interface Part {
   readonly from: number;
   readonly to: number;
 }
 
-/** A stack in parts no higher than `most` units, cut as late as each may be; null: it cannot. */
+/**
+ * A stack in parts no higher than `most` units; null when it cannot be cut so. In the last third of
+ * a part the best cut goes through the fewest blocks: "repeat" and what is in it stay together.
+ */
 export function cutStack(
   height: number,
-  cuts: readonly number[],
+  cuts: readonly StackCut[],
   most: number,
 ): readonly Part[] | null {
   const parts: Part[] = [];
   let from = 0;
   while (height - from > most) {
-    let to = from;
-    for (const cut of cuts) if (cut > to && cut - from <= most) to = cut;
-    if (to === from) return null;
+    const start = from;
+    const may = cuts.filter((cut) => cut.at > start && cut.at - start <= most);
+    const late = may.filter((cut) => cut.at - start > (most * 2) / 3);
+    const fewest = Math.min(...late.map((cut) => cut.depth));
+    const to = (late.filter((cut) => cut.depth === fewest).at(-1) ?? may.at(-1))?.at;
+    if (to === undefined) return null;
     parts.push({ from, to });
     from = to;
   }
@@ -251,16 +276,61 @@ export function layoutPicture(
   head: number,
 ): PictureLayout | null {
   const heights = stacks.map(stackHeight);
+  // No need to try what cannot fit: a program of thousands of blocks would keep a phone busy.
+  const room = stacks.reduce((sum, stack) => sum + roomFor(stack), 0);
+  const most = Math.sqrt((SHEET.short * SHEET.long) / room);
   for (const [from, to, mayCut] of [
     [BIGGEST, WHOLE, false],
     [BIGGEST_CUT, SMALLEST, true],
   ] as const) {
     for (let scale = from; scale >= to; scale *= STEP) {
+      if (scale > most) continue;
       const found = bestAt(stacks, heights, card, head, scale, mayCut);
       if (found) return found;
     }
   }
   return null;
+}
+
+/** The program's name: the size of its letters, and the lines it is in. */
+export interface NameLines {
+  readonly size: number;
+  readonly lines: readonly string[];
+}
+
+/** The biggest letters of the name, in points. */
+export const NAME_SIZE = 72;
+
+/** Where a line may break: Thai has no spaces, so the browser is asked where a word ends. */
+function wordsOf(text: string): string[] {
+  if (typeof Intl === 'undefined' || !('Segmenter' in Intl)) return text.match(/[^ ]+ */g) ?? [];
+  return [...new Intl.Segmenter(undefined, { granularity: 'word' }).segment(text)].map(
+    (part) => part.segment,
+  );
+}
+
+/**
+ * The name in one line, or in two about as long as each other when one line would make it small.
+ * `widthOf` measures a text at `NAME_SIZE`.
+ */
+export function nameLines(
+  widthOf: (text: string) => number,
+  name: string,
+  room: number,
+): NameLines {
+  const sizeFor = (lines: readonly string[]) =>
+    Math.min(NAME_SIZE, Math.floor((NAME_SIZE * room) / Math.max(1, ...lines.map(widthOf))));
+  const whole = { size: sizeFor([name]), lines: [name] };
+  if (whole.size >= NAME_SIZE * 0.8) return whole;
+  let best: NameLines = whole;
+  const words = wordsOf(name);
+  for (let at = 1; at < words.length; at += 1) {
+    const lines = [words.slice(0, at).join('').trim(), words.slice(at).join('').trim()];
+    if (!lines[0] || !lines[1]) continue;
+    const size = sizeFor(lines);
+    if (size > best.size) best = { size, lines };
+  }
+  return best;
 }
 
 /**

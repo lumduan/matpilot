@@ -157,6 +157,20 @@ describe('what a page loads before anything is pressed (the 2026-12-14 review, P
     expect(chains).toEqual([]);
   });
 
+  it('what makes a picture of a program comes when its button is pressed (ADR 0042 D18)', () => {
+    const makers = [
+      join(SRC, 'lib', 'blocks', 'picture.ts'),
+      join(SRC, 'lib', 'share', 'picture.ts'),
+      join(SRC, 'lib', 'share', 'picture-draw.ts'),
+    ];
+    for (const entry of [
+      page('(studio)/blocks/page.tsx'),
+      join(SRC, 'lib', 'blocks', 'editor.ts'),
+    ]) {
+      expect(reached(entry, (module) => makers.includes(module))).toEqual([]);
+    }
+  });
+
   it('the simulation’s worker loads no words of the site', () => {
     const worker = join(SRC, 'lib', 'sim', 'sim.worker.ts');
     const words = ['en.ts', 'th.ts', 'words.ts'].map((name) => join(SRC, 'lib', 'i18n', name));

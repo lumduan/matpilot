@@ -10,19 +10,22 @@
  *
  * Loaded when the button is pressed (src/hooks/useProgramPicture.ts).
  */
-import { FONT, fit, linesOf } from '../learn/certificate-picture';
+import { FONT, fit } from '../learn/certificate-picture';
 import {
   JOIN,
   LEAST_WIDTH,
   MARGIN,
+  NAME_SIZE,
   PAD,
   blocksBetween,
   codeSquare,
   layoutPicture,
+  nameLines,
   pixelsPerPoint,
   readableOnPaper,
   type BlockImage,
   type Card,
+  type NameLines,
   type PictureLayout,
   type PicturePiece,
   type StackDrawing,
@@ -76,11 +79,8 @@ const LINE = 100;
 const TABS = 92;
 const CODE_WORDS = 72;
 
-/** The most letters of a name on one line; a longer one gets two. */
-const ONE_LINE = 26;
-
-const headHeight = (words: PictureWords): number =>
-  LOGO_SIZE + LINE * (words.name.length > ONE_LINE ? 2 : 1) + (words.tabs.length > 1 ? TABS : 30);
+const headHeight = (words: PictureWords, lines: number): number =>
+  LOGO_SIZE + LINE * lines + (words.tabs.length > 1 ? TABS : 30);
 
 const squaresOf = (code: QrCode) => code.size + 2 * QR_QUIET;
 
@@ -107,11 +107,8 @@ export function pieceSvg(
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" lang="${lang}" xml:lang="${lang}"` +
     ` width="${two(width * pixels)}" height="${two(height * pixels)}"` +
-    ` viewBox="${two(-PAD)} ${two(piece.from - (piece.from > 0 ? 0 : PAD))} ${two(width)} ${two(height)}">` +
-    // A loose block's pattern, as Blockly draws it (its blocks name it `#off`).
-    '<defs><pattern id="off" patternUnits="userSpaceOnUse" width="10" height="10">' +
-    '<rect width="10" height="10" fill="#aaa"/><path d="M0 0L10 10M10 0L0 10" stroke="#cc0"/>' +
-    `</pattern></defs>${blocks.map((block) => block.svg).join('')}</svg>`;
+    ` viewBox="${-PAD} ${two(piece.from - PAD)} ${two(width)} ${two(height)}">` +
+    `${blocks.map((block) => block.svg).join('')}</svg>`;
   return { svg, width, height };
 }
 
@@ -167,7 +164,7 @@ function drawPiece(
   pen.clip();
   pen.drawImage(picture, 0, 0, drawing.width * scale, drawing.height * scale);
   pen.scale(scale, scale);
-  pen.translate(PAD, (piece.from > 0 ? 0 : PAD) - piece.from);
+  pen.translate(PAD, PAD - piece.from);
   for (const block of blocksBetween(stack, piece.from, piece.to)) {
     for (const box of block.images) {
       const image = parts.get(box.href);
@@ -241,6 +238,7 @@ function drawTabs(pen: CanvasRenderingContext2D, words: PictureWords, y: number,
 function drawHead(
   pen: CanvasRenderingContext2D,
   words: PictureWords,
+  name: NameLines,
   logo: HTMLImageElement | null,
   width: number,
 ) {
@@ -253,15 +251,8 @@ function drawHead(
   pen.fillText(SITE, MARGIN + LOGO_SIZE + 16, MARGIN + 38);
   pen.fillStyle = INK;
   let y = MARGIN + LOGO_SIZE;
-  let lines = [words.name];
-  if (words.name.length > ONE_LINE) {
-    pen.font = `800 72px ${FONT}`;
-    lines = linesOf(pen, words.name, room);
-    if (lines.length === 1) lines = [words.name, ''];
-    else if (lines.length > 2) lines = [lines[0]!, lines.slice(1).join(' ')];
-  }
-  for (const line of lines) {
-    fit(pen, line, room, 72, '800');
+  pen.font = `800 ${name.size}px ${FONT}`;
+  for (const line of name.lines) {
     y += LINE;
     pen.fillText(line, MARGIN, y - 22);
   }
@@ -328,8 +319,20 @@ const MARGIN_CODE = 10;
 export async function makePicture(program: ProgramPicture): Promise<MadePicture> {
   const { stacks, lang, words, code } = program;
   const card = cardOf(code);
-  const layout = layoutPicture(stacks, card, headHeight(words));
+  const canvas = document.createElement('canvas');
+  const pen = canvas.getContext('2d');
+  if (!pen) throw new Error('no canvas');
+  // The name's lines need the picture's width, and that needs the name's height.
+  const nameIn = (layout: PictureLayout) => {
+    pen.font = `800 ${NAME_SIZE}px ${FONT}`;
+    return nameLines((text) => pen.measureText(text).width, words.name, layout.width - 2 * MARGIN);
+  };
+  let layout = layoutPicture(stacks, card, headHeight(words, 1));
+  if (layout && nameIn(layout).lines.length > 1) {
+    layout = layoutPicture(stacks, card, headHeight(words, 2));
+  }
   if (!layout) return { ok: false, why: 'too-big' };
+  const name = nameIn(layout);
   const pixels = pixelsPerPoint(layout);
   const drawings = layout.pieces.map((piece) =>
     pieceSvg(stacks[piece.stack]!, piece, lang, layout.scale * pixels),
@@ -347,16 +350,13 @@ export async function makePicture(program: ProgramPicture): Promise<MadePicture>
       if (image) parts.set(href, image);
     }),
   ]);
-  const canvas = document.createElement('canvas');
   canvas.width = Math.round(layout.width * pixels);
   canvas.height = Math.round(layout.height * pixels);
-  const pen = canvas.getContext('2d');
-  if (!pen) throw new Error('no canvas');
   pen.fillStyle = PAPER;
   pen.fillRect(0, 0, canvas.width, canvas.height);
   pen.scale(pixels, pixels);
   pen.imageSmoothingQuality = 'high';
-  drawHead(pen, words, logo, layout.width);
+  drawHead(pen, words, name, logo, layout.width);
   layout.pieces.forEach((piece, at) => {
     drawPiece(pen, layout, piece, drawings[at]!, pictures[at]!, stacks[piece.stack]!, parts);
     if (piece.joinsAt !== null) drawJoin(pen, piece.joinsAt, piece.x, piece.y - JOIN / 2 - 4);

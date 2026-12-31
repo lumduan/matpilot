@@ -718,6 +718,11 @@ export default function BlocksDocs() {
             A big program is too big for a QR code, and a very big one for a link: the page says so.
             Save it as a file and send that.
           </li>
+          <li>
+            <strong>Save as a picture</strong>, in the same window, makes one picture for a wall, a
+            notebook or the family’s chat: the program’s name, the blocks of the open tab and the QR
+            code. A long program goes on in the next column, where you see the same number again.
+          </li>
         </ul>
       </section>
 
