@@ -21,6 +21,7 @@ import {
   type StackCut,
   type StackDrawing,
 } from './picture';
+import { cleanProgramName, PROGRAM_NAME_MAX_LENGTH } from '../blocks/program-file';
 import { SHARE_QR_MAX_VERSION } from './part';
 import { QR_QUIET } from './qr';
 
@@ -236,13 +237,28 @@ describe('the program’s name', () => {
     expect(lines[1]).not.toMatch(/^[\u{e30}-\u{e3a}\u{e45}-\u{e4e}]/u);
   });
 
-  it('always fits', () => {
-    for (const name of ['', 'W'.repeat(60), 'ab '.repeat(20).trim(), 'ก'.repeat(60)]) {
-      const { lines, size } = nameLines(widthOf, name, 880);
-      for (const line of lines) {
-        expect((widthOf(line) * size) / NAME_SIZE).toBeLessThanOrEqual(880);
+  it('always fits, with every letter of the longest name a program can have', () => {
+    const longest = PROGRAM_NAME_MAX_LENGTH;
+    const walk = cleanProgramName(
+      'A long walk around the whole city, and back home again to the garage',
+    );
+    expect(walk).toHaveLength(longest);
+    const letters = (text: string) => text.replace(/ /g, '');
+    for (const name of [
+      '',
+      walk,
+      'W'.repeat(longest),
+      'ab '.repeat(20).trim(),
+      'ก'.repeat(longest),
+    ]) {
+      for (const room of [880, SHEET.short - 2 * MARGIN, SHEET.long - 2 * MARGIN]) {
+        const { lines, size } = nameLines(widthOf, name, room);
+        expect(letters(lines.join(''))).toBe(letters(name));
+        for (const line of lines) {
+          expect((widthOf(line) * size) / NAME_SIZE).toBeLessThanOrEqual(room);
+        }
+        expect(size).toBeGreaterThan(0);
       }
-      expect(size).toBeGreaterThan(0);
     }
   });
 });

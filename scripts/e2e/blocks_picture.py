@@ -15,7 +15,8 @@ picture-draw.ts, src/lib/blocks/picture.ts), on the built site, in headless Chro
 - a tab with no blocks has the button off, with its reason;
 - on a phone it goes to the share sheet as a file: closed, nothing is said; refused, it is saved
   instead; in an app that saves no file the page does not say that it was saved;
-- no page errors, and no request to another origin.
+- no page errors, and no request to another origin;
+- a program that says ⊕ is a picture on another site: the picture is made without asking for it.
 
 Usage: blocks_picture.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
 """
@@ -323,6 +324,33 @@ def in_an_app(page):
           "Saved" not in said and page.rect(T("refused-file")) is not None, said)
 
 
+def from_elsewhere(page):
+    """A program can name another site as the address of a picture on a block (⊕ on "define"). On the
+    page the site's rules (CSP) stop it; what draws the picture must not even ask. In a tab of its
+    own, since the browser reports each address that the rules stop."""
+    page.send("Page.addScriptToEvaluateOnNewDocument", {"source": KEEP})
+    size(page, 1280, 720)
+    for address in ("/\\elsewhere.example/a.png", "//elsewhere.example/a.png"):
+        saved = json.loads(json.dumps(SQUARE))
+        saved["tabs"][0]["workspace"]["blocks"]["blocks"].append(
+            {"type": "mp_func_define", "x": 500, "y": 60, "fields": {"NAME": "dance", "ADD": address}})
+        blocks_page(page, saved, robot=ROBOT)
+        page.until("[...document.querySelectorAll('.blocklySvg image')].some((image) => image.href.baseVal.includes('elsewhere'))", timeout=20)
+        page.eval("""(() => {
+          window.__asked = [];
+          const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+          Object.defineProperty(HTMLImageElement.prototype, 'src', {
+            ...src, set(value) { window.__asked.push(String(value)); src.set.call(this, value); } });
+        })()""")
+        open_dialog(page)
+        image, said = picture(page, "elsewhere")
+        asked = [each for each in page.eval("window.__asked") if not each.startswith("data:")]
+        check(f"a picture said to be at {address} is not asked for, and the rest is made",
+              image is not None and "Saved" in said and asked and not any("elsewhere" in each for each in asked),
+              repr([said, asked]))
+        close_dialog(page)
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     if not chrome:
@@ -341,6 +369,7 @@ def main():
         urls = [event["params"]["request"]["url"] for event in page.events if event.get("method") == "Network.requestWillBeSent"]
         others = sorted({url[:120] for url in urls if not url.startswith((BASE, "blob:", "data:", "about:"))})
         check("no request to another origin", urls and not others, repr(others))
+        from_elsewhere(dp.open_page(port))
     finally:
         dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
