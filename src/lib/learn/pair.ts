@@ -9,8 +9,8 @@
  */
 import type { Learners } from './learners';
 import {
-  mergeProgress,
   levelProgress,
+  mergeProgress,
   withPass,
   withPlayed,
   withProgram,
@@ -83,10 +83,12 @@ export const tells = (pair: Pair): string =>
   pair.hands === pair.learner ? pair.partner : pair.learner;
 
 /** The other one presses now. */
-export function changedOver(pair: Pair): Pair {
-  const { passed: _, ...rest } = pair;
-  return { ...rest, hands: tells(pair) };
-}
+export const changedOver = (pair: Pair): Pair => ({
+  learner: pair.learner,
+  partner: pair.partner,
+  hands: tells(pair),
+  used: pair.used,
+});
 
 /** A level opened: another one than they passed last changes them over. */
 export const atLevel = (pair: Pair, level: string): Pair =>

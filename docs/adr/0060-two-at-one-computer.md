@@ -43,12 +43,12 @@ guess, and Watch how to pass are kept for the first child only.
 later and go on from it; a program of their own is never replaced.
 
 **D5. On a level the two faces show who presses and who tells.** One strip with two places, each with a
-drawing: a hand on a mouse (a finger, where there is no mouse) and a speech bubble. The first child presses
-first. When another level is opened after a pass, the faces change places, with the small sound the
-site has; without the movement where the device asks for less motion. A press on the strip changes them
-over at any time. It is on every level's page: a guide, a race and a level somebody made as well. There
-is no clock, no count of who did more, and nothing stops a child who does
-not change.
+drawing: a hand on a mouse (a finger, where there is no mouse) and a speech bubble. The first child
+presses first. When another level is opened after a pass, the faces change places, with the small
+sound the site has; without the movement where the device asks for less motion. A press on the strip
+changes them over at any time. It is on every level's page, a guide, a race and a level somebody
+made as well. There is no clock, no count of who did more, and nothing stops a child who does not
+change.
 
 **D6. It lasts for the browser's tab, and ends after an hour in which nobody uses the page.** It also ends
 when another learner's face is chosen, or the friend is removed. The tab alone is not enough: a school's

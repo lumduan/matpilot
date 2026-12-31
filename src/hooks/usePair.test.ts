@@ -27,6 +27,7 @@ function Page() {
   const learners = useLearners();
   const { pass } = useLearnProgress();
   const pair = usePair();
+  // eslint-disable-next-line react-hooks/globals
   page = { ...pair, learners, pass };
   return null;
 }
