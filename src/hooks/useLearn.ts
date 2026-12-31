@@ -375,8 +375,9 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   const [drawn, setDrawn] = useState(false);
   const onDrawn = useCallback(() => setDrawn(true), []);
   /** How fast the run plays back: ½, 1 or 2 times as fast as the robot drove. */
-  const [speed, setSpeed] = useState(1);
-  const speedRef = useRef(1);
+  // A drawing takes the robot a while, and there is nothing to look closely for: it starts at 2.
+  const [speed, setSpeed] = useState(level.free ? 2 : 1);
+  const speedRef = useRef(speed);
   useEffect(() => {
     speedRef.current = speed;
   }, [speed]);
@@ -409,6 +410,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       ...(zones.length > 0 ? { flags: { scene: trial.scene, zones, names: names ?? null } } : {}),
       // The dust the robot cleans up as the run plays (project 6).
       ...(trial.scene.tiles ? { floor: trial.scene } : {}),
+      ...(level.free ? { paper: true as const } : {}),
     };
   }, [trial, level, names]);
   // The 3D view's pictures, one for each version of the mat (the page is made anew per level):

@@ -1,6 +1,6 @@
 'use client';
 
-import { lazy, Suspense, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
@@ -22,6 +22,7 @@ import { BackupPanel } from './BackupPanel';
 import { BuildingGuide } from './BuildingGuide';
 import { ColourSensorsChoice } from './ColourSensorsChoice';
 import { Certificate, type CertificateOf } from './Certificate';
+import { DrawCard } from './DrawCard';
 import { LearnGo } from './LearnGo';
 import { LearnersPicker } from './LearnersPicker';
 import { LessonClip, LessonTile } from './LessonClip';
@@ -180,81 +181,84 @@ export function LearnMap() {
           </div>
         </section>
         {UNITS.map((unit) => (
-          <section
-            key={unit.id}
-            className={`learn-unit-row${unit.optional ? ' learn-unit-optional' : ''}`}
-            aria-labelledby={`unit-${unit.id}`}
-          >
-            <div className="learn-unit-head">
-              <h3 id={`unit-${unit.id}`}>
-                <span className="learn-unit-mark">
-                  <UnitPicture of={unit.id} />
-                  <span className="learn-unit-number">{unit.number}</span>
-                </span>{' '}
-                {words(`unit.${unit.id}.title` as WordKey)}
-                {unit.optional && (
-                  <span className="learn-unit-progress" data-testid={`learn-optional-${unit.id}`}>
-                    {words('learn.optional')}
-                  </span>
-                )}
-                {unit.levels.length > 0 && (
-                  <UnitProgress
-                    done={
-                      unitResult(
-                        progress,
-                        unit.levels.map((level) => level.id),
-                      ).passed
-                    }
-                    of={unit.levels.length}
-                  />
-                )}
-                {unitResult(
-                  progress,
-                  unit.levels.map((level) => level.id),
-                ).done && (
-                  <button
-                    type="button"
-                    className="button button-small learn-certificate-open"
-                    onClick={() => setCertificate(unit.id)}
-                    data-testid={`learn-certificate-${unit.id}`}
-                  >
-                    <Icon name="medal" /> {words('learn.certificate')}
-                  </button>
-                )}
-              </h3>
-              <AskAboutPlace place={{ kind: 'unit', unit }} short />
-            </div>
-            <p className="learn-unit-about">{words(`unit.${unit.id}.line` as WordKey)}</p>
-            {unit.optional && (
-              <div className="learn-optional-start">
-                <BuildingGuide short />
-                <ColourSensorsChoice short />
+          <Fragment key={unit.id}>
+            <section
+              className={`learn-unit-row${unit.optional ? ' learn-unit-optional' : ''}`}
+              aria-labelledby={`unit-${unit.id}`}
+            >
+              <div className="learn-unit-head">
+                <h3 id={`unit-${unit.id}`}>
+                  <span className="learn-unit-mark">
+                    <UnitPicture of={unit.id} />
+                    <span className="learn-unit-number">{unit.number}</span>
+                  </span>{' '}
+                  {words(`unit.${unit.id}.title` as WordKey)}
+                  {unit.optional && (
+                    <span className="learn-unit-progress" data-testid={`learn-optional-${unit.id}`}>
+                      {words('learn.optional')}
+                    </span>
+                  )}
+                  {unit.levels.length > 0 && (
+                    <UnitProgress
+                      done={
+                        unitResult(
+                          progress,
+                          unit.levels.map((level) => level.id),
+                        ).passed
+                      }
+                      of={unit.levels.length}
+                    />
+                  )}
+                  {unitResult(
+                    progress,
+                    unit.levels.map((level) => level.id),
+                  ).done && (
+                    <button
+                      type="button"
+                      className="button button-small learn-certificate-open"
+                      onClick={() => setCertificate(unit.id)}
+                      data-testid={`learn-certificate-${unit.id}`}
+                    >
+                      <Icon name="medal" /> {words('learn.certificate')}
+                    </button>
+                  )}
+                </h3>
+                <AskAboutPlace place={{ kind: 'unit', unit }} short />
               </div>
-            )}
-            {unit.levels.length === 0 && !lessonFor(unit.id) ? (
-              <p className="learn-coming">{words('learn.coming')}</p>
-            ) : (
-              <ol className="learn-bubbles">
-                {lessonFor(unit.id) && (
-                  <LessonTile
-                    lesson={lessonFor(unit.id)!}
-                    unit={unit}
-                    saved={savedClips.units.has(unit.id)}
-                    onOpen={() => setLessonOf(unit.id)}
-                  />
-                )}
-                {unit.levels.map((level) => (
-                  <LevelBubble
-                    key={level.id}
-                    level={level}
-                    progress={progress}
-                    current={level.id === current}
-                    levelTexts={levelTexts}
-                  />
-                ))}
-              </ol>
-            )}
-          </section>
+              <p className="learn-unit-about">{words(`unit.${unit.id}.line` as WordKey)}</p>
+              {unit.optional && (
+                <div className="learn-optional-start">
+                  <BuildingGuide short />
+                  <ColourSensorsChoice short />
+                </div>
+              )}
+              {unit.levels.length === 0 && !lessonFor(unit.id) ? (
+                <p className="learn-coming">{words('learn.coming')}</p>
+              ) : (
+                <ol className="learn-bubbles">
+                  {lessonFor(unit.id) && (
+                    <LessonTile
+                      lesson={lessonFor(unit.id)!}
+                      unit={unit}
+                      saved={savedClips.units.has(unit.id)}
+                      onOpen={() => setLessonOf(unit.id)}
+                    />
+                  )}
+                  {unit.levels.map((level) => (
+                    <LevelBubble
+                      key={level.id}
+                      level={level}
+                      progress={progress}
+                      current={level.id === current}
+                      levelTexts={levelTexts}
+                    />
+                  ))}
+                </ol>
+              )}
+            </section>
+            {/* A place to play with what unit 2 teaches, beside the course (ADR 0059). */}
+            {unit.id === 'loops' && <DrawCard />}
+          </Fragment>
         ))}
         <section
           className="learn-projects"

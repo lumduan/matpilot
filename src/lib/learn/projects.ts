@@ -88,7 +88,7 @@ export const ALL_LEVELS: readonly Level[] = [
  * The names no level may take, as each is a page beside /learn/<level> (D2): `make` and `play`
  * (ADR 0023) and `projects`.
  */
-export const RESERVED_LEVEL_IDS: readonly string[] = ['make', 'play', 'projects', 'today'];
+export const RESERVED_LEVEL_IDS: readonly string[] = ['make', 'play', 'projects', 'today', 'draw'];
 
 /** A level of the course or of a project, by its id. */
 export const findLevel = (id: string): Level | null =>
