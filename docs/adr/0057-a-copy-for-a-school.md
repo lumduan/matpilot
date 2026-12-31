@@ -1,0 +1,113 @@
+# ADR 0057: A copy for a school
+
+- **Status:** Proposed 2026-12-31 (built on the branch `feat/school-copy`; nothing is published)
+- **Date:** 2026-12-31
+
+## Context
+
+A school room has thirty old computers and no internet, or one slow line. MatPilot can keep a copy on
+each device ([ADR 0024](0024-offline-app.md)), but every one of them must first be online for some
+30 MB, and somebody has to do it thirty times. One computer could hold MatPilot and give it to the
+others over the room's own Wi-Fi or cable.
+
+The others then open `http://192.168.x.y:8000`. That is not a
+[secure context](https://www.w3.org/TR/secure-contexts/#is-origin-trustworthy), so browsers take away the
+service worker, Web Bluetooth, Web Serial, the clipboard, `crypto.subtle` and more. The same site at
+`http://localhost`, on the computer that gives it, is one, and has everything.
+
+**Measured first** (2026-12-31, headless Chromium on Linux, the built site at the machine's own
+address, `isSecureContext` false; a walk through the pages, and the repository's own browser checks run at
+that address):
+
+| At `http://192.168.x.y`                                                                                                          | Before this ADR                                                                      |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Learn map, levels, runs, 3D, Watch how to pass, the thinking helper, Ask your own AI, learners, stars by a code, the certificate | work                                                                                 |
+| Blocks, Try on screen, Robots, Mats with the example PDF mat, Docs and their search, Back up and Restore, the level maker        | work                                                                                 |
+| Lesson clips                                                                                                                     | play; Save for offline is off                                                        |
+| Share: the link, the QR code, Copy link                                                                                          | work, but nothing said that only the room can open the link                          |
+| Copy Python on the Blocks page                                                                                                   | refused: “This browser would not copy automatically”                                 |
+| Connect hub, Bluetooth and USB                                                                                                   | cannot work, and **the browser was blamed**: “Use Chrome or Edge”, said in Chrome    |
+| Install, Keep on this device                                                                                                     | cannot work, and offered `https://192.168.x.y`, where nobody answers                 |
+| The AI helper's key, the GitHub token                                                                                            | could be typed, though anybody on the network could change the page that asks for it |
+
+A device's first level costs the room's network 1.7 MB, the map and the level 2.0 MB, a level opened again
+0.02 MB: thirty devices at once are 60 MB.
+
+## Decisions
+
+- **D1. The pages tell the truth about the address** (`src/lib/compat/address.ts`). What cannot work there says
+  so in one sentence, names the address as the reason, and says where it does work. Copy Python copies
+  the older way, as Copy link did. A link says who can open it. Above the box for a key or a token stands: do
+  not type it here. At `https://` nothing looks different.
+- **D2. The copy is one zip** (`scripts/school/make_copy.py`): the built site unchanged, `serve.py`,
+  `README.txt` in English and Thai, and the licences. 29 MB, 72 MB unpacked. With the lesson clips it would be
+  319 MB in one language and 609 MB in both, so they are left out unless asked for, and the player says that
+  the clip is not in this copy.
+- **D3. `serve.py` gives it to the room.** One file, Python 3.7 or newer, its standard library only.
+  - It says what it will do and waits for Enter before it listens to the network, then shows the address in
+    large digits. `--only-here` keeps it to the computer itself.
+  - It reads and never writes, but for one small file beside it with the last address. It lists the
+    site's files as it starts and looks every request up in that list, so no request becomes a path on the
+    disk. Links, hidden files and the host's `_headers` are not in the list.
+  - It answers as the site's host does: addresses without `.html`, the 404 page, the security headers, how
+    long a file is kept, parts of a video; and it packs text (gzip). Python's own `http.server` command does
+    none of that, follows links out of its folder, and on Windows takes file types from the registry
+    ([docs](https://docs.python.org/3/library/mimetypes.html)), where a wrong one stops every script.
+  - Asked for a level's 34 files by thirty clients at once, it took 1.3 s on the development server.
+- **D4. The site stays without a backend.** Hard constraint 1 is about MatPilot: no page may need a server to
+  think for it. `serve.py` is a static host like nginx or Cloudflare Pages, [ADR 0002](0002-static-export-no-server-features.md)'s
+  “any static host”: it hands out files, takes nothing in, and no page knows that it is there.
+- **D5. The work stays under its address.** A browser keeps a child's work per address, so when the computer
+  gets another one tomorrow, the children start empty. `serve.py` takes the last number again, and says so
+  loudly when the address has changed; the readme and the Docs say to reserve it in the router, or to use
+  Back up and Restore.
+
+## Security of plain http in a room
+
+Anybody on the same network can read what goes over it and, with some skill, change it. What goes over
+it is the public site; a child's work stays in the browser, and nothing is sent. A changed page could ask for
+something, so: no keys or passwords there (D1), and only on a network one trusts. The school's computer
+gives away the site's files and nothing else, to whoever is on that network, for as long as the window is
+open. The copy is as safe as the place it was got from.
+
+## Other ways, and why not
+
+| Way                                                                                                                               | Why it is not the answer here                                                                                                                                                                                                                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every computer keeps its own copy (ADR 0024)                                                                                      | The best where it can be done: all of it works, robots included. It needs each device online once. The Docs name it first.                                                                                                                                                                                                                          |
+| The stick goes round, and `serve.py --only-here` runs on every computer                                                           | Works, robots included, and after Keep on this device the stick is not needed again. But every computer needs Python. For a few computers.                                                                                                                                                                                                          |
+| The pages opened from the stick, as `file://`                                                                                     | Tried: no styles, no scripts, 22 files not found, and Learn leads to `file:///learn`. The site's addresses start at its root.                                                                                                                                                                                                                       |
+| A real certificate, so the room has `https://`                                                                                    | It needs a name on the internet that points into the room, and its private key in every copy, where it is private no more. A certificate of one's own has to be trusted by hand on every device.                                                                                                                                                    |
+| Telling Chrome to trust the address                                                                                               | Tried: with `--unsafely-treat-insecure-origin-as-secure` the copy can even be kept on the device. Schools that manage their computers can set it as a [policy](https://learn.microsoft.com/en-us/deployEdge/microsoft-edge-policies/overridesecurityrestrictionsoninsecureorigin). Not something to ask of a teacher, thirty times, with that name. |
+| A PowerShell script, which every Windows has                                                                                      | Windows [does not run one that came from the internet](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies) unsigned, and it would be a second server to keep right.                                                                                                                       |
+| Our own program file (`.exe`)                                                                                                     | Windows [warns of one it does not know](https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/); it must be built, signed and renewed for each system.                                                                                                            |
+| Python's own [embeddable package](https://docs.python.org/3/using/windows.html) in a zip for Windows, with a file to double-click | **The likeliest next step**, not built: some 11 MB more and nothing to install. It makes MatPilot hand out somebody's program, so its licence, its updates and Windows' warnings have to be looked at, on a real Windows.                                                                                                                           |
+
+## A Windows computer without Python, honestly
+
+Windows has none. The teacher installs it once, with internet, from the Microsoft Store or python.org
+([how](https://docs.python.org/3/using/windows.html)), and starts `serve.py` from a terminal; the firewall may ask
+once. A computer still on Windows 7 needs Python 3.8, the page says. Where installing is not allowed, this
+way ends, and each computer keeping its own copy is what is left. **None of it has been tried on a real Windows or
+Mac.**
+
+## Left out
+
+- The lesson clips (D2), the AI helper and GitHub (they need the internet), robots on the other devices.
+- Updating: a newer copy is a newer zip. At the same address the work stays.
+- Finding the computer by a name (`matpilot.local`): not every device looks for such names.
+
+## Open, for the maintainer
+
+1. **Where the zip is given away.** Cloudflare Pages takes [no file over 25 MiB](https://developers.cloudflare.com/pages/platform/limits/), so
+   a GitHub release of its own, as the lesson clips have. Until then it is kept for seven days on each CI run's
+   page, for people with a GitHub account, and the Docs link to `scripts/school/`. When there is one, change
+   `SCHOOL_COPY` in `src/lib/links.ts`.
+2. **The address as a QR code.** A page of its own, `/room`, could show the address it was opened at in large
+   letters with its code (`src/lib/share/qr.ts`), for the projector; `serve.py` would name it. No page that is in a clip
+   changes.
+3. **The zip for Windows with Python in it** (the table's last row).
+
+**Tests:** `scripts/school/test_serve.py` (what `serve.py` gives, and what it does not),
+`src/lib/offline/school.test.ts` (its file types are the site's), `scripts/e2e/school_copy.py` (the zip made, unpacked,
+started, and walked through at the address it prints), and the unit tests of the sentences.

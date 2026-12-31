@@ -232,18 +232,17 @@ class Server(http.server.ThreadingHTTPServer):
             super().handle_error(request, client_address)
 
 
-def start(site, port=None, only_here=False):
-    """The server, listening: at `port`, or at the first of PORTS that is free."""
+def start(site, ports=PORTS, only_here=False):
+    """The server, listening at the first of `ports` that is free."""
     where = "127.0.0.1" if only_here else ""
     handler = type("SiteHandler", (Handler,), {"site": site, "seen": set()})
-    ports = PORTS if port is None else (port,)
     for each in ports:
         try:
             return Server((where, each), handler)
         except OSError as error:
             why = error
-    raise SystemExit("The number %s is in use (%s).\nIs MatPilot already running in another window?" % (
-        " and ".join(str(each) for each in ports), why))
+    raise SystemExit("The number %s cannot be used (%s).\nIs MatPilot already running in another window?" % (
+        " or ".join(str(each) for each in ports), why.strerror))
 
 
 def own_addresses():
@@ -270,21 +269,23 @@ def big(text):
     return "\n".join("    " + " ".join(FONT[each].split("|")[row] for each in text).rstrip() for row in range(5))
 
 
-def remember(address):
-    """Notes the address, and gives the one of the last time if it was another."""
-    before = None
+def last_time():
+    """The address of the last time, as (http://…, its host, its number), or None."""
     try:
         with open(LAST, encoding="ascii") as file:
-            before = file.read().strip()
-    except (OSError, UnicodeDecodeError):
-        pass
-    if before != address:
-        try:
-            with open(LAST, "w", encoding="ascii") as file:
-                file.write(address + "\n")
-        except OSError:
-            pass  # a stick that cannot be written to
-    return before if before and before != address else None
+            address = file.read().strip()
+        about = urllib.parse.urlsplit(address)
+        return (address, about.hostname, about.port) if about.hostname and about.port else None
+    except (OSError, ValueError):
+        return None
+
+
+def remember(address):
+    try:
+        with open(LAST, "w", encoding="ascii") as file:
+            file.write(address + "\n")
+    except OSError:
+        pass  # a stick that cannot be written to
 
 
 def main():
@@ -309,22 +310,25 @@ def main():
         if not chosen.yes:
             input("\nPress Enter to start.  กด Enter เพื่อเริ่ม  ")
 
-    server = start(site, chosen.port, chosen.only_here)
+    # The address of the last time again, if this computer still has it.
+    before = None if chosen.only_here else last_time()
+    ports = (chosen.port,) if chosen.port else tuple(dict.fromkeys(([before[2]] if before else []) + list(PORTS)))
+    server = start(site, ports, chosen.only_here)
     port = server.server_address[1]
     threading.Thread(target=server.serve_forever, daemon=True).start()
     if not chosen.only_here:
-        addresses = own_addresses()
+        addresses = sorted(own_addresses(), key=lambda each: not before or each != before[1])
         if addresses:
             address = "http://%s:%d" % (addresses[0], port)
-            before = remember(address)
+            remember(address)
             print("\nOn the other devices, type this in the browser:\nที่เครื่องอื่น พิมพ์ในเบราว์เซอร์ว่า\n\n    %s\n" % address)
             print(big("%s:%d" % (addresses[0], port)))
             for other in addresses[1:]:
                 print("\n    or, on another network: http://%s:%d" % (other, port))
-            if before:
+            if before and before[0] != address:
                 print("\nLAST TIME IT WAS %s. What the children made is kept under that address:"
                       "\ngive this computer its old address again (README.txt), or they start empty."
-                      "\nครั้งก่อนคือ %s งานของเด็กเก็บไว้กับที่อยู่นั้น (อ่าน README.txt)" % (before, before))
+                      "\nครั้งก่อนคือ %s งานของเด็กเก็บไว้กับที่อยู่นั้น (อ่าน README.txt)" % (before[0], before[0]))
         else:
             print("\nThis computer is on no network. Connect it to the Wi-Fi or the cable, then start again.")
     print("\nOn this computer (Chrome or Edge), where a robot can be connected too:\n\n    http://localhost:%d\n" % port)

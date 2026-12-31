@@ -9,7 +9,9 @@ import gzip
 import http.client
 import json
 import os
+import shutil
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -67,7 +69,7 @@ class Serving(unittest.TestCase):
         except OSError:
             pass  # Windows asks for a right to make one
         cls.site = serve.Site(folder)
-        cls.server = serve.start(cls.site, port=0, only_here=True)
+        cls.server = serve.start(cls.site, (0,), only_here=True)
         cls.port = cls.server.server_address[1]
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
 
@@ -201,10 +203,13 @@ class Serving(unittest.TestCase):
                 json.dump({"built": "", "headers": [], "files": [["/a.html", "0", 9], ["/b.html", "0", 1]]}, file)
             self.assertEqual(serve.Site(folder).wrong, ["/a.html", "/b.html"])
 
-    def test_a_number_in_use_says_so(self):
+    def test_a_number_in_use_says_so_and_the_next_is_taken(self):
         with self.assertRaises(SystemExit) as stop:
-            serve.start(self.site, port=self.port, only_here=True)
-        self.assertIn("in use", str(stop.exception.code))
+            serve.start(self.site, (self.port,), only_here=True)
+        self.assertIn("cannot be used", str(stop.exception.code))
+        other = serve.start(self.site, (self.port, 0), only_here=True)
+        self.assertNotEqual(other.server_address[1], self.port)
+        other.server_close()
 
 
 class Address(unittest.TestCase):
@@ -218,18 +223,56 @@ class Address(unittest.TestCase):
         self.assertEqual(len(rows), 5)
         self.assertLess(max(map(len, rows)), 80)
 
-    def test_it_remembers_the_address_and_tells_when_it_changed(self):
+    def test_it_remembers_the_address(self):
         with tempfile.TemporaryDirectory() as folder:
-            before, serve.LAST = serve.LAST, os.path.join(folder, "last-address.txt")
+            kept, serve.LAST = serve.LAST, os.path.join(folder, "last-address.txt")
             try:
-                self.assertIsNone(serve.remember("http://192.168.1.20:8000"))
-                self.assertIsNone(serve.remember("http://192.168.1.20:8000"))
-                self.assertEqual(serve.remember("http://192.168.1.31:8000"), "http://192.168.1.20:8000")
-                self.assertIsNone(serve.remember("http://192.168.1.31:8000"))
+                self.assertIsNone(serve.last_time())
+                serve.remember("http://192.168.1.20:8080")
+                self.assertEqual(serve.last_time(), ("http://192.168.1.20:8080", "192.168.1.20", 8080))
+                for odd in ("", "hello", "http://", "http://a:b", "http://192.168.1.20", "\xe9"):
+                    with open(serve.LAST, "w", encoding="latin-1") as file:
+                        file.write(odd)
+                    self.assertIsNone(serve.last_time(), odd)
                 serve.LAST = os.path.join(folder, "no", "such", "folder")
-                self.assertIsNone(serve.remember("http://192.168.1.31:8000"))
+                serve.remember("http://192.168.1.31:8000")
+                self.assertIsNone(serve.last_time())
             finally:
-                serve.LAST = before
+                serve.LAST = kept
+
+    def test_the_whole_start(self):
+        """serve.py as a teacher starts it, with a note of the last time: an address of another
+        network, at a number of its own."""
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copy(serve.__file__, folder)
+            os.mkdir(os.path.join(folder, "site"))
+            for name, content in {"404.html": "no", "offline-files.json": json.dumps({"built": "2026-12-31", "headers": [], "files": []})}.items():
+                with open(os.path.join(folder, "site", name), "w") as file:
+                    file.write(content)
+            with socket.socket() as probe:
+                probe.bind(("", 0))
+                port = probe.getsockname()[1]
+            with open(os.path.join(folder, "last-address.txt"), "w") as file:
+                file.write("http://203.0.113.9:%d" % port)
+            run = subprocess.Popen([sys.executable, "-u", os.path.join(folder, "serve.py")], stdin=subprocess.PIPE,
+                                   stdout=subprocess.PIPE, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            try:
+                said = b""
+                while b"Press Enter" not in said:
+                    said += run.stdout.read(1)
+                with socket.socket() as probe:
+                    self.assertNotEqual(probe.connect_ex(("127.0.0.1", port)), 0, "it listens before Enter")
+                run.stdin.write(b"\n")
+                run.stdin.flush()
+                while b"localhost:%d" % port not in said:
+                    more = run.stdout.read(1)
+                    self.assertTrue(more, said)
+                    said += more
+                if serve.own_addresses():
+                    self.assertIn(b"LAST TIME IT WAS http://203.0.113.9:%d" % port, said)
+            finally:
+                run.kill()
+                run.communicate()
 
 
 class Names(unittest.TestCase):
