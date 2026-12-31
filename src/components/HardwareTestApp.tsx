@@ -14,6 +14,7 @@ import {
   type StepResult,
   type StepStatus,
 } from '@/lib/hwtest';
+import { plainAddress } from '@/lib/compat';
 import { sayPhrase, type Phrase } from '@/lib/i18n/phrase';
 import type { WordKey } from '@/lib/i18n/words';
 import { CannotConnect } from './CompatibilityPanel';
@@ -113,7 +114,7 @@ export function HardwareTestApp() {
         {summary.mode === 'unsupported' && (
           <div className="notice notice-error" role="alert">
             <CannotConnect />
-            <p>{words('hwtest.expected')}</p>
+            {!plainAddress() && <p>{words('hwtest.expected')}</p>}
           </div>
         )}
 

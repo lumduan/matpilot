@@ -29,7 +29,8 @@ address, and use this only on a network you trust.
 
 IF THE OTHERS CANNOT OPEN IT: are they on the same network? Did the
 firewall ask? Does the Wi-Fi keep devices apart ("guest network", "AP
-isolation")? Is this computer asleep?
+isolation")? Is this computer asleep? Did a phone leave the Wi-Fi because it
+has no internet?
 
 A NEWER COPY goes in place of the old folder. At the same address, the
 children's work stays.
@@ -66,7 +67,7 @@ MATPILOT สำหรับห้องที่ไม่มีอินเท�
 
 ถ้าเครื่องอื่นเปิดไม่ได้: อยู่ในเครือข่ายเดียวกันไหม ไฟร์วอลล์ถามหรือเปล่า
 Wi-Fi กั้นเครื่องออกจากกันไหม ("guest network", "AP isolation")
-คอมพิวเตอร์เครื่องนี้หลับอยู่หรือเปล่า
+คอมพิวเตอร์เครื่องนี้หลับอยู่หรือเปล่า โทรศัพท์ออกจาก Wi-Fi เองเพราะไม่มีอินเทอร์เน็ตหรือเปล่า
 
 ชุดที่ใหม่กว่าให้วางแทนโฟลเดอร์เดิม ถ้าที่อยู่เหมือนเดิม งานของเด็กก็ยังอยู่
 
