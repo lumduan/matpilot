@@ -14,6 +14,7 @@ import { PlotterCard } from '@/components/hub/PlotterCard';
 import { linkSummary, programSummary } from '@/components/hub/status';
 import { useBlocksEditor } from '@/hooks/useBlocksEditor';
 import { leaveTryNote } from '@/hooks/useTryOnScreen';
+import { useFollowOtherWindow } from '@/hooks/useFollowOtherWindow';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useHubRunner } from '@/hooks/useHubRunner';
 import { useFromLearn, useIncomingBlocks } from '@/hooks/useIncomingBlocks';
@@ -290,6 +291,8 @@ export function BlocksApp() {
 
   const ready = connection.link.status === 'ready';
   const running = programActive(connection);
+  // MatPilot open in a second window: the newest program is the one shown (ADR 0031, D15).
+  useFollowOtherWindow(editor.followNewest, editor.status === 'ready' && !running && !editing);
   // A program of a video (ADR 0044): opened as it comes, or offered over the child's own blocks.
   const videoOpened = useCallback((said: Said, noRobot: ProgramMeta | null) => {
     setNotice(said);

@@ -184,6 +184,8 @@ export const EN = {
     'Blocks on the ports of “{old}” go to the ports “{name}” has for the same thing: {moves}. Other blocks keep their ports. Undo puts them back.',
   'blocks.move.yes': 'Move',
   'blocks.portsMoved': 'Moved {blocks} to the ports of the robot “{name}”.',
+  'blocks.openTwice':
+    'MatPilot is open in two windows. This is the newest program, from the other one.',
   // The controller pane (ControllerPanel.tsx).
   'blocks.pad.idle': 'Run the program: the controller moves here while it runs.',
   'blocks.pad.searching': 'Looking for the controller (the hub light blinks blue)…',

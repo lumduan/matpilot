@@ -232,6 +232,12 @@ export interface EditorHandle {
    * blocks, or a file from a newer MatPilot).
    */
   open(tabs: readonly ProgramTabState[], meta: ProgramMeta): void;
+  /**
+   * Shows the program another window of MatPilot has kept since (ADR 0031, D15), and says so; the
+   * notice's Undo puts this window's back. The same blocks are left as they are, and only the
+   * name, the GitHub file and the robot follow. Throws as `open` does.
+   */
+  follow(program: SavedProgram, meta: ProgramMeta): void;
   /** Puts back the program from before the last change to the program as a whole. */
   undoProgramChange(): void;
   /** The program now, to save in a file. */
@@ -935,6 +941,14 @@ export function createEditor(options: EditorOptions): EditorHandle {
     },
     open(next, nextMeta) {
       replace({ tabs: next }, nextMeta);
+    },
+    follow(next, nextMeta) {
+      if (JSON.stringify(next.tabs) === JSON.stringify(save().tabs)) {
+        applyMeta(nextMeta);
+        return;
+      }
+      replace(next, nextMeta);
+      programChange({ key: 'blocks.openTwice' });
     },
     undoProgramChange() {
       if (!previous) return;

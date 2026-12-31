@@ -35,6 +35,7 @@ import { newProgramRobot, type PortMove, type PortUse } from '@/lib/blocks/progr
 import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
 import { forgetText, keepText } from '@/lib/storage/keep';
+import { KeptText } from '@/lib/storage/kept-text';
 import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { downloadTextFile } from './downloadFile';
 import { useBlockHelp } from './useBlockHelp';
@@ -48,27 +49,32 @@ const PROGRAM_STORAGE_KEY = 'matpilot.blocks.tabs.v2';
 const WORKSPACE_STORAGE_KEY = 'matpilot.blocks.workspace.v1';
 const META_STORAGE_KEY = 'matpilot.blocks.program.v1';
 
-export function readSavedMeta(): ProgramMeta {
+/**
+ * The kept program as this page read or changed it last, so that another window's newer one is
+ * neither written over nor missed (ADR 0031, D15).
+ */
+const newKept = () => ({
+  program: new KeptText(PROGRAM_STORAGE_KEY, 'blocks'),
+  meta: new KeptText(META_STORAGE_KEY, 'blocks'),
+});
+type Kept = ReturnType<typeof newKept>;
+
+export function readSavedMeta(kept: Kept = newKept()): ProgramMeta {
   try {
-    const saved = window.localStorage.getItem(META_STORAGE_KEY);
+    const saved = kept.meta.read();
     return saved === null ? NEW_PROGRAM_META : parseProgramMeta(JSON.parse(saved));
   } catch {
     return NEW_PROGRAM_META;
   }
 }
 
-/** When the browser will not keep it, the page's notice says so (ADR 0031): Save keeps it. */
-function saveMeta(meta: ProgramMeta): void {
-  keepText(META_STORAGE_KEY, JSON.stringify(programMetaData(meta)), 'blocks');
-}
-
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** The program saved in this browser: in tabs, or from before tabs as the main tab. */
-export function readSavedProgram(): SavedProgram | null {
+export function readSavedProgram(kept: Kept = newKept()): SavedProgram | null {
   try {
-    const saved = window.localStorage.getItem(PROGRAM_STORAGE_KEY);
+    const saved = kept.program.read();
     if (saved !== null) {
       const data = JSON.parse(saved) as unknown;
       if (isObject(data) && Array.isArray(data.tabs)) {
@@ -88,14 +94,6 @@ export function readSavedProgram(): SavedProgram | null {
   } catch {
     return null;
   }
-}
-
-/**
- * Storage blocked or full: the blocks are not remembered, and the page's notice says so and how to
- * keep them (src/lib/storage/keep.ts, ADR 0031).
- */
-function saveProgram(state: SavedProgram): void {
-  keepText(PROGRAM_STORAGE_KEY, JSON.stringify(state), 'blocks');
 }
 
 /**
@@ -148,6 +146,11 @@ export interface BlocksEditor {
   readonly redo: () => void;
   /** Starts a new program from the starter blocks. */
   readonly reset: () => void;
+  /**
+   * Shows the program another window of MatPilot has kept since, when there is one (ADR 0031,
+   * D15): for when somebody comes back to this window (useFollowOtherWindow).
+   */
+  readonly followNewest: () => void;
   /** Puts back the program from before the last open, start over, closed tab or moved function. */
   readonly undoProgramChange: () => void;
   /**
@@ -216,6 +219,7 @@ export function useBlocksEditor(
     active: 'main',
   });
   const editor = useRef<EditorHandle | null>(null);
+  const [kept] = useState(newKept);
   const [link, setLink] = useState<BlockLink | null>(null);
   const latestHints = useRef(hints);
   const latestOnProgramChange = useRef(onProgramChange);
@@ -253,7 +257,7 @@ export function useBlocksEditor(
       .then(
         ([{ createEditor }, language]) => {
           if (disposed) return;
-          const savedMeta = readSavedMeta();
+          const savedMeta = readSavedMeta(kept);
           setMetaState(savedMeta);
           const handle = createEditor({
             host: element,
@@ -261,7 +265,7 @@ export function useBlocksEditor(
             // On a phone, the categories go along the top, as a Learn level's blocks do: at the
             // side, a category's blocks opened wider than the screen and covered the workspace.
             ...(window.matchMedia('(max-width: 599px)').matches ? { toolboxOnTop: true } : {}),
-            saved: readSavedProgram(),
+            saved: readSavedProgram(kept),
             meta: savedMeta,
             // A new program starts with the robot last opened on the Robots page (ADR 0016,
             // amendment of 2026-12-18, decision 4).
@@ -273,11 +277,13 @@ export function useBlocksEditor(
               setProgram(next);
               setContents(programContents(state.tabs));
               setBlockPorts((old) => (JSON.stringify(old) === JSON.stringify(ports) ? old : ports));
-              saveProgram(state);
+              // Storage blocked or full: the blocks are not remembered, and the page's notice says so
+              // and how to keep them (src/lib/storage/keep.ts, ADR 0031).
+              kept.program.keep(JSON.stringify(state));
             },
             onMeta: (next) => {
               setMetaState(next);
-              saveMeta(next);
+              kept.meta.keep(JSON.stringify(programMetaData(next)));
             },
             onHistory: setHistory,
             onTabs: (list, active) => setTabs({ list, active }),
@@ -305,7 +311,7 @@ export function useBlocksEditor(
       editor.current = null;
       setLink(null);
     };
-  }, [host]);
+  }, [host, kept]);
 
   // A change of language makes the blocks again in its words; the program stays the same.
   useEffect(() => {
@@ -329,6 +335,17 @@ export function useBlocksEditor(
   const undo = useCallback(() => editor.current?.undo(), []);
   const redo = useCallback(() => editor.current?.redo(), []);
   const reset = useCallback(() => editor.current?.reset(), []);
+  const followNewest = useCallback(() => {
+    const handle = editor.current;
+    if (!handle || (kept.program.news() === null && kept.meta.news() === null)) return;
+    const newest = readSavedProgram(kept);
+    try {
+      handle.follow(newest ?? handle.save(), readSavedMeta(kept));
+    } catch (error) {
+      // Blocks this page does not know, from a newer MatPilot in the other window: these stay.
+      console.warn('The other window’s program could not be shown.', error);
+    }
+  }, [kept]);
   const undoProgramChange = useCallback(() => editor.current?.undoProgramChange(), []);
   const moveBlockPorts = useCallback(
     (moves: readonly PortMove[], robotName: string) =>
@@ -381,9 +398,10 @@ export function useBlocksEditor(
     [],
   );
 
-  // The Mats page runs the program the blocks last made (ADR 0016, step 7c).
+  // The Mats page runs the program the blocks last made (ADR 0016, step 7c): not this one while
+  // another window has kept a newer.
   useEffect(() => {
-    if (!program) return;
+    if (!program || kept.program.news() !== null) return;
     const handoff: ProgramHandoff = {
       name: meta.name,
       files: program.files.map((file) => ({ name: file.name, code: file.code })),
@@ -395,7 +413,7 @@ export function useBlocksEditor(
     } catch {
       // The Mats page then says it has no program.
     }
-  }, [program, meta.name, meta.robot]);
+  }, [program, meta.name, meta.robot, kept]);
 
   const files = program?.files;
   const robot = meta.robot;
@@ -462,6 +480,7 @@ export function useBlocksEditor(
     undo,
     redo,
     reset,
+    followNewest,
     undoProgramChange,
     moveBlockPorts,
     selectTab,
