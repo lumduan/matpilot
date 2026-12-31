@@ -61,7 +61,9 @@ is live, checked and deployed as ever, with the new film in it. It changes nothi
 - YouTube is asked three times; then a build takes what the live site says; and if that does not answer
   either, a build of `main` stops rather than put a site online without its films.
 - Before the timer takes a film off, YouTube has to say so twice, a minute apart.
-- Without a key, the timer says so on its page and does nothing.
+- Without a key, the timer says so on its page and does nothing. A fault that stays (a key that no
+  longer works) is a warning there too, and a failed run, which GitHub sends the maintainer a letter
+  about, once or twice a day rather than 96 times.
 
 **D5. The key.** The API takes a key for public data, no sign-in: a repository secret,
 `YOUTUBE_API_KEY`, restricted at Google to the YouTube Data API. It is sent in a header, never in an

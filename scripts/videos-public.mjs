@@ -113,7 +113,15 @@ if (mode === '--into' && folder) {
   const ids = MATPILOT_VIDEOS.map((video) => video.id);
   writeFileSync(join(folder, PUBLIC_FILE), `${JSON.stringify(ids)}\n`);
 } else if (mode === '--look') {
-  await look();
+  try {
+    await look();
+  } catch (error) {
+    // The next look is in a quarter of an hour. GitHub writes a letter for a run that fails: so a
+    // fault that stays, such as a key that no longer works, fails it in one half hour of the day.
+    console.log(`::warning::Not looked: ${error instanceof Error ? error.message : error}.`);
+    const now = new Date();
+    if (now.getUTCHours() === 1 && now.getUTCMinutes() < 30) process.exitCode = 1;
+  }
 } else if (mode === undefined) {
   console.log(`VIDEOS_PUBLIC=${(await forTheBuild()).join(',')}`);
 } else {
