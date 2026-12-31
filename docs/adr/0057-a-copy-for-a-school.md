@@ -30,6 +30,9 @@ that address):
 | Install, Keep on this device                                                                                                     | cannot work, and offered `https://192.168.x.y`, where nobody answers                 |
 | The AI helper's key, the GitHub token                                                                                            | could be typed, though anybody on the network could change the page that asks for it |
 
+With `serve.py` and the new words, a level passed, a lesson clip played, a link and Python were copied and a
+program ran on the example mat in Safari's engine (WebKit on Linux) and in Firefox too. No iPad was used.
+
 A device's first level costs the room's network 1.7 MB, the map and the level 2.0 MB, a level opened again
 0.02 MB: thirty devices at once are 60 MB.
 
