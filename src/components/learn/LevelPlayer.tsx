@@ -524,6 +524,13 @@ export function LevelPlayer({
         : null,
     [partner, level.defines, level.variables],
   );
+  const starts = useMemo(
+    () => ({
+      [level.id]: startWorkspace(level),
+      ...(partnerStart ? { [partnerProgressId(level.id)]: partnerStart } : {}),
+    }),
+    [level, partnerStart],
+  );
   const programOf = (who: TeamRobot): WorkspaceState =>
     who === 'A'
       ? (levelProgress(progress, level.id).program ?? startWorkspace(level))
@@ -918,12 +925,12 @@ export function LevelPlayer({
   // Record a pass when the run has played.
   useEffect(() => {
     if (run.finished && verdict && passed) {
-      pass(level.id, verdict.stars, verdict.blocks);
+      pass(level.id, verdict.stars, verdict.blocks, starts);
       if (ranWith.current) {
         passedWith.current?.(ranWith.current, verdict.blocks, ranTape.current);
       }
     }
-  }, [run.finished, verdict, passed, pass, level.id]);
+  }, [run.finished, verdict, passed, pass, level.id, starts]);
   // A short sound as the run's verdict shows, once a run: not again when it is watched again.
   const soundedFor = useRef<object | null>(null);
   useEffect(() => {

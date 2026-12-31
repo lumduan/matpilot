@@ -16,7 +16,8 @@ import {
   type Pair,
   type SharedPass,
 } from '@/lib/learn/pair';
-import { NO_PROGRESS, mergeProgress, type Progress } from '@/lib/learn/progress';
+import type { WorkspaceState } from '@/lib/learn/program';
+import { NO_PROGRESS, levelProgress, mergeProgress, type Progress } from '@/lib/learn/progress';
 import { keepText } from '@/lib/storage/keep';
 import { progressChanged, storedProgress } from './storedProgress';
 import { storedLearners, subscribeLearners, useLearners } from './useLearners';
@@ -104,18 +105,11 @@ function subscribe(listener: () => void): () => void {
 /** What the browser would not keep of a friend's progress, until it does or the page is left. */
 const unkept = new Map<string, Progress>();
 
-/**
- * A level passed with a friend at the same computer: the friend's own progress gains it too, in this
- * browser. With hardly any room left, the stars go without the program. Nothing with one learner.
- */
-export function passedTogether(pass: Omit<SharedPass, 'from'>, programs: readonly string[]): void {
-  const pair = pairNow();
-  if (!pair) return;
-  const { partner } = pair;
+/** The friend's progress gains the pass. With hardly any room left, the stars go without the program. */
+function give(partner: string, pass: SharedPass): void {
   const theirs = mergeProgress(storedProgress(partner), unkept.get(partner) ?? NO_PROGRESS);
-  const from = { progress: storedProgress(pair.learner), ids: programs };
-  const whole = withSharedPass(theirs, { ...pass, from });
-  const starsOnly = withSharedPass(theirs, { ...pass, from: { ...from, ids: [] } });
+  const whole = withSharedPass(theirs, pass);
+  const starsOnly = withSharedPass(theirs, { ...pass, from: { ...pass.from, ids: [] } });
   if (
     [whole, starsOnly].some((each) =>
       keepText(progressKey(partner), JSON.stringify(each), 'friend'),
@@ -124,7 +118,41 @@ export function passedTogether(pass: Omit<SharedPass, 'from'>, programs: readonl
     unkept.delete(partner);
     progressChanged(partner);
   } else unkept.set(partner, whole);
-  if (pair.passed !== pass.level) write({ ...pair, passed: pass.level, used: Date.now() });
+}
+
+/** What a level's programs start as, by the id they are kept under (robot B's has its own). */
+export type StartPrograms = Readonly<Record<string, WorkspaceState>>;
+
+/**
+ * A level passed with a friend at the same computer: the friend's own progress gains it too, in this
+ * browser. Nothing with one learner. The stars are kept at once; where the friend has a program
+ * kept, Blockly is asked whether it is only the level's start, and the program follows.
+ */
+export function passedTogether(
+  { level, stars, blocks }: Pick<SharedPass, 'level' | 'stars' | 'blocks'>,
+  starts: StartPrograms,
+): void {
+  const pair = pairNow();
+  if (!pair) return;
+  const { partner } = pair;
+  const ids = Object.keys(starts);
+  const pass = { level, stars, blocks, from: { progress: storedProgress(pair.learner), ids } };
+  const program = (id: string) => levelProgress(storedProgress(partner), id).program;
+  const had = ids.filter((id) => program(id) !== null);
+  give(partner, pass);
+  if (pair.passed !== level) write({ ...pair, passed: level, used: Date.now() });
+  if (had.length === 0) return;
+  import('@/lib/learn/start-program')
+    .then(({ isStart }) => {
+      const opened = had.filter((id) => {
+        const kept = program(id);
+        return kept !== null && isStart(kept, starts[id]!);
+      });
+      if (opened.length > 0) give(partner, { ...pass, opened });
+    })
+    .catch(() => {
+      // They have the stars, and the level as it starts.
+    });
 }
 
 export interface PairStore {

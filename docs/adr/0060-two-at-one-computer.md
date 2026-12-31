@@ -42,7 +42,9 @@ stays, and nothing is lost or lowered. Today's level counts for both as well. A 
 guess, and Watch how to pass are kept for the first child only.
 
 **D4. The program goes to the friend only where they had none** in that level. Then they can open it
-later and go on from it; a program of their own is never replaced.
+later and go on from it; a program of their own is never replaced. A level only opened once has the
+program it starts with kept, and that counts as none: it is compared with the level's start block by
+block, by Blockly, and one changed number makes it their own (`start-program.ts`).
 
 **D5. On a level the two faces show who presses and who tells.** One strip with two places, each with a
 drawing: a hand on a mouse (a finger, where there is no mouse) and a speech bubble. The first child

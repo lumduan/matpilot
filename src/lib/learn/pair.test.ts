@@ -121,6 +121,21 @@ describe('the friend’s progress after a level passed together', () => {
     expect(after.levels['moves-1']).toBe(own.levels['moves-1']);
   });
 
+  it('gives the program to a friend who only opened the level, robot by robot', () => {
+    // As the editor keeps a level that was opened: the start program, here 5 and 6.
+    const opened = withProgram(
+      withProgram(withPass(NO_PROGRESS, 'moves-2', 1, 9), 'moves-2', program(5)),
+      'moves-2:b',
+      program(6),
+    );
+    const both = withSharedPass(opened, { ...pass, opened: ['moves-2', 'moves-2:b'] });
+    expect(levelProgress(both, 'moves-2')).toMatchObject({ stars: 2, program: program(1) });
+    expect(levelProgress(both, 'moves-2:b').program).toMatchObject(program(2));
+    const one = withSharedPass(opened, { ...pass, opened: ['moves-2:b'] });
+    expect(levelProgress(one, 'moves-2').program).toMatchObject(program(5));
+    expect(levelProgress(one, 'moves-2:b').program).toMatchObject(program(2));
+  });
+
   it('leaves the friend’s Carry on where it was, and gives a new one a place to go on from', () => {
     const inTheMiddle = withPlayed(NO_PROGRESS, 'moves-4');
     expect(nextToDo(withSharedPass(inTheMiddle, pass), IDS)).toBe('moves-4');

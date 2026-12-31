@@ -248,7 +248,16 @@ def at_a_level(page):
     store(page, f"{PROGRESS}.ton00001", {"levels": {"moves-1": level(2, 9, move(440)), "moves-5": level(0)}, "last": "moves-5"})
     open_level(page, "moves-1")
     check("one learner sees no hands", not there(page, "pair-strip") and there(page, "learn-who"))
+    # Ton looks at 1-2 alone, and does nothing: the editor keeps the program it starts with.
     the_map(page)
+    page.click(T("learner-1"))
+    open_level(page, "moves-2")
+    page.until(f"!!JSON.parse(localStorage.getItem('{PROGRESS}.ton00001')).levels['moves-2']?.program", 20)
+    opened = stored(page, f"{PROGRESS}.ton00001")["levels"]["moves-2"]["program"]["blocks"]["blocks"]
+    check("a level only opened has its start program kept", len(opened) == 1 and "next" not in opened[0], repr(opened))
+    the_map(page)
+    page.click(T("learner-0"))
+    page.wait(0.3)
     sit(page)
     open_level(page, "moves-1")
     page.until(f"!!{T('pair-strip')}", 10)
@@ -288,9 +297,13 @@ def at_a_level(page):
     ready_to_run(page)
     page.click(T("learn-run"))
     page.until(f"{T('learn-result')}?.dataset.result === 'pass'", 90)
+    try:
+        page.until(f"!!JSON.parse(localStorage.getItem('{PROGRESS}.ton00001')).levels['moves-2'].program.blocks.blocks[0].next", 20)
+    except TimeoutError:
+        pass
     theirs = stored(page, f"{PROGRESS}.ton00001")["levels"]["moves-2"]
-    check("a level the friend had not: the stars, and the program", theirs["stars"] == 3 and theirs["program"]["blocks"]["blocks"][0]["next"]["block"]["type"] == "mp_move",
-          repr(theirs)[:300])
+    check("a level the friend had only opened: the stars, and the program",
+          theirs["stars"] == 3 and theirs["program"]["blocks"]["blocks"][0].get("next", {}).get("block", {}).get("type") == "mp_move", repr(theirs)[:300])
 
     the_map(page)
     check("Carry on is the first one's", page.eval(f"{T('learn-continue')}.getAttribute('href')").endswith("/learn/moves-3"),

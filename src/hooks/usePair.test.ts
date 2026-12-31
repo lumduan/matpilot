@@ -12,16 +12,16 @@ import {
   withProgram,
   type Progress,
 } from '@/lib/learn/progress';
-import type { WorkspaceState } from '@/lib/learn/program';
+import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import { keepWatch } from '@/lib/storage/keep';
 import { useLearners, type LearnersStore } from './useLearners';
 import { useLearnProgress } from './useLearn';
-import { usePair, type PairStore } from './usePair';
+import { usePair, type PairStore, type StartPrograms } from './usePair';
 
 /** One page of the site, with everything of it a test presses. */
 let page: PairStore & {
   learners: LearnersStore;
-  pass: (level: string, stars: number, blocks: number) => void;
+  pass: (level: string, stars: number, blocks: number, starts?: StartPrograms) => void;
 };
 function Page() {
   const learners = useLearners();
@@ -34,6 +34,8 @@ function Page() {
 
 const program = (n: number) =>
   ({ blocks: { blocks: [{ type: 'mp_move', x: n }] } }) as WorkspaceState;
+/** What a level starts with here: “when the program starts”, and nothing under it. */
+const starts = (level: string): StartPrograms => ({ [level]: programWorkspace([]) });
 const kept = (id: string) =>
   JSON.parse(localStorage.getItem(progressKey(id)) ?? 'null') as Progress | null;
 const put = (id: string, progress: Progress) =>
@@ -85,12 +87,34 @@ describe('two at one computer, on a page', () => {
     open();
     act(() => page.sitDown('ton00001'));
     act(() => page.pass('moves-1', 1, 5));
-    act(() => page.pass('moves-2', 2, 4));
+    act(() => page.pass('moves-2', 2, 4, starts('moves-2')));
     expect(levelProgress(kept('first')!, 'moves-1').stars).toBe(1);
     expect(levelProgress(kept('ton00001')!, 'moves-1')).toMatchObject({ stars: 3, blocks: 2 });
     expect(levelProgress(kept('ton00001')!, 'moves-2')).toMatchObject({ stars: 2, passed: true });
     expect(levelProgress(kept('ton00001')!, 'moves-2').program).toMatchObject(program(1));
     expect(kept('mint0001')).toBeNull();
+  });
+
+  it('gives the program to a friend who only opened the level, and leaves them one of their own', async () => {
+    // The editor keeps the start program, with ids and places, as soon as a level is opened.
+    const justOpened = {
+      blocks: { languageVersion: 0, blocks: [{ type: 'mp_program', id: 'q1', x: 40, y: 41 }] },
+    } as WorkspaceState;
+    const own = programWorkspace([{ type: 'mp_move' }]);
+    put(
+      'first',
+      withProgram(withProgram(NO_PROGRESS, 'moves-1', program(1)), 'moves-2', program(2)),
+    );
+    put('ton00001', withProgram(withProgram(NO_PROGRESS, 'moves-1', justOpened), 'moves-2', own));
+    open();
+    act(() => page.sitDown('ton00001'));
+    const theirs = (level: string) => levelProgress(kept('ton00001')!, level);
+    act(() => page.pass('moves-1', 3, 2, starts('moves-1')));
+    act(() => page.pass('moves-2', 3, 2, starts('moves-2')));
+    expect([theirs('moves-1').stars, theirs('moves-2').stars]).toEqual([3, 3]);
+    await vi.waitFor(() => expect(theirs('moves-1').program).toMatchObject(program(1)), 20_000);
+    expect(theirs('moves-2').program).toMatchObject(own);
+    expect(theirs('moves-1').stars).toBe(3);
   });
 
   it('changes over at the next level opened after a pass, and at a press', () => {
@@ -163,7 +187,7 @@ describe('two at one computer, on a page', () => {
       }
       set.call(this, key, value);
     });
-    act(() => page.pass('moves-1', 3, 2));
+    act(() => page.pass('moves-1', 3, 2, starts('moves-1')));
     expect(levelProgress(kept('ton00001')!, 'moves-1')).toMatchObject({ stars: 3, program: null });
     expect(keepWatch.shown).toEqual([]);
 

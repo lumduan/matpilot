@@ -101,6 +101,11 @@ export interface SharedPass {
   readonly blocks: number;
   /** The first child's programs in it, by the id they are kept under (robot B's has its own). */
   readonly from: { readonly progress: Progress; readonly ids: readonly string[] };
+  /**
+   * Of these ids, the ones the friend only opened once: what is kept is the level's start program
+   * (./start-program.ts), which is none of theirs.
+   */
+  readonly opened?: readonly string[];
 }
 
 /**
@@ -108,13 +113,20 @@ export interface SharedPass {
  * from another device (./stars-here.ts): the better result of the level stays, the program only
  * where they had none of their own, and Carry on goes on from the place they had.
  */
-export function withSharedPass(theirs: Progress, { level, stars, blocks, from }: SharedPass) {
+export function withSharedPass(
+  theirs: Progress,
+  { level, stars, blocks, from, opened = [] }: SharedPass,
+): Progress {
   let came = withPass({ levels: {} }, level, stars, blocks);
   for (const id of from.ids) {
     const { program } = levelProgress(from.progress, id);
     if (program) came = withProgram(came, id, program);
   }
-  const both = mergeProgress(theirs, came);
+  const levels = { ...theirs.levels };
+  for (const id of opened) {
+    if (Object.hasOwn(levels, id)) levels[id] = { ...levels[id]!, program: null };
+  }
+  const both = mergeProgress({ ...theirs, levels }, came);
   // Its programs are kept for a week only (withPlayed), whoever's they are.
   return came.last === undefined ? withPlayed(both, level) : both;
 }

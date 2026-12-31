@@ -19,7 +19,7 @@ import {
   readCourseRobot,
   type CourseRobotKind,
 } from '@/lib/learn/course-robot';
-import { levelTrials, partnerProgressId, type Level, type Trial } from '@/lib/learn/level';
+import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
 import { isProved, withoutProof, type OwnLevel } from '@/lib/learn/own-level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
 import { readRobotPack, robotPackUrl } from '@/lib/learn/robot-pack';
@@ -53,7 +53,7 @@ import { keepText } from '@/lib/storage/keep';
 import { useRunWait } from './useRunWait';
 import { downloadBlob, downloadTextFile } from './downloadFile';
 import { useLearners } from './useLearners';
-import { passedTogether } from './usePair';
+import { passedTogether, type StartPrograms } from './usePair';
 import { useLabelTexts, useMatNames } from './useLevelTexts';
 import { loadBoxTable } from './useLdrawBoxes';
 import { drawnModels } from './useModelView3d';
@@ -116,11 +116,14 @@ export function useLearnProgress() {
       return { key: was.key, progress: next };
     });
   }, []);
-  /** A level passed: by this learner, and by the friend at the same computer (ADR 0060). */
+  /**
+   * A level passed: by this learner, and by the friend at the same computer (ADR 0060), who gets
+   * the programs too. `starts`: what these start as; a guide and a race have none.
+   */
   const pass = useCallback(
-    (level: string, stars: number, blocks: number) => {
+    (level: string, stars: number, blocks: number, starts: StartPrograms = {}) => {
       update((was) => withPass(was, level, stars, blocks));
-      passedTogether({ level, stars, blocks }, [level, partnerProgressId(level)]);
+      passedTogether({ level, stars, blocks }, starts);
     },
     [update],
   );
