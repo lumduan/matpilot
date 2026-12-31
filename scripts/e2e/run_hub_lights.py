@@ -449,7 +449,7 @@ def watch(page):
 
 def team(page):
     size(page, 1280, 800, 1)
-    open_level(page, "crossing-1", program(button("BLUE"), show(HEART), wait(2), move(100)))
+    open_level(page, "crossing-1", program(button("BLUE"), show(HEART), wait(20), move(100)))
     press(page, "learn-run")
     page.until(f"!!{T('hub-faces')}", timeout=60)
     page.wait(1.0)

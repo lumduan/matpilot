@@ -323,9 +323,13 @@ def stop(page):
         check(f"{label}: Stop says what happened and what to do",
               "a loop needs a block that takes time" in (page.eval(f"{T('learn-stopped')}?.innerText") or ""),
               page.eval(f"{T('learn-stopped')}?.innerText"))
+        page.until(f"!{T('learn-run')}.disabled", timeout=20)
+        # From what the page noted: asking now, on a slow machine, comes after the moment.
+        marks = page.eval("window.__mpMarks")
+        after = marks[max(i for i, m in enumerate(marks) if m["stop"]) + 1:]
+        waited = (after[1]["t"] - after[0]["t"]) / 1000 if len(after) > 1 else 0
         check(f"{label}: right after Stop, Run waits a moment (a double click on Stop runs nothing)",
-              page.eval(f"{T('learn-run')}.disabled && !{T('learn-run')}.dataset.stop"))
-        page.until(f"!{T('learn-run')}.disabled", timeout=3)
+              len(after) == 2 and after[0]["disabled"] and waited > 0.5 and not after[1]["disabled"], f"{waited} s; {after}")
         check(f"{label}: then Run is back", page.eval(f"{T('learn-run')}.innerText.trim()") == "Run")
         page.shot().save(os.path.join(SHOTS, f"stopped-{level}-1366x768.png"))
 
