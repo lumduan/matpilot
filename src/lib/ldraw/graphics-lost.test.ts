@@ -17,12 +17,12 @@ describe('watchGraphics', () => {
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());
 
-  const start = () => {
+  const start = (lost = false) => {
     const canvas = new EventTarget();
     const page = new Page();
     const onBack = vi.fn();
     const onGone = vi.fn();
-    const stop = watchGraphics(canvas, { onBack, onGone }, page);
+    const stop = watchGraphics(canvas, { onBack, onGone }, lost, page);
     return { canvas, page, onBack, onGone, stop };
   };
 
@@ -45,6 +45,21 @@ describe('watchGraphics', () => {
     page.put(false);
     vi.advanceTimersByTime(AWAY_MS * 3);
     expect(onGone).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts at once for graphics that were away before it was asked to watch', () => {
+    const { canvas, onBack, onGone } = start(true);
+    vi.advanceTimersByTime(AWAY_MS - 1);
+    expect(onGone).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(onGone).toHaveBeenCalledTimes(1);
+    const other = start(true);
+    giveBack(other.canvas);
+    vi.advanceTimersByTime(AWAY_MS * 3);
+    expect(other.onBack).toHaveBeenCalledTimes(1);
+    expect(other.onGone).not.toHaveBeenCalled();
+    giveBack(canvas);
+    expect(onBack).toHaveBeenCalledTimes(1);
   });
 
   it('waits while the page is behind another app, and counts from its coming back', () => {

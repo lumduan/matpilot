@@ -239,6 +239,18 @@ def graphics_lost(page):
     shot(page, "10-from-above")
     check("and a new view that gets none either is drawn from above", many_colours(seen(page)) > 20, many_colours(seen(page)))
 
+    # A new visit: Run pressed at once, before the graphics can be called gone.
+    page.go(f"{BASE}/learn/{LEVEL}")
+    page.until(READY, timeout=90)
+    page.wait(1)
+    page.eval(lose)
+    page.click(dp.by_testid("learn-run"))
+    page.until(f"!({old}) && {READY}", timeout=90)
+    page.wait(2)
+    shot(page, "11-run-pressed-meanwhile")
+    check("Run pressed while they are away: the run is shown in 3D, on a new view",
+          page.eval(FLAT) is None and many_colours(seen(page)) > 20, page.eval(FLAT))
+
 
 def main():
     with_browser(["--disable-gpu", "--disable-software-rasterizer"], without_webgl)

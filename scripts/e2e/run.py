@@ -92,7 +92,7 @@ CHECKS = {
     "learn_today": 60,
     "learn_visited_flags": 415,
     "learn_watch": 228,
-    "learn_without_3d": 115,
+    "learn_without_3d": 125,
     "light_any_pixel": 93,
     "mats_areas_3d": 60,
     "mats_first": 67,
