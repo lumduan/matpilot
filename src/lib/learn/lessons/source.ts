@@ -20,6 +20,7 @@
  */
 import { LOCALES, type Locale } from '../../i18n/locales';
 import { LESSONS_FOLDER } from '../../offline/files';
+import { servedNearby } from '../../compat/address';
 import { CLIP_LIST, lessonFiles, type ClipFile, type Lesson } from './lessons';
 
 /** Where a clip plays from. */
@@ -59,11 +60,19 @@ export class ClipError extends Error {
 
 /**
  * Why something went wrong, as the player says it: "needs the internet" only when the browser is
- * offline or a fetch failed as a network error (a `TypeError`); anything else is the device's.
+ * offline or a fetch failed as a network error (a `TypeError`); anything else is the device's. A
+ * file that is not there is the copy's doing only where a copy is (`nearby`): at the site's own
+ * address it is a fault, and "It is on matpilot.org" would send a reader where they are.
  */
-export function failureOf(error: unknown, online: boolean): ClipFailure {
+export function failureOf(
+  error: unknown,
+  online: boolean,
+  nearby: boolean = servedNearby(),
+): ClipFailure {
   if (!online) return 'offline';
-  if (error instanceof ClipError) return error.failure;
+  if (error instanceof ClipError) {
+    return error.failure === 'absent' && !nearby ? 'device' : error.failure;
+  }
   if (error instanceof TypeError) return 'offline';
   return 'device';
 }

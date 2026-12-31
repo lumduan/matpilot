@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addressReach, plainAddress } from './address';
+import { addressReach, plainAddress, servedNearby } from './address';
 
 describe('who can open an address', () => {
   it('is anybody where it is https', () => {
@@ -30,6 +30,15 @@ describe('who can open an address', () => {
     ]) {
       expect(addressReach(address), address).toBe('computer');
     }
+  });
+});
+
+describe('a page that came from a computer near by', () => {
+  it('is one from the room or from this computer, never the site itself', () => {
+    expect(servedNearby('http://192.168.1.20:8000/learn')).toBe(true);
+    expect(servedNearby('http://localhost:8000/learn')).toBe(true);
+    expect(servedNearby('https://matpilot.org/learn')).toBe(false);
+    expect(servedNearby(undefined)).toBe(false);
   });
 });
 

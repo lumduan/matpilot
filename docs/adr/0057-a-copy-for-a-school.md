@@ -45,7 +45,7 @@ A device's first level costs the room's network 1.7 MB, the map and the level 2.
 - **D2. The copy is one zip** (`scripts/school/make_copy.py`): the built site unchanged, `serve.py`,
   `README.txt` in English and Thai, and the licences. 29 MB, 72 MB unpacked. With the lesson clips it would be
   319 MB in one language and 609 MB in both, so they are left out unless asked for, and the player says that
-  the clip is not in this copy.
+  the clip is not in this copy (never at the site's own address, where a missing clip is a fault).
 - **D3. `serve.py` gives it to the room.** One file, Python 3.7 or newer, its standard library only.
   - It says what it will do and waits for Enter before it listens to the network, then shows the address in
     large digits. `--only-here` keeps it to the computer itself.
@@ -61,8 +61,9 @@ A device's first level costs the room's network 1.7 MB, the map and the level 2.
   think for it. `serve.py` is a static host like nginx or Cloudflare Pages, [ADR 0002](0002-static-export-no-server-features.md)'s
   “any static host”: it hands out files, takes nothing in, and no page knows that it is there.
 - **D5. The work stays under its address.** A browser keeps a child's work per address, so when the computer
-  gets another one tomorrow, the children start empty. `serve.py` takes the last number again, and says so
-  loudly when the address has changed; the readme and the Docs say to reserve it in the router, or to use
+  gets another one tomorrow, the children start empty. `serve.py` takes the last number again, and never
+  another by itself: a second window says that MatPilot is already running, and at which address, and stops.
+  When the address has changed it says so loudly, and how to have the old one again; the readme and the Docs say to reserve it in the router, or to use
   Back up and Restore.
 
 ## Security of plain http in a room
