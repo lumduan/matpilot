@@ -283,7 +283,7 @@ const DEFINE_BLOCK = {
   init(this: DefineBlock) {
     this.inputs_ = [];
     this.appendDummyInput('HEAD')
-      .appendField(new Blockly.FieldImage(ICONS.function, 24, 24, ''), 'ICON')
+      .appendField(new Blockly.FieldImage(ICONS.function, 24, 24, ''))
       .appendField(blockText('define'), 'DEFINE')
       .appendField(functionNameField(), 'NAME');
     this.appendStatementInput('DO');
@@ -428,7 +428,7 @@ const CALL_BLOCK = {
   init(this: CallBlock) {
     this.func_ = { name: NEW_FUNCTION_NAME, inputs: [] };
     this.appendDummyInput('HEAD')
-      .appendField(new Blockly.FieldImage(ICONS.function, 24, 24, ''), 'ICON')
+      .appendField(new Blockly.FieldImage(ICONS.function, 24, 24, ''))
       .appendField(
         new FieldFunction(function (this: Blockly.FieldDropdown, id: string) {
           const block = this.getSourceBlock() as CallBlock | null;

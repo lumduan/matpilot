@@ -76,6 +76,24 @@ export const xmlText = (text: string): string =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+/**
+ * Whether a picture on a block is a drawing written out in its address, or a file of this site.
+ * `page` is the page's own address. A program that is opened can put any address in a picture that
+ * has a field name (⊕ and ⊖), and a browser reads `//elsewhere` and `/\elsewhere` as another site, so
+ * the browser's own reading of the address decides. (Blockly saves no picture, and what is drawn here
+ * is the tab saved again, so none should come this far; this holds by itself.)
+ */
+export function isOwnPicture(href: string, page: string): boolean {
+  if (href.startsWith('data:image/')) return true;
+  try {
+    const own = new URL(page);
+    const address = new URL(href, page);
+    return address.protocol === own.protocol && address.origin === own.origin;
+  } catch {
+    return false;
+  }
+}
+
 const times = (m: Matrix, n: Matrix): Matrix => [
   m[0] * n[0] + m[2] * n[1],
   m[1] * n[0] + m[3] * n[1],
@@ -116,8 +134,7 @@ function write(
     const href = image.href.baseVal;
     const width = image.width.baseVal.value;
     const height = image.height.baseVal.value;
-    // Only this site's own files and drawings.
-    if (!/^(data:image\/|\/(?!\/))/.test(href) || !(width > 0) || !(height > 0)) return '';
+    if (!isOwnPicture(href, location.href) || !(width > 0) || !(height > 0)) return '';
     writing.images.push({
       href,
       width,
