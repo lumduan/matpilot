@@ -326,6 +326,36 @@ describe('a block from a file', () => {
   }, 60_000);
 });
 
+describe('a picture on a block', () => {
+  it('is never one that a file names', () => {
+    const seen = new Set<string>();
+    const open = (block: object): Blockly.Field[] | null => {
+      const workspace = new Blockly.Workspace();
+      try {
+        loadWorkspace(workspace, saved([block]));
+        return workspace.getTopBlocks()[0]!.inputList.flatMap((input) => input.fieldRow);
+      } catch {
+        return null; // Its saved state is one it cannot take.
+      } finally {
+        workspace.dispose();
+      }
+    };
+    for (const { type, parts, state, inside } of kinds()) {
+      // As it is, and with what its saved state adds: more motors, cases and places have a ⊖.
+      for (const more of [undefined, ...[1, 2].flatMap(inside)]) {
+        const grown = { type, ...(more ? { extraState: state(parts, more) } : {}) };
+        const names = (open(grown) ?? []).flatMap(({ name }) => (name ? [name] : []));
+        for (const field of open({ ...grown, fields: each(names, MARK) }) ?? []) {
+          if (!(field instanceof Blockly.FieldImage) || !field.name) continue;
+          seen.add(field.name);
+          expect(String(field.getValue()), `${type}, ${field.name}`).not.toContain(MARK);
+        }
+      }
+    }
+    expect([...seen].sort()).toEqual(expect.arrayContaining(['ADD', 'REMOVE']));
+  }, 60_000);
+});
+
 describe('the check itself', () => {
   it('knew whose lines were whose in every program made above (ADR 0045)', () => {
     expect(LINES.unknown).toBe(0);

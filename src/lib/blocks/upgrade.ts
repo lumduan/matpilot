@@ -13,7 +13,8 @@
  * Before that, a saved program is checked against {@link LOAD_LIMITS}, and refused
  * (`RefusedProgram`) as a program Blockly cannot load is; so is one with a block of
  * {@link HELPER_BLOCKS}. What the generator cannot take, and no page writes, is made safe: a
- * comment that is no text, and half a character (a lone surrogate) in any text or name.
+ * comment that is no text, and half a character (a lone surrogate) in any text or name. What a file
+ * says about a block's own pictures ({@link PICTURE_FIELDS}) is left out.
  */
 import type * as Blockly from 'blockly/core';
 import { parseMotorSet } from './fields/port';
@@ -62,6 +63,14 @@ export const HELPER_BLOCKS: ReadonlySet<string> = new Set([
   'procedures_mutatorcontainer',
   'procedures_mutatorarg',
 ]);
+
+/**
+ * The pictures on a block that have a name, for the block to find them by: ⊕, ⊖ and a function's sign.
+ * Blockly saves none of them (blockly 13.5.0, `core/field_image.ts`: no `SERIALIZABLE`), but takes
+ * what a file has under any field's name, here the address of a picture. fuzz.test.ts finds a block
+ * whose picture is not on this list.
+ */
+export const PICTURE_FIELDS: ReadonlySet<string> = new Set(['ADD', 'REMOVE', 'ICON']);
 
 /** A saved program that {@link LOAD_LIMITS} refuses, before Blockly makes any of it. */
 export class RefusedProgram extends Error {
@@ -174,9 +183,16 @@ function lightPlaces(state: State): State {
 function upgradeBlock(state: State): State {
   let out: State = state;
   if (state.icons) out = { ...out, icons: textComment(state.icons) as State['icons'] };
+  if (
+    isObject(state.fields) &&
+    Object.keys(state.fields).some((name) => PICTURE_FIELDS.has(name))
+  ) {
+    const ours = Object.entries(state.fields).filter(([name]) => !PICTURE_FIELDS.has(name));
+    out = { ...out, fields: Object.fromEntries(ours) };
+  }
   const motors = MOTORS_BLOCKS[state.type];
   if (motors) {
-    const { MOTORS, ...rest } = state.fields ?? {};
+    const { MOTORS, ...rest } = out.fields ?? {};
     const chosen = parseMotorSet(typeof MOTORS === 'string' ? MOTORS : '');
     const made = motorsState(
       motors.type,
