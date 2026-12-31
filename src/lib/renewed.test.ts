@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { builtFile, isGone } from './renewed';
+import { builtFile, isGone, scriptsGone } from './renewed';
 
 const HERE = 'https://matpilot.org';
 
@@ -34,5 +34,27 @@ describe('isGone', () => {
 
   it('is false without the internet: the page’s own words are right then', async () => {
     expect(await isGone('a', () => Promise.reject(new TypeError('Failed to fetch')))).toBe(false);
+  });
+});
+
+describe('scriptsGone', () => {
+  const script = (path: string) => ({ tagName: 'SCRIPT', src: path && `${HERE}${path}` });
+
+  it('asks for each of the build’s scripts once, and for no other', async () => {
+    const gone = vi.fn(async () => false);
+    const page = [
+      '/_next/static/a.js',
+      '',
+      '/vendor/b.js',
+      '/_next/static/c.js',
+      '/_next/static/a.js',
+    ];
+    expect(await scriptsGone(page.map(script), HERE, gone)).toBe(false);
+    expect(gone.mock.calls).toEqual([[`${HERE}/_next/static/a.js`], [`${HERE}/_next/static/c.js`]]);
+  });
+
+  it('is true when one of them is gone', async () => {
+    const page = ['/_next/static/a.js', '/_next/static/c.js'].map(script);
+    expect(await scriptsGone(page, HERE, async (address) => address.endsWith('c.js'))).toBe(true);
   });
 });

@@ -15,7 +15,8 @@ Docs page's Thai and of the AI helper are each dropped, and the rest of the page
 
 And the site renewed while a page stands open (ADR 0024, D12): a press asks for a file of the page that
 is there no longer. The notice of a new version is shown then, in Thai and in English, Later puts it off
-until the next press, and Reload now opens the page anew. A file that only got lost on the way, with no
+until the next press, and Reload now opens the page anew. Run in a level, whose worker loads its own
+files, shows it too. A file that only got lost on the way, with no
 word from the host that it is gone, shows none.
 
     python3 scripts/e2e/page_stopped.py http://127.0.0.1:3399
@@ -187,6 +188,30 @@ def renewed(page, locale, width, says):
     check(f"{name}: Reload now opens the page anew, and the press works", page.eval(f"!{notice}"))
 
 
+def renewed_run(page):
+    """A level, open while the site was renewed: Run's worker cannot load its files."""
+    notice, run = dp.by_testid("update-notice"), dp.by_testid("learn-run")
+    workers = [n for n in file_with("Missing worker bootstrap config") if "worker" in n]
+    page.go(BASE + "/robots.txt")
+    page.eval("(localStorage.clear(), sessionStorage.clear())")
+    page.go(f"{BASE}/learn/{LEVEL}")
+    page.until(f"!!{run} && !{run}.disabled && !!document.querySelector('[data-testid=learn-level] .blocklyDraggable')", 60)
+    page.wait(1)
+    page.send("Network.setBlockedURLs", {"urls": ["*" + name for name in workers]})
+    page.click(run)
+    page.wait(2)
+    check("renewed, Run: a worker lost on the way shows no notice", len(workers) == 1 and page.eval(f"!{notice}"), workers)
+    page.eval(GONE)
+    page.click(run)
+    try:
+        page.until(f"!!{notice}", 15)
+    except TimeoutError:
+        pass
+    shot(page, "renewed-run")
+    check("renewed, Run: a worker that is gone shows it", page.eval(f"!!{notice}"), page.eval("document.body.innerText.slice(0, 300)"))
+    page.send("Network.setBlockedURLs", {"urls": []})
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     port = int(os.environ.get("E2E_PORT", "9391"))
@@ -214,6 +239,8 @@ def main():
                 "document.querySelector('[data-testid=toggle-ai]')")
         renewed(page, "en", 1280, "A new version of MatPilot is ready.")
         renewed(page, "th", 390, "MatPilot รุ่นใหม่พร้อมแล้ว")
+        window(page, 1280)
+        renewed_run(page)
     finally:
         dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)

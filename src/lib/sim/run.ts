@@ -5,6 +5,7 @@
  * with an `AbortSignal` (a Learn level's Stop, review item U8 of 2026-12-14): the worker is ended
  * at once and the run rejects with `SimStopped`.
  */
+import { workerFailed } from '../renewed';
 import type { SimInput, SimResult } from './runner';
 import type { TeamMember, TeamResult } from './team';
 
@@ -88,6 +89,8 @@ function inWorker<T>(
     );
     worker.addEventListener('error', (event) => {
       finish();
+      // What a run itself goes wrong with comes as a message: this is mostly a file that is missing.
+      workerFailed();
       reject(new Error(event.message || failed));
     });
     worker.postMessage({ ...message, base: new URL('/', location.href).href });

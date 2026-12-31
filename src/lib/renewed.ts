@@ -17,6 +17,30 @@ export function builtFile(target: unknown, origin: string): string | null {
   return typeof address === 'string' && address.startsWith(`${origin}${BUILT}`) ? address : null;
 }
 
+/**
+ * Told to the window when a worker did not start (./sim/run.ts): the page hears nothing of the
+ * files a worker loads for itself, and the worker does not say which one was missing.
+ */
+export const WORKER_FAILED = 'matpilot:worker-failed';
+
+/** A worker did not start: the page finds out why (useRenewed). */
+export const workerFailed = (): void => {
+  window.dispatchEvent(new Event(WORKER_FAILED));
+};
+
+/**
+ * True when one of the build's scripts on this page is gone from the host. Among them is the one
+ * that names the worker's files: when those are new, so is its own name.
+ */
+export async function scriptsGone(
+  scripts: Iterable<unknown>,
+  origin: string,
+  gone: (address: string) => Promise<boolean> = isGone,
+): Promise<boolean> {
+  const built = [...scripts].flatMap((script) => builtFile(script, origin) ?? []);
+  return (await Promise.all([...new Set(built)].map((address) => gone(address)))).includes(true);
+}
+
 /** True when the host answers that the file is gone: without the internet there is no answer. */
 export async function isGone(
   address: string,

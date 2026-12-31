@@ -224,6 +224,10 @@
   - When one of the build's own scripts or stylesheets does not load, the page asks the host for that
     file. Only when the answer is 404 does it show D10's notice, in D10's words: Reload now, or Later,
     which lasts until the next such press. No answer means no internet, and the page's own words stay.
+  - Run is such a press too: the simulation's worker loads its files itself, and tells only that it did
+    not start. Then the page asks for its own scripts, one of which names the worker's files.
+  - A reload keeps what the browser keeps, all blocks, robots, mats and stars. It loses what is on the
+    page only: Python being typed in the editor and not yet made into blocks, and the Monitor's lines.
   - Alternative: ask now and then whether there is a new version. Every page of everybody would ask, for
     something that matters only at such a press.
 
