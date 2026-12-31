@@ -78,7 +78,12 @@ change to a page's layout.
    makes a watch address from an id on it; a new tab with `rel="noopener noreferrer"`, never an
    embedded player or a picture from YouTube. `videos.test.ts` fails on a YouTube address anywhere
    else in `src/`, and `verify-export.mjs` check 9 on any other link to YouTube in the built pages.
-   An id goes on the list only once its video is public or unlisted.
+   An id may go on the list any day before, while its video is private (**never unlisted**: the
+   repository is public). The pages link to it from the first build after YouTube says it is public
+   ([ADR 0051](docs/adr/0051-films-follow-youtube.md)): `scripts/videos-public.mjs` asks before each
+   build of `main` and `dev`, and `.github/workflows/videos.yml` four times an hour, which has `main`
+   built again when a film has come out. Never a film's day in the site, never a question to YouTube
+   from a page. Pages read `MATPILOT_VIDEOS` (public), never `LISTED_VIDEOS`.
 
 4. **One service worker, `src/lib/offline/sw.ts`** ([ADR 0024](docs/adr/0024-offline-app.md)):
    it keeps this site's own files, listed with their hashes in `out/offline-files.json`

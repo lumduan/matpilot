@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   reactStrictMode: true,
+  env: {
+    // Which of the listed videos are public on YouTube, as the build was told
+    // (scripts/videos-public.mjs, ADR 0051), written into the pages. A build that was told nothing
+    // links to none.
+    VIDEOS_PUBLIC: process.env.VIDEOS_PUBLIC ?? '',
+  },
   // `next dev` would otherwise write an AGENTS.md into the repository's root, telling coding
   // agents to commit it. This repository's agent instructions are CLAUDE.md. With both off,
   // `next dev` takes its blocks out of an AGENTS.md instead of writing them (Next.js 16.5:

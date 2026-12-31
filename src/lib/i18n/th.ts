@@ -2356,6 +2356,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'video.needsInternet': 'ต้องใช้อินเทอร์เน็ต',
   'video.newTab': 'เปิดในแท็บใหม่',
   'video.guidePage': 'วิดีโอ: {title}',
+  'video.title.lane-keeping': 'ขับให้อยู่ในเลน',
 
   // --- The videos' programs (ADR 0044) ---
   'nav.videos': 'วิดีโอ',

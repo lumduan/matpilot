@@ -59,6 +59,7 @@ BAR = """(() => {
     wrong: names.filter((each) => each.scrollWidth > each.clientWidth + 1 || each.getBoundingClientRect().height > 40).map((each) => each.textContent),
     icons: icons.filter((each) => each.offsetParent && each.getBoundingClientRect().width >= 18).length,
     links: names.filter((each) => each.matches('a')).length,
+    pages: bar.querySelectorAll('nav.studio-nav a').length,
     over: document.documentElement.scrollWidth - innerWidth };
   for (const icon of icons) icon.style.display = 'none';
   const plain = { height: Math.round(bar.getBoundingClientRect().height), over: document.documentElement.scrollWidth - innerWidth };
@@ -303,15 +304,16 @@ def bars(page):
                 window(page, width, 800)
                 page.wait(0.1)
                 bar = page.eval(BAR)
-                pictures = width <= 768 or bar["icons"] == (5 if width > 1264 else 0)  # a phone has them in its menu (below)
+                pictures = width <= 768 or bar["icons"] == (bar["pages"] if width > 1264 else 0)  # a phone has them in its menu (below)
                 # One more row is 36 px or more; a few are only a taller button on the bar's other row.
-                if bar["wrong"] or not pictures or bar["height"] > bar["plain"]["height"] + 12 or bar["over"] > max(0, bar["plain"]["over"]):
+                # Five pages, and Videos once an episode is out (ADR 0051: by itself).
+                if bar["pages"] not in (5, 6) or bar["wrong"] or not pictures or bar["height"] > bar["plain"]["height"] + 12 or bar["over"] > max(0, bar["plain"]["over"]):
                     wrong[width] = bar
-            check(f"{locale} {path}: the top bar has its five pictures where they fit, and no more rows for them", not wrong, json.dumps(wrong, ensure_ascii=False))
+            check(f"{locale} {path}: the top bar has its pages' pictures where they fit, and no more rows for them", not wrong, json.dumps(wrong, ensure_ascii=False))
     window(page, 390, 844)
     page.eval("document.querySelector('.studio-nav-menu').open = true")
     menu = page.eval("[...document.querySelectorAll('.studio-nav-menu a')].map((a) => a.querySelector('.page-icon').getBoundingClientRect().width)")
-    check("so has the menu on a phone", len(menu) == 5 and min(menu) >= 18, json.dumps(menu))
+    check("so has the menu on a phone", len(menu) in (5, 6) and min(menu) >= 18, json.dumps(menu))
 
 
 def main():
