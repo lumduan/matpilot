@@ -58,6 +58,7 @@ import {
   type BlockLanguage,
 } from './register';
 import { installBubbleText } from './bubble-text';
+import { installQuickFields } from './quick-fields';
 import { installBlockHelp } from './help/card';
 import { installTouchHelp } from './help/sheet';
 import { installValueDialog } from './value-dialog';
@@ -437,6 +438,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
   registerBlocks();
   // Room between the lines of a warning's bubble, for Thai (./bubble-text.ts, 2026-12-21).
   installBubbleText();
+  installQuickFields();
   // A block's help card in place of Blockly's tooltip (./help/card.ts, 2026-12-14).
   installBlockHelp();
   // On a touch screen: a tap on a toolbox block, and the block menu (./help/sheet.ts, 2026-12-15).
