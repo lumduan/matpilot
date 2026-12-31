@@ -110,7 +110,7 @@ CHECKS = {
     "run_hub_lights": 170,
     "run_wheels": 208,
     "sim_worker": 40,
-    "sounds_and_history": 76,
+    "sounds_and_history": 94,
     "start_cards": 27,
     "thai_addresses": 120,
     "thai_sentences": 52,

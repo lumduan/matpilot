@@ -659,7 +659,8 @@ entry in [NOTICE](NOTICE).
     and opening a program stay silent because Blockly marks their events `recordUndo` false), the
     motors' speeds and whine during a run's playback (`motor.ts`, from the frames), the two
     switches kept in this browser, block sounds and motor sounds, both on until switched off
-    (`settings.ts`), and the page's one AudioContext, made at the first press (`player.ts`,
+    (`settings.ts`), and the page's one AudioContext, made at the first press and asleep while
+    nothing sounds, as Blockly's own are (`sleep.ts`: a silent one that runs costs battery; `player.ts`,
     a no-op where there is no Web Audio). The mouse coming onto a home page card, or one of the Learn map's two, ticks softly (the
     maintainer's ask of 2026-12-29: `playHover`, through `useHoverSound`; a mouse only, with the
     block sounds' switch, and never before the page's first press: the browsers' rule). The top

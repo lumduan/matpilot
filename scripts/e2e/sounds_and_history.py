@@ -8,6 +8,7 @@ tallied, so a sound "played" when the tally grows. It checks that:
 - the typed number is dark on white, with a pale yellow selection, in both colour schemes;
 - Run beeps, the motors whine while the run plays, the run's end has its sign and its sound, and
   Motor sound mutes the motors on Watch again;
+- once nothing sounds, the page's sound engines sleep (src/lib/sound/sleep.ts), and Run wakes one;
 - a Learn level's Undo and Redo are on the page at several widths, clear of Blockly's buttons, and
   take a change back and put it back.
 
@@ -37,16 +38,19 @@ def check(name, ok, detail=""):
 # Counts what the page asks of Web Audio, before any of its own scripts run.
 COUNT_AUDIO = """(() => {
   const log = window.__audio = { contexts: 0, oscillators: 0, noises: 0 };
+  const engines = window.__engines = [];
   const Original = window.AudioContext;
   if (!Original) return;
   const oscillator = BaseAudioContext.prototype.createOscillator;
   const buffer = BaseAudioContext.prototype.createBufferSource;
   BaseAudioContext.prototype.createOscillator = function () { log.oscillators++; return oscillator.call(this); };
   BaseAudioContext.prototype.createBufferSource = function () { log.noises++; return buffer.call(this); };
-  window.AudioContext = class extends Original { constructor(...args) { super(...args); log.contexts++; } };
+  window.AudioContext = class extends Original { constructor(...args) { super(...args); log.contexts++; engines.push(this); } };
 })()"""
 
 AUDIO = "JSON.parse(JSON.stringify(window.__audio || {}))"
+# What each of the page's sound engines (AudioContexts) does now: ours and Blockly's.
+ENGINES = "(window.__engines || []).map((e) => e.state)"
 # A number on a block of the program (the main workspace's svg), never in the toolbox's flyout.
 NUMBER = "[...document.querySelectorAll('{ws} svg.blocklySvg .blocklyBlockCanvas .blocklyEditableField')].find(t => /\\d/.test(t.textContent.trim()))"
 PROGRAM_BLOCKS = "document.querySelectorAll('[data-testid=learn-workspace] svg.blocklySvg .blocklyBlockCanvas .blocklyDraggable').length"
@@ -315,6 +319,19 @@ def learn_run(page):
     page.until("!!document.querySelector('[data-testid=learn-banner]')", 90)
     muted = page.eval(AUDIO)
     check("muted, Watch again is silent", muted == again, f"{again} → {muted}")
+
+    # Nothing sounds now: within its ten seconds every engine sleeps, and Run's beep wakes ours.
+    try:
+        page.until(f"{ENGINES}.length > 1 && {ENGINES}.every((state) => state === 'suspended')", 16)
+    except TimeoutError:
+        pass
+    asleep = page.eval(ENGINES)
+    check("left alone, no sound engine runs on", len(asleep) > 1 and set(asleep) == {"suspended"}, json.dumps(asleep))
+    tap(page, dp.by_testid("learn-run"))
+    page.wait(1)
+    awake = page.eval(ENGINES)
+    check("Run wakes one, to beep", awake.count("running") == 1, json.dumps(awake))
+    page.until("!!document.querySelector('[data-testid=learn-banner]')", 90)
     tap(page, dp.by_testid("sound-button"))
     check("the top bar's menu shows the motors off too",
           page.eval("!document.querySelector('[data-testid=sound-motors]').checked"))
