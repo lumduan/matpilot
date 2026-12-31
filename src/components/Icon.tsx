@@ -432,6 +432,10 @@ const PICTURES = {
       <path d="M8 4.75V8l2.25 1.5" />
     </>
   ),
+  /** Two arrows, one each way: change places. */
+  swap: (
+    <path d="M2.25 5.5h11M10.5 2.75l2.75 2.75-2.75 2.75M13.75 11h-11M5.5 8.25L2.75 11l2.75 2.75" />
+  ),
   /** A plug pulled out: the link was lost. */
   unplug: (
     <>

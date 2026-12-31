@@ -3471,6 +3471,15 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'ลบ {name} ใช่ไหม? ดาวและโปรแกรมที่คนนี้ทำไว้ในด่านต่าง ๆ บนคอมพิวเตอร์เครื่องนี้จะหายไป ถ้าอยากเก็บไว้ ให้กด สำรอง ก่อน',
   'learners.onlyOne': 'ต้องมีผู้เรียนอย่างน้อยหนึ่งคน เพิ่มผู้เรียนอีกคนก่อน แล้วค่อยลบคนนี้',
   'learners.full': 'คอมพิวเตอร์เครื่องนี้มีผู้เรียน {n} คนแล้ว เพิ่มอีกไม่ได้',
+  // Two children at one computer (ADR 0060): on the Learn map, then on a level's page.
+  'pair.two': 'มากันสองคน',
+  'pair.alone': 'คนเดียว',
+  'pair.who': 'มากับใคร?',
+  'pair.both': '{a} กับ {b}',
+  'pair.press': 'กด',
+  'pair.tell': 'บอก',
+  'pair.now': '{presses} เป็นคนกด {tells} เป็นคนบอก',
+  'pair.change': 'สลับกัน',
   // Back up everything, and Restore (D5).
   'backup.save': 'สำรอง',
   'backup.restore': 'กู้คืน',
@@ -3531,6 +3540,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'keep.and': ' และ',
   'keep.what.blocks': 'บล็อกของคุณ',
   'keep.what.progress': 'ความคืบหน้าในหน้าเรียน',
+  'keep.what.friend': 'ดาวของเพื่อน',
   'keep.what.robots': 'หุ่นยนต์ของคุณ',
   'keep.what.mats': 'สนามของคุณ',
   'keep.what.paths': 'เส้นทางบนสนาม',

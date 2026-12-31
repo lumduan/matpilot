@@ -19,7 +19,7 @@ import {
   readCourseRobot,
   type CourseRobotKind,
 } from '@/lib/learn/course-robot';
-import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
+import { levelTrials, partnerProgressId, type Level, type Trial } from '@/lib/learn/level';
 import { isProved, withoutProof, type OwnLevel } from '@/lib/learn/own-level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
 import { readRobotPack, robotPackUrl } from '@/lib/learn/robot-pack';
@@ -32,6 +32,7 @@ import {
   progressFileName,
   progressFileText,
   readProgress,
+  withPass,
   type ParsedProgressFile,
   type Progress,
 } from '@/lib/learn/progress';
@@ -52,6 +53,7 @@ import { keepText } from '@/lib/storage/keep';
 import { useRunWait } from './useRunWait';
 import { downloadBlob, downloadTextFile } from './downloadFile';
 import { useLearners } from './useLearners';
+import { passedTogether } from './usePair';
 import { useLabelTexts, useMatNames } from './useLevelTexts';
 import { loadBoxTable } from './useLdrawBoxes';
 import { drawnModels } from './useModelView3d';
@@ -114,6 +116,14 @@ export function useLearnProgress() {
       return { key: was.key, progress: next };
     });
   }, []);
+  /** A level passed: by this learner, and by the friend at the same computer (ADR 0060). */
+  const pass = useCallback(
+    (level: string, stars: number, blocks: number) => {
+      update((was) => withPass(was, level, stars, blocks));
+      passedTogether({ level, stars, blocks }, [level, partnerProgressId(level)]);
+    },
+    [update],
+  );
   /** Saves the progress as a file, through the browser's download, named for the learner. */
   const saveFile = useCallback(() => {
     downloadTextFile(
@@ -130,7 +140,7 @@ export function useLearnProgress() {
     },
     [update],
   );
-  return { progress, loaded, update, saveFile, loadFile, learner };
+  return { progress, loaded, update, pass, saveFile, loadFile, learner };
 }
 
 export type CourseRobotState =

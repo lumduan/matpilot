@@ -64,7 +64,8 @@ function write(next: Learners): void {
   for (const listener of [...listeners]) listener();
 }
 
-function subscribe(listener: () => void): () => void {
+/** Hears of every change to the learners, in this tab and in others. */
+export function subscribeLearners(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
     if (event.key === LEARNERS_KEY || event.key === NAME_KEY || event.key === null) listener();
@@ -89,6 +90,8 @@ export interface LearnersStore {
   readonly current: Learner;
   /** Adds a learner and shows theirs; gives their id, or null when there are too many. */
   readonly add: (name: string, face: Face) => string | null;
+  /** Adds a learner who sits beside the one learning (usePair.ts), whose page it stays. */
+  readonly addBeside: (name: string, face: Face) => string | null;
   readonly rename: (id: string, name: string) => void;
   /** Another name and face for a learner, kept together. */
   readonly change: (id: string, name: string, face: Face) => void;
@@ -97,16 +100,20 @@ export interface LearnersStore {
   readonly remove: (id: string) => void;
 }
 
+/** A new learner, shown or not; their id, or null when there are too many. */
+function addLearner(name: string, face: Face, show: boolean): string | null {
+  const now = getSnapshot().learners;
+  const id = newLearnerId(now.list.map((each) => each.id));
+  const next = withLearner(now, name, id, face);
+  if (next === now) return null;
+  write(show ? next : switched(next, now.current));
+  return id;
+}
+
 export function useLearners(): LearnersStore {
-  const { loaded, learners } = useSyncExternalStore(subscribe, getSnapshot, () => SERVER);
-  const add = useCallback((name: string, face: Face) => {
-    const now = getSnapshot().learners;
-    const id = newLearnerId(now.list.map((each) => each.id));
-    const next = withLearner(now, name, id, face);
-    if (next === now) return null;
-    write(next);
-    return id;
-  }, []);
+  const { loaded, learners } = useSyncExternalStore(subscribeLearners, getSnapshot, () => SERVER);
+  const add = useCallback((name: string, face: Face) => addLearner(name, face, true), []);
+  const addBeside = useCallback((name: string, face: Face) => addLearner(name, face, false), []);
   const rename = useCallback((id: string, name: string) => {
     write(renamed(getSnapshot().learners, id, name));
   }, []);
@@ -128,6 +135,7 @@ export function useLearners(): LearnersStore {
     list: learners.list,
     current: currentLearner(learners),
     add,
+    addBeside,
     rename,
     change,
     switchTo,
