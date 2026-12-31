@@ -16247,7 +16247,7 @@ a.video-link:focus-visible {
 
 /* Two children at one computer (ADR 0060): both faces on the button of the one learning. */
 .learner-chip-pair .learner-face + .learner-face {
-  margin-left: -1.1rem;
+  margin-left: -0.95rem;
   box-shadow: 0 0 0 2px var(--surface);
 }
 

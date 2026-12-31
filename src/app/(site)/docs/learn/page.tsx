@@ -106,11 +106,19 @@ export default function LearnDocs() {
           learners, press <strong>+4</strong>, or the number it shows, to see the others.
         </p>
         <p>
-          Press your own face once more for your menu: <strong>Change face or name</strong>,{' '}
-          <strong>Take my stars to another device</strong>, <strong>Save stars as a file</strong>{' '}
-          and <strong>Open stars from a file</strong>, and <strong>Remove</strong>, which deletes
-          your stars and programs from this computer, after asking. A learner is a name and a drawn
-          face on this computer only: no photo, no account, and nothing is sent anywhere.
+          Press your own face once more for your menu: <strong>Two of us</strong>,{' '}
+          <strong>Change face or name</strong>, <strong>Take my stars to another device</strong>,{' '}
+          <strong>Save stars as a file</strong> and <strong>Open stars from a file</strong>, and{' '}
+          <strong>Remove</strong>, which deletes your stars and programs from this computer, after
+          asking. A learner is a name and a drawn face on this computer only: no photo, no account,
+          and nothing is sent anywhere.
+        </p>
+        <p>
+          <strong>Two of us</strong> is for two at one computer: choose who is with you, and both
+          get the stars of each level you pass. Each of you keeps your own best, and your own
+          programs. On a level, your two faces show who presses and who tells. They change places at
+          each new level, and when you press them. <strong>Just me</strong>, in the same menu, ends
+          it.
         </p>
         <p>
           <strong>Take my stars to another device</strong> shows a QR code, and the same as a link.

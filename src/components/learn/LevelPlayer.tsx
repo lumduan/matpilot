@@ -1599,7 +1599,7 @@ export function LevelPlayer({
       )}
     </>
   );
-  // Two at this computer (ADR 0060): whose turn it is, beside the goal; on a phone, over the blocks.
+  // Two at this computer (ADR 0060): whose turn it is, over the goal; on a phone, over the blocks.
   const pairPart = <PairStrip level={level.id} ready={blocksCame} />;
   /** What is done with the program besides running it: on a phone, one row under the blocks. */
   const programButtons = (
@@ -1729,7 +1729,7 @@ export function LevelPlayer({
             </h1>
             <LearningNow />
           </div>
-          {!oneColumn && pairPart}
+          {(!oneColumn || guide) && pairPart}
           {note}
           {shown.story.trim() && <p className="learn-story">{shown.story}</p>}
           <div className="learn-goal read-aloud-beside" data-testid="learn-goal" ref={goalRef}>
@@ -2091,7 +2091,7 @@ export function LevelPlayer({
         {oneColumn && resultPart}
         {oneColumn && watchUnderRun && watchPart}
         {oneColumn && tapePart}
-        {oneColumn && pairPart}
+        {oneColumn && !guide && pairPart}
 
         <section
           className={`learn-blocks${showPython ? ' learn-blocks-python' : ''}${partner ? ' learn-blocks-team' : ''}`}
