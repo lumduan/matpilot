@@ -1,10 +1,11 @@
 # ADR 0051: A film shows on the site when YouTube says it is public
 
-- Status: **Proposed** 2026-12-31, built on a branch as the maintainer asked that day: the site is to
-  look at YouTube by itself and carry no dates. A first version of 2026-12-30, with a calendar in the
-  site and the visitor's clock, was never merged (PR #475).
+- Status: **Accepted** 2026-12-31, by the maintainer's word for the release that carries it (PR #491),
+  the live site built again without being asked each time included. Built as they asked that day: the
+  site is to look at YouTube by itself and carry no dates. A first version of 2026-12-30, with a
+  calendar in the site and the visitor's clock, was never merged (PR #475).
 - Date: 2026-12-31
-- Changes, if accepted:
+- Changes:
   - [ADR 0034](0034-links-to-our-own-videos.md) D1: "An id goes on the list … only after the video is
     public or unlisted". A private video that is to become public may be on it too (D1 here);
   - [ADR 0044](0044-video-programs.md) D3: `OUT_EPISODES`, the list edited on the day, is gone (D1
