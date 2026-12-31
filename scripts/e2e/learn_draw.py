@@ -12,6 +12,7 @@
 - Thai, dark, and nothing scrolls sideways on a phone.
 
 Usage: learn_draw.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS keeps pictures)
+Names of checks after the address run only those; --no-mouse runs all in a browser without a mouse.
 """
 import json
 import os
@@ -21,7 +22,7 @@ import sys
 import tempfile
 import time
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
@@ -284,6 +285,69 @@ def the_flower(page):
         out.write(base64.b64decode(url.split(",", 1)[1]))
 
 
+def motion(page, wanted):
+    page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"}, {"name": "prefers-reduced-motion", "value": wanted}]})
+
+
+def unlike(a, b):
+    """How many points of two pictures clearly differ: a drawn edge may be a shade softer after it
+    has moved (at most 15 of 255, measured), which nobody sees."""
+    if a.size != b.size:
+        return a.width * a.height
+    red, green, blue = ImageChops.difference(a.convert("RGB"), b.convert("RGB")).split()
+    return sum(ImageChops.lighter(ImageChops.lighter(red, green), blue).histogram()[25:])
+
+
+def to_the_card(page):
+    page.eval(f"{T('draw-card')}.scrollIntoView({{ block: 'center' }})")
+    # The mouse may be left where the card now is: off it.
+    page.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": 4, "y": 400})
+
+
+def the_card(page):
+    """The card's picture moves while a mouse points at it, or, on a device without one, for a
+    moment as it comes into the window (useMovesInView); then it is as it was."""
+    to_the_card(page)
+    page.wait(0.7)
+    still = page.shot(page.rect(T("draw-card")))
+    shot(page, "map-card")
+    moving = f"({T('draw-card')}.getAnimations({{ subtree: true }}).length > 0 || !!{T('draw-card')}.dataset.moving)"
+    mouse = not page.eval("matchMedia('(hover: none)').matches")
+    if mouse:
+        motion(page, "no-preference")
+        page.wait(0.5)
+        check("a mouse: the card's picture is at rest until it is pointed at",
+              unlike(page.shot(page.rect(T("draw-card"))), still) == 0)
+        box = page.rect(T("draw-card"))
+        page.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": box[0] + 500, "y": box[1] + 60})
+    else:
+        page.eval("window.scrollTo(0, 0)")
+        page.until(f"!{moving}", timeout=10)
+        motion(page, "no-preference")
+        page.wait(0.5)
+        to_the_card(page)
+    page.wait(1.9)
+    half = page.shot(page.rect(T("draw-card")))
+    half.save(os.path.join(SHOTS, f"map-card-moving{'' if mouse else '-no-mouse'}.png"))
+    check(f"{'a mouse' if mouse else 'no mouse'}: then the robot draws its star", unlike(half, still) > 500, str(unlike(half, still)))
+    page.until(f"!{moving}", timeout=10)
+    # Off it again: a card pointed at stands a little higher.
+    page.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": 4, "y": 400})
+    page.wait(0.7)
+    rest = page.shot(page.rect(T("draw-card")))
+    check(f"{'a mouse' if mouse else 'no mouse'}: once, and is at rest again", unlike(rest, still) == 0, str(unlike(rest, still)))
+    motion(page, "reduce")
+
+
+def no_mouse(page):
+    size(page, 1280, 720)
+    page.go(f"{BASE}/learn")
+    page.until(f"!!{T('draw-card')}", timeout=30)
+    page.wait(1.5)
+    check("this browser has no mouse", page.eval("matchMedia('(hover: none)').matches"))
+    the_card(page)
+
+
 def the_map(page):
     size(page, 1280, 720)
     page.go(f"{BASE}/learn")
@@ -295,26 +359,7 @@ def the_map(page):
     check("the card is below what the map shows when it opens", box[1] >= 720, str(box))
     check("the map counts nothing of it", "level" not in page.eval(f"{T('draw-card')}.innerText").lower())
     check("no level is passed", not page.eval("!!document.querySelector('.learn-bubble[data-passed=true]')"))
-    page.eval(f"{T('draw-card')}.scrollIntoView({{ block: 'center' }})")
-    page.wait(0.5)
-    shot(page, "map-card")
-    # The mouse may be left where the card now is: off it first.
-    page.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": 4, "y": 400})
-    page.wait(0.5)
-    box = page.rect(T("draw-card"))
-    still = page.shot(box)
-    page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-motion", "value": "no-preference"}]})
-    page.wait(0.5)
-    check("the card's picture is at rest until it is pointed at", page.shot(box).tobytes() == still.tobytes())
-    page.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": box[0] + 500, "y": box[1] + 60})
-    page.wait(1.9)
-    half = page.shot(page.rect(T("draw-card")))
-    half.save(os.path.join(SHOTS, "map-card-moving.png"))
-    page.wait(4)
-    end = page.shot(page.rect(T("draw-card")))
-    check("then the robot draws its star, once, and rests at its end",
-          half.tobytes() != end.tobytes() and page.eval(f"{T('draw-card')}.getAnimations({{ subtree: true }}).length") == 0)
-    page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"}, {"name": "prefers-reduced-motion", "value": "reduce"}]})
+    the_card(page)
     page.click(T("draw-card"))
     page.until("location.pathname === '/learn/draw'", timeout=20)
     check("the card leads to the page", True)
@@ -359,6 +404,10 @@ def from_above(page):
     check("and the line is on the mat there too", after > before + 300, f"{before} → {after}")
 
 
+# The computers of GitHub's checks have no mouse, so Chromium there says `hover: none`, and the card
+# rightly moves by itself: say which it has, and look at both (as home_cards.py does).
+MOUSE = "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"
+NO_MOUSE = "--blink-settings=primaryHoverType=1,availableHoverTypes=1,primaryPointerType=1,availablePointerTypes=1"
 CHECKS = [nothing_asked, square, saving, to_try, standing, too_slow, the_flower, the_map, thai_phone]
 
 
@@ -383,11 +432,14 @@ def browser_with(flags, checks):
 
 def main():
     os.makedirs(SHOTS, exist_ok=True)
-    only = sys.argv[2:]
+    only = [name for name in sys.argv[2:] if name != "--no-mouse"]
     wanted = [each for each in CHECKS if not only or each.__name__ in only]
     if wanted:
         # Only the 3D on the graphics chip Chromium pretends to have, as in learn_watch.py.
-        browser_with(["--use-gl=angle", "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader"], wanted)
+        browser_with(["--use-gl=angle", "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader",
+                      NO_MOUSE if "--no-mouse" in sys.argv else MOUSE], wanted)
+    if not only or "no_mouse" in only:
+        browser_with([NO_MOUSE], [no_mouse])
     if not only or "from_above" in only:
         browser_with(["--disable-gpu", "--disable-software-rasterizer"], [from_above])
     print(f"{sum(results)} of {len(results)} passed (pictures in {SHOTS})")
