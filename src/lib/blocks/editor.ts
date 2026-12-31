@@ -878,7 +878,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
   return {
     restoredStarter,
     catchUp() {
-      if (JSON.stringify(save()) !== JSON.stringify(told)) {
+      // A frame on its way: another robot changes the Python and leaves the blocks as they were.
+      if (frame || JSON.stringify(save()) !== JSON.stringify(told)) {
         cancelAnimationFrame(frame);
         frame = 0;
         update();
