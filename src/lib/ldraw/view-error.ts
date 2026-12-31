@@ -14,6 +14,18 @@ export class NoWebGlError extends Error {
 }
 
 /**
+ * What ./view3d.ts throws when the device has taken this canvas's graphics away (./graphics-lost.ts):
+ * nothing can be drawn on it now, which says nothing about the device: they may come back, or a new
+ * canvas may get its own.
+ */
+export class GraphicsLostError extends Error {
+  constructor() {
+    super('The device took this view’s graphics away.');
+    this.name = 'GraphicsLostError';
+  }
+}
+
+/**
  * What ./view3d.ts throws when the page has gone on to another view while this one was still being
  * made: the two share a canvas, so the late one must not draw on it. The page shows nothing for it.
  */

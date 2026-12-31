@@ -36,7 +36,7 @@ import {
 } from './run-camera';
 import type { ViewBox } from './sign-side';
 import { isStudioExport, libraryName } from './studio';
-import { NoWebGlError, ViewNotWantedError } from './view-error';
+import { GraphicsLostError, NoWebGlError, ViewNotWantedError } from './view-error';
 
 export type { CameraView } from './run-camera';
 
@@ -1003,7 +1003,10 @@ export async function createRunView(
       powerPreference: 'high-performance',
     });
   } catch {
-    throw new NoWebGlError();
+    // three.js cannot start on a canvas whose graphics are away: Run was pressed before they were back.
+    throw canvas.getContext('webgl2')?.isContextLost()
+      ? new GraphicsLostError()
+      : new NoWebGlError();
   }
   renderer.setPixelRatio(setup.pixelRatio ?? Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();
@@ -1547,7 +1550,12 @@ export async function createRunView(
     render();
   };
   const observer = new ResizeObserver(resize);
-  const stopWaiting = watchGraphics(canvas, { onBack: render, onGone: setup.onGone });
+  // Taken while the robot was being made, nobody heard it.
+  const stopWaiting = watchGraphics(
+    canvas,
+    { onBack: render, onGone: setup.onGone },
+    renderer.getContext().isContextLost(),
+  );
   observer.observe(canvas);
   resize();
   // How long the device takes: one picture drawn again a moment later, when the first has put all

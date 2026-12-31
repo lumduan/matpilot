@@ -15,7 +15,13 @@ import type {
   RunView,
   RunViewSetup,
 } from '@/lib/ldraw/view3d';
-import { view3dFailure, type View3dFailure } from '@/lib/ldraw/view-error';
+import { watchGraphics } from '@/lib/ldraw/graphics-lost';
+import {
+  GraphicsLostError,
+  NoWebGlError,
+  view3dFailure,
+  type View3dFailure,
+} from '@/lib/ldraw/view-error';
 import type { Scene, Zone } from '@/lib/learn/scene';
 import { dustPicture } from '@/lib/learn/dust-picture';
 import { visitedPicture } from '@/lib/learn/scene-picture';
@@ -254,6 +260,8 @@ export function useRunView3d(
   }, []);
   /** How many times the device took this view's graphics away for good. */
   const [gone, setGone] = useState(0);
+  /** How many times a view could not begin until the device had given its graphics back. */
+  const [givenBack, setGivenBack] = useState(0);
   const waitsForBoxes =
     boxes === undefined && Boolean(robot?.model && !drawnModels.has(robot.model));
   // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
@@ -264,6 +272,13 @@ export function useRunView3d(
     if (!on || !result || !mat || !robot || !canvas || waitsForBoxes) return;
     let live = true;
     let view: RunView | null = null;
+    let stopWaiting: (() => void) | undefined;
+    // A new canvas gets graphics of its own; a device that takes those too has none to give.
+    const takenForGood = () => {
+      if (gone < NEW_CANVASES) setGone(gone + 1);
+      else if (learn) goFlat('no-webgl');
+      else setState(view3dFailure(new NoWebGlError(), 'run'));
+    };
     setState({ status: 'loading' });
     (async () => {
       const [make, model] = await Promise.all([
@@ -322,12 +337,7 @@ export function useRunView3d(
         ...drawing,
         wanted: () => live,
         ...(learn && !flat ? { onTimed: slowJudge() } : {}),
-        // A new canvas gets graphics of its own; a device that takes those too has none to give.
-        ...(gone < NEW_CANVASES
-          ? { onGone: () => setGone(gone + 1) }
-          : learn
-            ? { onGone: () => goFlat('no-webgl') }
-            : {}),
+        onGone: takenForGood,
       });
       if (!live) {
         view.dispose();
@@ -338,6 +348,13 @@ export function useRunView3d(
       setState({ status: 'ready', model: model !== null, flat });
     })().catch((error: unknown) => {
       if (!live) return;
+      if (error instanceof GraphicsLostError) {
+        // Run was pressed while the graphics were away: the view begins once they are back, or on a
+        // new canvas when they stay away. The device can draw in 3D: it did a moment ago.
+        const onBack = () => setGivenBack(givenBack + 1);
+        stopWaiting = watchGraphics(canvas, { onBack, onGone: takenForGood }, true);
+        return;
+      }
       const failure = view3dFailure(error, 'run');
       if (!learn || flat) setState(failure);
       else if (failure.why === 'no-webgl') goFlat('no-webgl');
@@ -345,6 +362,7 @@ export function useRunView3d(
     });
     return () => {
       live = false;
+      stopWaiting?.();
       view?.dispose();
       viewRef.current = null;
       setState({ status: 'off' });
@@ -363,6 +381,7 @@ export function useRunView3d(
     drawing,
     flat,
     gone,
+    givenBack,
   ]);
 
   // The camera of a Learn level's view, once the view is ready and each time the child picks a

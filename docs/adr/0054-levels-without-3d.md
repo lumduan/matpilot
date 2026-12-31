@@ -64,7 +64,9 @@ is drawn again, as before. When they do not come back within 2 s with the page i
 made anew on a new canvas, which gets graphics of its own: in 3D, with the robot where the run is.
 Before, the view stayed empty until Run was pressed, and every level of that visit was then drawn from
 above, though 3D worked. A device that takes them a third time, or gives a new canvas none, is drawn
-from above (D3). The Mats page's 3D view is made anew in the same way (`src/lib/ldraw/graphics-lost.ts`).
+from above (D3). The Mats page's 3D view is made anew in the same way (`src/lib/ldraw/graphics-lost.ts`),
+and says that 3D cannot be drawn when they are taken a third time: it has a view from above of its own.
+Run pressed while they are away waits for them in the same way.
 Only tried in Chrome, with the browser's own way to take graphics away (`WEBGL_lose_context`), not on a
 phone that did it by itself.
 

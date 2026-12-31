@@ -15,10 +15,11 @@ export const AWAY_MS = 2000;
 export function watchGraphics(
   canvas: EventTarget,
   told: { readonly onBack: () => void; readonly onGone?: () => void },
+  /** They are away already. */
+  lost = false,
   page: EventTarget & { readonly hidden: boolean } = document,
 ): () => void {
   let away: ReturnType<typeof setTimeout> | undefined;
-  let lost = false;
   const wait = () => {
     clearTimeout(away);
     if (!lost || page.hidden) return;
@@ -39,6 +40,7 @@ export function watchGraphics(
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
   page.addEventListener('visibilitychange', wait);
+  wait();
   return () => {
     clearTimeout(away);
     canvas.removeEventListener('webglcontextlost', onLost);
