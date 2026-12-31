@@ -98,3 +98,25 @@ describe('the dark rules of the style sheet', () => {
     expect(body(DEVICE, DEVICE_DARK)).toContain('color-scheme: dark;');
   });
 });
+
+/** package.json's `browserslist`: Chrome 98, Firefox 114 and Safari 15.4 are the oldest. */
+describe('the units of the style sheet', () => {
+  it('are ones that the oldest browsers have', () => {
+    // lh: Chrome 109, Firefox 120, Safari 16.4. svh, lvh, and the units of a container: Chrome 108, 105.
+    const newer = rules.filter((rule) =>
+      /\d(r?lh|[sl]v[hw]|cq(w|h|i|b|min|max))\b/.test(rule.body),
+    );
+    expect(newer.map(({ selector }) => selector)).toEqual([]);
+  });
+
+  it('have vh before each dvh, for Chrome 98 to 107', () => {
+    const alone = rules.flatMap(({ selector, body }) => {
+      const said = body.split(';').map((declaration) => declaration.trim());
+      return said
+        .filter((each) => /\ddvh\b/.test(each))
+        .filter((each) => !said.slice(0, said.indexOf(each)).includes(each.replaceAll('dvh', 'vh')))
+        .map((each) => `${selector} { ${each} }`);
+    });
+    expect(alone).toEqual([]);
+  });
+});

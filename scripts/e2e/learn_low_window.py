@@ -153,10 +153,27 @@ def python_open(page):
     check("Run beside the open Python goes back to the robot", look["robot"]["top"] >= -5 and look["robot"]["bottom"] <= look["high"] + 5, look["robot"])
 
 
+# The question of a level that asks first: its buttons that are topmost at their middle once scrolled to, and
+# the room between the blocks and it.
+QUESTION = """(() => {
+  const ask = document.querySelector('.learn-judge'), buttons = [...ask.querySelectorAll('button')];
+  const free = buttons.filter((e) => { e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)); }).length;
+  const gap = Math.round(ask.getBoundingClientRect().top - document.querySelector('.learn-blocks').getBoundingClientRect().bottom);
+  scrollTo(0, 0); return { answers: buttons.length, free, gap }; })()"""
+
+
 def judge(page):
     opened(page, "th", "/learn/ai-answer-3")
     look = window(page, 1093, 520, "judge")
     check("a level that asks first, 1093 x 520: the robot is 110 px high or more (it had 37), the program to judge 150", look["robot"]["height"] >= 110 and look["blocks"]["height"] >= 150, (look["robot"], look["blocks"]))
+    for opens in (False, True):
+        if opens:
+            page.click(T("learn-python"))
+            page.until(f"!!{T('learn-python-view')}", timeout=20)
+        for width, height in ((1093, 520), (1024, 600), (1133, 660), (1280, 720)):
+            look = window(page, width, height, "judge-python" if opens else "judge")
+            seen = page.eval(QUESTION)
+            check(f"a level that asks first, {width} x {height}{', the Python open' if opens else ''}: its question is under the blocks, each answer can be pressed", seen["answers"] >= 2 and seen["free"] == seen["answers"] and seen["gap"] >= 0, seen)
 
 
 def on_its_side(page):
