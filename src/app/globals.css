@@ -16199,6 +16199,7 @@ a.video-link:focus-visible {
 
 /* The menu of the one learning: over the units below it, never over a dialog. */
 .learner-menu {
+  scroll-margin-block: 0.5rem;
   position: absolute;
   top: calc(100% + 0.35rem);
   left: 0;

@@ -310,11 +310,10 @@ def looks(page):
             name = f"{path.rsplit('/', 1)[-1]}-{locale}-{width}{'-dark' if dark else ''}"
             if path == "/learn":
                 the_map(page)
-                page.eval(f"{OWN}.scrollIntoView({{ block: 'center' }})")
                 menu(page)
                 low = page.eval(f"[...{T('learner-menu')}.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().height < 44).length")
-                inside = page.eval(f"(() => {{ const r = {T('learner-menu')}.getBoundingClientRect(); return r.x >= 0 && r.right <= innerWidth; }})()")
-                check(f"{where}: the menu fits, and a finger can press all of it", low == 0 and inside)
+                inside = page.eval(f"(() => {{ const r = {T('learner-menu')}.getBoundingClientRect(); return r.x >= 0 && r.right <= innerWidth && r.y >= 0 && r.bottom <= innerHeight; }})()")
+                check(f"{where}: all of the menu is in the window, and a finger can press all of it", low == 0 and inside)
                 shot(page, f"menu-{name}")
                 page.click(T("pair-alone"))
                 menu(page, "pair-two")
