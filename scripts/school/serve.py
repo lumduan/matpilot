@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""Gives MatPilot to the devices in this room (docs/adr/0057-a-copy-for-a-school.md).
+
+It hands out the files of the folder "site" beside it, over this computer's own network: nothing else
+of this computer, nothing from the internet, and nobody can write anything through it. It needs
+Python 3.7 or newer and nothing more.
+
+    python3 serve.py                 asks first, then gives MatPilot to the room
+    python3 serve.py --only-here     for this computer alone
+    python3 serve.py --port 8080     at another number than 8000
+
+The children's work is kept in each browser under the address it was made at. So keep the address:
+this computer, this number (8000) and the network address the router gives it.
+"""
+import argparse
+import gzip
+import http.server
+import json
+import os
+import socket
+import sys
+import threading
+import urllib.parse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.join(HERE, "site")
+# The address of the last time, beside this file, to say so when it has changed. Never handed out.
+LAST = os.path.join(HERE, "last-address.txt")
+PORTS = (8000, 8080, 8888)
+
+# A file's type, by its name: never by this computer's own settings, which on Windows may call a
+# script plain text, and browsers then do not run it. src/lib/offline/school.test.ts keeps these
+# equal to the site's own (src/lib/offline/files.ts), with the lesson clips' two.
+TYPES = {
+    "html": "text/html; charset=utf-8",
+    "js": "text/javascript; charset=utf-8",
+    "mjs": "text/javascript; charset=utf-8",
+    "css": "text/css; charset=utf-8",
+    "json": "application/json",
+    "webmanifest": "application/manifest+json",
+    "txt": "text/plain; charset=utf-8",
+    "xml": "application/xml",
+    "svg": "image/svg+xml",
+    "png": "image/png",
+    "webp": "image/webp",
+    "gif": "image/gif",
+    "jpg": "image/jpeg",
+    "ico": "image/x-icon",
+    "cur": "image/x-icon",
+    "woff2": "font/woff2",
+    "wasm": "application/wasm",
+    "pdf": "application/pdf",
+    "mp4": "video/mp4",
+    "vtt": "text/vtt; charset=utf-8",
+}
+# Sent packed (gzip) to a browser that takes it: about a quarter of the size, on a cheap Wi-Fi.
+PACKED = {"html", "js", "mjs", "css", "json", "webmanifest", "txt", "xml", "svg", "wasm", "dat", "ldr"}
+
+# The address in digits a class can read from its seats: five rows of each.
+FONT = {
+    "0": "###|# #|# #|# #|###", "1": " # |## | # | # |###", "2": "###|  #|###|#  |###",
+    "3": "###|  #|###|  #|###", "4": "# #|# #|###|  #|  #", "5": "###|#  |###|  #|###",
+    "6": "###|#  |###|# #|###", "7": "###|  #|  #|  #|  #", "8": "###|# #|###|# #|###",
+    "9": "###|# #|###|  #|###", ".": " | | | |#", ":": " |#| |#| ",
+}
+# To learn which of this computer's own addresses leads to a router, or to a network without one.
+# 192.0.2.1 is nobody's (RFC 5737); the others are what small routers call themselves.
+TOWARDS = ("192.0.2.1", "192.168.0.1", "192.168.1.1", "192.168.4.1", "192.168.8.1", "10.0.0.1", "172.16.0.1")
+
+
+def ending(name):
+    """The letters after a name's last dot, small; none for a file such as LICENSE."""
+    last = name.rsplit("/", 1)[-1]
+    return last.rsplit(".", 1)[-1].lower() if "." in last else ""
+
+
+def type_of(name):
+    end = ending(name)
+    return TYPES["txt"] if end == "" else TYPES.get(end, "application/octet-stream")
+
+
+class Site:
+    """The files of the site, each by the path a browser asks for. A request is only ever looked up
+    in this list, never made into a path on the disk, so nothing outside the folder can be had."""
+
+    def __init__(self, folder):
+        self.files = {}
+        for place, folders, names in os.walk(folder):  # links to other folders are not followed
+            folders[:] = [each for each in folders if not each.startswith(".")]
+            for name in names:
+                full = os.path.join(place, name)
+                path = "/" + os.path.relpath(full, folder).replace(os.sep, "/")
+                if not name.startswith(".") and path != "/_headers" and not os.path.islink(full):
+                    self.files[path] = full
+        with open(self.files["/offline-files.json"], encoding="utf-8") as file:
+            listed = json.load(file)
+        self.headers = [(name, value) for name, value in listed["headers"]]
+        self.built = listed["built"]
+        self.marks = {path: mark for path, mark, _ in listed["files"]}
+        # What is not here, or not whole: a folder copied by hand, a stick pulled out too soon.
+        self.wrong = [path for path, _, size in listed["files"]
+                      if path not in self.files or os.path.getsize(self.files[path]) != size]
+        self.packed = {}
+
+    def find(self, asked):
+        """The file for an address, as the site's own host finds it (fileFor in files.ts), or None."""
+        try:
+            path = urllib.parse.unquote(asked.split("?", 1)[0].split("#", 1)[0], errors="strict")
+        except UnicodeDecodeError:
+            return None
+        bare = path.rstrip("/")
+        for each in (path, bare + ".html", bare + "/index.html"):
+            if each in self.files:
+                return each
+        return None
+
+    def mark(self, path):
+        """A name for exactly these bytes (an ETag): the browser asks whether its own are the same."""
+        known = self.marks.get(path)
+        if known is None:
+            about = os.stat(self.files[path])
+            known = "%x-%x" % (about.st_size, int(about.st_mtime))
+        return '"%s"' % known
+
+    def pack(self, path):
+        """The file packed, kept in memory for the next computer."""
+        if path not in self.packed:
+            with open(self.files[path], "rb") as file:
+                self.packed[path] = gzip.compress(file.read(), 6)
+        return self.packed[path]
+
+
+def part_wanted(header, size):
+    """(first, last) byte of "bytes=a-b", for a video that is played from its middle: None for a
+    request of the whole file, False for a part the file has not."""
+    if not header.startswith("bytes=") or "," in header:
+        return None
+    first, dash, last = header[len("bytes="):].strip().partition("-")
+    if not dash or not (first + last).isdigit() or not (first + last).isascii():
+        return None
+    if first == "":
+        start, end = max(0, size - int(last)), size - 1
+    else:
+        start, end = int(first), min(size - 1, int(last)) if last else size - 1
+    return (start, end) if start <= end else False
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"  # one connection for many files
+    server_version, sys_version = "MatPilot", ""
+    timeout = 60
+    site = None
+    seen = set()
+
+    def do_GET(self):
+        self.answer(with_body=True)
+
+    def do_HEAD(self):
+        self.answer(with_body=False)
+
+    def answer(self, with_body):
+        self.notice()
+        path, status = self.site.find(self.path), 200
+        if path is None:
+            path, status = "/404.html", 404
+        full, mark = self.site.files[path], self.site.mark(path)
+        size = os.path.getsize(full)
+        headers = [("Content-Type", type_of(path)), ("ETag", mark), ("Accept-Ranges", "bytes"), ("Vary", "Accept-Encoding")]
+        # Next's files have their content in their names; every other is asked about each time.
+        lasting = path.startswith("/_next/static/") and status == 200
+        headers.append(("Cache-Control", "public, max-age=31536000, immutable" if lasting else "no-cache"))
+        if status == 200 and mark in self.headers.get("If-None-Match", ""):
+            return self.send(304, headers, None)
+        wanted = None
+        if status == 200 and self.headers.get("If-Range", mark) == mark:
+            wanted = part_wanted(self.headers.get("Range", ""), size)
+        if wanted is False:
+            return self.send(416, headers + [("Content-Range", "bytes */%d" % size)], b"")
+        if wanted is None and ending(path) in PACKED and "gzip" in self.headers.get("Accept-Encoding", ""):
+            body = self.site.pack(path)
+            return self.send(status, headers + [("Content-Encoding", "gzip")], body, with_body)
+        start, end = wanted or (0, size - 1)
+        if wanted:
+            status = 206
+            headers.append(("Content-Range", "bytes %d-%d/%d" % (start, end, size)))
+        headers.append(("Content-Length", str(end - start + 1)))
+        self.send(status, headers, None)
+        if with_body:
+            with open(full, "rb") as file:
+                file.seek(start)
+                left = end - start + 1
+                while left > 0:
+                    some = file.read(min(256 * 1024, left))
+                    if not some:
+                        # The file grew shorter while it was sent: better a cut answer than a wrong one.
+                        self.close_connection = True
+                        return
+                    self.wfile.write(some)
+                    left -= len(some)
+
+    def send(self, status, headers, body, with_body=True):
+        """The answer's head, with the site's own security headers, and `body` if there is one."""
+        self.send_response(status)
+        for name, value in headers + self.site.headers:
+            self.send_header(name, value)
+        if body is not None:
+            self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if body and with_body:
+            self.wfile.write(body)
+
+    def notice(self):
+        """A line for each new device, so a teacher sees that the others reach this computer."""
+        who = self.client_address[0]
+        if who not in self.seen and who != "127.0.0.1":
+            self.seen.add(who)
+            print("  + %s   (%d so far)" % (who, len(self.seen)), flush=True)
+
+    def log_message(self, *args):
+        pass
+
+
+class Server(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 128  # a whole class pressing at once
+    # On Windows this setting would let two programs have one number, each getting some of the class.
+    allow_reuse_address = os.name != "nt"
+
+    def handle_error(self, request, client_address):
+        """A browser that goes away in the middle is no news; anything else is told as usual."""
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError, socket.timeout)):
+            super().handle_error(request, client_address)
+
+
+def start(site, port=None, only_here=False):
+    """The server, listening: at `port`, or at the first of PORTS that is free."""
+    where = "127.0.0.1" if only_here else ""
+    handler = type("SiteHandler", (Handler,), {"site": site, "seen": set()})
+    ports = PORTS if port is None else (port,)
+    for each in ports:
+        try:
+            return Server((where, each), handler)
+        except OSError as error:
+            why = error
+    raise SystemExit("The number %s is in use (%s).\nIs MatPilot already running in another window?" % (
+        " and ".join(str(each) for each in ports), why))
+
+
+def own_addresses():
+    """This computer's addresses on its networks, the one towards the router first. Nothing is sent:
+    connecting such a socket only chooses the way."""
+    found = []
+    for towards in TOWARDS:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            try:
+                probe.connect((towards, 9))
+                found.append(probe.getsockname()[0])
+            except OSError:
+                pass
+    try:
+        found += [each[4][0] for each in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET)]
+    except OSError:
+        pass
+    known = [each for each in dict.fromkeys(found) if not each.startswith(("127.", "0."))]
+    # 169.254.… is what a computer calls itself when no router gave it an address: last.
+    return sorted(known, key=lambda each: each.startswith("169.254."))
+
+
+def big(text):
+    return "\n".join("    " + " ".join(FONT[each].split("|")[row] for each in text).rstrip() for row in range(5))
+
+
+def remember(address):
+    """Notes the address, and gives the one of the last time if it was another."""
+    before = None
+    try:
+        with open(LAST, encoding="ascii") as file:
+            before = file.read().strip()
+    except (OSError, UnicodeDecodeError):
+        pass
+    if before != address:
+        try:
+            with open(LAST, "w", encoding="ascii") as file:
+                file.write(address + "\n")
+        except OSError:
+            pass  # a stick that cannot be written to
+    return before if before and before != address else None
+
+
+def main():
+    options = argparse.ArgumentParser(description="Gives MatPilot to the devices in this room.")
+    options.add_argument("--port", type=int, help="the number after the address (8000)")
+    options.add_argument("--only-here", action="store_true", help="for this computer alone")
+    options.add_argument("--yes", action="store_true", help="starts without asking")
+    chosen = options.parse_args()
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")  # an old console without Thai letters
+
+    if not os.path.isfile(os.path.join(SITE, "offline-files.json")):
+        raise SystemExit('The folder "site" is not beside this file. Unpack the whole zip first.')
+    site = Site(SITE)
+    print("\nMatPilot, made %s" % site.built[:10])
+    if site.wrong:
+        print("\n%d files are missing or not whole, such as %s.\nUnpack the zip again, all of it." % (len(site.wrong), site.wrong[0]))
+    if not chosen.only_here:
+        print("\nThis gives MatPilot to every device on this computer's network,"
+              "\nand nothing else of this computer. To stop: close this window."
+              "\nแจก MatPilot ให้ทุกเครื่องในเครือข่ายนี้ โดยไม่แจกอย่างอื่นในคอมพิวเตอร์เครื่องนี้ ปิดหน้าต่างนี้เพื่อหยุด")
+        if not chosen.yes:
+            input("\nPress Enter to start.  กด Enter เพื่อเริ่ม  ")
+
+    server = start(site, chosen.port, chosen.only_here)
+    port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    if not chosen.only_here:
+        addresses = own_addresses()
+        if addresses:
+            address = "http://%s:%d" % (addresses[0], port)
+            before = remember(address)
+            print("\nOn the other devices, type this in the browser:\nที่เครื่องอื่น พิมพ์ในเบราว์เซอร์ว่า\n\n    %s\n" % address)
+            print(big("%s:%d" % (addresses[0], port)))
+            for other in addresses[1:]:
+                print("\n    or, on another network: http://%s:%d" % (other, port))
+            if before:
+                print("\nLAST TIME IT WAS %s. What the children made is kept under that address:"
+                      "\ngive this computer its old address again (README.txt), or they start empty."
+                      "\nครั้งก่อนคือ %s งานของเด็กเก็บไว้กับที่อยู่นั้น (อ่าน README.txt)" % (before, before))
+        else:
+            print("\nThis computer is on no network. Connect it to the Wi-Fi or the cable, then start again.")
+    print("\nOn this computer (Chrome or Edge), where a robot can be connected too:\n\n    http://localhost:%d\n" % port)
+    threading.Event().wait()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nStopped.")
+    except SystemExit as stop:
+        # Opened with a double click, the window would close before the reason is read.
+        if isinstance(stop.code, str) and sys.stdin and sys.stdin.isatty():
+            input("\n%s\n\nPress Enter to close.  " % stop.code)
+            sys.exit(1)
+        raise

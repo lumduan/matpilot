@@ -103,7 +103,7 @@ export function listText(list: Pick<OfflineList, 'files' | 'headers'>): string {
  * The types of the site's files by their extension, as its hosts send them; but for the LDraw part
  * files, which the hosts send as text only so that they travel compressed (../hosting/headers.ts).
  */
-const CONTENT_TYPES: Readonly<Record<string, string>> = {
+export const CONTENT_TYPES: Readonly<Record<string, string>> = {
   html: 'text/html; charset=utf-8',
   js: 'text/javascript; charset=utf-8',
   mjs: 'text/javascript; charset=utf-8',

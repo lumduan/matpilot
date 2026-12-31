@@ -83,6 +83,25 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
+      # A copy for a school (ADR 0057): the site and serve.py, which gives it to a room without
+      # internet, as one zip on this run's page to try. It is not a release.
+      - name: Make the copy for a school
+        if: >-
+          github.event_name == 'pull_request' ||
+          github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
+        run: python3 scripts/school/make_copy.py out matpilot-school.zip
+
+      - name: Keep the copy for a school
+        if: >-
+          github.event_name == 'pull_request' ||
+          github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: matpilot-school.zip
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+
   docker:
     name: Docker toolchain (ADR 0005)
     runs-on: ubuntu-24.04
