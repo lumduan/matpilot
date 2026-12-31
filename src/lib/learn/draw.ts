@@ -17,11 +17,14 @@ import {
   variable,
 } from './blocks';
 import type { Level } from './level';
-import { town, TOWN_H, TOWN_W } from './units/town';
+import { town } from './units/town';
 
 /** Its id, under which the child's program is kept (./progress.ts), and the page's address. */
 export const DRAW_ID = 'draw';
 export const DRAW_HREF = `/learn/${DRAW_ID}`;
+
+/** The mat, mm: smaller than a level's, so that a drawing is seen bigger. */
+const PAPER = { widthMm: 1000, heightMm: 700 };
 
 /** The variable that makes a spiral: how long the next line is, mm. */
 const SIZE = 'size';
@@ -34,9 +37,9 @@ export const DRAW_LEVEL: Level = {
   free: true,
   story: 'The robot leaves a line where it drives. Draw anything you like.',
   goal: '',
-  scene: town([]),
+  scene: town([], PAPER),
   // In the middle, looking right: a flower goes all round it.
-  start: { xMm: TOWN_W / 2, yMm: TOWN_H / 2, headingDeg: 0 },
+  start: { xMm: PAPER.widthMm / 2, yMm: PAPER.heightMm / 2, headingDeg: 0 },
   variables: [SIZE],
   blocks: [
     offer(move(100)),

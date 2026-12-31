@@ -100,7 +100,7 @@ function lineTile(
 }
 
 /** Where the dots of a picture to try are, mm: every so far along it, its corners among them. */
-const DOT_EVERY_MM = 15;
+const DOT_EVERY_MM = 20;
 export function dotsOf(points: readonly Point[]): Point[] {
   const dots: Point[] = [];
   points.slice(1).forEach(([x, y], k) => {
@@ -116,7 +116,7 @@ export function dotsOf(points: readonly Point[]): Point[] {
   return dots;
 }
 
-const DOT_MM = 2.6;
+const DOT_MM = 3.6;
 
 /** The dots of the picture to try, faint: the robot's line goes over them. */
 function dotsTile(paper: () => Paper): PaperTile {
@@ -142,7 +142,7 @@ function dotsTile(paper: () => Paper): PaperTile {
       shown = shape;
       pen.clearRect(0, 0, canvas.width, canvas.height);
       if (shape) {
-        pen.fillStyle = 'rgba(70, 84, 110, 0.6)';
+        pen.fillStyle = 'rgba(70, 84, 110, 0.75)';
         for (const [x, y] of dotsOf(shapePoints(shape))) {
           pen.beginPath();
           pen.arc(

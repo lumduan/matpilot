@@ -129,8 +129,8 @@ describe('the paper on the mat', () => {
     expect(tiles).toHaveLength(1);
     expect(paint(0)).toEqual([null]);
     const [dots] = paint(0, { shape: 'square' });
-    // Four sides of 200 mm, a dot every 15 mm or so.
-    expect(dots!.filter((call) => call.startsWith('dot'))).toHaveLength(4 * 13);
+    // Four sides of 200 mm, a dot every 20 mm.
+    expect(dots!.filter((call) => call.startsWith('dot'))).toHaveLength(4 * 10);
     expect(paint(0)).toEqual([null]);
     expect(paint(0, { shape: null })[0]!.map((call) => call.split(' ')[0])).toEqual(['clear']);
   });

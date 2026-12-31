@@ -8,7 +8,7 @@ import { PALETTE_RGB, readPaletteColour, type PaletteColour } from '../palette';
 import type { Frame } from '../sim/engine';
 
 /** How wide the line is, mm: a thick felt pen's. */
-export const LINE_MM = 7;
+export const LINE_MM = 10;
 
 /** The line's colour: one of the list's, or all of them along the way. */
 export type Ink = Exclude<PaletteColour, 'grey'> | 'rainbow';

@@ -68,6 +68,7 @@ CHECKS = {
     "learn_certificate": 6,
     "learn_coach": 307,
     "learn_colour_sensors": 80,
+    "learn_draw": 130,
     "learn_find_unit": 22,
     "learn_level_tools": 34,
     "learn_near_miss": 86,

@@ -449,7 +449,7 @@ export interface LevelPlace {
 export interface FreeParts {
   /** Where the goal is on a level. */
   readonly brief: ReactNode;
-  /** Under the robot, above the views' buttons. */
+  /** Under the robot, beside the views' buttons. */
   readonly tools: ReactNode;
   /** Once a run is over: what came of it, and what there is to say of it, if anything. */
   readonly done: (result: SimResult, said: readonly string[]) => ReactNode;
@@ -1999,8 +1999,14 @@ export function LevelPlayer({
             />
           )}
 
-          {free?.tools}
-          {!oneColumn && camerasPart}
+          {free ? (
+            <div className="draw-tools">
+              {!oneColumn && camerasPart}
+              {free.tools}
+            </div>
+          ) : (
+            !oneColumn && camerasPart
+          )}
           {ruler && (
             <p className="learn-measure" data-testid="learn-measure" aria-live="polite">
               {measureWords(measured, words, (label) =>

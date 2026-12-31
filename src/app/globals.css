@@ -11332,15 +11332,33 @@ select:focus-visible ~ .panel-card-ring {
   background: rgb(155 107 211 / 18%);
 }
 
+/* The colours among the views' buttons, before the run's own; on a phone, whose views' buttons are
+   further down, right under the robot. */
+.draw-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.draw-tools > .learn-cameras {
+  display: contents;
+}
+
+.draw-tools .learn-playback {
+  order: 2;
+}
+
 .draw-inks {
   display: flex;
+  order: 1;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.35rem;
 }
 
 .draw-ink {
-  width: 2rem;
-  height: 2rem;
+  width: 1.9rem;
+  height: 1.9rem;
   padding: 0;
   border: 3px solid var(--surface);
   border-radius: 50%;
@@ -11356,7 +11374,7 @@ select:focus-visible ~ .panel-card-ring {
   box-shadow: 0 0 0 3px var(--text);
 }
 
-.draw-done {
+.learn-result.draw-done {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -11395,7 +11413,7 @@ select:focus-visible ~ .panel-card-ring {
 }
 
 /* The robot on the card draws its star again, once, and rests at its end: four and a half seconds,
-   as long as a picture moves on a touch screen (useMovesInView). */
+   a little less than a picture moves for on a touch screen (useMovesInView). */
 @media (prefers-reduced-motion: no-preference) {
   .draw-card:is(:hover, :focus-visible, [data-moving]) .draw-card-line {
     animation: draw-card-line 0.65s linear backwards;
@@ -14978,6 +14996,7 @@ g.mp-step-count text {
           .learn-help ~ *
         ),
       .learn-stage > .learn-cameras,
+      .draw-tools > .learn-cameras,
       .learn-stage > .learn-controls > :nth-child(n + 3)
     ) {
     display: none;

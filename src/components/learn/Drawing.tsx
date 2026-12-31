@@ -64,7 +64,7 @@ export function Drawing({
         {drawn && (
           <button
             type="button"
-            className={`button ${tonedClass('save')}`}
+            className={`button button-small ${tonedClass('save')}`}
             onClick={() => void save()}
             disabled={state === 'making'}
             data-testid="draw-save"
