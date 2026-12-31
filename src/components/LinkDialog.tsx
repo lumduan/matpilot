@@ -20,8 +20,8 @@ function subscribeTouch(listener: () => void): () => void {
 
 /**
  * A link that holds something whole, and its QR code big enough for a class to point its tablets at
- * (ADR 0042): a program (./blocks/ShareDialog.tsx) or a level someone made
- * (./learn/ShareLevelButton.tsx). Copy link, and Send where the browser has the device's own share
+ * (ADR 0042): a program (./blocks/ShareDialog.tsx), a level someone made
+ * (./learn/ShareLevelButton.tsx) or a learner's stars (./learn/TakeStars.tsx). Copy link, and Send where the browser has the device's own share
  * sheet: first on a phone, where a child knows it. Too big for a code or a link, it says so, and
  * Save is one press away.
  */
@@ -30,6 +30,8 @@ export function LinkDialog({
   name,
   share,
   tooBigQr,
+  sendWord = 'share.send',
+  lead,
   children,
   onClose,
   onSave,
@@ -39,6 +41,10 @@ export function LinkDialog({
   readonly name: string;
   readonly share: ShareState;
   readonly tooBigQr: WordKey;
+  /** The share sheet's button, where the link goes to oneself and not to a friend. */
+  readonly sendWord?: WordKey;
+  /** Before the buttons: what to do with the code. */
+  readonly lead?: ReactNode;
   /** What the link holds, and who can see it. */
   readonly children: ReactNode;
   readonly onClose: () => void;
@@ -62,7 +68,7 @@ export function LinkDialog({
       onClick={sheet.send}
       data-testid="share-send"
     >
-      <Icon name="share" /> {words('share.send')}
+      <Icon name="share" /> {words(sendWord)}
     </button>
   );
   const failed = result ? result === 'refused' : (sheet?.refused ?? false);
@@ -98,6 +104,7 @@ export function LinkDialog({
             </div>
           )}
           <div className="share-words">
+            {lead}
             <div className="share-ways">
               {sendFirst && sendButton}
               <button

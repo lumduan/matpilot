@@ -48,20 +48,28 @@ const PAGE_WORDS: Readonly<Record<StudioPage, WordKey>> = {
 export function StudioBrand({
   current,
   heading = true,
+  ahead = true,
   children,
 }: {
   current: StudioPage | null;
   /** Whether the page's name is its heading (a document page has a heading of its own). */
   heading?: boolean;
+  /** Whether the pages it links to are fetched ahead: not while this one still needs its own files. */
+  ahead?: boolean;
   children?: ReactNode;
 }) {
   const words = useWords();
   return (
     <div className="studio-brand">
-      <Link href="/" className="studio-home" title={words('nav.home', { name: PROJECT_NAME })}>
+      <Link
+        href="/"
+        className="studio-home"
+        title={words('nav.home', { name: PROJECT_NAME })}
+        prefetch={ahead ? null : false}
+      >
         {PROJECT_NAME}
       </Link>
-      <StudioNav current={current} heading={heading} />
+      <StudioNav current={current} heading={heading} ahead={ahead} />
       <span className="status-pill">{PROJECT_STATUS}</span>
       <OfflineButton />
       <SoundMenu />
@@ -79,9 +87,11 @@ export function StudioBrand({
 export function StudioNav({
   current,
   heading = true,
+  ahead = true,
 }: {
   current: StudioPage | null;
   heading?: boolean;
+  ahead?: boolean;
 }) {
   const menu = useRef<HTMLDetailsElement>(null);
   const words = useWords();
@@ -108,6 +118,7 @@ export function StudioNav({
       key={page.id}
       href={page.href}
       onClick={chosen}
+      prefetch={ahead ? null : false}
       className="studio-nav-link"
       aria-current={page.id === current ? 'page' : undefined}
       data-testid={`nav-${page.id}`}

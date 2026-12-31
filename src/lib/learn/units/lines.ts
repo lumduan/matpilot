@@ -400,6 +400,7 @@ const levels: Level[] = [
       },
     ],
     best: 4,
+    par: true,
     hints: [
       'The follower stops when both sensors see the side road: the crossing.',
       'The sensors are 24 mm ahead of the wheels. Drive a little on, so the robot turns on the crossing, then turn left.',
@@ -431,6 +432,7 @@ const levels: Level[] = [
       },
     ],
     best: 5,
+    par: true,
     hints: [
       'Follow to a crossing, then drive 30 mm on, off it, so the next follow does not stop at once.',
       'Do that twice with “repeat 2 times”, then turn left onto the side road and follow it.',
@@ -516,6 +518,7 @@ const levels: Level[] = [
       },
     ],
     best: 8,
+    par: true,
     hints: [
       'The follower stops at the line across the road’s end. The card is just past it: drive 60 mm on.',
       'Then “if D sees blue”: up to the Blue house; else: down to the Green house.',
@@ -594,6 +597,7 @@ const levels: Level[] = [
       },
     ],
     best: 8,
+    par: true,
     hints: [
       'As in 4-6: follow to a crossing, then drive 30 mm on, off it. Three times, with a repeat block.',
       'Turn left onto the third side road and follow it to the next crossing. Drive 30 mm on, so the robot turns on the crossing, then turn right and follow the road to the line at its end.',
@@ -645,6 +649,7 @@ const levels: Level[] = [
       },
     ],
     best: 7,
+    par: true,
     seconds: 60,
     hints: [
       'One side of a block: follow the line until both see a crossing line, move forward 30 mm, turn left 90°. Four sides go round the block.',

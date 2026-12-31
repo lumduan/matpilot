@@ -231,6 +231,7 @@ Every page's buttons, as `th.ts` has them. Name a button with exactly these word
 | Connect hub, USB, Disconnect, Stop                                     | เชื่อมต่อฮับ, USB, ตัดการเชื่อมต่อ, หยุด                  |
 | Install, Keep on this device, Reload now, Later                        | ติดตั้ง, เก็บไว้ในเครื่องนี้, โหลดใหม่เลย, ไว้ทีหลัง          |
 | Light or dark (the top bar); Auto, Light, Dark                         | สว่างหรือมืด; อัตโนมัติ, สว่าง, มืด                      |
+| Colours' names (the switch in that menu)                               | ชื่อสี                                              |
 | Clear, Copy, Send, Resume                                              | ล้าง, คัดลอก, ส่ง, ทำต่อ                             |
 | Load, Save, Start over                                                 | เปิด, บันทึก, เริ่มใหม่                                |
 | Undo, Redo                                                             | เลิกทำ, ทำอีกครั้ง                                   |

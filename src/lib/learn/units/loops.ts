@@ -107,13 +107,27 @@ const levels: Level[] = [
     title: 'Round the park',
     kind: 'fix',
     story:
-      'This loop should take the robot round the park and back to the depot, but it stops on the far side. Find the mistake.',
-    goal: 'Fix the loop so the robot comes back to the depot, without driving over the park.',
-    scene: scene([depot(300, 200), zone('park', 'park', 'keep-out', 'green', 450, 350, 250, 250)]),
+      'This loop should take the robot round the park, past the three flags, and back to the depot, but it stops on the far side. Find the mistake.',
+    goal: 'Fix the loop so the robot passes the three flags and comes back to the depot, without driving over the park.',
+    // The flags make it drive: without them, four turns on the spot end in the depot too.
+    scene: scene([
+      depot(300, 200),
+      zone('park', 'park', 'keep-out', 'green', 450, 350, 250, 250),
+      flag('flag-1', 'flag 1', 850, 200),
+      flag('flag-2', 'flag 2', 850, 750),
+      flag('flag-3', 'flag 3', 300, 750),
+    ]),
     start: { xMm: 300, yMm: 200, headingDeg: 0 },
     blocks: BLOCKS,
     program: [repeat(3, [move(550), turn(-90)])],
-    goals: [{ kind: 'robot-in', zone: 'depot' }, { kind: 'avoid', zone: 'park' }, LOOP],
+    goals: [
+      { kind: 'visit', zone: 'flag-1' },
+      { kind: 'visit', zone: 'flag-2' },
+      { kind: 'visit', zone: 'flag-3' },
+      { kind: 'robot-in', zone: 'depot' },
+      { kind: 'avoid', zone: 'park' },
+      LOOP,
+    ],
     best: 3,
     hints: [
       'Run it and count the sides the robot drives.',

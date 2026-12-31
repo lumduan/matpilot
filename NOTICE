@@ -586,6 +586,12 @@ From the library ("The LDraw Parts Library", https://www.ldraw.org/legal-info):
     The places of the hub's lights, buttons and ports in its picture are worked
     out from the same files.
 
+  public/parts/robots/*.webp and src/lib/learn/robot-top.json
+    Changed: the Learn course's robots seen from straight above, drawn by
+    scripts/part-pictures/ from src/lib/ldraw/fixtures/claw-bot*.ldr with the
+    library's part files, whose authors are named in the files served from
+    /vendor/ldraw/. The LEGO logo moulded into the parts is left out.
+
 ==============================================================================
 Rapier, deterministic build (npm package @dimforge/rapier3d-deterministic-compat,
 redistributed unmodified)

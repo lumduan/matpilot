@@ -2,7 +2,7 @@
 
 import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { useRouter } from 'next/navigation';
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
@@ -247,6 +247,12 @@ export function MatsApp() {
   };
   // On a phone the panel is under the mat, and the moves are in a bar over the mat as well.
   const panelBelow = usePanelBelow();
+  // The row that opens comes into view: the one of an area just drawn is the last in the panel, its
+  // kinds under the edge. Not where the panel is under the mat: the page would leave the mat.
+  const openRow = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (openArea && !panelBelow) openRow.current?.scrollIntoView({ block: 'nearest' });
+  }, [openArea, panelBelow]);
   const chosenMove = useRef<HTMLDivElement>(null);
   /** Where the robot is before move `index`. */
   const poseBefore = (index: number) =>
@@ -931,6 +937,7 @@ export function MatsApp() {
                       picture={mats.picture}
                       selected={selectedArea}
                       open={openArea}
+                      openRow={openRow}
                       onOpen={setOpenArea}
                       onSelect={setSelectedArea}
                       onChange={setArea}

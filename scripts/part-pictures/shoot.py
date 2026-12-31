@@ -5,10 +5,15 @@ Each is drawn on nothing: a transparent WebP, public/parts/<name>.webp. For the 
 prints where its lights, its button and its ports are in the picture, as shares of its width and its
 height, which src/lib/hub/picture.ts holds.
 
-Usage: shoot.py http://127.0.0.1:3399 public/parts   (CHROME names the browser)
+With --robots it takes the Learn course's robots from above instead, for a run's flat view
+(src/lib/ldraw/flat-view.ts): public/parts/robots/, and where each picture lies on the robot in
+places.json there, which goes to src/lib/learn/robot-top.json.
+
+Usage: shoot.py http://127.0.0.1:3399 public/parts [--robots]   (CHROME names the browser)
 """
 import base64
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -29,6 +34,38 @@ HUB_PLACES = {
     "ports A to F": [[x, -79, z] for z in (40, 0, -40) for x in (-70, 70)],
 }
 
+# The robots' pictures: pixels to a millimetre.
+ROBOT_PX_PER_MM = 2.4
+
+
+def robots(page, base, out):
+    """Each course robot without its claw's fingers, and the fingers, which are the same on all."""
+    axles = json.loads(page.eval(f"fetch('{base}/axles.json').then((r) => r.text())"))
+    page.go(f"{base}/robots.html")
+    page.until("typeof window.drawRobot === 'function'", timeout=60)
+    folder = os.path.join(out, "robots")
+    os.makedirs(folder, exist_ok=True)
+    places = {"robots": {}, "moving": {}}
+    kinds = page.eval("Object.keys(ROBOT_PICTURES.robots).join(' ')").split()
+    for kind in kinds:
+        if axles[kind] != axles[kinds[0]]:
+            sys.exit(f"{kind}: its moving parts are not where {kinds[0]}'s are: draw them for each robot.")
+    for name, kind, part in [(kind, kind, None) for kind in kinds] + [(part.replace(".ldr", ""), kinds[0], part) for part in axles[kinds[0]]]:
+        drawn = page.eval(f"drawRobot({json.dumps(kind)}, {json.dumps(part)}, {ROBOT_PX_PER_MM})")
+        picture = Image.open(io.BytesIO(base64.b64decode(drawn["picture"].split(",")[1]))).convert("RGBA")
+        small = picture.resize((picture.width // 2, picture.height // 2), Image.LANCZOS)
+        path = os.path.join(folder, f"{name}.webp")
+        small.save(path, "WEBP", quality=84, method=6)
+        print(f"{path}: {small.width} x {small.height}, {os.path.getsize(path)} bytes")
+        place = {key: round(drawn[key], 1) for key in ("minX", "maxX", "minY", "maxY")}
+        if part:
+            places["moving"][part] = {"file": name, **place, "axle": axles[kind][part]}
+        else:
+            places["robots"][kind] = place
+    with open(os.path.join(folder, "places.json"), "w", encoding="utf-8") as file:
+        json.dump(places, file, indent=2)
+        file.write("\n")
+
 
 def main():
     base, out = sys.argv[1], sys.argv[2]
@@ -48,7 +85,10 @@ def main():
         page = dp.open_page(port)
         page.go(f"{base}/index.html")
         page.until("typeof window.drawPart === 'function'", timeout=60)
-        for name in page.eval("Object.keys(PART_PICTURES.packed).join(' ')").split():
+        if "--robots" in sys.argv:
+            robots(page, base, out)
+        names = "" if "--robots" in sys.argv else page.eval("Object.keys(PART_PICTURES.packed).join(' ')")
+        for name in names.split():
             data = page.eval(f"drawPart('{name}')").split(",")[1]
             picture = Image.open(io.BytesIO(base64.b64decode(data))).convert("RGBA")
             height = page.eval(f"PART_PICTURES.views['{name}'].height")
