@@ -1255,7 +1255,7 @@ Twelve ideas of one night, each on its own draft until the maintainer's yes the 
 ### The ideas of 2026-12-31
 
 Twelve ideas of one night, most for children with a slow line, an old computer, a cheap phone, or no
-computer. The maintainer took ten of them the next morning, 2026-12-31; two wait:
+computer. The maintainer took ten of them the next morning, 2026-12-31, and one in another form; one waits:
 
 - **Today's level**, a new small level every day, the same for every child, made in the browser from the
   date ([ADR 0055](adr/0055-todays-level.md)).
@@ -1274,8 +1274,9 @@ computer. The maintainer took ten of them the next morning, 2026-12-31; two wait
   round the park ([ADR 0022](adr/0022-learn-course.md), "A search for shorter programs").
 - **Waiting: MatPilot on paper** (pull request #478), cards, a floor and four games to print, for a room
   without computers: for a real print and a try with three children.
-- **Waiting: the films show on the site by themselves** (pull request #475): taken, but with no dates
-  written on the site. It is to follow YouTube instead.
+- **The films show on the site by themselves** ([ADR 0051](adr/0051-films-follow-youtube.md)): when
+  YouTube says a film is public. The maintainer wanted no dates written in the site. It starts to work
+  once it is on `main` and the repository has the secret `YOUTUBE_API_KEY`.
 
 ## Keeping this roadmap current
 
