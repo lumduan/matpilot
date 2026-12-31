@@ -16,6 +16,7 @@ import {
   turn,
   variable,
 } from './blocks';
+import type { SimEnd } from '../sim/runner';
 import type { Level } from './level';
 import { town } from './units/town';
 
@@ -57,9 +58,27 @@ export const DRAW_LEVEL: Level = {
   best: 0,
   hints: [],
   solution: [],
-  // Eight squares take the robot a minute (./draw.test.ts); a program without an end stops here.
-  seconds: 180,
+  // A flower of eight squares takes the robot a minute (./draw.test.ts), one of twelve bigger squares
+  // 103 s. A program without an end stops here.
+  seconds: 120,
 };
+
+/**
+ * What the page says of a run that is over: over the drawing, or in its place when there is none.
+ * A device too slow to work a long program out has no line to show (`busyRun` in ../sim/run.ts):
+ * there it is not that the robot did not drive, nor what a level says then, that a loop is empty.
+ */
+export function drawingSays(
+  end: SimEnd['reason'],
+  drawn: boolean,
+  said: readonly string[],
+): {
+  readonly title: 'draw.yours' | 'draw.tooLong' | 'draw.none';
+  readonly said: readonly string[];
+} {
+  if (end === 'busy') return { title: 'draw.tooLong', said: [] };
+  return { title: drawn ? 'draw.yours' : 'draw.none', said };
+}
 
 /** One thing the robot does as it draws: straight on, mm, or a turn on the spot, right is positive. */
 type Step = { readonly go: number } | { readonly turn: number };

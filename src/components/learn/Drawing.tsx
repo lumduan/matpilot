@@ -5,7 +5,7 @@ import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { savePicture, type PictureState } from '@/hooks/savePicture';
 import { useDrawing } from '@/hooks/useDrawing';
 import { useWords } from '@/hooks/useLocale';
-import { DRAW_LEVEL } from '@/lib/learn/draw';
+import { DRAW_LEVEL, drawingSays } from '@/lib/learn/draw';
 import { DRAWING_PX, drawDrawing } from '@/lib/learn/drawing-picture';
 import { hasLine, lineOf } from '@/lib/learn/drawn-line';
 import type { SimResult } from '@/lib/sim/runner';
@@ -28,6 +28,7 @@ export function Drawing({
   const [state, setState] = useState<PictureState>('ready');
   const line = useMemo(() => lineOf(result.frames), [result]);
   const drawn = hasLine(line);
+  const says = drawingSays(result.end.reason, drawn, said);
   useEffect(() => {
     const pen = canvas.current?.getContext('2d');
     if (pen) drawDrawing(pen, line, DRAW_LEVEL.scene, ink, 'matpilot.org');
@@ -57,8 +58,8 @@ export function Drawing({
         />
       )}
       <div>
-        <p className="learn-result-title">{words(drawn ? 'draw.yours' : 'draw.none')}</p>
-        {said.map((each) => (
+        <p className="learn-result-title">{words(says.title)}</p>
+        {says.said.map((each) => (
           <p key={each}>{each}</p>
         ))}
         {drawn && (

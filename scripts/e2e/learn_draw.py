@@ -6,7 +6,8 @@
   colour, and the rainbow, paint the same line again, and the colour is there after a reload;
 - the picture shown is the one saved: a PNG with the line's own colour on white;
 - a picture to try puts dots on the mat, and another press takes them away;
-- a robot that did not drive has no drawing, and the page says why;
+- a robot that did not drive has no drawing, and the page says why; nor has a device too slow to
+  work a long one out, and the page says that, never that the robot has to drive;
 - the line is there in the view from above too, on a device that cannot draw 3D;
 - Thai, dark, and nothing scrolls sideways on a phone.
 
@@ -240,6 +241,23 @@ def standing(page):
           page.eval(f"{DONE}.dataset.drawn") == "false" and "has to drive" in said and not page.eval(f"!!{T('draw-save')}"), said)
 
 
+def too_slow(page):
+    """The page's own clock ends the run at once, as it does after a minute on a very slow device."""
+    early = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": """(() => {
+      const real = window.setTimeout;
+      window.setTimeout = (run, ms, ...more) => real(run, ms === 60000 ? 1 : ms, ...more);
+    })()"""})
+    for locale, true_words, untrue in (("en", "too long for this device", ("has to drive", "loop")),
+                                       ("th", "ยาวเกินไปสำหรับเครื่องนี้", ("ต้องขับ", "ลูป", "ข้างใน"))):
+        opened(page, program(repeat(1000, move(20), turn(10))), locale=locale)
+        run(page)
+        said = page.eval(f"{DONE}.innerText")
+        shot(page, f"too-slow-{locale}")
+        check(f"a device too slow for a drawing is told so, and nothing untrue ({locale})",
+              true_words in said and not any(each in said for each in untrue) and not page.eval(f"!!{T('draw-save')}"), said)
+    page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": early["identifier"]})
+
+
 def the_flower(page):
     opened(page, FLOWER, more={"matpilot.draw.ink.v1": "rainbow"})
     page.click(T("learn-run"))
@@ -335,7 +353,7 @@ def from_above(page):
     check("and the line is on the mat there too", after > before + 300, f"{before} → {after}")
 
 
-CHECKS = [nothing_asked, square, saving, to_try, standing, the_flower, the_map, thai_phone]
+CHECKS = [nothing_asked, square, saving, to_try, standing, too_slow, the_flower, the_map, thai_phone]
 
 
 def browser_with(flags, checks):
