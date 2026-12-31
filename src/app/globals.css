@@ -2093,6 +2093,11 @@ kbd {
   --tone-ink: #402b00;
 }
 
+.toned-picture {
+  --tone: #f28fb8;
+  --tone-ink: #402b00;
+}
+
 .toned-fresh {
   --tone: #d9482b;
 }
@@ -13625,6 +13630,29 @@ select:focus-visible ~ .panel-card-ring {
     width: min(calc(100dvh - 8.5rem), 40rem, calc(100vw - 22rem));
     margin-inline: 0;
   }
+}
+
+/* The program as a picture, under all that is about the link (ADR 0042 D18). */
+.share-picture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+
+.share-words > .share-picture {
+  align-self: stretch;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.share-picture > p {
+  flex: 1 1 9rem;
+  margin: 0;
+}
+
+.share-picture > .share-picture-bad {
+  color: var(--warn-text);
 }
 
 /* Copy link, and Send where the browser has the device's own share sheet. */

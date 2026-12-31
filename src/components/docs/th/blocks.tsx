@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/blocks/page.tsx 6e7e7aa9cd86
+// from: src/app/(site)/docs/blocks/page.tsx 9bc04083c441
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
@@ -717,6 +717,11 @@ export default function BlocksDocsTh() {
           <li>
             โปรแกรมที่ใหญ่จะใหญ่เกินไปสำหรับ QR code และที่ใหญ่มากจะใหญ่เกินไปสำหรับลิงก์ หน้านี้จะบอกให้รู้
             ให้บันทึกเป็นไฟล์แล้วส่งไฟล์นั้นแทน
+          </li>
+          <li>
+            <strong>บันทึกเป็นรูป</strong> ในหน้าต่างเดียวกัน ทำรูปหนึ่งรูปไว้ติดผนัง แปะสมุด หรือส่งให้ครอบครัว
+            ในรูปมีชื่อโปรแกรม บล็อกของแท็บที่เปิดอยู่ และ QR code ถ้าโปรแกรมยาว บล็อกจะไปต่อที่คอลัมน์ถัดไป
+            ตรงที่มีเลขเดียวกัน
           </li>
         </ul>
       </section>
