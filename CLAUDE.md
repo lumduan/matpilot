@@ -308,7 +308,9 @@ entry in [NOTICE](NOTICE).
     arithmetic; the Blocks page adds them as blocks through `src/lib/blocks/incoming.ts`, and a
     new kind of move needs its block there too), and an area's colour: the one chosen, a name from
     `src/lib/palette.ts` (the made levels' colours too; a file holds the name, and anything else is
-    dropped as it is read), else the mat's own there (`area-colour.ts`). The side panel's pictures and
+    dropped as it is read), else the mat's own there (`area-colour.ts`). In 3D the areas are a picture
+    laid on the mat (`areas-picture.ts`), for the eye only: the sensor never reads it, and its looks are
+    `.mat-area`'s in `globals.css`, kept the same by its test. The side panel's pictures and
     their colours are `src/components/mats/panel-pictures.tsx`: a new tool, kind of area or move needs
     one there. The bar over the mat (`PathBar.tsx`) is there only where the panel is under the mat
     (`usePanelBelow`); the panel has everything it has.
@@ -319,7 +321,9 @@ entry in [NOTICE](NOTICE).
     robot profile worked out in the ROBOT frame (`robot-from-model.ts`; LDraw is right-handed with
     −Y up, so left = up × forward), the profile with the child's ports, and the moving parts following their motor's port when it changes (`apply-model.ts`; ADR 0037 D7), its moving parts' boxes and axles and its body's boxes for the physics (`moving.ts`, ADR 0020 13c; the example claw robot and game block are `fixtures/`, and `claw-build.test.ts` checks that the robot is pinned together, holds its hub and motors on pins along more than one line, keeps the claw's axles from sliding, and that the claw works as built, by the library's holes, through the tests' `test-connections.ts`; its building guide is laid out from `scripts/build-guides/claw-bot/claw-bot-guide.ldr`, the same parts in the order a child builds it, made by `scripts/build-guides/guide_model.py` and checked by `guide-model.test.ts`), how its parts hold together by the holes the library draws, and whether each moving part turns with its axle and a motor turns it (`connections.ts`: the Robots page's axle check, ADR 0020, reading the files the 3D view packed), its weight from its parts' published weights, each with its page, and their size for the rest, and where that weight sits (`weights.ts`, ADR 0020 D6 as amended 2026-12-01; replace a figure when the part is weighed), whether the robot stands on its wheels and what else touches the floor, and what tips it over when its drive base stops, starts or turns at its own rates, on the support polygon those make (a triangle with a ball caster), with a load it carries counted in (`balance.ts`: the Robots page's balance note and its With a load, ADR 0020 as of 2026-12-03 and 2026-12-18; the load is kept as `RobotModel.load`; `balance.test.ts` holds it to the research report's `tipcheck.py` tables; `claw-build.test.ts` checks by it that the example stands on its wheels and ball caster, and `fixtures/claw-bot-tipped.ldr` is the example as first built, which tipped), the
     model packed with every LDraw file it needs (`pack.ts`: three.js's LDrawLoader fails a whole
-    model on one missing file, so nothing is left to fetch), and the 3D views (`view3d.ts`, the
+    model on one missing file, so nothing is left to fetch), how a packed model is read (`read-model.ts`:
+    each part made once and the page given a turn between parts, through the loader's own caches, which
+    `read-model.test.ts` names: read a model with it, never with `loader.parse`), and the 3D views (`view3d.ts`, the
     only module that imports three.js, loaded on demand: the model in the Robots dialog, and a run
     on a mat, ADR 0020 step 13b, through `useRunView3d`), and where a run's camera may go
     (`run-camera.ts`, the maintainer's ask of 2026-12-11: the middle of the view stays on the mat,
@@ -334,6 +338,11 @@ entry in [NOTICE](NOTICE).
     `wheelsAt` in `src/lib/sim/wheels.ts`: never add an angle up while a run plays),
     `robot-from-model.ts` says which parts turn with a wheel (`turning`), and `gatherWheels` puts
     them in a group of their own before `mergeStill` joins the rest; `scripts/e2e/run_wheels.py`.
+    **Where 3D cannot be drawn, or is slow, a Learn level is drawn from straight above**
+    ([ADR 0054](docs/adr/0054-levels-without-3d.md)): `flat-view.ts` is a `RunView` as the 3D view is,
+    chosen by `useRunView3d` (`useFlatView.ts` keeps why), so **what a run's view gains must be drawn in
+    both**; the course robots from above are `public/parts/robots/` (`src/lib/learn/robot-top.ts`),
+    taken again when a course robot changes. `scripts/e2e/learn_without_3d.py`.
     The size table, the shapes subset
     (`library/`, `shapes.json`), the colours and the library's licence files are in
     `third_party/ldraw/`, made by
@@ -447,6 +456,12 @@ entry in [NOTICE](NOTICE).
     (`COACH_CASES=6 COACH_LEVELS='^<level>$'`), and `coach/scope.ts` lists it only as
     `scope.test.ts` allows. A new block on a level needs its small changes in `coach/changes.ts`,
     or a line in `changes.test.ts` that it has none.
+    **Today's level** ([ADR 0055](docs/adr/0055-todays-level.md); `today.ts`) is made from the date in the browser: the
+    weekday's idea, the week's mat, never chance and never a server. `today.test.ts` runs all 182
+    levels that can come: a new idea or mat is a function there, and the test covers it. It is beside
+    the course: never in its counts, and Carry on leaves it out (`withPlayed`, `withPass`). Its page
+    is `/learn/today` (`TodayPage.tsx`), its mats' pictures `TodayPicture.tsx`.
+    `scripts/e2e/learn_today.py`.
     **A judge level** (`kind: 'judge'`, `Level.aiAnswer`; a trial, ADR 0033) asks whether an AI's
     program is right before Run (`ai-answer.ts`, `useJudgement`, `JudgeAnswer.tsx`): its answer is
     written beforehand, never fetched; every judge level has the same goal and first hint, and
@@ -471,6 +486,9 @@ entry in [NOTICE](NOTICE).
     again:** `docker compose run --rm dev pnpm test src/lib/learn/cards.test.ts -u`; the test
     fails until then. The map fetches a level's page ahead only once it has stayed in the window
     a moment (`useRestedInView`), never every level scrolled past.
+    **A level's page says "as few as it can take" only where that is true:** run
+    `SHORTER_LEVELS='^<level>$'` with `levels.test.ts` for a new level (its header says how), and give
+    it a lower `best`, or `par: true`, when a shorter program passes.
     **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best
     number of blocks, or uses a block the level does not offer. A level with other versions of its
@@ -624,7 +642,11 @@ entry in [NOTICE](NOTICE).
     `useShareLevel.ts` (the Blocks page must not load it), and both dialogs are
     `src/components/LinkDialog.tsx`. A new part of a made level goes into `leanLevel` in
     `level-link.ts`, or a shared level loses it: `level-link.test.ts` compares every course level
-    after a link.
+    after a link. A learner's stars (`stars-link.ts`, ADR 0031 D6 to D14) are written with no
+    compression and no table: a level is its group's letter in `GROUPS_1` and its number. **Never
+    change `GROUPS_1`, not even at its end**, nor the faces' order there: a new unit is written out by
+    name by itself. What keeping them does is `src/lib/learn/stars-here.ts` (pure), through
+    `useTakeStars`; `scripts/e2e/learn_take_stars.py`.
   - `src/lib/sound/`: the small sounds (the maintainer's ask of 2026-12-09), made as they play
     with the Web Audio API from oscillators and noise (`synth.ts`: no sound files, nothing
     fetched, nobody else's recording): which sound a change to the blocks makes
@@ -647,7 +669,14 @@ entry in [NOTICE](NOTICE).
     `@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) … }`;
     `css.test.ts` keeps each pair the same. Code that picks colours itself reads
     `currentTheme()` and listens with `subscribeTheme`, never `prefers-color-scheme`. The top
-    bar's menu is `src/components/ThemeMenu.tsx`.
+    bar's menu is `src/components/ThemeMenu.tsx`. In it too is the switch Colours' names
+    (`colour-names.ts`, [ADR 0052](docs/adr/0052-colours-by-name.md)), off by default. The names are
+    for the eye only: over the 3D view (`src/lib/learn/colour-tags.ts`, placed by
+    `src/lib/ldraw/tag-places.ts`), on the blocks' circles (`src/lib/blocks/colour-names.ts`) and in
+    the level maker; never in the picture the colour sensor reads. A new block whose choices are the
+    colours' circles (`swatch` in `blocks/fields/images.ts`) gets their names by itself.
+    `src/lib/colour-vision/` measures every level's colours as somebody colour-blind sees them; only
+    tests import it. `scripts/e2e/colour_names.py`
   - `src/lib/offline/`: MatPilot without the internet and installed as an app
     ([ADR 0024](docs/adr/0024-offline-app.md)): the list of the build's files and how the server
     finds a page (`files.ts`), saving a build's files checked against their hashes (`save.ts`),
@@ -682,6 +711,11 @@ entry in [NOTICE](NOTICE).
     footer) writes down for a person to send: the browser and the device's kind, never a name or a
     program. MatPilot sends nothing: GitHub's own page opens with it filled in
     (`useProblemReport`, `src/components/docs/ProblemReport.tsx`).
+  - `src/lib/slow-line.ts`: whether the page came over a slow line, from its own files' times
+    ([ADR 0056](docs/adr/0056-a-level-on-a-slow-line.md)). On a level's page the blocks come first there: a new file that a level does
+    not need for its blocks waits for them (`useRunViewSoon`), and pages are fetched ahead through
+    `useAhead` only. The level's picture from the map stands where the robot will be (`FirstPicture`).
+    `scripts/e2e/learn_slow_line.py`.
   - `src/lib/hosting/`: what the site's host needs besides the files
     ([ADR 0032](docs/adr/0032-cloudflare-pages.md)): the `_headers` file Cloudflare Pages reads,
     made by `scripts/pages-headers.mjs` from `docker/security-headers.conf` and nginx's cache rules

@@ -450,6 +450,7 @@ const levels: Level[] = [
     program: [],
     goals: colourGoals('blue'),
     best: 22,
+    par: true,
     hints: [
       'Robot A: if colour sensor D sees blue, send message blue, else send message green. Then wait 3 seconds, so the message keeps going.',
       'Robot B: drive to the parcel and close the claw. By then robot A’s message has come: if last message = blue, turn left and carry it up; else turn right and carry it down.',

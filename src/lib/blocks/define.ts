@@ -1,9 +1,11 @@
 /**
  * Defining JSON blocks that speak the language shown (ADR 0029, step 3): as Blockly's
  * `defineBlocksWithJsonArray`, except that each block reads its words in the blocks' language
- * (./language.ts) when it is made, so the same definition makes English or Thai blocks.
+ * (./language.ts) when it is made, so the same definition makes English or Thai blocks. With the
+ * colours' names switched on, its circles have them too (./colour-names.ts).
  */
 import * as Blockly from 'blockly/core';
+import { withColourNames } from './colour-names';
 import type { BlockJson } from './definitions';
 import { blockTexts, localizeBlockJson, type BlockTexts } from './language';
 
@@ -27,7 +29,7 @@ export function defineJsonBlocks(definitions: readonly BlockJson[]): void {
     if (Blockly.Blocks[json.type]) continue;
     Blockly.Blocks[json.type] = {
       init(this: Blockly.Block) {
-        this.jsonInit(inLanguage(json));
+        this.jsonInit(withColourNames(inLanguage(json)));
       },
     };
   }

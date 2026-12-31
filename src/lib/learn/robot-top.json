@@ -1,0 +1,54 @@
+{
+  "robots": {
+    "claw": {
+      "minX": -93,
+      "maxX": 68.6,
+      "minY": -64,
+      "maxY": 64
+    },
+    "parking": {
+      "minX": -124.6,
+      "maxX": 68.6,
+      "minY": -64,
+      "maxY": 64
+    },
+    "cruise": {
+      "minX": -93,
+      "maxX": 92.6,
+      "minY": -64,
+      "maxY": 64
+    },
+    "bumper": {
+      "minX": -93,
+      "maxX": 109.0,
+      "minY": -64,
+      "maxY": 64
+    }
+  },
+  "moving": {
+    "claw-right.ldr": {
+      "file": "claw-right",
+      "minX": 46.4,
+      "maxX": 88.5,
+      "minY": -34.8,
+      "maxY": 1.6,
+      "axle": {
+        "xMm": 56,
+        "yMm": -8,
+        "turns": -1
+      }
+    },
+    "claw-left.ldr": {
+      "file": "claw-left",
+      "minX": 46.3,
+      "maxX": 88.5,
+      "minY": -1.7,
+      "maxY": 34.8,
+      "axle": {
+        "xMm": 56,
+        "yMm": 8,
+        "turns": -1
+      }
+    }
+  }
+}

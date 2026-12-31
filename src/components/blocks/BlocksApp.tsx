@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { ConnectButton } from '@/components/hub/ConnectButton';
 import { DeviceBar } from '@/components/hub/DeviceBar';
@@ -61,6 +61,7 @@ import { useLocale, useWords } from '@/hooks/useLocale';
 import { useSaid } from '@/hooks/useSaid';
 import { useShowStopped } from '@/hooks/useShowStopped';
 import type { Said } from '@/lib/learn/said';
+import type { AiPanel as AiPanelType } from './AiPanel';
 import { sayIn } from './describe';
 import { LOCALES } from '@/lib/i18n/locales';
 import { wordsFor } from '@/lib/i18n/words';
@@ -83,11 +84,32 @@ function AiLoading() {
   );
 }
 
+/** In its place when it did not come over the line: the blocks beside it go on. */
+function AiMissing({ onClose }: { onClose: () => void }) {
+  const words = useWords();
+  return (
+    <aside className="studio-side ai-side" data-testid="ai-missing">
+      <p className="notice notice-error" role="alert">
+        {words('blocks.aiFailed')}
+      </p>
+      <p className="ai-loading">
+        <button type="button" className="button button-small" onClick={onClose}>
+          {words('ai.close')}
+        </button>
+      </p>
+    </aside>
+  );
+}
+
 // The AI helper (ADR 0015) loads only when its panel opens.
-const AiPanel = dynamic(() => import('./AiPanel').then((module) => module.AiPanel), {
-  ssr: false,
-  loading: () => <AiLoading />,
-});
+const AiPanel = dynamic<ComponentProps<typeof AiPanelType>>(
+  () =>
+    import('./AiPanel').then(
+      (module) => module.AiPanel,
+      () => AiMissing,
+    ),
+  { ssr: false, loading: () => <AiLoading /> },
+);
 
 /** How long a notice with Undo stays (after opening a program, closing a tab, ...). */
 const NOTICE_MS = 12_000;

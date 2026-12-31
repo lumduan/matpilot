@@ -150,6 +150,7 @@ const levels: Level[] = [
     program: [],
     goals: PARK_GOALS,
     best: 4,
+    par: true,
     hints: [
       '“start moving backward”, then wait, then stop.',
       'Put “distance sensor F is closer than 100 mm” into “wait until”.',
@@ -201,6 +202,7 @@ const levels: Level[] = [
     program: [startMoving('FORWARD'), waitUntil(closerThan(100)), stopMoving()],
     goals: PARK_GOALS,
     best: 4,
+    par: true,
     hints: [
       'Which way does the parking sensor look? Which way does the robot drive?',
       'Change “start moving forward” to backward.',
@@ -255,6 +257,7 @@ const levels: Level[] = [
     program: [],
     goals: GARAGE_GOALS,
     best: 6,
+    par: true,
     hints: [
       'First park as in 12-1. Then the robot is about 220 mm from the wall, facing away from it.',
       'The garage is up: turn left 90°, then drive up 400 mm.',
@@ -287,6 +290,7 @@ const levels: Level[] = [
     program: [],
     goals: PARK_GOALS,
     best: 7,
+    par: true,
     hints: [
       'An “if … else” block: its question is “distance sensor F is closer than 300 mm”.',
       'If yes: move forward 300 mm. Else: back up until the wall is closer than 100 mm, as in 12-1.',
@@ -395,6 +399,7 @@ const levels: Level[] = [
     program: [],
     goals: cardGoals('blue'),
     best: 16,
+    par: true,
     hints: [
       'Three answers: ask “blue?”, and if not, “green?”, as in Three ways (10-2). Each answer backs up until the wall is closer than a different distance.',
       'The robot’s middle stops about 120 mm further from the wall than the distance in the block. The blue space needs 100 mm, the red one 250 mm, the green one 400 mm.',
@@ -439,6 +444,7 @@ const levels: Level[] = [
     program: [],
     goals: LANE_GOALS,
     best: 7,
+    par: true,
     // Lining up takes 24 s of the run in the simulation (as in 9-1 and 9-8, where the whole run takes
     // about 26 s), so the usual 30 s would leave little room.
     seconds: 40,

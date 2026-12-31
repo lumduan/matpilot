@@ -277,6 +277,7 @@ const levels: Level[] = [
     // Put down in three places: without the lines, it arrives as far off as it was put down.
     goals: [{ kind: 'robot-in', zone: 'spot' }],
     best: 7,
+    par: true,
     hints: [
       'Read where each black line is off the mat: two go up it, one goes across.',
       'Put the lines under “keep track of where I am”: a line at x = 600, a line at x = 1000, and a line at y = 650.',

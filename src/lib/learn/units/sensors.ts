@@ -193,6 +193,7 @@ const levels: Level[] = [
       },
     ],
     best: 7,
+    par: true,
     hints: [
       'First drive 250 mm, so the colour sensor is over the card.',
       'Put “D sees blue?” into the “if” block. Under “do”: the way to the Blue house. Under “else”: the way to the Green house.',
@@ -255,6 +256,7 @@ const levels: Level[] = [
       },
     ],
     best: 7,
+    par: true,
     hints: [
       'Run it on both versions: with the green card it is right, with the blue card it is wrong.',
       'Read the question in the “if” block. Which colour does it ask about?',
@@ -349,6 +351,7 @@ const levels: Level[] = [
       { label: 'Two signs', scene: signs(true), goals: [{ kind: 'robot-in', zone: 'at-stop' }] },
     ],
     best: 7,
+    par: true,
     hints: [
       'One small step at a time, and look before each step: “repeat until D sees red”.',
       'Inside the loop: if D sees blue, turn left and drive a little on, off the sign; else take a small step.',
@@ -500,6 +503,7 @@ const levels: Level[] = [
       },
     ],
     best: 11,
+    par: true,
     hints: [
       'Start from 3-7’s plan: repeat until D sees red, one small step at a time, and look before each step.',
       'Inside the loop: if D sees blue, turn left; else, another “if”: if D sees green, turn right, else take a small step. After a turn, drive a little on, off the sign.',

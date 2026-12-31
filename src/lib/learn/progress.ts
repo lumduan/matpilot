@@ -136,16 +136,45 @@ export function withReason(progress: Progress, id: string, reason: string): Prog
   };
 }
 
-/** The level just played (Run was pressed in it): Carry on starts from it (ADR 0031, D1). */
-export const withPlayed = (progress: Progress, id: string): Progress =>
-  progress.last === id ? progress : { ...progress, last: id };
+/** A day's level's id (./today.ts, ADR 0055), with its date. */
+const DAYS_LEVEL = /^today-(\d{4}-\d{2}-\d{2})$/;
+/** The programs left in the last days' levels are kept this long. */
+const DAYS_KEPT = 7;
+
+/**
+ * Progress without the programs of the days' levels that are a week older than this one: a
+ * level a day would fill the browser's room for a child's work. What was passed, and with how many
+ * stars, is kept.
+ */
+function withoutOldDays(progress: Progress, day: string): Progress {
+  const oldest = new Date(Date.parse(`${day}T00:00:00Z`) - (DAYS_KEPT - 1) * 86_400_000);
+  if (Number.isNaN(oldest.getTime())) return progress;
+  const from = oldest.toISOString().slice(0, 10);
+  const old = Object.entries(progress.levels).filter(
+    ([id, each]) => each.program !== null && (DAYS_LEVEL.exec(id)?.[1] ?? from) < from,
+  );
+  if (old.length === 0) return progress;
+  const emptied = old.map(([id, each]) => [id, { ...each, program: null }] as const);
+  return { ...progress, levels: { ...progress.levels, ...Object.fromEntries(emptied) } };
+}
+
+/**
+ * The level last played, where Carry on goes on from. A day's level is beside the course: after it,
+ * Carry on still goes on from the course's level played last.
+ */
+export function withPlayed(progress: Progress, id: string): Progress {
+  const day = DAYS_LEVEL.exec(id)?.[1];
+  if (day !== undefined) return withoutOldDays(progress, day);
+  return progress.last === id ? progress : { ...progress, last: id };
+}
 
 /** A passing run: the best stars stay, and the fewest blocks with them. */
 export function withPass(progress: Progress, id: string, stars: number, blocks: number): Progress {
   const was = levelProgress(progress, id);
   const better = stars > was.stars || (stars === was.stars && (was.blocks ?? Infinity) > blocks);
   return {
-    last: id,
+    // A day's level is beside the course (`withPlayed`): passed, it leaves Carry on where it was.
+    ...(DAYS_LEVEL.test(id) ? progress : { last: id }),
     levels: {
       ...progress.levels,
       [id]: {
@@ -317,6 +346,16 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
   const last = mine.last ?? theirs.last;
   return last === undefined ? { levels } : { levels, last };
 }
+
+/**
+ * A level's id as the course and the projects write it, a group and a number (`moves-7`); a level
+ * made on the page has eight letters or digits there (`own-…`).
+ */
+export const COURSE_LEVEL = /^([a-z]+(?:-[a-z]+)*)-([1-9]\d?)$/;
+
+/** Whether a level of the course or a project is passed: what a stars link has to take along. */
+export const hasCourseStars = (progress: Progress): boolean =>
+  Object.entries(progress.levels).some(([id, level]) => level.passed && COURSE_LEVEL.test(id));
 
 /** How many levels are passed. */
 export const passedCount = (progress: Progress): number =>

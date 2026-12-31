@@ -314,6 +314,14 @@ const PICTURES = {
       <path d="M10.5 5.5V3.25a1.5 1.5 0 0 0-1.5-1.5H3.25a1.5 1.5 0 0 0-1.5 1.5V9a1.5 1.5 0 0 0 1.5 1.5H5.5" />
     </>
   ),
+  /** From a tablet to a phone: one learner's stars, to another device. */
+  devices: (
+    <>
+      <rect x="1.25" y="5.25" width="7.25" height="9" rx="1.1" />
+      <rect x="11" y="7.75" width="3.9" height="6.5" rx="0.9" />
+      <path d="M4.75 2.75h6.1a2.1 2.1 0 0 1 2.1 2.1M11.35 3.9l1.6 1.55L14.5 3.9" />
+    </>
+  ),
   /** Three dots joined up, one to two: share the program with others. */
   share: (
     <>

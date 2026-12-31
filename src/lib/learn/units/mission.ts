@@ -465,6 +465,7 @@ const levels: Level[] = [
       { label: 'Red card', scene: threeWays('red'), goals: sorted('red') },
     ],
     best: 14,
+    par: true,
     hints: [
       'Grab the parcel first: 250 mm brings it between the fingers, with the colour sensor over the card.',
       'Put a second “if … else …” inside the first one’s “else”: if it is not blue, ask whether it is green. Tap the colour in “D sees blue?” to change it.',
@@ -512,6 +513,7 @@ const levels: Level[] = [
     goals: FARM_GOALS,
     trials: [{ label: 'Far farm', scene: farmRoad(900, 700), goals: FARM_GOALS }],
     best: 6,
+    par: true,
     hints: [
       'The follow block stops at the line across the road: there the parcel is between the fingers. If a finger knocks it away, open the claw wide before you set off.',
       'After grabbing it, turn round on the spot and follow the road again: it stops at the line behind the start.',
@@ -573,6 +575,7 @@ const levels: Level[] = [
       },
     ],
     best: 28,
+    par: true,
     seconds: 120,
     hints: [
       'Plan it like Parcel day (10-1), with three answers instead of two: deliver asks “blue?”, and if not, “yellow?”. Open the claw with “motor E go to position 0”, so it is just as open for the second parcel.',
@@ -636,6 +639,7 @@ const levels: Level[] = [
       { label: 'Red card', scene: threeWays('red'), goals: sorted('red') },
     ],
     best: 14,
+    par: true,
     hints: [
       'Run it, then look at the buttons above the robot in 3D: Blue card, Green card, Red card. Which one has ✗?',
       'With the green card the parcel goes up, but the Green house is below the street. Find the blocks that run when D sees green.',
@@ -750,6 +754,7 @@ const levels: Level[] = [
       },
     ],
     best: 23,
+    par: true,
     seconds: 120,
     hints: [
       'It is Parcel day (10-1) with one more parcel: the parcels are 400 mm apart, and the start area is 1050 mm back from where the robot takes the third.',
@@ -976,6 +981,7 @@ const levels: Level[] = [
       },
     ],
     best: 30,
+    par: true,
     seconds: 25,
     hints: [
       'Each parcel is Busy day’s job (10-4): grab it, ask “blue?”, and if not, “yellow?”. Build it once, inside “define deliver”. The parcels are 400 mm apart, as in Three parcels (10-7), so a loop can take the robot to the second and third.',
@@ -1046,6 +1052,7 @@ const levels: Level[] = [
       { label: 'Red card', scene: roadWorks('red'), goals: ROAD_WORKS_GOALS },
     ],
     best: 22,
+    par: true,
     hints: [
       'Grab the parcel first: 250 mm brings it between the fingers, with the colour sensor over the card. Then ask “blue?”, and if not, “green?”, as in Three ways (10-2).',
       'Above the road works: up 250 mm, along 500 mm, down 250 mm, then face along the street again. Below them: the same with every turn the other way. With a red card: straight on 500 mm. Open the claw at the end, whichever way the robot came.',

@@ -232,6 +232,7 @@ const levels: Level[] = [
     goals: delivered('blue'),
     trials: [{ label: 'Green card', scene: yard('green'), goals: delivered('green') }],
     best: 9,
+    par: true,
     hints: [
       'After a 250 mm drive the colour sensor is over the card, and the parcel between the fingers.',
       'Close the claw first, then decide with “if D sees blue”, then open the claw after either way.',
@@ -308,6 +309,7 @@ const levels: Level[] = [
     defines: [define('deliver')],
     goals: [...THREE_GOALS, { kind: 'uses', block: 'mp_func_call', name: 'deliver' } as const],
     best: 12,
+    par: true,
     hints: [
       'From the start, 250 mm brings the first parcel between the fingers; each next parcel is 200 mm further on.',
       'The claw closes until it holds, a little differently each time. To open it just as wide every time, send it back to a place: first “set motor E position to 0” at the start, then “motor E go to position 0” to let go.',
@@ -333,6 +335,7 @@ const levels: Level[] = [
     program: [move(250), closeClaw(), turn(-90), move(300), move(300, 'BACKWARD')],
     goals: delivered('blue'),
     best: 6,
+    par: true,
     hints: [
       'Run it: where is the parcel at the end?',
       'Between driving up and driving back, the claw must open.',
@@ -359,6 +362,7 @@ const levels: Level[] = [
       { kind: 'carried', parcel: 'parcel' },
     ],
     best: 5,
+    par: true,
     hints: [
       'Grab the parcel first: 250 mm brings it between the fingers.',
       'Press Measure, tap the parcel, then the X: that is how far to carry it.',
@@ -498,6 +502,7 @@ const levels: Level[] = [
       goals: twoGoals(cards),
     })),
     best: 19,
+    par: true,
     hints: [
       'From the start, 250 mm brings the first parcel between the fingers, with the colour sensor over its card; the second parcel is 200 mm further on.',
       '“deliver” closes the claw, then asks “if D sees blue”: up, let go, back down and face along the street again; else the same, down. Let go with “motor E go to position 0”, after “set motor E position to 0” at the very start, so the claw opens just as wide each time.',
