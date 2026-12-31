@@ -675,7 +675,7 @@ export function MatView({
                 y={H - area.yMm - area.heightMm + font * 1.2}
                 fontSize={font}
               >
-                {area.name || area.kind}
+                {area.name || words(`mats.kind.${area.kind}`)}
               </text>
             </g>
           );

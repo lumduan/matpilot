@@ -104,7 +104,7 @@ export function useModelView3d(
       ]);
       const packed = await packModel(file.text, file.fileName, shapes, boxes, fetchShape);
       if (!live) return;
-      view = await createModelView(canvas, labels, packed.text, LDCONFIG_URL);
+      view = await createModelView(canvas, labels, packed.text, LDCONFIG_URL, () => live);
       if (!live) {
         view.dispose();
         return;

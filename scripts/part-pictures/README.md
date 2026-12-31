@@ -12,6 +12,12 @@ python3 scripts/docs-pictures/serve.py out-part-pictures 3399 &
 python3 scripts/part-pictures/shoot.py http://127.0.0.1:3399 public/parts   # needs Chrome and Pillow
 ```
 
+The Learn course's robots from straight above, for a run's flat view
+([ADR 0054](../../docs/adr/0054-levels-without-3d.md)), are taken from the same folder with
+`--robots`: they go to `public/parts/robots/`, and the `places.json` beside them to
+`src/lib/learn/robot-top.json`. Take them again when a course robot changes
+(`src/lib/learn/robot-top.test.ts`).
+
 - `parts.json` says which part each picture is of, where it is seen from and how high it is.
 - `shoot.py` prints where the hub's lights, button and ports are in its picture. When they move,
   change them in `src/lib/hub/picture.ts`; `picture.test.ts` checks the pictures' shapes.

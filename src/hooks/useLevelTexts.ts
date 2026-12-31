@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useHoldWords, useLocale } from './useLocale';
 import {
   loadLabelTexts,
@@ -54,6 +54,13 @@ if (typeof window !== 'undefined' && currentLocale() !== DEFAULT_LOCALE) {
 }
 
 /**
+ * The words of a level that is in no table, for the part of a page inside it: a day's level
+ * (ADR 0055), made in the browser with its words in the language shown.
+ */
+const MoreTexts = createContext<LevelTexts | null>(null);
+export const MoreLevelTexts = MoreTexts.Provider;
+
+/**
  * The Learn levels' own words in the language shown (ADR 0029, D5 step 2): `null` in English, and
  * while another language's table loads (the levels then show their English words). The blocks
  * they quote read as the blocks are shown: in English until they are translated
@@ -76,10 +83,12 @@ export function useLevelTexts(): LevelTexts | null {
   }, [locale, ready]);
   useHoldWords(!ready);
   const table = tables.get(locale) ?? null;
-  return useMemo(
+  const shown = useMemo(
     () => table && levelTextsAsBlocksShown(table, locale, translated),
     [table, locale, translated],
   );
+  const more = useContext(MoreTexts);
+  return useMemo(() => (more ? { ...shown, ...more } : shown), [more, shown]);
 }
 
 /**

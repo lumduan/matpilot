@@ -269,9 +269,10 @@ export default function MatsDocs() {
             target.
           </li>
           <li>
-            Press the <strong>3D</strong> picture on the play bar to see the robot stand on the mat.
-            It is its LEGO model if it was made from one on the Robots page, and a box if not. Drag
-            to turn the view, scroll to zoom; <strong>From above</strong>, beside it, goes back.
+            Press the <strong>3D</strong> picture on the play bar to see the robot stand on the mat,
+            with your areas, their names and their colours. The robot is its LEGO model if it was
+            made from one on the Robots page, and a box if not. Drag to turn the view, scroll to
+            zoom; <strong>From above</strong>, beside it, goes back.
           </li>
         </ol>
         <Shot

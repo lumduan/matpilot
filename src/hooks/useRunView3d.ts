@@ -5,6 +5,7 @@ import { readLdraw } from '@/lib/ldraw/model';
 import { LDCONFIG_URL, packModel } from '@/lib/ldraw/pack';
 import type { BoxTable } from '@/lib/ldraw/parts';
 import { robotFromModel } from '@/lib/ldraw/robot-from-model';
+import type { ViewTag } from '@/lib/ldraw/tag-places';
 import type {
   CameraView,
   MatOverlay,
@@ -20,7 +21,8 @@ import { dustPicture } from '@/lib/learn/dust-picture';
 import { visitedPicture } from '@/lib/learn/scene-picture';
 import type { LabelTexts } from '@/lib/learn/texts';
 import { cleaningOf } from '@/lib/learn/tiles';
-import { solidColours, solidsOfMat, type Mat } from '@/lib/mats/mat';
+import { areasPicture } from '@/lib/mats/areas-picture';
+import { solidColours, solidsOfMat, type AreaKind, type Mat } from '@/lib/mats/mat';
 import type { RobotModel, RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import type { Frame } from '@/lib/sim/engine';
@@ -28,7 +30,10 @@ import { hubAt } from '@/lib/sim/hub-lights';
 import { ghostAt, navTrace } from '@/lib/sim/nav-trace';
 import type { SimResult } from '@/lib/sim/runner';
 import { wheelsAt } from '@/lib/sim/wheels';
+import { slowLine } from '@/lib/slow-line';
 import { drawnModels, fetchShape, loadShapes, type DrawnModel } from './useModelView3d';
+import { useWords } from './useLocale';
+import { ask3d, goFlat, slowJudge, useFlatWhy, type FlatWhy } from './useFlatView';
 import { poseAt } from './useMatRun';
 
 /**
@@ -39,6 +44,9 @@ import { poseAt } from './useMatRun';
 
 /** No other robots: one robot on the mat. */
 const NO_PARTNERS: readonly SimResult[] = [];
+
+/** No words over the mat. */
+const NO_TAGS: readonly ViewTag[] = [];
 
 /** A Learn level's view (ADR 0022): the whole mat, its parcels' colours and its town. */
 export interface LearnView {
@@ -101,10 +109,23 @@ function dustOverlay(
   }
 }
 
+/** The areas drawn on a made mat, with their colours and names; none likewise. */
+function areaOverlay(mat: Mat, kindName: (kind: AreaKind) => string): MatOverlay[] {
+  try {
+    const picture = areasPicture(mat, kindName);
+    return picture
+      ? [{ xMm: 0, yMm: 0, widthMm: mat.widthMm, heightMm: mat.heightMm, picture }]
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export type RunView3dState =
   | { readonly status: 'off' }
   | { readonly status: 'loading' }
-  | { readonly status: 'ready'; readonly model: boolean }
+  // `flat`: drawn from straight above in place of 3D, and why (src/lib/ldraw/flat-view.ts).
+  | { readonly status: 'ready'; readonly model: boolean; readonly flat: FlatWhy | null }
   // Why it failed; the page says it in the site's language (src/components/mats/MatRun3d.tsx).
   | View3dFailure;
 
@@ -136,15 +157,19 @@ function objectsAt(frames: readonly Frame[], t: number) {
   return frames[low]!.objects ?? null;
 }
 
-/** Loads what draws a run as the page opens, not only once its robot has loaded. */
-export function useRunViewSoon() {
+/**
+ * Loads what draws a run as the page opens, not only once its robot has loaded. On a slow line only
+ * once `ready`: what the page needs first would come later for it (ADR 0056).
+ */
+export function useRunViewSoon(ready = true) {
   useEffect(() => {
+    if (!ready && slowLine()) return;
     import('@/lib/ldraw/view3d')
       .then(({ loadRunParts }) => loadRunParts())
       .catch(() => {
         // The view asks for them again, and says so when they do not come.
       });
-  }, []);
+  }, [ready]);
 }
 
 /** The robot's model ready to draw: as it came, or packed here; `null` when it cannot be. */
@@ -198,14 +223,33 @@ export function useRunView3d(
   drawing?: Pick<RunViewSetup, 'pixelRatio' | 'shadowMapPx'>,
   /** Going through the run step by step (ADR 0028): the program is still at work at every step. */
   stepping = false,
+  /** Words over things on the mat: the colours' names, when they are switched on (ADR 0052). */
+  tags: readonly ViewTag[] = NO_TAGS,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
-  /** The time the view shows, for the dust; and how many overlays of each kind it has. */
+  /**
+   * The time the view shows, for the dust; and how many overlays it has: the flags, which fade, and
+   * those shown all the time, the dust and a made mat's areas.
+   */
   const drawnTime = useRef(time);
   const flagsDrawn = useRef(0);
-  const dustDrawn = useRef(0);
+  const steadyDrawn = useRef(0);
+  const words = useWords();
+  const sayNow = useRef(words);
+  useEffect(() => {
+    sayNow.current = words;
+  }, [words]);
   const [state, setState] = useState<RunView3dState>({ status: 'off' });
+  // Only a Learn level is drawn flat: the Mats page has a view from above of its own.
+  const flatWhy = useFlatWhy();
+  const [failed, setFailed] = useState(false);
+  const flat: FlatWhy | null = learn ? (flatWhy ?? (failed ? 'failed' : null)) : null;
+  /** 3D again, on a slow device or after it failed. */
+  const again3d = useCallback(() => {
+    setFailed(false);
+    ask3d();
+  }, []);
   const waitsForBoxes =
     boxes === undefined && Boolean(robot?.model && !drawnModels.has(robot.model));
   // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
@@ -218,8 +262,14 @@ export function useRunView3d(
     let view: RunView | null = null;
     setState({ status: 'loading' });
     (async () => {
-      const [{ createRunView }, model] = await Promise.all([
-        import('@/lib/ldraw/view3d'),
+      const [make, model] = await Promise.all([
+        flat
+          ? Promise.all([import('@/lib/ldraw/flat-view'), import('@/lib/learn/robot-top')]).then(
+              ([{ createFlatView }, { robotTop }]) =>
+                (canvas: HTMLCanvasElement, setup: RunViewSetup) =>
+                  createFlatView(canvas, setup, robotTop(robot.id)),
+            )
+          : import('@/lib/ldraw/view3d').then(({ createRunView }) => createRunView),
         (async () => {
           const drawn = robot.model ? await drawnModel(robot.model, boxes) : null;
           if (!drawn) return null;
@@ -238,8 +288,9 @@ export function useRunView3d(
       const flags = flagOverlays(learn?.flags);
       const dust = dustOverlay(learn?.floor, result.frames, () => drawnTime.current);
       flagsDrawn.current = flags.length;
-      dustDrawn.current = dust.length;
-      view = await createRunView(canvas, {
+      const areas = learn ? [] : areaOverlay(mat, (kind) => sayNow.current(`mats.kind.${kind}`));
+      steadyDrawn.current = dust.length + areas.length;
+      view = await make(canvas, {
         mat: { widthMm: mat.widthMm, heightMm: mat.heightMm, walls: mat.walls, picture },
         robot: {
           model,
@@ -261,8 +312,12 @@ export function useRunView3d(
           : { colours: solidColours(mat) }),
         ...(partners.length > 0 ? { partners: partners.length } : {}),
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
-        ...(flags.length + dust.length > 0 ? { overlays: [...flags, ...dust] } : {}),
+        ...(flags.length + dust.length + areas.length > 0
+          ? { overlays: [...flags, ...dust, ...areas] }
+          : {}),
         ...drawing,
+        wanted: () => live,
+        ...(learn && !flat ? { onTimed: slowJudge() } : {}),
       });
       if (!live) {
         view.dispose();
@@ -270,9 +325,13 @@ export function useRunView3d(
       }
       viewRef.current = view;
       // The effect below draws the playhead once the view is ready.
-      setState({ status: 'ready', model: model !== null });
+      setState({ status: 'ready', model: model !== null, flat });
     })().catch((error: unknown) => {
-      if (live) setState(view3dFailure(error, 'run'));
+      if (!live) return;
+      const failure = view3dFailure(error, 'run');
+      if (!learn || flat) setState(failure);
+      else if (failure.why === 'no-webgl') goFlat('no-webgl');
+      else setFailed(true);
     });
     return () => {
       live = false;
@@ -280,7 +339,20 @@ export function useRunView3d(
       viewRef.current = null;
       setState({ status: 'off' });
     };
-  }, [on, result, mat, robot, picture, boxes, waitsForBoxes, learn, partners, trace, drawing]);
+  }, [
+    on,
+    result,
+    mat,
+    robot,
+    picture,
+    boxes,
+    waitsForBoxes,
+    learn,
+    partners,
+    trace,
+    drawing,
+    flat,
+  ]);
 
   // The camera of a Learn level's view, once the view is ready and each time the child picks a
   // view, the one already chosen too.
@@ -298,6 +370,11 @@ export function useRunView3d(
     if (state.status !== 'ready') return;
     viewRef.current?.ruler(measuring ? (measured) => measure.current?.(measured) : null);
   }, [measuring, state]);
+
+  // The words over the mat, on each new view too.
+  useEffect(() => {
+    if (state.status === 'ready') viewRef.current?.tags(tags);
+  }, [tags, state]);
 
   useEffect(() => {
     const view = viewRef.current;
@@ -319,7 +396,8 @@ export function useRunView3d(
       : null;
     if (pose) {
       drawnTime.current = time;
-      // The flags by how far each is visited, then the dust, whose picture itself changes.
+      // The flags by how far each is visited, then the dust, whose picture itself changes, and the
+      // areas.
       const flags = Array.from({ length: flagsDrawn.current }, (_, i) => visited?.[i] ?? 0);
       view.show(
         pose,
@@ -327,7 +405,7 @@ export function useRunView3d(
         partsAt(result.frames, time),
         others,
         ghost,
-        [...flags, ...Array.from({ length: dustDrawn.current }, () => 1)],
+        [...flags, ...Array.from({ length: steadyDrawn.current }, () => 1)],
         wheelsAt(result.frames, time),
         hubOf(result),
       );
@@ -340,5 +418,6 @@ export function useRunView3d(
     return (pose && viewRef.current?.robotBox(pose)) ?? null;
   }, [result, time]);
 
-  return { canvasRef, state, robotBox };
+  /** A canvas drawn on in 3D cannot be drawn on flat: the page makes a new one, by this key. */
+  return { canvasRef, canvasKey: flat ? 'flat' : '3d', state, robotBox, again3d };
 }

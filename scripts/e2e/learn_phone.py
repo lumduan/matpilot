@@ -432,7 +432,7 @@ def loading(page):
     note = """(() => { window.__run = []; const look = () => {
       const run = document.querySelector('[data-testid=learn-run]');
       if (run && document.querySelector(".learn-body[data-columns='1']") && !document.documentElement.hasAttribute('data-words-wait'))
-        window.__run.push([!!document.querySelector('.learn-stage > .learn-loading'), Math.round(run.getBoundingClientRect().top)]);
+        window.__run.push([!!document.querySelector('.learn-stage > [data-testid=learn-first-picture]'), Math.round(run.getBoundingClientRect().top)]);
       requestAnimationFrame(look); }; look();
       const real = window.fetch.bind(window), start = performance.now();
       const seen = () => window.__run.filter((r) => r[0]).length >= 3 || performance.now() - start > 10000;

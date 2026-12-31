@@ -166,6 +166,7 @@ const levels: Level[] = [
     defines: [when(colourIs('RED'), [stopMoving()])],
     goals: [{ kind: 'robot-in', zone: 'stop' }, USES],
     best: 6,
+    par: true,
     seconds: 10,
     hints: [
       'Run it and watch: the robot stops at the tape, and then turns.',
@@ -222,6 +223,7 @@ const levels: Level[] = [
     // Without a repeat, only a "when" block can count the crossings.
     goals: [{ kind: 'robot-in', zone: 'stop' }],
     best: 9,
+    par: true,
     seconds: 15,
     hints: [
       'One stack counts, the other drives. Counting: “when colour sensor D sees red”, and under it “change crossings by 1”.',
@@ -329,6 +331,7 @@ const levels: Level[] = [
     program: [],
     goals: [{ kind: 'robot-in', zone: 'stop' }],
     best: 12,
+    par: true,
     seconds: 15,
     hints: [
       'Three stacks: the program drives until crossings = 3; one “when” counts the blue crossings; the other watches for the tape.',
@@ -377,6 +380,7 @@ const levels: Level[] = [
     program: [],
     goals: [{ kind: 'robot-in', zone: 'stop' }],
     best: 12,
+    par: true,
     seconds: 20,
     hints: [
       'Count as in 16-3: when colour sensor D sees red, change crossings by 1. One street: start moving, wait until crossings = 2, stop moving, turn left.',

@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/privacy/page.tsx f6e0bc34ab92
+// from: src/app/(site)/docs/privacy/page.tsx 1a743854665d
 
 import { PageLink as Link } from '@/components/PageLink';
 import { HOST, MATPILOT_SOURCE } from '@/lib/links';
@@ -93,6 +93,10 @@ export default function PrivacyDocsTh() {
           <li>
             <strong>แชร์</strong> ในหน้าบล็อก เขียนโปรแกรมไว้ในตัวลิงก์เลย ทั้งชื่อ บล็อก และหุ่นยนต์
             ลิงก์ไม่ไปถึงใครจนกว่าคุณจะส่งให้ และใครที่มีลิงก์ก็ดูโปรแกรมได้
+          </li>
+          <li>
+            <strong>พาดาวไปเครื่องอื่น</strong> ในเมนูของผู้เรียนในหน้าเรียน ก็ทำแบบเดียวกันกับภาพวาดหน้า ด่านที่ผ่าน
+            ดาวของแต่ละด่าน และด่านที่เล่นล่าสุด โดยไม่มีชื่ออยู่ในลิงก์
           </li>
           <li>
             <strong>รูปลำโพงข้างเป้าหมาย คำใบ้ หรือผล</strong> ในหน้าเรียน

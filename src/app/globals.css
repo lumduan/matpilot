@@ -2913,6 +2913,13 @@ code {
   outline-offset: -2px;
 }
 
+/* "Colours' names" under the three choices: a switch, not a fourth choice. */
+.theme-colour-names {
+  margin-top: 0.15rem;
+  padding: 0.55rem 0.6rem 0.4rem;
+  border-top: 1px solid var(--border);
+}
+
 .offline-dialog {
   display: grid;
   gap: 1rem;
@@ -3038,7 +3045,15 @@ code {
   }
 }
 
-/* Above that, the pictures have the status's room on the pages with buttons in the bar: the Blocks
+/* Videos comes into the bars by itself with the first film (ADR 0051 D6). On a tablet there is no
+   room for it beside the buttons, so only its own page names it there. */
+@media (48rem < width < 64rem) {
+  .studio-nav [data-testid='nav-videos']:not([aria-current]) {
+    display: none;
+  }
+}
+
+/* On a wider window, the pictures have the status's room on the pages with buttons in the bar: the Blocks
    page's first row holds How to and its two views as well, each with its picture. */
 @media (70rem < width < 86rem) {
   main > .studio-bar .status-pill {
@@ -6410,6 +6425,29 @@ dialog.blocklyDialog {
   touch-action: none;
 }
 
+/* What is coming, until it is drawn (ADR 0056): it goes softly, and takes no touch meant for the view. */
+.mat-3d-first {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.mat-3d-first[data-gone='true'] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mat-3d-first {
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+}
+
 .mat-3d-note {
   position: absolute;
   top: 0.6rem;
@@ -6431,6 +6469,24 @@ dialog.blocklyDialog {
   z-index: 1;
   color: var(--muted);
   font-size: 0.78rem;
+}
+
+/* A Learn level drawn flat, from above, in place of 3D (src/lib/ldraw/flat-view.ts). */
+[data-flat] .mat-3d-canvas {
+  touch-action: auto;
+}
+
+.mat-flat-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  top: 0.35rem;
+  right: 0.35rem;
+  max-width: calc(100% - 0.7rem);
+  z-index: 2;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.4rem;
+  background: rgb(255 255 255 / 86%);
 }
 
 /*
@@ -10992,6 +11048,167 @@ select:focus-visible ~ .panel-card-ring {
   }
 }
 
+/*
+ * Today's level (ADR 0055): under the two cards, a lower one with the day's mat, and the days
+ * before beside it as pictures the size of a stamp.
+ */
+.today-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1rem;
+  min-height: 6.4rem;
+  margin-top: 0.9rem;
+}
+
+.today-row > div {
+  display: grid;
+  flex: 1 1 19rem;
+  min-width: 0;
+}
+
+.today-card {
+  --card: #35a3d8;
+
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 6.4rem;
+}
+
+.today-card-picture {
+  flex: none;
+  width: 8.4rem;
+  background: var(--neutral-bg);
+}
+
+.today-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.today-card-words {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+  padding: 0.5rem 0.4rem 0.5rem 0.9rem;
+}
+
+.today-card-words strong,
+.today-card-words small {
+  display: block;
+}
+
+.today-card-words strong {
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+.today-card-words small {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.today-card-play {
+  display: grid;
+  flex: none;
+  align-self: center;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  margin-right: 0.8rem;
+  border-radius: 50%;
+  background: #35a3d8;
+  color: #0b2434;
+}
+
+.today-card-play .icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-left: 0.15rem;
+}
+
+.today-days {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* One row at every width: seven of them fit beside each other on the narrowest phone. */
+.today-days ul {
+  display: grid;
+  grid-auto-columns: minmax(0, 3.6rem);
+  grid-auto-flow: column;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-day {
+  display: grid;
+  gap: 0.15rem;
+  justify-items: center;
+  color: var(--text);
+  font-size: 0.85rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.today-day-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 7;
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--neutral-bg);
+}
+
+.today-day-picture .today-picture {
+  border-radius: 0.45rem;
+}
+
+.today-day:is(:hover, :focus-visible) .today-day-picture {
+  border-color: #35a3d8;
+}
+
+.today-day[aria-current] {
+  font-weight: 700;
+}
+
+.today-day[aria-current] .today-day-picture {
+  border-color: #35a3d8;
+  box-shadow: 0 0 0 2px #35a3d8;
+}
+
+.today-day-star {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.45rem;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: #f5b81f;
+  color: #402b00;
+}
+
+.today-day-star .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.today-foot {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.today-foot > .link-button {
+  justify-self: start;
+  font-size: 0.9rem;
+}
+
 /* Under the cards: who is learning, and small tools with a picture and a word each. What the tools
    say comes on a line of its own under them. */
 .learn-strip {
@@ -12895,6 +13112,154 @@ select:focus-visible ~ .panel-card-ring {
   margin: 0;
 }
 
+/*
+ * A learner's stars taken to another device, and come from one (ADR 0031, amendment of 2026-12-31;
+ * src/components/learn/TakeStars.tsx, StarsOffer.tsx): the face, the levels and the stars as pictures and
+ * numbers, then the learners here to choose from, big enough for a finger.
+ */
+.stars-held {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.1rem;
+  margin: 0;
+}
+
+.stars-held:focus {
+  outline: none;
+}
+
+.stars-held-face {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.stars-held-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stars-held-count .icon,
+.stars-gain .icon {
+  color: var(--series-4);
+}
+
+.stars-held-levels .icon {
+  color: var(--ok-border);
+}
+
+.stars-now {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+.dialog[data-testid='stars-offer'] {
+  width: min(31rem, calc(100vw - 1.25rem));
+}
+
+.dialog[data-testid='stars-offer'] .dialog-header .icon-button {
+  width: 44px;
+  height: 44px;
+}
+
+.stars-offer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 0.6rem;
+}
+
+.stars-offer p,
+.stars-question {
+  margin: 0;
+}
+
+.stars-question {
+  margin-bottom: 0.6rem;
+  font-size: 1.15rem;
+}
+
+.stars-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0.5rem;
+  max-height: 45vh;
+  overflow-y: auto;
+  /* Room for the ring of the one the keyboard is on. */
+  padding: 5px;
+  margin: -5px;
+}
+
+.stars-choices .learner-name {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+}
+
+.stars-likely,
+.stars-likely:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.stars-gain {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stars-new {
+  border-style: dashed;
+}
+
+.stars-new-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.stars-here {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.stars-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.stars-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  justify-self: start;
+}
+
+.stars-out {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.stars-stay .link-button {
+  min-height: 24px;
+}
+
+.stars-point {
+  font-weight: 600;
+}
+
 /* A made level's links on the map: Change it, and Share, grey until its maker has solved it. */
 .own-level-links {
   display: flex;
@@ -13777,6 +14142,50 @@ select:focus-visible ~ .panel-card-ring {
   color: var(--ruler-text);
 }
 
+/* The colours' names over the 3D mat (ADR 0052, src/lib/learn/colour-tags.ts), when they are
+   switched on: each beside its own thing (src/lib/ldraw/tag-places.ts). Dark on white in every theme, as
+   the mat is white in both. */
+.mat-3d-tags {
+  position: absolute;
+  isolation: isolate;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mat-3d-tag {
+  position: absolute;
+}
+
+/* The line from the word's middle to its thing: under every word (so .mat-3d-tag makes no stacking
+   context of its own), and only what is outside them shows. */
+.mat-3d-tag::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(50% - 1px);
+  left: 50%;
+  width: var(--far, 0);
+  height: 2px;
+  background: #1b1f24;
+  box-shadow: 0 0 0 1px #fff;
+  transform: rotate(var(--turn, 0));
+  transform-origin: 0 50%;
+}
+
+.mat-3d-tag > span {
+  display: block;
+  padding: 0 0.3rem;
+  border: 1px solid #1b1f24;
+  border-radius: 0.3rem;
+  background: #fff;
+  color: #1b1f24;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
 /* The ruler's words on the 3D mat (src/lib/ldraw/ruler-marks.ts), as a map's measuring tool. */
 .mat-3d-ruler {
   position: absolute;
@@ -14189,7 +14598,87 @@ g.mp-step-count text {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+.learn-loading > p {
+  margin: 0;
+}
+
+/* The blocks on their way (BlocksComing), one after another. */
+.blocks-coming path {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blocks-coming path {
+    animation: blocks-coming 3s ease-out infinite;
+  }
+
+  .blocks-coming g:nth-child(2) path {
+    animation-name: blocks-coming-second;
+  }
+
+  .blocks-coming g:nth-child(3) path {
+    animation-name: blocks-coming-third;
+  }
+}
+
+@keyframes blocks-coming {
+  0% {
+    transform: translateX(-12px);
+    opacity: 0;
+  }
+
+  12%,
+  85% {
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes blocks-coming-second {
+  0%,
+  18% {
+    transform: translateX(-12px);
+    opacity: 0;
+  }
+
+  30%,
+  85% {
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes blocks-coming-third {
+  0%,
+  36% {
+    transform: translateX(-12px);
+    opacity: 0;
+  }
+
+  48%,
+  85% {
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 /*
@@ -14610,6 +15099,15 @@ g.mp-step-count text {
 
 .maker-colour[aria-pressed='true'] {
   box-shadow: 0 0 0 3px var(--accent);
+}
+
+/* With the colours' names switched on (ADR 0052): each under its circle. */
+.maker-colour-named {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  min-width: 3.2rem;
+  font-size: 0.8rem;
 }
 
 .maker-colour-green {
@@ -15699,7 +16197,8 @@ a.video-link:focus-visible {
   outline-offset: -2px;
 }
 
-.learner-menu button:disabled {
+.learner-menu button:disabled,
+.learner-menu button[aria-disabled='true'] {
   color: var(--muted);
   cursor: default;
   opacity: 0.65;

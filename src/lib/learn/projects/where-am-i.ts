@@ -227,6 +227,7 @@ const levels: Level[] = [
     program: [KEEP_TRACK],
     goals: [{ kind: 'robot-in', zone: 'exit' }, NO_BUMP, USES_WHERE],
     best: 6,
+    par: true,
     hints: [
       '“start moving forward”, then “wait until …”, then “stop moving”.',
       'Put “where I am: x (mm)” into the comparison block, before the “>”, and type 1380 after it. Then put that into “wait until”.',
@@ -254,6 +255,7 @@ const levels: Level[] = [
     program: RIGHT_UP_TO_IT,
     goals: WAIT_GOALS,
     best: 6,
+    par: true,
     hints: [
       'Run it and watch robot 3: it thinks it is at x 2180, but it is further on, and hits the barrier.',
       'After 2 metres a robot can be 5 or 6 cm off, one way or the other. Leave room for that: stop sooner.',
@@ -283,6 +285,7 @@ const levels: Level[] = [
     program: [KEEP_TRACK],
     goals: SPOT_GOALS,
     best: 7,
+    par: true,
     hints: [
       'Put “a line at x = 1800 mm” under “keep track of where I am”. Then count the way, as in P3-1.',
       'Watch the see-through robot jump as the sensors cross the line: that is the count put right.',

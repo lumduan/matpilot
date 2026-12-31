@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
+import { useColourNames } from '@/hooks/useColourNames';
 import { useLocale, useWords } from '@/hooks/useLocale';
 import { useBlockWords } from '@/hooks/useBlockWords';
 import { useGuidePageWords } from '@/hooks/useGuidePageWords';
@@ -806,20 +807,33 @@ function ColourPicker({
   onChange: (colour: SceneColour) => void;
 }) {
   const words = useWords();
+  // Their names in words too, when they are switched on (ADR 0052).
+  const [names] = useColourNames();
   return (
-    <fieldset className="maker-colours">
+    <fieldset className="maker-colours" data-names={names || undefined}>
       <legend className="field-label">{words('make.colour')}</legend>
-      {SCENE_COLOURS.map((colour) => (
-        <button
-          key={colour}
-          type="button"
-          className={`maker-colour maker-colour-${colour}`}
-          aria-pressed={value === colour}
-          title={words(COLOUR_WORDS[colour])}
-          aria-label={words(COLOUR_WORDS[colour])}
-          onClick={() => onChange(colour)}
-        />
-      ))}
+      {SCENE_COLOURS.map((colour) => {
+        const name = words(COLOUR_WORDS[colour]);
+        const button = (
+          <button
+            key={colour}
+            type="button"
+            className={`maker-colour maker-colour-${colour}`}
+            aria-pressed={value === colour}
+            title={name}
+            aria-label={name}
+            onClick={() => onChange(colour)}
+          />
+        );
+        return names ? (
+          <span key={colour} className="maker-colour-named">
+            {button}
+            <span aria-hidden="true">{name}</span>
+          </span>
+        ) : (
+          button
+        );
+      })}
     </fieldset>
   );
 }

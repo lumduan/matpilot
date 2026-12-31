@@ -6,8 +6,10 @@ import { useLearners } from '@/hooks/useLearners';
 import { useWords } from '@/hooks/useLocale';
 import { freeFace } from '@/lib/learn/faces';
 import { MAX_LEARNERS, faceOf, type Learner } from '@/lib/learn/learners';
+import { hasCourseStars, type Progress } from '@/lib/learn/progress';
 import { LearnerDialog } from './LearnerDialog';
 import { LearnerFace } from './LearnerFace';
+import { TakeStarsDialog } from './TakeStars';
 
 /** A learner's name as shown: theirs, or "Learner 2" until they have one. */
 export function useLearnerLabel(): (learner: Learner, index: number) => string {
@@ -21,13 +23,17 @@ const SHOWN = 8;
 /**
  * Who is learning, on the Learn map (ADR 0031, D4): a button per learner on this computer, with
  * their drawn face and name, the one learning pressed, and + for another. The one learning opens a
- * menu of what is theirs alone: their face and name, their stars as a file, and removing them
+ * menu of what is theirs alone: their face and name, their stars taken to another device by a code
+ * and a link (./TakeStars.tsx) or as a file, and removing them
  * (asked first). Each learner has their own stars and the programs they left in the levels.
  */
 export function LearnersPicker({
+  progress,
   onSave,
   onLoad,
 }: {
+  /** The progress of the one learning. */
+  readonly progress: Progress;
   /** Their progress as a file, and from one. */
   readonly onSave: () => void;
   readonly onLoad: () => void;
@@ -35,8 +41,8 @@ export function LearnersPicker({
   const learners = useLearners();
   const words = useWords();
   const label = useLearnerLabel();
-  /** The dialog open: a new learner, or the one learning's face and name. */
-  const [asking, setAsking] = useState<'add' | 'change' | null>(null);
+  /** The dialog open: a new learner, or the one learning's face and name, or their stars. */
+  const [asking, setAsking] = useState<'add' | 'change' | 'take' | null>(null);
   const [menu, setMenu] = useState(false);
   const [all, setAll] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -128,6 +134,15 @@ export function LearnersPicker({
                 >
                   <Icon name="smile" /> {words('learners.change')}
                 </button>
+                <button
+                  type="button"
+                  // Not `disabled`: a finger that presses it is told why (TakeStarsDialog).
+                  aria-disabled={!hasCourseStars(progress)}
+                  onClick={pick(() => setAsking('take'))}
+                  data-testid="learners-take"
+                >
+                  <Icon name="devices" /> {words('stars.take')}
+                </button>
                 <button type="button" onClick={pick(onSave)} data-testid="learn-save-progress">
                   <Icon name="backup" /> {words('learn.save')}
                 </button>
@@ -175,7 +190,18 @@ export function LearnersPicker({
       >
         <Icon name="plus" />
       </button>
-      {asking && (
+      {asking === 'take' && (
+        <TakeStarsDialog
+          face={faceOf(current)}
+          progress={progress}
+          onSave={() => {
+            closed();
+            onSave();
+          }}
+          onClose={closed}
+        />
+      )}
+      {(asking === 'add' || asking === 'change') && (
         <LearnerDialog
           title={words(asking === 'add' ? 'learners.new' : 'learners.change')}
           name={asking === 'add' ? '' : current.name}

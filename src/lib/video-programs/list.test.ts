@@ -18,7 +18,7 @@ import {
 import type { GeneratedProgram } from '../blocks/generator';
 import { ENGLISH_BLOCKS, applyBlockLanguage, registerBlocks } from '../blocks/register';
 import { PROJECTS } from '../learn/projects';
-import { MATPILOT_VIDEOS, episodeVideo } from '../videos';
+import { episodeVideo } from '../videos';
 import { videoProgramUrl } from './hand-over';
 import {
   EPISODES,
@@ -32,7 +32,7 @@ import {
   type BenchPart,
   type Episode,
 } from './list';
-import { OUT_EPISODES, VIDEOS_OUT } from './out';
+import { VIDEOS_OUT } from './out';
 import TH from './th.json';
 
 const PUBLIC = join(process.cwd(), 'public');
@@ -102,14 +102,9 @@ describe('the list of the videos’ programs (ADR 0044)', () => {
   });
 });
 
-describe('what is out (ADR 0044 D3)', () => {
-  it('is on the list, each once, with its video on the list of videos', () => {
-    expect(new Set(OUT_EPISODES).size).toBe(OUT_EPISODES.length);
-    for (const id of OUT_EPISODES) {
-      const episode = EPISODES.find((each) => each.id === id);
-      expect(episode, id).toBeDefined();
-      expect(episodeVideo(episode!, MATPILOT_VIDEOS), `${id} has no video`).not.toBeNull();
-    }
+describe('what is out (ADR 0044 D3, ADR 0051)', () => {
+  it('is an episode whose video is public, and the Videos page is linked from the first on', () => {
+    for (const episode of EPISODES) expect(isOut(episode)).toBe(episodeVideo(episode) !== null);
     expect(VIDEOS_OUT).toBe(EPISODES.some(isOut));
   });
 

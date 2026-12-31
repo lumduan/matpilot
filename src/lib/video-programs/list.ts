@@ -14,7 +14,7 @@
  */
 import type { PortName } from '../blocks/pybricks';
 import type { Locale } from '../i18n/locales';
-import { OUT_EPISODES } from './out';
+import { episodeVideo } from '../videos';
 import TH from './th.json';
 
 /** The series' name in both languages, as its films say it. */
@@ -366,8 +366,8 @@ export const SEASONS: readonly Season[] = [
 /** Every episode, in the series' order. */
 export const EPISODES: readonly Episode[] = SEASONS.flatMap((season) => season.episodes);
 
-/** Whether an episode's video is public (./out.ts). */
-export const isOut = (episode: Episode): boolean => OUT_EPISODES.includes(episode.id);
+/** Whether an episode is out: its video is on the list and public (../videos.ts). */
+export const isOut = (episode: Episode): boolean => episodeVideo(episode) !== null;
 
 /** The seasons the page shows: only what is out, or everything (`/videos?show=all`). */
 export const shownSeasons = (all: boolean, out: (episode: Episode) => boolean = isOut): Season[] =>

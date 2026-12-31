@@ -15,7 +15,6 @@ import {
 import { programFileName, serializeProgramFile, type ProgramFile } from '@/lib/blocks/program-file';
 import { fromBackupData } from '@/lib/learn/from-learn';
 import { currentLearner, newLearnerId, progressKey } from '@/lib/learn/learners';
-import { NO_PROGRESS, readProgress, type Progress } from '@/lib/learn/progress';
 import { pathsFor } from '@/lib/mats/path-edit';
 import { fromBase64, toBase64 } from '@/lib/mats/picture';
 import { listMats, matFiles, saveMat } from '@/lib/mats/store';
@@ -27,6 +26,7 @@ import { keepLearners, storedLearners } from './useLearners';
 import { keepMatPath, storedPaths } from './useMatPath';
 import { drawPicture, isPdf } from './useMats';
 import { importOwnLevel, storedOwnLevels } from './useOwnLevels';
+import { progressChanged, storedProgress } from './storedProgress';
 import { saveProgramForEditor, storedOwnSource } from './useProgramRunner';
 import { restoreRobots, storedRobots } from './useRobots';
 
@@ -35,16 +35,6 @@ import { restoreRobots, storedRobots } from './useRobots';
  * Back up everything or Restore is pressed: it reads every store, and a restore may draw a mat's
  * PDF.
  */
-
-/** A learner's progress as this browser keeps it. */
-function storedProgress(id: string): Progress {
-  try {
-    const saved = window.localStorage.getItem(progressKey(id));
-    return saved === null ? NO_PROGRESS : readProgress(JSON.parse(saved));
-  } catch {
-    return NO_PROGRESS;
-  }
-}
 
 /** The mats kept here, with their files; none where IndexedDB cannot be opened. */
 async function storedMats(): Promise<BackupMat[]> {
@@ -167,8 +157,7 @@ export async function restoreBackup(
     if (!keepText(progressKey(id), JSON.stringify(progress), 'progress')) failed += 1;
   }
   keepLearners(learners.learners);
-  // The Learn map reads the learner's progress again (this tab hears no storage event of its own).
-  window.dispatchEvent(new StorageEvent('storage', { key: progressKey(here.current) }));
+  progressChanged(here.current);
   step();
 
   for (const level of backup.ownLevels) {

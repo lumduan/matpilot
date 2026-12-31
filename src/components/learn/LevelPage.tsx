@@ -39,6 +39,7 @@ export function LevelPage({ level }: { level: Level }) {
   const at = {
     line: where.line,
     number: placeNumber(level),
+    picture: `/learn-thumbs/${level.id}.webp`,
     next: nextLink ?? where.last,
     back: where.back,
   };
