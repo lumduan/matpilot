@@ -13,7 +13,9 @@ built site, in headless Chromium:
   the simulation's worker at once and gives Run back (one robot, and a level with two robots); a
   double click on Run does not stop the run;
 - a program stuck in an empty loop on a level with two versions of the mat is stopped once, at the
-  first version, and the result says what to do.
+  first version, and the result says what to do;
+- Run runs the blocks as they are on the screen: a number changed and Run pressed in the same moment,
+  before the page has drawn anything, as on a device that draws slowly.
 
 Usage: learn_run_controls.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS a folder)
 """
@@ -347,6 +349,32 @@ def stop(page):
     page.shot().save(os.path.join(SHOTS, "busy-sensors-1-1366x768.png"))
 
 
+def change_and_press(page, old, new, button):
+    """Types a number over `old` on its block and presses the button before anything is drawn."""
+    number = (f"[...document.querySelectorAll('.blocklyBlockCanvas .blocklyEditableField')]"
+              f".find((each) => each.textContent.trim() === '{old}' && !each.closest('.blocklyFlyout'))")
+    page.until(f"!!{number}")
+    page.click(number)
+    page.until("!!document.querySelector('.blocklyHtmlInput')")
+    page.eval(f"""(() => {{ const input = document.querySelector('.blocklyHtmlInput');
+      input.value = '{new}'; input.dispatchEvent(new InputEvent('input', {{ bubbles: true }}));
+      {T(button)}.click(); }})()""")
+
+
+def what_is_seen(page):
+    size(page, 1366, 768)
+    page.go(f"{BASE}/learn")
+    set_programs(page, {"moves-1": workspace([move(100)])})
+    open_level(page, "moves-1")
+    # 100 mm is far from the Green house, and 450 mm goes into it.
+    change_and_press(page, 100, 450, "learn-run")
+    page.until(f"!!{T('learn-skip')} || !!{T('learn-result')}", timeout=60)
+    page.eval(f"{T('learn-skip')}?.click()")
+    page.until(f"!!{T('learn-result')}", timeout=60)
+    result = page.eval(f"{T('learn-result')}.dataset.result")
+    check("a number changed and Run pressed at once: the new number runs", result == "pass", result)
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     port = int(os.environ.get("E2E_PORT", "9371"))
@@ -370,6 +398,7 @@ def main():
         page.eval("localStorage.setItem('matpilot.locale.v1', 'en')")
         start_over(page)
         stop(page)
+        what_is_seen(page)
         errors = page.errors()
         check("no console errors", not errors, "; ".join(errors[:5]))
     finally:

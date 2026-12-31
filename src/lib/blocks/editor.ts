@@ -206,6 +206,12 @@ export type AddTabResult = { readonly ok: true; readonly tab: EditorTab } | Refu
 export interface EditorHandle {
   /** `true` when the saved program could not be loaded and the starter was used instead. */
   readonly restoredStarter: boolean;
+  /**
+   * The program as the blocks are now, handed over first (`onChange`) if they were just changed.
+   * Blockly tells of a change one drawn frame later, and the Python is made in the next: where a
+   * device draws slowly, a quick press of Run came in between and ran the program from before.
+   */
+  catchUp(): GeneratedProgram | null;
   setDark(dark: boolean): void;
   /**
    * Shows the blocks in another language (ADR 0029): every tab's blocks are made again, the same
@@ -558,6 +564,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
     selectTab: (id) => selectTab(id),
     lines: blockLines,
   });
+  /** The blocks as `onChange` last had them. */
+  let told: SavedProgram | null = null;
   const update = () => {
     const program = generate();
     current = program;
@@ -582,7 +590,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
       markedBlocks.set(id, tab);
     }
     link.refresh();
-    options.onChange(program, save(), usedPorts());
+    told = save();
+    options.onChange(program, told, usedPorts());
   };
 
   // Regenerate once per frame at most, after real changes (not clicks, scrolls, or selection).
@@ -889,6 +898,15 @@ export function createEditor(options: EditorOptions): EditorHandle {
 
   return {
     restoredStarter,
+    catchUp() {
+      // A frame on its way: another robot changes the Python and leaves the blocks as they were.
+      if (frame || JSON.stringify(save()) !== JSON.stringify(told)) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        update();
+      }
+      return current;
+    },
     setDark(next) {
       // The theme store tells of every change of choice, which may leave the theme as it was.
       if (next === dark) return;

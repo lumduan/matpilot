@@ -41,6 +41,7 @@ import { downloadTextFile } from './downloadFile';
 import { useBlockHelp } from './useBlockHelp';
 import { useBlockLanguage } from './useBlockLanguage';
 import { usePageTexts } from './usePageTexts';
+import { usePressCatchesUp } from './usePressCatchesUp';
 import { storedRobotLibrary } from './useRobots';
 
 /** The program in tabs (ADR 0013): `{ tabs: [{ name, workspace }], active }`. */
@@ -344,6 +345,7 @@ export function useBlocksEditor(
   }, [locale, status]);
 
   usePageTexts(editor, status === 'ready');
+  usePressCatchesUp(host, editor, setProgram);
 
   const undo = useCallback(() => editor.current?.undo(), []);
   const redo = useCallback(() => editor.current?.redo(), []);
