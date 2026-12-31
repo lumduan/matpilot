@@ -23,6 +23,14 @@ export function addressReach(address: string): AddressReach {
 }
 
 /**
+ * Whether this page came from a computer in the room or from this one: a copy, which may leave things
+ * out (a school's has no lesson clips). What the site's own host does not have there is a fault.
+ */
+export function servedNearby(address: string | undefined = globalThis.location?.href): boolean {
+  return address !== undefined && addressReach(address) !== 'everywhere';
+}
+
+/**
  * Whether the browser takes those things away from this page because of its address. Only when it
  * says so itself: `false` where there is no such word (a test, the static export).
  */

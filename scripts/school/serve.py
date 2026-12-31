@@ -14,19 +14,25 @@ this computer, this number (8000) and the network address the router gives it.
 """
 import argparse
 import gzip
+import http.client
 import http.server
 import json
 import os
+import queue
 import socket
 import sys
 import threading
+import traceback
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, "site")
 # The address of the last time, beside this file, to say so when it has changed. Never handed out.
 LAST = os.path.join(HERE, "last-address.txt")
-PORTS = (8000, 8080, 8888)
+PORT = 8000
+# So many bytes are sent at a time, and each time has Handler.timeout of its own: a slow device gets a
+# large file in the end.
+PIECE = 64 * 1024
 
 # A file's type, by its name: never by this computer's own settings, which on Windows may call a
 # script plain text, and browsers then do not run it. src/lib/offline/school.test.ts keeps these
@@ -145,12 +151,36 @@ def part_wanted(header, size):
     return (start, end) if start <= end else False
 
 
+class Window:
+    """What the server says while it runs, printed by a thread of its own. An old Windows console
+    holds a program's print for as long as something in it is selected, as when a teacher copies the
+    address: no device may wait for that."""
+
+    def __init__(self):
+        self.lines = queue.Queue()
+        self.seen = set()
+        self.one_by_one = threading.Lock()
+        threading.Thread(target=self.print_all, daemon=True).start()
+
+    def print_all(self):
+        while True:
+            print(self.lines.get(), flush=True)
+
+    def device(self, who):
+        """A line for each new device, so a teacher sees that the others reach this computer."""
+        with self.one_by_one:
+            if who in self.seen or who == "127.0.0.1":
+                return
+            self.seen.add(who)
+            self.lines.put("  + %s   (%d so far)" % (who, len(self.seen)))
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"  # one connection for many files
     server_version, sys_version = "MatPilot", ""
     timeout = 60
     site = None
-    seen = set()
+    window = None
 
     def do_GET(self):
         self.answer(with_body=True)
@@ -159,7 +189,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.answer(with_body=False)
 
     def answer(self, with_body):
-        self.notice()
+        self.window.device(self.client_address[0])
         path, status = self.site.find(self.path), 200
         if path is None:
             path, status = "/404.html", 404
@@ -190,7 +220,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 file.seek(start)
                 left = end - start + 1
                 while left > 0:
-                    some = file.read(min(256 * 1024, left))
+                    some = file.read(min(PIECE, left))
                     if not some:
                         # The file grew shorter while it was sent: better a cut answer than a wrong one.
                         self.close_connection = True
@@ -207,14 +237,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         if body and with_body:
-            self.wfile.write(body)
-
-    def notice(self):
-        """A line for each new device, so a teacher sees that the others reach this computer."""
-        who = self.client_address[0]
-        if who not in self.seen and who != "127.0.0.1":
-            self.seen.add(who)
-            print("  + %s   (%d so far)" % (who, len(self.seen)), flush=True)
+            for start in range(0, len(body), PIECE):
+                self.wfile.write(body[start:start + PIECE])
 
     def log_message(self, *args):
         pass
@@ -227,22 +251,44 @@ class Server(http.server.ThreadingHTTPServer):
     allow_reuse_address = os.name != "nt"
 
     def handle_error(self, request, client_address):
-        """A browser that goes away in the middle is no news; anything else is told as usual."""
+        """A browser that goes away in the middle is no news; anything else is told."""
         if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError, socket.timeout)):
-            super().handle_error(request, client_address)
+            self.RequestHandlerClass.window.lines.put(traceback.format_exc())
 
 
-def start(site, ports=PORTS, only_here=False):
-    """The server, listening at the first of `ports` that is free."""
-    where = "127.0.0.1" if only_here else ""
-    handler = type("SiteHandler", (Handler,), {"site": site, "seen": set()})
-    for each in ports:
-        try:
-            return Server((where, each), handler)
-        except OSError as error:
-            why = error
-    raise SystemExit("The number %s cannot be used (%s).\nIs MatPilot already running in another window?" % (
-        " or ".join(str(each) for each in ports), why.strerror))
+def start(site, port, only_here=False):
+    """The server, listening at `port`. OSError when the number is in use."""
+    handler = type("SiteHandler", (Handler,), {"site": site, "window": Window()})
+    return Server(("127.0.0.1" if only_here else "", port), handler)
+
+
+def matpilot_at(host, port):
+    """Whether it is MatPilot that answers there already, started in another window."""
+    line = http.client.HTTPConnection(host, port, timeout=3)
+    try:
+        line.request("HEAD", "/")
+        return line.getresponse().getheader("Server", "").startswith(Handler.server_version)
+    except (OSError, http.client.HTTPException):
+        return False
+    finally:
+        line.close()
+
+
+def in_use(port, why):
+    """What to say when the number cannot be had. Never another number by itself: the children's work
+    is kept under the address, so they would all start empty, that day and every day after it."""
+    for host in own_addresses() + ["localhost"]:
+        if matpilot_at(host, port):
+            return ("MatPilot is already running in another window of this computer. Its address:"
+                    "\nMatPilot เปิดอยู่แล้วในอีกหน้าต่างหนึ่งของเครื่องนี้ ที่อยู่คือ"
+                    "\n\n    http://%s:%d\n\nUse that window, or close it and start again."
+                    "\nใช้หน้าต่างนั้น หรือปิดหน้าต่างนั้นแล้วเริ่มใหม่" % (host, port))
+    return ("The number %d cannot be used (%s). Another program may have it:"
+            "\nclose that program, or start this computer again, then start MatPilot again."
+            "\nหมายเลข %d ใช้ไม่ได้ อาจมีโปรแกรมอื่นใช้อยู่ ปิดโปรแกรมนั้นหรือเปิดเครื่องใหม่ แล้วเริ่ม MatPilot อีกครั้ง"
+            "\n\nOnly if that does not help, take another number, and then the same one every time."
+            "\nWhat the children made is kept under the address, so at a new one they start empty."
+            "\n\n    python3 serve.py --port %d" % (port, why.strerror, port, 8000 if port == 8080 else 8080))
 
 
 def own_addresses():
@@ -310,11 +356,13 @@ def main():
         if not chosen.yes:
             input("\nPress Enter to start.  กด Enter เพื่อเริ่ม  ")
 
-    # The address of the last time again, if this computer still has it.
-    before = None if chosen.only_here else last_time()
-    ports = (chosen.port,) if chosen.port else tuple(dict.fromkeys(([before[2]] if before else []) + list(PORTS)))
-    server = start(site, ports, chosen.only_here)
-    port = server.server_address[1]
+    # The address of the last time again, as far as this computer still has it.
+    before = last_time()
+    port = chosen.port or (before[2] if before else PORT)
+    try:
+        server = start(site, port, chosen.only_here)
+    except OSError as error:
+        raise SystemExit(in_use(port, error))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     if not chosen.only_here:
         addresses = sorted(own_addresses(), key=lambda each: not before or each != before[1])
@@ -326,9 +374,13 @@ def main():
             for other in addresses[1:]:
                 print("\n    or, on another network: http://%s:%d" % (other, port))
             if before and before[0] != address:
-                print("\nLAST TIME IT WAS %s. What the children made is kept under that address:"
-                      "\ngive this computer its old address again (README.txt), or they start empty."
-                      "\nครั้งก่อนคือ %s งานของเด็กเก็บไว้กับที่อยู่นั้น (อ่าน README.txt)" % (before[0], before[0]))
+                print("\nLAST TIME IT WAS %s. What the children made is kept under that address,"
+                      "\nand at another one they start empty. To have it again:"
+                      "\nครั้งก่อนคือ %s งานของเด็กเก็บไว้กับที่อยู่นั้น ถ้าจะใช้ที่อยู่เดิม" % (before[0], before[0]))
+                if before[1] != addresses[0]:
+                    print("  - give this computer its old address %s in the Wi-Fi box's settings (README.txt)" % before[1])
+                if before[2] != port:
+                    print("  - close this window and start with:  python3 serve.py --port %d" % before[2])
         else:
             print("\nThis computer is on no network. Connect it to the Wi-Fi or the cable, then start again.")
     print("\nOn this computer (Chrome or Edge), where a robot can be connected too:\n\n    http://localhost:%d\n" % port)

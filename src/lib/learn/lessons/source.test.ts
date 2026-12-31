@@ -75,11 +75,24 @@ describe('where a lesson clip plays from (ADR 0030 D10)', () => {
       fetch,
     });
     const error = await asked.catch((e: unknown) => e);
-    expect(failureOf(error, true)).toBe('absent');
+    expect(failureOf(error, true, true)).toBe('absent');
     expect(memory.get('http://192.168.1.20:8000')).toBeUndefined();
     const [mp4] = file('u01-moves.mp4', 'x');
     const whole = await fetchClipFile(mp4, { fetch, digest: sha256 }).catch((e: unknown) => e);
-    expect(failureOf(whole, true)).toBe('absent');
+    expect(failureOf(whole, true, true)).toBe('absent');
+  });
+
+  it('says that a clip is on matpilot.org only in a copy, never on matpilot.org', () => {
+    const missing = new ClipError('absent', 'u01-moves.mp4: 404');
+    const at = (href: string) => {
+      vi.stubGlobal('location', { href });
+      return failureOf(missing, true);
+    };
+    expect(at('http://192.168.1.20:8000/learn')).toBe('absent');
+    expect(at('http://localhost:8000/learn')).toBe('absent');
+    expect(at('https://matpilot.org/learn')).toBe('device');
+    expect(at('https://dev.matpilot.pages.dev/learn')).toBe('device');
+    vi.unstubAllGlobals();
   });
 
   it('asks once per origin and session, remembered even where session storage is off', async () => {

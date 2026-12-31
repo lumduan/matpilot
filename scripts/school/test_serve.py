@@ -69,7 +69,7 @@ class Serving(unittest.TestCase):
         except OSError:
             pass  # Windows asks for a right to make one
         cls.site = serve.Site(folder)
-        cls.server = serve.start(cls.site, (0,), only_here=True)
+        cls.server = serve.start(cls.site, 0, only_here=True)
         cls.port = cls.server.server_address[1]
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
 
@@ -203,13 +203,86 @@ class Serving(unittest.TestCase):
                 json.dump({"built": "", "headers": [], "files": [["/a.html", "0", 9], ["/b.html", "0", 1]]}, file)
             self.assertEqual(serve.Site(folder).wrong, ["/a.html", "/b.html"])
 
-    def test_a_number_in_use_says_so_and_the_next_is_taken(self):
-        with self.assertRaises(SystemExit) as stop:
-            serve.start(self.site, (self.port,), only_here=True)
-        self.assertIn("cannot be used", str(stop.exception.code))
-        other = serve.start(self.site, (self.port, 0), only_here=True)
-        self.assertNotEqual(other.server_address[1], self.port)
-        other.server_close()
+    def test_a_number_in_use_is_never_changed_for_another(self):
+        with self.assertRaises(OSError) as busy:
+            serve.start(self.site, self.port, only_here=True)
+        said = serve.in_use(self.port, busy.exception)
+        self.assertIn("already running", said)
+        self.assertIn("http://localhost:%d" % self.port, said)
+        with socket.socket() as other:
+            other.bind(("127.0.0.1", 0))
+            port = other.getsockname()[1]
+            said = serve.in_use(port, busy.exception)
+        self.assertNotIn("already running", said)
+        self.assertIn("The number %d cannot be used" % port, said)
+
+    def test_no_device_waits_for_the_window(self):
+        """An old Windows console holds whoever prints while something in it is selected."""
+        class Held:
+            def __init__(self):
+                self.free, self.said = threading.Event(), ""
+
+            def write(self, text):
+                self.free.wait(30)
+                self.said += text
+
+            def flush(self):
+                pass
+
+        with socket.socket() as probe:
+            try:
+                probe.bind(("127.0.0.2", 0))
+            except OSError:
+                self.skipTest("this computer has no second address of its own")
+        held, before = Held(), sys.stdout
+        server = serve.start(self.site, 0, only_here=True)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        sys.stdout = held
+        try:
+            for path in ("/learn", "/"):
+                line = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=5, source_address=("127.0.0.2", 0))
+                line.request("GET", path)
+                self.assertEqual(line.getresponse().status, 200)
+                line.close()
+            self.assertEqual(held.said, "")
+            held.free.set()
+            for _ in range(100):
+                if held.said.endswith("\n"):
+                    break
+                threading.Event().wait(0.05)
+            self.assertEqual(held.said, "  + 127.0.0.2   (1 so far)\n")
+        finally:
+            held.free.set()
+            sys.stdout = before
+            server.shutdown()
+            server.server_close()
+
+    def test_a_slow_device_gets_a_large_packed_file(self):
+        """The time allowed is for each piece, not for the whole file: here 2 s, and it takes 4."""
+        path = "/_next/static/chunks/a b.js"
+        content = os.urandom(10 * serve.PIECE)
+        server = serve.start(self.site, 0, only_here=True)
+        server.RequestHandlerClass.timeout = 2
+        # Small buffers, or the system takes the whole file from the server at once.
+        server.socket.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 16 * 1024)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.site.packed[path] = content
+        try:
+            with socket.socket() as line:
+                line.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 16 * 1024)
+                line.settimeout(10)
+                line.connect(server.server_address)
+                line.sendall(b"GET /_next/static/chunks/a%20b.js HTTP/1.1\r\nAccept-Encoding: gzip\r\nConnection: close\r\n\r\n")
+                got, rest = b"", b"more"
+                while rest:
+                    rest = line.recv(serve.PIECE)
+                    got += rest
+                    threading.Event().wait(4 * len(rest) / len(content))
+            self.assertEqual(len(got.split(b"\r\n\r\n", 1)[1]), len(content))
+        finally:
+            del self.site.packed[path]
+            server.shutdown()
+            server.server_close()
 
 
 class Address(unittest.TestCase):
@@ -240,39 +313,97 @@ class Address(unittest.TestCase):
             finally:
                 serve.LAST = kept
 
+
+class Started(unittest.TestCase):
+    """serve.py as a teacher starts it: a window of its own, and the note of the last time."""
+
+    def setUp(self):
+        home = tempfile.TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        self.folder = home.name
+        shutil.copy(serve.__file__, self.folder)
+        os.mkdir(os.path.join(self.folder, "site"))
+        for name, content in {"404.html": "no", "offline-files.json": json.dumps({"built": "2026-12-31", "headers": [], "files": []})}.items():
+            with open(os.path.join(self.folder, "site", name), "w") as file:
+                file.write(content)
+        with socket.socket() as probe:
+            probe.bind(("", 0))
+            self.port = probe.getsockname()[1]
+
+    def note(self, address=None):
+        with open(os.path.join(self.folder, "last-address.txt"), "w" if address else "r") as file:
+            return file.write(address) if address else file.read().strip()
+
+    def window(self, *options):
+        """A window of serve.py, and what it says until it waits for Enter."""
+        run = subprocess.Popen([sys.executable, "-u", os.path.join(self.folder, "serve.py"), *options], stdin=subprocess.PIPE,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        self.addCleanup(self.close, run)
+        # Whatever it does, it ends, so that a test waiting for a word fails instead of standing still.
+        late = threading.Timer(30, run.kill)
+        self.addCleanup(late.cancel)
+        late.start()
+        return run, self.until(run, b"Press Enter")
+
+    def close(self, run):
+        run.kill()
+        run.communicate()
+
+    def until(self, run, words):
+        """What it says up to these words, or all of it if it ends before."""
+        said = b""
+        while words not in said:
+            more = run.stdout.read(1)
+            if not more:
+                break
+            said += more
+        return said
+
+    def enter(self, run):
+        run.stdin.write(b"\n")
+        run.stdin.flush()
+        return self.until(run, b"localhost:%d\n" % self.port)
+
     def test_the_whole_start(self):
-        """serve.py as a teacher starts it, with a note of the last time: an address of another
-        network, at a number of its own."""
-        with tempfile.TemporaryDirectory() as folder:
-            shutil.copy(serve.__file__, folder)
-            os.mkdir(os.path.join(folder, "site"))
-            for name, content in {"404.html": "no", "offline-files.json": json.dumps({"built": "2026-12-31", "headers": [], "files": []})}.items():
-                with open(os.path.join(folder, "site", name), "w") as file:
-                    file.write(content)
-            with socket.socket() as probe:
-                probe.bind(("", 0))
-                port = probe.getsockname()[1]
-            with open(os.path.join(folder, "last-address.txt"), "w") as file:
-                file.write("http://203.0.113.9:%d" % port)
-            run = subprocess.Popen([sys.executable, "-u", os.path.join(folder, "serve.py")], stdin=subprocess.PIPE,
-                                   stdout=subprocess.PIPE, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
-            try:
-                said = b""
-                while b"Press Enter" not in said:
-                    said += run.stdout.read(1)
-                with socket.socket() as probe:
-                    self.assertNotEqual(probe.connect_ex(("127.0.0.1", port)), 0, "it listens before Enter")
-                run.stdin.write(b"\n")
-                run.stdin.flush()
-                while b"localhost:%d" % port not in said:
-                    more = run.stdout.read(1)
-                    self.assertTrue(more, said)
-                    said += more
-                if serve.own_addresses():
-                    self.assertIn(b"LAST TIME IT WAS http://203.0.113.9:%d" % port, said)
-            finally:
-                run.kill()
-                run.communicate()
+        """With a note of another network's address, at a number of its own."""
+        self.note("http://203.0.113.9:%d" % self.port)
+        run, _ = self.window()
+        with socket.socket() as probe:
+            self.assertNotEqual(probe.connect_ex(("127.0.0.1", self.port)), 0, "it listens before Enter")
+        said = self.enter(run)
+        self.assertIn(b"http://localhost:%d" % self.port, said)
+        if serve.own_addresses():
+            self.assertIn(b"LAST TIME IT WAS http://203.0.113.9:%d" % self.port, said)
+            self.assertIn(b"its old address 203.0.113.9 ", said)
+            self.assertNotIn(b"--port", said, "the number is the same")
+
+    def test_started_twice_the_class_keeps_its_address(self):
+        address = "http://%s:%d" % ((serve.own_addresses() or ["localhost"])[0], self.port)
+        self.note(address)
+        first, _ = self.window()
+        self.assertIn(b"localhost:%d" % self.port, self.enter(first))
+        second, _ = self.window()
+        said = self.enter(second) + second.stdout.read()
+        self.assertIn(b"already running", said)
+        self.assertIn(address.encode(), said)
+        self.assertNotEqual(second.wait(10), 0)
+        self.assertEqual(self.note(), address)
+        self.close(first)
+        third, _ = self.window()
+        said = self.enter(third)
+        self.assertIn(address.encode(), said)
+        self.assertNotIn(b"LAST TIME", said)
+        self.assertEqual(self.note(), address)
+
+    def test_another_number_says_how_to_come_back(self):
+        addresses = serve.own_addresses()
+        if not addresses:
+            self.skipTest("this computer is on no network")
+        self.note("http://%s:%d" % (addresses[0], 1 + self.port % 65535))
+        run, _ = self.window("--port", str(self.port))
+        said = self.enter(run)
+        self.assertIn(b"python3 serve.py --port %d" % (1 + self.port % 65535), said)
+        self.assertNotIn(b"its old address", said, "only the number differs")
 
 
 class Names(unittest.TestCase):
