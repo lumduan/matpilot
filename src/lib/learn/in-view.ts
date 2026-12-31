@@ -7,11 +7,13 @@
  */
 
 /**
- * A level is one column in a window this narrow, or this low: side by side, a low window left the
- * robot a strip of 45 px (a large phone on its side). As src/app/globals.css has it, and by the
- * reader's own text size, which is what the buttons between the robot and the blocks grow with.
+ * A level is one column in a window this narrow, or as low as a large phone on its side, whose robot
+ * had a strip of 45 px. As src/app/globals.css has it, and by the reader's own text size, which is
+ * what the buttons between the robot and the blocks grow with. Not in any low window: some browsers
+ * make a tablet's window lower for the keyboard, and the parts that change their place with the
+ * layout (LevelPlayer) would lose what is being typed.
  */
-export const ONE_COLUMN = '(max-width: 56.24rem), (max-height: 31.99rem)';
+export const ONE_COLUMN = '(max-width: 56.24rem), (max-width: 61.99rem) and (max-height: 31.99rem)';
 
 /** How much of a thing must be in the window for the page to stay where it is. */
 const ENOUGH = 0.9;
