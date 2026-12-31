@@ -2146,6 +2146,8 @@ export const EN = {
   'mats.fit': 'Fit',
   'matrun.label': 'Run a program',
   'matrun.program': 'Program',
+  'matrun.notLoaded':
+    'The simulation did not load. Check that you are online, then press Run again.',
   'matrun.fromBlocks': 'On the Blocks page: {name}',
   'matrun.fromBlocksNone': 'On the Blocks page (none yet)',
   'matrun.none': 'No program yet',

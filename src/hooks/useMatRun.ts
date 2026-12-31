@@ -19,7 +19,7 @@ import type { RulesProfile } from '@/lib/robots/rules';
 import type { Frame, Pose } from '@/lib/sim/engine';
 import { HANDOFF_KEY, readHandoff } from '@/lib/sim/handoff';
 import { reviewRun, type RunReview } from '@/lib/sim/review';
-import { runOnMat } from '@/lib/sim/run';
+import { runOnMat, whyNoRun } from '@/lib/sim/run';
 import { runSpread } from '@/lib/sim/spread';
 import { newDriftSeed } from '@/lib/sim/drift';
 import type { SimFile, SimInput, SimResult, SimSensor } from '@/lib/sim/runner';
@@ -304,10 +304,7 @@ export function useMatRun(
       } catch (error) {
         // Stopped: Stop has said so already, or something else took the run's place.
         if (stopper.signal.aborted) return;
-        setState({
-          kind: 'error',
-          said: error instanceof Error ? error.message : String(error),
-        });
+        setState({ kind: 'error', said: whyNoRun(error) });
       } finally {
         if (working.current === stopper) {
           working.current = null;
