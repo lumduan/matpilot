@@ -341,8 +341,9 @@ describe('a picture on a block', () => {
       }
     };
     for (const { type, parts, state, inside } of kinds()) {
-      // As it is, and with what its saved state adds: more motors, cases and places have a ⊖.
-      for (const more of [undefined, ...[1, 2].flatMap(inside)]) {
+      // As it is, and with what its saved state adds: more motors, inputs, cases and places have a ⊖,
+      // for a number (3 places at the same time) or a text (a motor's port, an input's name).
+      for (const more of [undefined, ...[1, 2, 3, 'x'].flatMap(inside)]) {
         const grown = { type, ...(more ? { extraState: state(parts, more) } : {}) };
         const shown = open(grown);
         if (!shown) continue;
@@ -365,17 +366,24 @@ describe('a picture on a block', () => {
         expect(upgradeWorkspace(program)).toEqual(program);
         for (const field of open({ ...grown, fields: each(names, MARK) }) ?? []) {
           if (!(field instanceof Blockly.FieldImage) || !field.name) continue;
-          seen.add(field.name);
+          seen.add(`${type}.${field.name}`);
           expect(String(field.getValue()), `${type}, ${field.name}`).not.toContain(MARK);
         }
       }
     }
-    expect([...seen].sort()).toEqual(expect.arrayContaining(['ADD', 'REMOVE']));
+    // Every block that grows shows both: three motor blocks, a block of your own, switch, at the same time.
+    const growing = [...new Set([...seen].map((each) => each.split('.')[0]!))].sort();
+    expect(growing.length, growing.join(', ')).toBeGreaterThanOrEqual(6);
+    expect([...seen].sort()).toEqual(
+      growing.flatMap((type) => [...PICTURE_FIELDS].map((name) => `${type}.${name}`)).sort(),
+    );
   }, 60_000);
 });
 
 describe('a choice on a block', () => {
-  it('is the one that was saved, for every choice of every block', () => {
+  // A menu made as the page runs (a variable, a block of your own, the robot's ports) has no list here:
+  // the test above has every field's name.
+  it('is the one that was saved, for every fixed choice of every block', () => {
     let choices = 0;
     const workspace = new Blockly.Workspace();
     try {
