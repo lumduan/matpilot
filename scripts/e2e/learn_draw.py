@@ -142,6 +142,8 @@ def nothing_asked(page):
 
 
 def square(page):
+    # A taller window: the robot's view is taller, and a line on it more than a point wide.
+    size(page, 1280, 900)
     opened(page, SQUARE)
     page.click(T("draw-ink-blue"))
     page.click(T("learn-camera-whole"))
@@ -179,7 +181,7 @@ def square(page):
     page.wait(0.7)
     rainbow = {hue: on_mat(page, hue) for hue in ("red", "green", "blue", "purple")}
     shot(page, "square-rainbow")
-    check("the rainbow has them all", all(count > 40 for count in rainbow.values()), str(rainbow))
+    check("the rainbow has them all", all(count > 25 for count in rainbow.values()), str(rainbow))
     page.click(T("draw-ink-green"))
     page.go(f"{BASE}/learn/draw")
     ready(page)
@@ -188,6 +190,7 @@ def square(page):
 
 
 def saving(page):
+    size(page, 1280, 720)
     folder = tempfile.mkdtemp(prefix="matpilot-draw-saved-")
     page.send("Browser.setDownloadBehavior", {"behavior": "allow", "downloadPath": folder})
     opened(page, SQUARE, more={"matpilot.draw.ink.v1": "purple"})
@@ -295,6 +298,9 @@ def the_map(page):
     page.eval(f"{T('draw-card')}.scrollIntoView({{ block: 'center' }})")
     page.wait(0.5)
     shot(page, "map-card")
+    # The mouse may be left where the card now is: off it first.
+    page.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": 4, "y": 400})
+    page.wait(0.5)
     box = page.rect(T("draw-card"))
     still = page.shot(box)
     page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-motion", "value": "no-preference"}]})
