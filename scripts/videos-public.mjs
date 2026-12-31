@@ -4,7 +4,7 @@
 //
 //   node scripts/videos-public.mjs             Before a build (.github/workflows/ci.yml): prints
 //                                              VIDEOS_PUBLIC=<id>,<id> for the build's environment.
-//   node scripts/videos-public.mjs --look      Every quarter of an hour (.github/workflows/videos.yml):
+//   node scripts/videos-public.mjs --look      About every ten minutes (.github/workflows/videos.yml):
 //                                              when YouTube and the live site differ, has the site
 //                                              built again.
 //   node scripts/videos-public.mjs --into out  After a build (pnpm build): writes what the site says
@@ -12,7 +12,7 @@
 //
 // YOUTUBE_API_KEY is a key for public data only (a GitHub secret). Without it, as on a pull request,
 // a build takes the live site's own answer.
-import { writeFileSync } from 'node:fs';
+import { appendFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   PUBLIC_FILE,
@@ -81,15 +81,32 @@ async function gitHub(path, body) {
   return body ? null : response.json();
 }
 
+/** Has the workflow's second job wait and then start the next look, whatever becomes of this one. */
+async function sayAgain() {
+  if (!process.env.GITHUB_OUTPUT) return;
+  try {
+    const { workflow_runs: waiting } = await gitHub(
+      '/actions/workflows/videos.yml/runs?status=waiting&per_page=5',
+    );
+    if (waiting.length > 0) return say('the next look is waiting its turn already');
+  } catch (error) {
+    // Then the workflow's own rule keeps the waiting looks to one.
+    say(error instanceof Error ? error.message : String(error));
+  }
+  const looked = Math.floor(Date.now() / 1000);
+  appendFileSync(process.env.GITHUB_OUTPUT, `again=yes\nlooked=${looked}\n`);
+}
+
 async function look() {
   if (IDS.length === 0) return say('no video is on the list yet');
   if (!KEY) {
-    // Said on the run's page, not a failure: that would be a letter to the maintainer four times an hour.
+    // Said on the run's page, not a failure: that would be a letter to the maintainer at every look.
     console.log(
       '::warning::Videos are on the list, and the repository has no secret YOUTUBE_API_KEY.',
     );
     return;
   }
+  await sayAgain();
   const live = await site();
   let now = await youTube();
   if (live.some((id) => !now.includes(id))) {
@@ -116,11 +133,11 @@ if (mode === '--into' && folder) {
   try {
     await look();
   } catch (error) {
-    // The next look is in a quarter of an hour. GitHub writes a letter for a run that fails: so a
-    // fault that stays, such as a key that no longer works, fails it in one half hour of the day.
+    // The next look is in ten minutes. GitHub writes a letter for a run that fails: so a fault that
+    // stays, such as a key that no longer works, fails it in one short part of the day only.
     console.log(`::warning::Not looked: ${error instanceof Error ? error.message : error}.`);
     const now = new Date();
-    if (now.getUTCHours() === 1 && now.getUTCMinutes() < 30) process.exitCode = 1;
+    if (now.getUTCHours() === 1 && now.getUTCMinutes() < 12) process.exitCode = 1;
   }
 } else if (mode === undefined) {
   console.log(`VIDEOS_PUBLIC=${(await forTheBuild()).join(',')}`);

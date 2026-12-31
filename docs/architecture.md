@@ -6,7 +6,7 @@ MicroPython bytecode, and Bluetooth communication) runs in the user's browser. T
 Its files are served by Cloudflare Pages: CI deploys `main` to https://matpilot.org and `dev` to
 https://dev.matpilot.org ([ADR 0032](adr/0032-cloudflare-pages.md); `src/lib/hosting/`).
 Which of MatPilot's own films the pages link to is asked of YouTube before each of these builds, and
-four times an hour by a timer on GitHub, which has `main` built again when one has come out
+about every ten minutes by a workflow on GitHub, which has `main` built again when one has come out
 ([ADR 0051](adr/0051-films-follow-youtube.md); `scripts/videos-public.mjs`,
 `src/lib/video-programs/public.ts`): never by a page.
 
