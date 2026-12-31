@@ -56,7 +56,7 @@ export interface Stretch {
   readonly robot: ReactNode;
 }
 
-/** The course in stretches (src/lib/learn/plan.ts), each unit a link to its row on the Learn map. */
+/** The course in stretches (src/lib/learn/plan.ts), each unit a link to its sheet (ADR 0058). */
 export function CoursePlan({ stretches }: { readonly stretches: readonly Stretch[] }) {
   const words = useWords();
   return (
@@ -68,7 +68,7 @@ export function CoursePlan({ stretches }: { readonly stretches: readonly Stretch
             <h3>{stretch?.title}</h3>
             <p className="course-plan-units">
               {units.map((unit) => (
-                <Link key={unit.id} href={`/learn#unit-${unit.id}`}>
+                <Link key={unit.id} href={`/docs/teaching/units#unit-${unit.id}`}>
                   <span>{unit.number}</span> {words(`unit.${unit.id}.title`)}
                 </Link>
               ))}

@@ -44,6 +44,8 @@ export const BUTTON_TONES = [
   'help',
   // The hub's own buttons.
   'hub',
+  // On paper.
+  'print',
 ] as const;
 
 export type ButtonTone = (typeof BUTTON_TONES)[number];
@@ -164,6 +166,14 @@ const PICTURES = {
     <>
       <path d="M3.5 9.5v5H7l5 4v-13l-5 4z" {...SOLID} />
       <path d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
+    </>
+  ),
+  /** A printer, a page coming out of it. */
+  print: (
+    <>
+      <path d="M7 8V3.5h10V8" />
+      <path d="M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-6A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5v6a1.5 1.5 0 0 1-1.5 1.5H17" />
+      <path d="M7 13.5h10v7H7z" {...SOLID} />
     </>
   ),
   /** A pencil. */

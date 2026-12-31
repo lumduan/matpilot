@@ -47,6 +47,9 @@ export default function TeachingDocs() {
 
       <section className="doc-section" aria-labelledby="plan-title">
         <h2 id="plan-title">The course as a plan</h2>
+        <p>
+          Press a unit for its sheet, to print: two minutes without a computer, and what to ask.
+        </p>
         <CoursePlan
           stretches={[
             {
@@ -79,7 +82,8 @@ export default function TeachingDocs() {
           ]}
         />
         <p>
-          Building the robot first? Unit 0 has its building guide. Older children may like the{' '}
+          Building the robot first? <Link href="/docs/teaching/units#unit-build">Unit 0</Link> has
+          its building guide. Older children may like the{' '}
           <Link href="/learn/projects">projects</Link>: a few levels each, about how a real thing
           works, such as a car that keeps its lane.
         </p>
