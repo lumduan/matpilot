@@ -58,6 +58,16 @@ a child who only wants to see what it does is not left with a view that hardly m
 **D5. Only the Learn levels, the made ones and "Watch how to pass".** The Mats page has a view from
 above already. The Robots page's 3D model still needs WebGL, and says so.
 
+**D6. Graphics the device takes away** (2026-12-31, **Proposed**). A phone or tablet short of memory
+takes a page's graphics away, mostly while another app is in front. When they come back the view
+is drawn again, as before. When they do not come back within 2 s with the page in front, the view is
+made anew on a new canvas, which gets graphics of its own: in 3D, with the robot where the run is.
+Before, the view stayed empty until Run was pressed, and every level of that visit was then drawn from
+above, though 3D worked. A device that takes them a third time, or gives a new canvas none, is drawn
+from above (D3). The Mats page's 3D view is made anew in the same way (`src/lib/ldraw/graphics-lost.ts`).
+Only tried in Chrome, with the browser's own way to take graphics away (`WEBGL_lose_context`), not on a
+phone that did it by itself.
+
 ## Not done
 
 - Heights are not seen from above: a lifted parcel only gets a longer shadow.
