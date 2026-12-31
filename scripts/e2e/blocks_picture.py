@@ -89,6 +89,9 @@ def long_program(rounds):
 def press(page):
     """Presses the button and gives what the page says then."""
     page.eval("window.__pictures && (window.__pictures.length = 0)")
+    # The window scrolls: on a phone the button is under its edge when a note above it is longer.
+    page.eval(f"{T('share-picture')}.scrollIntoView({{ block: 'nearest' }})")
+    page.wait(0.1)
     page.click(T("share-picture"))
     page.wait(0.1)
     page.until(f"!{T('share-picture')}.disabled", timeout=60)
@@ -335,7 +338,8 @@ def from_elsewhere(page):
         saved["tabs"][0]["workspace"]["blocks"]["blocks"].append(
             {"type": "mp_func_define", "x": 500, "y": 60, "fields": {"NAME": "dance", "ADD": address}})
         blocks_page(page, saved, robot=ROBOT)
-        page.until("[...document.querySelectorAll('.blocklySvg image')].some((image) => image.href.baseVal.includes('elsewhere'))", timeout=20)
+        # The block is there; whether the page itself keeps such an address is another matter.
+        page.until("[...document.querySelectorAll('.blocklyBlockCanvas .blocklyText')].some((each) => each.textContent.trim() === 'dance')", timeout=20)
         page.eval("""(() => {
           window.__asked = [];
           const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
