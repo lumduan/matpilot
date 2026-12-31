@@ -65,12 +65,12 @@ export const HELPER_BLOCKS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The pictures on a block that have a name, for the block to find them by: ⊕, ⊖ and a function's sign.
- * Blockly saves none of them (blockly 13.5.0, `core/field_image.ts`: no `SERIALIZABLE`), but takes
- * what a file has under any field's name, here the address of a picture. fuzz.test.ts finds a block
- * whose picture is not on this list.
+ * The pictures on a block that have a name, for the block to find them by: ⊕ and ⊖. Blockly saves
+ * neither (blockly 13.5.0, `core/field_image.ts`: no `SERIALIZABLE`), but takes what a file has under
+ * any field's name, here the address of a picture. A name on this list is a picture's on every block
+ * that has it, or what a child chose there would be lost: fuzz.test.ts asks them all.
  */
-export const PICTURE_FIELDS: ReadonlySet<string> = new Set(['ADD', 'REMOVE', 'ICON']);
+export const PICTURE_FIELDS: ReadonlySet<string> = new Set(['ADD', 'REMOVE']);
 
 /** A saved program that {@link LOAD_LIMITS} refuses, before Blockly makes any of it. */
 export class RefusedProgram extends Error {
