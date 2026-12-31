@@ -4392,6 +4392,16 @@ export const EN = {
     'This browser is too old to open a program from a link. Update it, or ask for the program as a file.',
   'share.send': 'Send to a friend',
   'share.sendFailed': 'This device could not send it: copy the link.',
+  // The program as a picture (src/hooks/useProgramPicture.ts, src/lib/share/picture-draw.ts).
+  'share.picture.button': 'Save as a picture',
+  'share.picture.what': 'To print, or to send.',
+  'share.picture.saved': 'Saved in Downloads.',
+  'share.picture.small':
+    'Saved in Downloads. It is a long program: its words are small on A4 paper.',
+  'share.picture.empty': 'This tab has no blocks yet.',
+  'share.picture.tooBig': 'This program is too big for a picture.',
+  'share.picture.failed': 'This browser could not make the picture.',
+  'share.picture.noCode': 'This program is too big for a QR code.',
   // A level someone made, as a link (src/lib/share/level-link.ts, ShareLevelButton.tsx,
   // SharedLevelOffer.tsx).
   'share.level.buttonTitle': 'Share this level: a link and a QR code',

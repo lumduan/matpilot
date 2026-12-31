@@ -97,6 +97,7 @@ import {
 import { getThemes } from './theme';
 import { hideShutBinScrollbar } from './trash';
 import type { PythonEdit, PythonProblem } from './from-python/tab';
+import type { StackDrawing } from '../share/picture';
 
 /** The Python-to-blocks converter, loaded the first time someone edits Python (ADR 0014). */
 let pythonTools: Promise<typeof import('./from-python/tab')> | null = null;
@@ -236,6 +237,10 @@ export interface EditorHandle {
   undoProgramChange(): void;
   /** The program now, to save in a file. */
   save(): SavedProgram;
+  /** Whether the open tab has no block at all: there is nothing to make a picture of. */
+  tabIsEmpty(): boolean;
+  /** The open tab's blocks as drawings, for a picture of the program (ADR 0042 D18). */
+  drawBlocks(): Promise<readonly StackDrawing[]>;
   /** Changes the name or GitHub file (after saving). */
   setMeta(meta: ProgramMeta): void;
   /** The open program's meta. */
@@ -945,6 +950,25 @@ export function createEditor(options: EditorOptions): EditorHandle {
       schedule();
     },
     save,
+    tabIsEmpty: () => !active || active.workspace.getTopBlocks(false).length === 0,
+    async drawBlocks() {
+      const { drawBlocks } = await import('./picture');
+      const tab = active;
+      if (!tab) return [];
+      return drawBlocks(
+        Blockly.serialization.workspaces.save(tab.workspace),
+        options.host,
+        themes.light,
+        BLOCKLY_MEDIA_PATH,
+        // In the tab's place among the others, so its blocks find the functions they call.
+        (workspace) =>
+          linkTab(
+            workspace,
+            () => programTabs.map((each) => (each.id === tab.id ? { ...each, workspace } : each)),
+            actions,
+          ),
+      );
+    },
     setMeta: applyMeta,
     meta: () => meta,
     selectTab,

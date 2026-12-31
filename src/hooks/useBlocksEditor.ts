@@ -167,6 +167,10 @@ export interface BlocksEditor {
   ) => { readonly blocks: number; readonly attached: boolean } | null;
   /** The program as the text of a file (ADR 0011). */
   readonly fileText: (name: string, savedBy: string) => string;
+  /** Whether the open tab has no block at all. */
+  readonly tabIsEmpty: () => boolean;
+  /** The open tab's blocks as drawings (ADR 0042 D18); none while loading. */
+  readonly drawBlocks: EditorHandle['drawBlocks'];
   /** Downloads the program as `<name>.matpilot.json`; gives the file name, null where none can be saved. */
   readonly saveToComputer: (name: string, savedBy: string) => string | null;
   /** Opens a program file's text (`undoProgramChange` brings the old program back). */
@@ -412,6 +416,9 @@ export function useBlocksEditor(
     [files, robot],
   );
 
+  const tabIsEmpty = useCallback(() => editor.current?.tabIsEmpty() ?? true, []);
+  const drawBlocks = useCallback(async () => (await editor.current?.drawBlocks()) ?? [], []);
+
   const saveToComputer = useCallback(
     (name: string, savedBy: string) => {
       const fileName = programFileName(name);
@@ -471,6 +478,8 @@ export function useBlocksEditor(
     showBlock,
     addToTab,
     fileText,
+    tabIsEmpty,
+    drawBlocks,
     saveToComputer,
     openFile,
     setMeta,

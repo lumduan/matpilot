@@ -33,6 +33,7 @@ export function LinkDialog({
   sendWord = 'share.send',
   lead,
   children,
+  also,
   onClose,
   onSave,
 }: {
@@ -47,6 +48,8 @@ export function LinkDialog({
   readonly lead?: ReactNode;
   /** What the link holds, and who can see it. */
   readonly children: ReactNode;
+  /** One more way, last: also there when there is no link. */
+  readonly also?: ReactNode;
   readonly onClose: () => void;
   /** Saves it as a file, where there is no link. */
   readonly onSave: () => void;
@@ -87,6 +90,7 @@ export function LinkDialog({
           >
             {words('share.saveFile')}
           </button>
+          {also}
         </div>
       ) : (
         <div className="share">
@@ -140,6 +144,7 @@ export function LinkDialog({
             )}
             {share.kind === 'ready' && <LookFirst link={share.link} />}
             {children}
+            {also}
           </div>
         </div>
       )}
