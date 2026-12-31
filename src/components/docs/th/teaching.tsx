@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/teaching/page.tsx 7dcd489d6ecb
+// from: src/app/(site)/docs/teaching/page.tsx 32a26c91da6e
 
 import { PageLink as Link } from '@/components/PageLink';
 import { DocsNext } from '../DocsNav';
@@ -89,7 +89,9 @@ export default function TeachingDocsTh() {
           </li>
           <li>
             อินเทอร์เน็ตในห้องไม่ดีใช่ไหม? กด <strong>เก็บไว้ในเครื่องนี้</strong> มาจากที่บ้าน: ดู{' '}
-            <Link href="/docs/grown-ups#offline-title">ใช้โดยไม่มีอินเทอร์เน็ต</Link>
+            <Link href="/docs/grown-ups#offline-title">ใช้โดยไม่มีอินเทอร์เน็ต</Link> ถ้ามีหลายเครื่อง
+            ให้เครื่องเดียวแจก MatPilot ให้ทุกเครื่องได้: ดู{' '}
+            <Link href="/docs/grown-ups#room-title">ชุดเดียวใช้ได้ทั้งห้อง</Link>
           </li>
           <li>
             ถ้าเด็กใช้คอมพิวเตอร์ร่วมกัน: กดปุ่มกลม <strong>+</strong> ในหน้าเรียนให้ทุกคน เด็กเลือกหน้าเอง

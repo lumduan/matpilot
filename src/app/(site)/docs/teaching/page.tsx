@@ -96,7 +96,9 @@ export default function TeachingDocs() {
           </li>
           <li>
             Poor internet in the room? Press <strong>Keep on this device</strong> at home:{' '}
-            <Link href="/docs/grown-ups#offline-title">Without the internet</Link>.
+            <Link href="/docs/grown-ups#offline-title">Without the internet</Link>. Many computers?
+            One can give {PROJECT_NAME} to all of them:{' '}
+            <Link href="/docs/grown-ups#room-title">One copy for a whole room</Link>.
           </li>
           <li>
             Children who share a computer: press the round <strong>+</strong> on the Learn page for

@@ -4,7 +4,7 @@ import { languagePair } from '@/app/share';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { ProblemReport } from '@/components/docs/ProblemReport';
 import { Shot } from '@/components/docs/Shot';
-import { MATPILOT_SOURCE } from '@/lib/links';
+import { MATPILOT_SOURCE, PYTHON_DOWNLOADS, SCHOOL_COPY } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
@@ -222,6 +222,57 @@ export default function GrownUpsDocs() {
           <li>
             The address must start with <code>https://</code>: browsers keep no copy for an{' '}
             <code>http://</code> address.
+          </li>
+        </ul>
+      </section>
+
+      <section className="doc-section" aria-labelledby="room-title">
+        <h2 id="room-title">One copy for a whole room</h2>
+        <p>
+          Many computers, and no internet or one slow line? One computer can give {PROJECT_NAME} to
+          all the others over the room’s own Wi-Fi or cable. On the others nothing is installed:
+          they open an address in the browser.
+        </p>
+        <ol className="doc-numbered">
+          <li>
+            Where there is internet, get{' '}
+            <a href={SCHOOL_COPY} target="_blank" rel="noopener noreferrer">
+              the copy for a school
+            </a>
+            , one zip file, and unpack it on one computer. That computer also needs{' '}
+            <a href={PYTHON_DOWNLOADS} target="_blank" rel="noopener noreferrer">
+              Python
+            </a>
+            , which is free.
+          </li>
+          <li>
+            In the room, start <code>serve.py</code> from the unpacked folder. It shows the address
+            for the others in large digits.
+          </li>
+          <li>On every other device, type that address in the browser.</li>
+        </ol>
+        <ul className="doc-notes">
+          <li>
+            Three things do not work on the others, because browsers allow them only at{' '}
+            <code>https://</code> addresses: connecting a robot, installing {PROJECT_NAME}, and
+            keeping a copy on the device. Connect the robot to the computer that gives{' '}
+            {PROJECT_NAME} away, in Chrome or Edge, at the <code>http://localhost</code> address it
+            shows.
+          </li>
+          <li>
+            What a child makes stays in that device’s browser, under the address it was made at. Use
+            the same address every time (the zip’s README says how), or press{' '}
+            <strong>Back up</strong> on the Learn page at the end and <strong>Restore</strong> at
+            the next meeting.
+          </li>
+          <li>
+            Type no key or password at an <code>http://</code> address, and use it only on a network
+            you trust.
+          </li>
+          <li>The lesson clips are not in the copy: they would make it ten times as large.</li>
+          <li>
+            Only a few computers, or a robot for each? Let every computer keep its own copy, as
+            above.
           </li>
         </ul>
       </section>

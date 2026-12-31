@@ -1,7 +1,7 @@
-// from: src/app/(site)/docs/grown-ups/page.tsx 0283534e8e48
+// from: src/app/(site)/docs/grown-ups/page.tsx d933b42dd427
 
 import { PageLink as Link } from '@/components/PageLink';
-import { MATPILOT_SOURCE } from '@/lib/links';
+import { MATPILOT_SOURCE, PYTHON_DOWNLOADS, SCHOOL_COPY } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';
 import { DocsNext } from '../DocsNav';
 import { ProblemReport } from '../ProblemReport';
@@ -198,6 +198,50 @@ export default function GrownUpsDocsTh() {
             ที่อยู่เว็บต้องขึ้นต้นด้วย <code>https://</code>: เบราว์เซอร์จะไม่เก็บสำเนาของที่อยู่ที่เป็น{' '}
             <code>http://</code>
           </li>
+        </ul>
+      </section>
+
+      <section className="doc-section" aria-labelledby="room-title">
+        <h2 id="room-title">ชุดเดียวใช้ได้ทั้งห้อง</h2>
+        <p>
+          มีคอมพิวเตอร์หลายเครื่อง แต่ไม่มีอินเทอร์เน็ต หรือมีสายเดียวที่ช้า? คอมพิวเตอร์เครื่องเดียวแจก {PROJECT_NAME}{' '}
+          ให้ทุกเครื่องได้ผ่าน Wi-Fi หรือสายแลนของห้อง เครื่องอื่นไม่ต้องติดตั้งอะไร แค่เปิดที่อยู่ในเบราว์เซอร์
+        </p>
+        <ol className="doc-numbered">
+          <li>
+            ตอนที่มีอินเทอร์เน็ต ให้เอา{' '}
+            <a href={SCHOOL_COPY} target="_blank" rel="noopener noreferrer">
+              ชุดสำหรับโรงเรียน
+            </a>{' '}
+            ซึ่งเป็นไฟล์ zip ไฟล์เดียว มาแตกไฟล์ในคอมพิวเตอร์เครื่องหนึ่ง เครื่องนั้นต้องมี{' '}
+            <a href={PYTHON_DOWNLOADS} target="_blank" rel="noopener noreferrer">
+              Python
+            </a>{' '}
+            ด้วย ใช้ฟรี
+          </li>
+          <li>
+            ในห้องเรียน เปิด <code>serve.py</code> จากโฟลเดอร์ที่แตกไฟล์ไว้ จะเห็นที่อยู่สำหรับเครื่องอื่นเป็นตัวเลขใหญ่
+            ๆ
+          </li>
+          <li>ที่เครื่องอื่นทุกเครื่อง พิมพ์ที่อยู่นั้นในเบราว์เซอร์</li>
+        </ol>
+        <ul className="doc-notes">
+          <li>
+            มีสามอย่างที่เครื่องอื่นทำไม่ได้ เพราะเบราว์เซอร์ให้ทำเฉพาะที่อยู่แบบ <code>https://</code> คือ
+            เชื่อมต่อหุ่นจริง ติดตั้ง {PROJECT_NAME} และเก็บสำเนาไว้ในเครื่อง ถ้าจะใช้หุ่นจริง
+            ให้เชื่อมต่อกับคอมพิวเตอร์เครื่องที่แจก {PROJECT_NAME} ใน Chrome หรือ Edge ที่ที่อยู่{' '}
+            <code>http://localhost</code> ที่เห็น
+          </li>
+          <li>
+            งานที่เด็กทำเก็บอยู่ในเบราว์เซอร์ของเครื่องนั้น ตามที่อยู่ที่ใช้ตอนทำ ให้ใช้ที่อยู่เดิมทุกครั้ง (README ใน zip
+            บอกวิธีไว้) หรือกด <strong>สำรอง</strong> ในหน้าเรียนตอนจบ แล้วกด <strong>กู้คืน</strong>{' '}
+            ในครั้งถัดไป
+          </li>
+          <li>
+            อย่าพิมพ์คีย์หรือรหัสผ่านในที่อยู่แบบ <code>http://</code> และใช้เฉพาะในเครือข่ายที่ไว้ใจได้
+          </li>
+          <li>คลิปบทเรียนไม่ได้อยู่ในชุดนี้ เพราะจะทำให้ใหญ่ขึ้นราวสิบเท่า</li>
+          <li>มีคอมพิวเตอร์ไม่กี่เครื่อง หรือมีหุ่นให้ทุกเครื่อง? ให้แต่ละเครื่องเก็บสำเนาของตัวเองไว้ ตามหัวข้อด้านบน</li>
         </ul>
       </section>
 
