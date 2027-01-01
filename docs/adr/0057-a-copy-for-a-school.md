@@ -44,7 +44,7 @@ A device's first level costs the room's network 1.7 MB, the map and the level 2.
   not type it here. At `https://` nothing looks different.
 - **D2. The copy is one zip** (`scripts/school/make_copy.py`): the built site unchanged, `serve.py`,
   `README.txt` in English and Thai, and the licences. 29 MB, 72 MB unpacked. With the lesson clips it would be
-  319 MB in one language and 609 MB in both, so they are left out unless asked for, and the player says that
+  about 200 MB in one language and 370 MB in both, so they are left out unless asked for, and the player says that
   the clip is not in this copy (never at the site's own address, where a missing clip is a fault).
 - **D3. `serve.py` gives it to the room.** One file, Python 3.7 or newer, its standard library only.
   - It says what it will do and waits for Enter before it listens to the network, then shows the address in
