@@ -1307,8 +1307,8 @@ Faults that nobody had reported, looked for in one night, and a few new things. 
 
 Accepted the same day, after a try: **the Robots page shows the real parts**, its motors, wheels and
 sensors as the Blocks page has them ([ADR 0016](adr/0016-robots-and-mats.md), "the Robots page shows the
-real parts"), with its Docs pictures made again. Still to do: the how-to clips that show the Robots page,
-its own two and short scenes of the Blocks and the Mats page's.
+real parts"), with its Docs pictures and the how-to clips that show it made again
+([ADR 0030](adr/0030-lesson-videos.md)).
 
 ## Keeping this roadmap current
 
