@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LineSplitter, MAX_LINE_CHARS } from './lines';
-import { formatClock, formatLog, MonitorLog } from './log';
+import { formatClock, formatLog, GROUP_LINES, groupLines, MonitorLog, sameGroup } from './log';
 import { parsePlotLine, PlotBuffer } from './plot';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
@@ -49,6 +49,46 @@ describe('MonitorLog', () => {
     log.add('error', 'Traceback', time);
     expect(formatLog(log.lines(), false)).toBe('hello\n> yes\n! Traceback');
     expect(formatLog(log.lines(), true).split('\n')[0]).toBe('14:05:09.123  hello');
+  });
+});
+
+describe('the log in groups, for the page to draw', () => {
+  const filled = (count: number, max = 5000) => {
+    const log = new MonitorLog(max);
+    for (let i = 0; i < count; i += 1) log.add('out', `line ${i}`, i);
+    return log;
+  };
+
+  it('holds every line once, in order', () => {
+    const log = filled(342);
+    const groups = groupLines(log.lines());
+    expect(groups.flatMap((group) => group.lines)).toEqual(log.lines());
+    expect(new Set(groups.map((group) => group.key)).size).toBe(groups.length);
+    expect(groupLines([])).toEqual([]);
+  });
+
+  it('changes only its last group when a line is added', () => {
+    const log = filled(450);
+    const before = groupLines(log.lines());
+    log.add('out', 'one more', 450);
+    const after = groupLines(log.lines());
+    expect(before.map((group, i) => sameGroup(group, after[i]!))).toEqual([
+      ...before.slice(1).map(() => true),
+      false,
+    ]);
+  });
+
+  it('changes only its first and last groups when the log is full', () => {
+    const log = filled(1050, 1000);
+    const before = groupLines(log.lines());
+    log.add('out', 'one more', 1050);
+    const after = groupLines(log.lines());
+    const changed = after.filter((group) => {
+      const was = before.find((each) => each.key === group.key);
+      return !was || !sameGroup(was, group);
+    });
+    expect(changed).toHaveLength(2);
+    expect(after.length).toBeLessThanOrEqual(1000 / GROUP_LINES + 1);
   });
 });
 

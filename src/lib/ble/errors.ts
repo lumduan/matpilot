@@ -8,6 +8,7 @@
  * Their words are keys of the word tables (ADR 0029): `title` and `message` are the English, and
  * `words` lets the page say them in the language shown.
  */
+import { plainAddress } from '../compat/address';
 import { english, phrase, type Phrase } from '../i18n/phrase';
 import type { WordKey } from '../i18n/words';
 
@@ -81,8 +82,15 @@ export function errorDetail(error: unknown): string {
   return name && message ? `${name}: ${message}` : name || message;
 }
 
-/** Shown when `navigator.bluetooth` is missing at the moment the user clicks Connect. */
-export function apiUnavailableError(): ProbeError {
+/**
+ * Shown when `navigator.bluetooth` is missing at the moment the user clicks Connect: because of the
+ * page's address, where a computer in the room gives MatPilot over http:// (ADR 0057), or because of
+ * the browser.
+ */
+export function apiUnavailableError(byAddress: boolean = plainAddress()): ProbeError {
+  if (byAddress) {
+    return probeError('api-unavailable', 'address.hub.title', phrase('address.hub'), null);
+  }
   return probeError('api-unavailable', 'hub.error.noApi.title', phrase('hub.error.noApi'), null);
 }
 

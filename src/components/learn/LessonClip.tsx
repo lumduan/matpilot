@@ -13,6 +13,7 @@ import {
 } from '@/hooks/useLessonSource';
 import { useLocale } from '@/hooks/useLocale';
 import { useLessMotion } from '@/hooks/useWatchToPass';
+import { plainAddress } from '@/lib/compat/address';
 import { LOCALE_NAMES, LOCALES, type Locale } from '@/lib/i18n/locales';
 import type { WordKey } from '@/lib/i18n/words';
 import type { UnitCard } from '@/lib/learn/cards';
@@ -182,6 +183,7 @@ export function ClipDialog({
       : null;
   const failureWords = () => {
     if (failure === 'offline') return words('lesson.offline');
+    if (failure === 'absent') return words('lesson.saveFailed.absent');
     if (failure === 'notSaved' && now.stage === 'failed') {
       return words('lesson.notSavedOffline', {
         saved: now.saved.map((each) => LOCALE_NAMES[each]).join(' + '),
@@ -537,7 +539,8 @@ function ClipPlayer({
   );
 }
 
-const SAVE_FAILED: Record<'offline' | 'device' | 'space', WordKey> = {
+const SAVE_FAILED: Record<ClipFailure | 'space', WordKey> = {
+  absent: 'lesson.saveFailed.absent',
   offline: 'lesson.saveFailed.offline',
   device: 'lesson.saveFailed.device',
   space: 'lesson.saveFailed.space',
@@ -621,7 +624,7 @@ function ClipSave({
             title={
               view.possible
                 ? words('lesson.saveHint', { language: LOCALE_NAMES[offer] })
-                : words('lesson.cannotSave')
+                : words(plainAddress() ? 'lesson.cannotSaveHere' : 'lesson.cannotSave')
             }
             data-testid={offer === locale ? 'lesson-clip-save' : 'lesson-clip-save-other'}
             data-locale={offer}

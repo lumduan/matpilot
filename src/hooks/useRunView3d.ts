@@ -15,9 +15,16 @@ import type {
   RunView,
   RunViewSetup,
 } from '@/lib/ldraw/view3d';
-import { view3dFailure, type View3dFailure } from '@/lib/ldraw/view-error';
+import { watchGraphics } from '@/lib/ldraw/graphics-lost';
+import {
+  GraphicsLostError,
+  NoWebGlError,
+  view3dFailure,
+  type View3dFailure,
+} from '@/lib/ldraw/view-error';
 import type { Scene, Zone } from '@/lib/learn/scene';
 import { dustPicture } from '@/lib/learn/dust-picture';
+import { paperTiles } from '@/lib/learn/paper-picture';
 import { visitedPicture } from '@/lib/learn/scene-picture';
 import type { LabelTexts } from '@/lib/learn/texts';
 import { cleaningOf } from '@/lib/learn/tiles';
@@ -32,6 +39,7 @@ import type { SimResult } from '@/lib/sim/runner';
 import { wheelsAt } from '@/lib/sim/wheels';
 import { slowLine } from '@/lib/slow-line';
 import { drawnModels, fetchShape, loadShapes, type DrawnModel } from './useModelView3d';
+import { paperNow, useDrawing } from './useDrawing';
 import { useWords } from './useLocale';
 import { ask3d, goFlat, slowJudge, useFlatWhy, type FlatWhy } from './useFlatView';
 import { poseAt } from './useMatRun';
@@ -47,6 +55,8 @@ const NO_PARTNERS: readonly SimResult[] = [];
 
 /** No words over the mat. */
 const NO_TAGS: readonly ViewTag[] = [];
+/** How often a view whose graphics the device took is made anew before a level is drawn flat. */
+const NEW_CANVASES = 2;
 
 /** A Learn level's view (ADR 0022): the whole mat, its parcels' colours and its town. */
 export interface LearnView {
@@ -65,6 +75,8 @@ export interface LearnView {
   };
   /** A mat with a floor of tiles to clean (project 6): dusty until the robot has been there. */
   readonly floor?: Scene;
+  /** The mat is paper (ADR 0059): the robot leaves a line, over the dots of a picture to try. */
+  readonly paper?: true;
 }
 
 /** Each flag's faded picture, laid over it; none where the browser cannot draw them. */
@@ -104,6 +116,15 @@ function dustOverlay(
         repaint: () => dust.paint(now()),
       },
     ];
+  } catch {
+    return [];
+  }
+}
+
+/** The line the robot draws, and the dots to follow; none likewise. */
+function paperOverlays(mat: Mat, frames: readonly Frame[], now: () => number): MatOverlay[] {
+  try {
+    return paperTiles(mat, frames, now, paperNow);
   } catch {
     return [];
   }
@@ -229,12 +250,13 @@ export function useRunView3d(
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
   /**
-   * The time the view shows, for the dust; and how many overlays it has: the flags, which fade, and
-   * those shown all the time, the dust and a made mat's areas.
+   * The time the view shows, for the dust and the drawn line; and how many overlays it has: the
+   * flags, which fade, and those shown all the time, the dust, the paper and a made mat's areas.
    */
   const drawnTime = useRef(time);
   const flagsDrawn = useRef(0);
   const steadyDrawn = useRef(0);
+  const paperShown = useDrawing();
   const words = useWords();
   const sayNow = useRef(words);
   useEffect(() => {
@@ -250,6 +272,10 @@ export function useRunView3d(
     setFailed(false);
     ask3d();
   }, []);
+  /** How many times the device took this view's graphics away for good. */
+  const [gone, setGone] = useState(0);
+  /** How many times a view could not begin until the device had given its graphics back. */
+  const [givenBack, setGivenBack] = useState(0);
   const waitsForBoxes =
     boxes === undefined && Boolean(robot?.model && !drawnModels.has(robot.model));
   // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
@@ -260,6 +286,13 @@ export function useRunView3d(
     if (!on || !result || !mat || !robot || !canvas || waitsForBoxes) return;
     let live = true;
     let view: RunView | null = null;
+    let stopWaiting: (() => void) | undefined;
+    // A new canvas gets graphics of its own; a device that takes those too has none to give.
+    const takenForGood = () => {
+      if (gone < NEW_CANVASES) setGone(gone + 1);
+      else if (learn) goFlat('no-webgl');
+      else setState(view3dFailure(new NoWebGlError(), 'run'));
+    };
     setState({ status: 'loading' });
     (async () => {
       const [make, model] = await Promise.all([
@@ -289,7 +322,9 @@ export function useRunView3d(
       const dust = dustOverlay(learn?.floor, result.frames, () => drawnTime.current);
       flagsDrawn.current = flags.length;
       const areas = learn ? [] : areaOverlay(mat, (kind) => sayNow.current(`mats.kind.${kind}`));
-      steadyDrawn.current = dust.length + areas.length;
+      const paper = learn?.paper ? paperOverlays(mat, result.frames, () => drawnTime.current) : [];
+      const steady = [...dust, ...paper, ...areas];
+      steadyDrawn.current = steady.length;
       view = await make(canvas, {
         mat: { widthMm: mat.widthMm, heightMm: mat.heightMm, walls: mat.walls, picture },
         robot: {
@@ -312,12 +347,11 @@ export function useRunView3d(
           : { colours: solidColours(mat) }),
         ...(partners.length > 0 ? { partners: partners.length } : {}),
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
-        ...(flags.length + dust.length + areas.length > 0
-          ? { overlays: [...flags, ...dust, ...areas] }
-          : {}),
+        ...(flags.length + steady.length > 0 ? { overlays: [...flags, ...steady] } : {}),
         ...drawing,
         wanted: () => live,
         ...(learn && !flat ? { onTimed: slowJudge() } : {}),
+        onGone: takenForGood,
       });
       if (!live) {
         view.dispose();
@@ -328,6 +362,13 @@ export function useRunView3d(
       setState({ status: 'ready', model: model !== null, flat });
     })().catch((error: unknown) => {
       if (!live) return;
+      if (error instanceof GraphicsLostError) {
+        // Run was pressed while the graphics were away: the view begins once they are back, or on a
+        // new canvas when they stay away. The device can draw in 3D: it did a moment ago.
+        const onBack = () => setGivenBack(givenBack + 1);
+        stopWaiting = watchGraphics(canvas, { onBack, onGone: takenForGood }, true);
+        return;
+      }
       const failure = view3dFailure(error, 'run');
       if (!learn || flat) setState(failure);
       else if (failure.why === 'no-webgl') goFlat('no-webgl');
@@ -335,6 +376,7 @@ export function useRunView3d(
     });
     return () => {
       live = false;
+      stopWaiting?.();
       view?.dispose();
       viewRef.current = null;
       setState({ status: 'off' });
@@ -352,6 +394,8 @@ export function useRunView3d(
     trace,
     drawing,
     flat,
+    gone,
+    givenBack,
   ]);
 
   // The camera of a Learn level's view, once the view is ready and each time the child picks a
@@ -396,8 +440,8 @@ export function useRunView3d(
       : null;
     if (pose) {
       drawnTime.current = time;
-      // The flags by how far each is visited, then the dust, whose picture itself changes, and the
-      // areas.
+      // The flags by how far each is visited, then the dust and the paper, whose pictures
+      // themselves change, and the areas.
       const flags = Array.from({ length: flagsDrawn.current }, (_, i) => visited?.[i] ?? 0);
       view.show(
         pose,
@@ -410,7 +454,8 @@ export function useRunView3d(
         hubOf(result),
       );
     }
-  }, [time, result, state, partners, trace, visited, stepping]);
+    // `paperShown`: the line in another colour, or a picture to try, is drawn at once.
+  }, [time, result, state, partners, trace, visited, stepping, paperShown]);
 
   /** Where the robot is in the view at `time` (../lib/ldraw/sign-side.ts); `null` before it is drawn. */
   const robotBox = useCallback(() => {
@@ -418,6 +463,9 @@ export function useRunView3d(
     return (pose && viewRef.current?.robotBox(pose)) ?? null;
   }, [result, time]);
 
-  /** A canvas drawn on in 3D cannot be drawn on flat: the page makes a new one, by this key. */
-  return { canvasRef, canvasKey: flat ? 'flat' : '3d', state, robotBox, again3d };
+  /**
+   * A canvas drawn on in 3D cannot be drawn on flat, nor again once its graphics are gone: the page
+   * makes a new one, by this key.
+   */
+  return { canvasRef, canvasKey: flat ? 'flat' : `3d-${gone}`, state, robotBox, again3d };
 }

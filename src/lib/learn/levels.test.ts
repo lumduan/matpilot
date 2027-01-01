@@ -595,6 +595,78 @@ describe.each(
   );
 });
 
+/**
+ * The ways with one corner to the one place a level asks the robot to end in, passing everything it must
+ * avoid at a robot's half width and over everything it must visit: turn, drive, turn, drive. None for
+ * a level with other goals, or one that does not offer the move and the turn blocks.
+ */
+function oneCornerPrograms(level: Level): BlockState[][] {
+  const offered = new Set([
+    ...level.blocks.map((item) => item.type),
+    ...programShape(startWorkspace(level)).blocks.map((block) => block.type),
+  ]);
+  if (!offered.has('mp_move') || !offered.has('mp_move_turn')) return [];
+  const zones = new Map(level.scene.zones.map((each) => [each.id, each]));
+  const ends = level.goals.flatMap((goal) =>
+    goal.kind === 'robot-in' || goal.kind === 'robot-inside' ? [zones.get(goal.zone)!] : [],
+  );
+  const visits = level.goals.flatMap((goal) =>
+    goal.kind === 'visit' ? [zones.get(goal.zone)!] : [],
+  );
+  const avoids = level.goals.flatMap((goal) =>
+    goal.kind === 'avoid' ? [zones.get(goal.zone)!] : [],
+  );
+  const known = ['robot-in', 'robot-inside', 'visit', 'avoid', 'no-bump', 'ends'];
+  if (ends.length !== 1 || !level.goals.every((goal) => known.includes(goal.kind))) return [];
+  type Place = readonly [number, number];
+  type Zone = (typeof ends)[number];
+  /** Whether the straight way from `a` to `b` comes within `near` millimetres of a zone. */
+  const passes = (a: Place, b: Place, each: Zone, near: number) =>
+    Array.from({ length: 41 }, (_, k) => k / 40).some((t) => {
+      const [x, y] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      return (
+        x > each.xMm - near &&
+        x < each.xMm + each.widthMm + near &&
+        y > each.yMm - near &&
+        y < each.yMm + each.heightMm + near
+      );
+    });
+  const HALF_WIDTH_MM = 62;
+  const start: Place = [level.start.xMm, level.start.yMm];
+  const to = ends[0]!;
+  const middles = [0.15, 0.5, 0.85].flatMap((across) =>
+    [0.15, 0.5, 0.85].map(
+      (up): Place => [to.xMm + across * to.widthMm, to.yMm + up * to.heightMm] as const,
+    ),
+  );
+  const wrap = (degrees: number) => ((((degrees + 180) % 360) + 360) % 360) - 180;
+  const programs: BlockState[][] = [];
+  for (let x = 75; x < level.scene.widthMm - 60; x += 50) {
+    for (let y = 75; y < level.scene.heightMm - 60; y += 50) {
+      const corner: Place = [x, y];
+      const end = middles.find(
+        (each) =>
+          !avoids.some(
+            (zone) =>
+              passes(start, corner, zone, HALF_WIDTH_MM) ||
+              passes(corner, each, zone, HALF_WIDTH_MM),
+          ) &&
+          visits.every((zone) => passes(start, corner, zone, 0) || passes(corner, each, zone, 0)),
+      );
+      if (!end) continue;
+      const out = (Math.atan2(y - start[1], x - start[0]) * 180) / Math.PI;
+      const on = (Math.atan2(end[1] - y, end[0] - x) * 180) / Math.PI;
+      programs.push([
+        turn(Math.round(-wrap(out - level.start.headingDeg))),
+        move(Math.round(Math.hypot(x - start[0], y - start[1]))),
+        turn(Math.round(-wrap(on - out))),
+        move(Math.round(Math.hypot(end[0] - x, end[1] - y))),
+      ]);
+    }
+  }
+  return programs;
+}
+
 /** The blocks from this one down, each on its own. */
 function listOf(first: BlockState | undefined): BlockState[] {
   const list: BlockState[] = [];
@@ -665,6 +737,42 @@ describe('"as few as it can take" is said only where it is true', () => {
     );
     expect(shorter).toEqual([]);
   });
+
+  it("and is the number of blocks of the level's own solution", () => {
+    const other = CALLED_FEWEST.flatMap((level) => {
+      // A level with two robots counts both programs; this is for one.
+      if (level.partner) return [];
+      const solved = programShape(
+        programWorkspace(
+          level.solution,
+          level.solutionDefines ?? level.defines ?? [],
+          level.variables ?? [],
+        ),
+      ).blocks.length;
+      return solved === level.best ? [] : [`${level.id}: best ${level.best}, solution ${solved}`];
+    });
+    expect(other).toEqual([]);
+  });
+
+  it(
+    'and not where one corner does it: turn, drive, turn, drive',
+    async () => {
+      const passing: string[] = [];
+      for (const level of CALLED_FEWEST) {
+        if (level.partner || level.controller || level.best <= 4) continue;
+        // A few of them are enough: where one corner does it, many corners do.
+        const ways = oneCornerPrograms(level);
+        for (const program of ways.filter((_, i) => i % Math.ceil(ways.length / 5) === 0)) {
+          const state = programWorkspace(program, level.defines ?? [], level.variables ?? []);
+          if (!(await runAll(level, state)).verdict.passed) continue;
+          passing.push(`${level.id}: best ${level.best}`);
+          break;
+        }
+      }
+      expect(passing).toEqual([]);
+    },
+    4 * RUNS_MS,
+  );
 
   /**
    * Not part of the tests, as it takes some minutes for all the levels: with `SHORTER_LEVELS` set it runs

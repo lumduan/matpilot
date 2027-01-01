@@ -52,7 +52,8 @@ const GOLD = '#c79a1a';
 const DARK_GOLD = '#8a6d12';
 const INK = '#1f2328';
 const GREY = '#59636e';
-const FONT =
+/** The page's own letters (globals.css). */
+export const FONT =
   "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif";
 
 const rowsOf = (levels: number) => Math.ceil(levels / COLUMNS);
@@ -76,7 +77,13 @@ export function linesOf(pen: Pick<Pen, 'measureText'>, text: string, width: numb
 }
 
 /** Sets the biggest font up to `size` in which `text` is no wider than `width`. */
-function fit(pen: Pen, text: string, width: number, size: number, style: string) {
+export function fit(
+  pen: Pick<Pen, 'font' | 'measureText'>,
+  text: string,
+  width: number,
+  size: number,
+  style: string,
+) {
   pen.font = `${style} ${size}px ${FONT}`;
   const wide = pen.measureText(text).width;
   if (wide > width) pen.font = `${style} ${Math.floor((size * width) / wide)}px ${FONT}`;

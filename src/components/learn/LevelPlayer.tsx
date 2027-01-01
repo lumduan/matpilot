@@ -29,6 +29,7 @@ import { StudioBrand } from '@/components/StudioNav';
 import { HistoryButtons } from '@/components/HistoryButtons';
 import { ReadAloud } from '@/components/ReadAloud';
 import { MotorSoundToggle } from '@/components/SoundMenu';
+import { SkipToBlocks } from '@/components/SkipToBlocks';
 import { SwapLabel } from '@/components/SwapLabel';
 import { WhyStopped } from '@/components/WhyStopped';
 import { useAhead } from '@/hooks/useAhead';
@@ -44,6 +45,7 @@ import { useRunViewSoon } from '@/hooks/useRunView3d';
 import { useShowStopped } from '@/hooks/useShowStopped';
 import { useStoppedBlock, type StoppedProgram } from '@/hooks/useStoppedBlock';
 import {
+  hasProgram,
   levelTrials,
   partnerProgressId,
   startWorkspace,
@@ -52,7 +54,6 @@ import {
 } from '@/lib/learn/level';
 import {
   levelProgress,
-  withPass,
   withPlayed,
   withProgram,
   withReason,
@@ -111,6 +112,7 @@ import { LanguageMenu } from '@/components/LanguageMenu';
 import { Say } from '@/components/Say';
 import { useLocale, useWords } from '@/hooks/useLocale';
 import type { WordKey, Words } from '@/lib/i18n/words';
+import { sayPhrase } from '@/lib/i18n/phrase';
 import { useGuidePageWords } from '@/hooks/useGuidePageWords';
 import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
@@ -118,6 +120,7 @@ import { videoAt } from '@/lib/videos';
 import { GuideVideoLink } from './VideoLink';
 import { HelpTile } from './HelpTile';
 import { LearningNow } from './LearningNow';
+import { PairStrip } from './PairStrip';
 import { WatchToPass } from './WatchToPass';
 import {
   AiRequest,
@@ -131,7 +134,7 @@ import {
 import { useJudgement } from '@/hooks/useJudgement';
 import { useOneColumn } from '@/hooks/useOneColumn';
 import { hintsNow, judgedRight, keptJudgement } from '@/lib/learn/ai-answer';
-import { bringIntoWindow } from '@/lib/learn/in-view';
+import { bringIntoWindow, showOpened } from '@/lib/learn/in-view';
 import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
 
 /**
@@ -445,6 +448,16 @@ export interface LevelPlace {
   readonly provedNow?: number | null;
 }
 
+/** What a page without a goal shows (Draw with the robot, ADR 0059). */
+export interface FreeParts {
+  /** Where the goal is on a level. */
+  readonly brief: ReactNode;
+  /** Under the robot, beside the views' buttons. */
+  readonly tools: ReactNode;
+  /** Once a run is over: what came of it, and what there is to say of it, if anything. */
+  readonly done: (result: SimResult, said: readonly string[]) => ReactNode;
+}
+
 /**
  * A Learn level (ADR 0022): what to do, the blocks, the robot on its mat in 3D, and the result.
  * The course's levels and made levels (ADR 0023) are played here alike.
@@ -458,6 +471,7 @@ export function LevelPlayer({
   footer,
   recordable = false,
   goal,
+  free,
 }: {
   level: Level;
   place: LevelPlace;
@@ -483,6 +497,8 @@ export function LevelPlayer({
   goal?: string;
   /** At the end of what to do: a course level's "make your own version". */
   footer?: ReactNode;
+  /** The parts of a page where nothing is asked (`Level.free`), in place of a goal and a verdict. */
+  free?: FreeParts;
 }) {
   // Most levels use the claw robot; unit 12's has the parking sensor too.
   const words = useWords();
@@ -509,7 +525,7 @@ export function LevelPlayer({
   };
   const course = useCourseRobot(level.robot ?? 'claw');
   const robot = course.status === 'ready' ? course.robot : null;
-  const { progress, loaded, update } = useLearnProgress();
+  const { progress, loaded, update, pass } = useLearnProgress();
   const mine = levelProgress(progress, level.id);
   const host = useRef<HTMLDivElement>(null);
   // A level with two robots (ADR 0026): whose program the editor shows, robot A's or robot B's.
@@ -523,6 +539,13 @@ export function LevelPlayer({
         ? programWorkspace(partner.program, level.defines ?? [], level.variables ?? [])
         : null,
     [partner, level.defines, level.variables],
+  );
+  const starts = useMemo(
+    () => ({
+      [level.id]: startWorkspace(level),
+      ...(partnerStart ? { [partnerProgressId(level.id)]: partnerStart } : {}),
+    }),
+    [level, partnerStart],
   );
   const programOf = (who: TeamRobot): WorkspaceState =>
     who === 'A'
@@ -908,31 +931,32 @@ export function LevelPlayer({
   const passed = Boolean(verdict?.passed && predicted && !asking);
   // A guide passes when every step is ticked.
   useEffect(() => {
-    if (guideDone) update((was) => withPass(was, level.id, 3, 0));
-  }, [guideDone, update, level.id]);
+    if (guideDone) pass(level.id, 3, 0);
+  }, [guideDone, pass, level.id]);
   // Carry on, on the map, goes on from the level last run (ADR 0031, D1).
   const running = run.state.kind === 'running';
   useEffect(() => {
-    if (running) update((was) => withPlayed(was, level.id));
-  }, [running, update, level.id]);
+    if (running && !level.free) update((was) => withPlayed(was, level.id));
+  }, [running, update, level]);
   // Record a pass when the run has played.
   useEffect(() => {
-    if (run.finished && verdict && passed) {
-      update((was) => withPass(was, level.id, verdict.stars, verdict.blocks));
+    if (run.finished && verdict && passed && !level.free) {
+      pass(level.id, verdict.stars, verdict.blocks, starts);
       if (ranWith.current) {
         passedWith.current?.(ranWith.current, verdict.blocks, ranTape.current);
       }
     }
-  }, [run.finished, verdict, passed, update, level.id]);
+  }, [run.finished, verdict, passed, pass, level, starts]);
   // A short sound as the run's verdict shows, once a run: not again when it is watched again.
   const soundedFor = useRef<object | null>(null);
   useEffect(() => {
     if (!done || !run.finished || !verdict || soundedFor.current === done) return;
+    if (level.free) return;
     soundedFor.current = done;
     // Judging an AI's answer right is a success too, whatever the robot did.
     const celebrate = judging.outcome ? judgedRight(judging.outcome) : passed;
     playEffect(celebrate ? 'success' : 'fail');
-  }, [done, run.finished, verdict, passed, judging.outcome]);
+  }, [done, run.finished, verdict, passed, judging.outcome, level]);
   useEffect(() => {
     if (guideDone) playEffect('success');
   }, [guideDone]);
@@ -1029,6 +1053,10 @@ export function LevelPlayer({
   useEffect(() => {
     if (running) showRobot();
   }, [running, showRobot]);
+  const pythonRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (showPython) showOpened(pythonRef.current, lessMotion);
+  }, [showPython, lessMotion]);
   const said = Boolean(judging.outcome) || passed;
   useEffect(() => {
     if (!done || !run.finished || !verdict || broughtFor.current === done) return;
@@ -1231,7 +1259,7 @@ export function LevelPlayer({
       firstVersion={shown.version(0, run.trials[0]!.label)}
     />
   );
-  const realMatPart = !guide && (
+  const realMatPart = !guide && !free && (
     <RealMat
       level={level}
       trial={run.trials[run.shownTrial] ?? null}
@@ -1367,7 +1395,7 @@ export function LevelPlayer({
       )}
       {run.state.kind === 'error' && (
         <p className="notice notice-error" role="alert">
-          {run.state.message}
+          {typeof run.state.said === 'string' ? run.state.said : sayPhrase(words, run.state.said)}
         </p>
       )}
     </>
@@ -1395,11 +1423,12 @@ export function LevelPlayer({
             setCameraAsked((asked) => asked + 1);
             showRobot();
           }}
-          title={camera === value ? words('learn2d.cameraAgain') : undefined}
+          // In a low window the words give way to the picture, and the title says them.
+          title={camera === value ? words('learn2d.cameraAgain') : words(label)}
           data-testid={`learn-camera-${value}`}
         >
           <ButtonPicture name={picture} />
-          {words(label)}
+          <span className="button-words">{words(label)}</span>
         </button>
       ))}
       <button
@@ -1413,10 +1442,11 @@ export function LevelPlayer({
           if (!ruler) setCamera('above');
           showRobot();
         }}
+        title={words('level.measure')}
         data-testid="learn-ruler"
       >
         <ButtonPicture name="ruler" />
-        {words('level.measure')}
+        <span className="button-words">{words('level.measure')}</span>
       </button>
       {/* Watching the run: in this row, always there and greyed before a run, so nothing
       appears where Run or another button was when a run ends (review item U1). */}
@@ -1440,7 +1470,10 @@ export function LevelPlayer({
                   showRobot();
                 }
           }
-          title={done ? undefined : words('learn2d.afterRun')}
+          // In a low window the words give way to the picture, and the title says them.
+          title={
+            done ? words(run.playing ? 'level.skip' : 'level.again') : words('learn2d.afterRun')
+          }
           data-testid={run.playing ? 'learn-skip' : 'learn-again'}
         >
           <SwapLabel
@@ -1448,11 +1481,11 @@ export function LevelPlayer({
             labels={[
               <>
                 <ButtonPicture name="again" />
-                {words('level.again')}
+                <span className="button-words">{words('level.again')}</span>
               </>,
               <>
                 <ButtonPicture name="skip" />
-                {words('level.skip')}
+                <span className="button-words">{words('level.skip')}</span>
               </>,
             ]}
           />
@@ -1481,11 +1514,11 @@ export function LevelPlayer({
             labels={[
               <>
                 <ButtonPicture name="steps" />
-                {words('level.steps')}
+                <span className="button-words">{words('level.steps')}</span>
               </>,
               <>
                 <ButtonPicture name="pause" />
-                {words('level.pause')}
+                <span className="button-words">{words('level.pause')}</span>
               </>,
             ]}
           />
@@ -1510,9 +1543,48 @@ export function LevelPlayer({
       </div>
     </div>
   );
+  /** Why a program stopped with an error, and at which block. */
+  const stopsPart = stops.map((each) => (
+    <WhyStopped
+      key={each.who ?? 'robot'}
+      kind={each.why?.kind ?? null}
+      reason={sayIt(each.reason)}
+      tryThis={each.why?.tryThis ?? null}
+      at={
+        each === stop && stoppedBlock
+          ? {
+              label: each.who ? words('why.hereRobot', { who: each.who }) : words('why.here'),
+              words: stoppedBlock.words,
+              onShow: showStopped,
+              gone:
+                (each.who === null || each.who === which) &&
+                editor.blockWords(stoppedBlock.blockId) === null,
+            }
+          : null
+      }
+      message={each.message}
+      file={each.file}
+      line={each.line}
+      testId="learn-stopped"
+    />
+  ));
+  /** Where nothing is asked: what came of the run, never whether it is right. */
+  const freePart = free && run.shown && verdict && run.finished && !stepping && !stepLoading && (
+    <>
+      {stopsPart}
+      {free.done(
+        run.shown,
+        [...otherEnds(verdict.endedSaid, stops, run.trials.length), ...verdict.notesSaid].map(
+          sayIt,
+        ),
+      )}
+    </>
+  );
   /** What the run was, and on a pass the way to the next level. On a phone it is under Run: over the
    * robot it pushed the robot and Run down as it came, and pulled them up at the next Run. */
-  const resultPart = (
+  const resultPart = free ? (
+    freePart
+  ) : (
     <>
       {shown.ai && judging.outcome && verdict && !stepping && !stepLoading && (
         <JudgeResult
@@ -1559,32 +1631,7 @@ export function LevelPlayer({
           ) : (
             <>
               {scoreLine && <p data-testid="learn-score">{scoreLine}</p>}
-              {stops.map((each) => (
-                <WhyStopped
-                  key={each.who ?? 'robot'}
-                  kind={each.why?.kind ?? null}
-                  reason={sayIt(each.reason)}
-                  tryThis={each.why?.tryThis ?? null}
-                  at={
-                    each === stop && stoppedBlock
-                      ? {
-                          label: each.who
-                            ? words('why.hereRobot', { who: each.who })
-                            : words('why.here'),
-                          words: stoppedBlock.words,
-                          onShow: showStopped,
-                          gone:
-                            (each.who === null || each.who === which) &&
-                            editor.blockWords(stoppedBlock.blockId) === null,
-                        }
-                      : null
-                  }
-                  message={each.message}
-                  file={each.file}
-                  line={each.line}
-                  testId="learn-stopped"
-                />
-              ))}
+              {stopsPart}
               <ul>
                 {missed.map((each) => (
                   <li key={each.key} data-testid={each.testId}>
@@ -1599,6 +1646,8 @@ export function LevelPlayer({
       )}
     </>
   );
+  // Two at this computer (ADR 0060): whose turn it is, over the goal; on a phone, over the blocks.
+  const pairPart = <PairStrip level={level.id} ready={blocksCame} />;
   /** What is done with the program besides running it: on a phone, one row under the blocks. */
   const programButtons = (
     <>
@@ -1607,10 +1656,11 @@ export function LevelPlayer({
         className={`button ${tonedClass('python')}`}
         aria-pressed={showPython}
         onClick={() => setShowPython((was) => !was)}
+        title={words('level.python')}
         data-testid="learn-python"
       >
         <ButtonPicture name="python" />
-        {words('level.python')}
+        <span className="button-words">{words('level.python')}</span>
       </button>
       <button
         type="button"
@@ -1621,7 +1671,7 @@ export function LevelPlayer({
         data-testid="learn-real-robot"
       >
         <ButtonPicture name="robot" />
-        {words('level.realRobot')}
+        <span className="button-words">{words('level.realRobot')}</span>
       </button>
       {/* In Thai, the blocks start in English; this shows them in Thai (2026-12-14). */}
       {!oneColumn && <BlockWordsButton />}
@@ -1640,7 +1690,7 @@ export function LevelPlayer({
         data-testid="learn-start-over"
       >
         <ButtonPicture name="fresh" />
-        {words('level.startOver')}
+        <span className="button-words">{words('level.startOver')}</span>
       </button>
     </>
   );
@@ -1696,6 +1746,7 @@ export function LevelPlayer({
 
   return (
     <main className="learn-level" data-testid="learn-level" data-level={level.id}>
+      {hasProgram(level) && <SkipToBlocks />}
       <header className="studio-bar">
         <StudioBrand current="learn" heading={false} ahead={ahead} />
         <div className="studio-actions">
@@ -1718,7 +1769,13 @@ export function LevelPlayer({
       >
         <section className="learn-brief" aria-labelledby="learn-title" ref={briefRef}>
           <p className="learn-unit">
-            {place.line} · <span className="learn-kind">{words(KIND_WORDS[level.kind])}</span>
+            {place.line}
+            {!free && (
+              <>
+                {' '}
+                · <span className="learn-kind">{words(KIND_WORDS[level.kind])}</span>
+              </>
+            )}
           </p>
           <div className="learn-title-row">
             <h1 id="learn-title">
@@ -1727,18 +1784,23 @@ export function LevelPlayer({
             </h1>
             <LearningNow />
           </div>
+          {(!oneColumn || guide) && pairPart}
           {note}
           {shown.story.trim() && <p className="learn-story">{shown.story}</p>}
-          <div className="learn-goal read-aloud-beside" data-testid="learn-goal" ref={goalRef}>
-            <p>
-              <strong>{words('level.goal')}</strong> {goal ?? shown.goal}
-            </p>
-            <ReadAloud
-              id="goal"
-              texts={[`${words('level.goal')} ${goal ?? shown.goal}`]}
-              label={words('read.goal')}
-            />
-          </div>
+          {free ? (
+            free.brief
+          ) : (
+            <div className="learn-goal read-aloud-beside" data-testid="learn-goal" ref={goalRef}>
+              <p>
+                <strong>{words('level.goal')}</strong> {goal ?? shown.goal}
+              </p>
+              <ReadAloud
+                id="goal"
+                texts={[`${words('level.goal')} ${goal ?? shown.goal}`]}
+                label={words('read.goal')}
+              />
+            </div>
+          )}
           {/* What a run was, first: what comes after it can wait until it is read. */}
           {!oneColumn && (
             <>
@@ -1828,7 +1890,7 @@ export function LevelPlayer({
             </div>
           )}
 
-          {!oneColumn && (
+          {!oneColumn && !free && (
             <div
               className="learn-help"
               role="group"
@@ -1904,6 +1966,7 @@ export function LevelPlayer({
               onDrawn={run.onDrawn}
               {...(place.picture ? { first: place.picture } : {})}
               overlay={
+                !free &&
                 verdict &&
                 done &&
                 run.finished &&
@@ -1960,7 +2023,14 @@ export function LevelPlayer({
             />
           )}
 
-          {!oneColumn && camerasPart}
+          {free ? (
+            <div className="draw-tools">
+              {!oneColumn && camerasPart}
+              {free.tools}
+            </div>
+          ) : (
+            !oneColumn && camerasPart
+          )}
           {ruler && (
             <p className="learn-measure" data-testid="learn-measure" aria-live="polite">
               {measureWords(measured, words, (label) =>
@@ -2062,7 +2132,7 @@ export function LevelPlayer({
               data-testid="learn-robot-to-start"
             >
               <ButtonPicture name="toStart" />
-              {words('level.toStart')}
+              <span className="button-words">{words('level.toStart')}</span>
             </button>
             {!oneColumn && programButtons}
           </div>
@@ -2088,6 +2158,7 @@ export function LevelPlayer({
         {oneColumn && resultPart}
         {oneColumn && watchUnderRun && watchPart}
         {oneColumn && tapePart}
+        {oneColumn && !guide && pairPart}
 
         <section
           className={`learn-blocks${showPython ? ' learn-blocks-python' : ''}${partner ? ' learn-blocks-team' : ''}`}
@@ -2126,7 +2197,7 @@ export function LevelPlayer({
             />
           )}
           {showPython && (
-            <div className="learn-python" data-testid="learn-python-view">
+            <div className="learn-python" ref={pythonRef} data-testid="learn-python-view">
               <div className="learn-python-head">
                 <p className="field-hint">
                   {editing
@@ -2241,12 +2312,12 @@ export function LevelPlayer({
             </div>
             {changePart}
             {camerasPart}
-            <div className="learn-hints">{hintsPart}</div>
+            {!free && <div className="learn-hints">{hintsPart}</div>}
             {!watchUnderRun && watchPart}
             {reportPart}
             {realMatPart}
             {recordPart}
-            {askPart}
+            {!free && askPart}
             {footer}
           </div>
         )}

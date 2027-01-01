@@ -12,10 +12,14 @@ import {
   type ProbeError,
   type RequestDeviceOutcome,
 } from '../ble/errors';
+import { plainAddress } from '../compat/address';
 import { phrase } from '../i18n/phrase';
 import { UsbCommandError, UsbTimeoutError } from './serial-link';
 
-export function usbUnavailableError(): ProbeError {
+export function usbUnavailableError(byAddress: boolean = plainAddress()): ProbeError {
+  if (byAddress) {
+    return probeError('api-unavailable', 'address.hub.title', phrase('address.hub'), null);
+  }
   return probeError('api-unavailable', 'hub.error.noUsb.title', phrase('hub.error.noUsb'), null);
 }
 

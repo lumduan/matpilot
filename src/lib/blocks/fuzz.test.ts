@@ -17,7 +17,7 @@ import { newRobot } from '../robots/profile';
 import { blockLinesOf, generateTabs, type GeneratedProgram } from './generator';
 import { loadWorkspace, registerBlocks } from './register';
 import { MAIN_TAB_ID, cleanTabNames, linkTab, type ProgramTab } from './tabs';
-import { HELPER_BLOCKS, RefusedProgram } from './upgrade';
+import { HELPER_BLOCKS, PICTURE_FIELDS, RefusedProgram, upgradeWorkspace } from './upgrade';
 
 const MARK = 'q7!q7';
 /** The mark after each character that could end a string, a comment, a line or a list. */
@@ -323,6 +323,91 @@ describe('a block from a file', () => {
       check('a tab', value, [[main(call), { name: String(value), workspace: saved([define]) }]]);
     }
     expect(found).toEqual([]);
+  }, 60_000);
+});
+
+describe('a picture on a block', () => {
+  it('is never one that a file names, and what a file says of anything else is kept', () => {
+    const seen = new Set<string>();
+    const open = (block: object): Blockly.Field[] | null => {
+      const workspace = new Blockly.Workspace();
+      try {
+        loadWorkspace(workspace, saved([block]));
+        return workspace.getTopBlocks()[0]!.inputList.flatMap((input) => input.fieldRow);
+      } catch {
+        return null; // Its saved state is one it cannot take.
+      } finally {
+        workspace.dispose();
+      }
+    };
+    for (const { type, parts, state, inside } of kinds()) {
+      // As it is, and with what its saved state adds: more motors, inputs, cases and places have a ⊖,
+      // for a number (3 places at the same time) or a text (a motor's port, an input's name).
+      for (const more of [undefined, ...[1, 2, 3, 'x'].flatMap(inside)]) {
+        const grown = { type, ...(more ? { extraState: state(parts, more) } : {}) };
+        const shown = open(grown);
+        if (!shown) continue;
+        const named = shown.filter((field) => field.name);
+        const names = named.map((field) => field.name!);
+        // The names on the list are pictures' alone, on every block; the rest opens as it was saved.
+        const others = named.filter((field) => !(field instanceof Blockly.FieldImage));
+        expect(others.map(({ name }) => name).filter((name) => PICTURE_FIELDS.has(name!))).toEqual(
+          [],
+        );
+        const program = saved([
+          {
+            ...grown,
+            fields: each(
+              others.map((field) => field.name!),
+              'x',
+            ),
+          },
+        ]);
+        expect(upgradeWorkspace(program)).toEqual(program);
+        for (const field of open({ ...grown, fields: each(names, MARK) }) ?? []) {
+          if (!(field instanceof Blockly.FieldImage) || !field.name) continue;
+          seen.add(`${type}.${field.name}`);
+          expect(String(field.getValue()), `${type}, ${field.name}`).not.toContain(MARK);
+        }
+      }
+    }
+    // Every block that grows shows both: three motor blocks, a block of your own, switch, at the same time.
+    const growing = [...new Set([...seen].map((each) => each.split('.')[0]!))].sort();
+    expect(growing.length, growing.join(', ')).toBeGreaterThanOrEqual(6);
+    expect([...seen].sort()).toEqual(
+      growing.flatMap((type) => [...PICTURE_FIELDS].map((name) => `${type}.${name}`)).sort(),
+    );
+  }, 60_000);
+});
+
+describe('a choice on a block', () => {
+  // A menu made as the page runs (a variable, a block of your own, the robot's ports) has no list here:
+  // the test above has every field's name.
+  it('is the one that was saved, for every fixed choice of every block', () => {
+    let choices = 0;
+    const workspace = new Blockly.Workspace();
+    try {
+      for (const { type, fields } of kinds()) {
+        const sample = workspace.newBlock(type);
+        for (const name of fields) {
+          const field = sample.getField(name);
+          if (!(field instanceof Blockly.FieldDropdown) || field.isOptionListDynamic()) continue;
+          for (const option of field.getOptions(false)) {
+            if (option === 'separator') continue;
+            const opened = new Blockly.Workspace();
+            loadWorkspace(opened, saved([{ type, id: 'it', fields: { [name]: option[1] } }]));
+            expect(opened.getBlockById('it')?.getFieldValue(name), `${type}, ${name}`).toBe(
+              option[1],
+            );
+            opened.dispose();
+            choices += 1;
+          }
+        }
+      }
+    } finally {
+      workspace.dispose();
+    }
+    expect(choices).toBeGreaterThan(200);
   }, 60_000);
 });
 

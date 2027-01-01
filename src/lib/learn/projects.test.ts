@@ -9,7 +9,7 @@ describe('Projects in Learn (ADR 0033)', () => {
     const ids = ALL_LEVELS.map((level) => level.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.filter((id) => RESERVED_LEVEL_IDS.includes(id))).toEqual([]);
-    expect(RESERVED_LEVEL_IDS).toEqual(['make', 'play', 'projects', 'today']);
+    expect(RESERVED_LEVEL_IDS).toEqual(['make', 'play', 'projects', 'today', 'draw']);
   });
 
   it('keeps the course as it is: its levels are LEVELS, and no project’s is (D4)', () => {

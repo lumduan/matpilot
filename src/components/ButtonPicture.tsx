@@ -17,6 +17,7 @@ export const BUTTON_TONES = [
   'load',
   'save',
   'share',
+  'picture',
   'fresh',
   // What the robot does, greens.
   'debug',
@@ -44,6 +45,8 @@ export const BUTTON_TONES = [
   'help',
   // The hub's own buttons.
   'hub',
+  // On paper.
+  'print',
 ] as const;
 
 export type ButtonTone = (typeof BUTTON_TONES)[number];
@@ -71,6 +74,14 @@ const PICTURES = {
       <circle cx="5.8" cy="12" r="2.6" {...SOLID} />
       <circle cx="18" cy="5.8" r="2.6" {...SOLID} />
       <circle cx="18" cy="18.2" r="2.6" {...SOLID} />
+    </>
+  ),
+  /** A picture: hills and a sun in a frame. */
+  picture: (
+    <>
+      <rect x="2.5" y="4" width="19" height="16" rx="2" />
+      <path d="M5 17.500l4.500-5.500 3.200 3.800 2.300-2.600 4 4.300z" {...SOLID} />
+      <circle cx="16.200" cy="8.700" r="1.400" {...SOLID} />
     </>
   ),
   /** An empty page. */
@@ -164,6 +175,14 @@ const PICTURES = {
     <>
       <path d="M3.5 9.5v5H7l5 4v-13l-5 4z" {...SOLID} />
       <path d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
+    </>
+  ),
+  /** A printer, a page coming out of it. */
+  print: (
+    <>
+      <path d="M7 8V3.5h10V8" />
+      <path d="M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-6A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5v6a1.5 1.5 0 0 1-1.5 1.5H17" />
+      <path d="M7 13.5h10v7H7z" {...SOLID} />
     </>
   ),
   /** A pencil. */

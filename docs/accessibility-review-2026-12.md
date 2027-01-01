@@ -58,6 +58,12 @@ The Docs pictures were retaken where these changed what they show.
   - Blockly's own Up and Down go on from there, and Up from Movement comes back to the box.
   - Tab still goes from the box to the blocks it found, then into the workspace.
   - Checked by `scripts/e2e/keyboard.py`.
+  - ➡️ **2026-12-31 (night, a proposal):** the blocks were 26 presses of Tab from the top of the
+    Blocks page and 30 in a level. The first Tab now shows **To the blocks**, which goes there
+    (`src/components/SkipToBlocks.tsx`). Blockly's own keys do the rest: a level was passed with
+    three stars by the keys alone, on the site as it was. Nothing said which keys, so Docs ›
+    Blocks has "With the keys, without a mouse". The same check plays level 1-1 from the first
+    Tab to its stars, with the keys the Docs name.
 - ➡️ **Fixed 2026-12-05 night** (PR #155): **levels' headings**: on a level page the page's `h1`
   was a hidden "Learn" and the level's title an `h2`; the level's title is now the `h1`.
 - **Smaller items:**

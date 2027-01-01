@@ -216,6 +216,20 @@
     be shown.
   - Alternative: sign the list. The key would be in the page or the build, and the version in
     `sw.js`, which the browser fetches past every cache, already says which list is right.
+- **D12. The same notice on a page without a copy** (2026-12-31, **Accepted** 2027-01-01).
+  - Why: a page loads some of its parts only when a press needs them, such as the Python editor or
+    reading a PDF, and the host serves a file of an earlier release no longer (Cloudflare Pages, tried
+    that day: 404). So on a page left open over a release, such a press did nothing, or the page said
+    "Check that you are online". With the copy a page has its files, and D10's notice.
+  - When one of the build's own scripts or stylesheets does not load, the page asks the host for that
+    file. Only when the answer is 404 does it show D10's notice, in D10's words: Reload now, or Later,
+    which lasts until the next such press. No answer means no internet, and the page's own words stay.
+  - Run is such a press too: the simulation's worker loads its files itself, and tells only that it did
+    not start. Then the page asks for its own scripts, one of which names the worker's files.
+  - A reload keeps what the browser keeps, all blocks, robots, mats and stars. It loses what is on the
+    page only: Python being typed in the editor and not yet made into blocks, and the Monitor's lines.
+  - Alternative: ask now and then whether there is a new version. Every page of everybody would ask, for
+    something that matters only at such a press.
 
 ## Measured, 2026-12-06
 

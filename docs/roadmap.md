@@ -1,6 +1,6 @@
 # Roadmap
 
-Last reviewed: 2026-12-31
+Last reviewed: 2027-01-01
 
 The site is https://matpilot.org, on Cloudflare Pages ([ADR 0032](adr/0032-cloudflare-pages.md)).
 CI deploys `main` there and `dev` to https://dev.matpilot.org. Work is merged into `dev` first,
@@ -1278,6 +1278,30 @@ computer. The maintainer took ten of them the next morning, 2026-12-31, and one 
   YouTube says a film is public. The maintainer wanted no dates written in the site. On `main` since
   2026-12-31 (pull request #491); it starts to work once the repository has the secret
   `YOUTUBE_API_KEY`.
+
+### The ideas of 2027-01-01
+
+Faults that nobody had reported, looked for in one night, and a few new things. What the maintainer took:
+
+- **From level to level** a page no longer keeps the 3D views of the way: 850 MB of graphics memory after eight levels
+  became 350 MB.
+- **A 3D view whose graphics the device took** is made anew ([ADR 0054](adr/0054-levels-without-3d.md), D6).
+- **MatPilot open in two windows:** the newest program, areas and path are kept
+  ([ADR 0031](adr/0031-learners-and-keeping-work.md), D15).
+- **A page left open over a release** says that there is a new version ([ADR 0024](adr/0024-offline-app.md), D12).
+- **A level in a low window** and with large text keeps room for the robot, and a tablet's Python opens under the
+  blocks ([ADR 0022](adr/0022-learn-course.md), amendment of 2027-01-01). On a phone the Monitor is over the tabs.
+- **Run runs the blocks as they are on the screen**, also where a device draws slowly.
+- **The keyboard alone** reaches the blocks at once, and a Docs page says what each key does.
+- **Draw with the robot** ([ADR 0059](adr/0059-draw-with-the-robot.md)): built; open is a pen on a real robot.
+- **Two children at one computer**, both with the stars of a level they pass, and two faces that show who presses and
+  who tells ([ADR 0060](adr/0060-two-at-one-computer.md)): built, waiting to be tried by two children.
+- **A copy for a school** ([ADR 0057](adr/0057-a-copy-for-a-school.md)): built; open are a `/room` page with the address
+  as a code, and a Windows zip with Python in it.
+- **Docs › Unit by unit** ([ADR 0058](adr/0058-a-page-for-the-teacher-of-each-unit.md)): one A4 sheet for each of the 18
+  units, English and Thai; no teacher has tried one yet.
+- **A program saved as a picture** with its QR code ([ADR 0042](adr/0042-share-a-program-by-link.md), D18 to D23): built;
+  open is to print one and read it with a phone.
 
 ## Keeping this roadmap current
 

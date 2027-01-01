@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { languagePair } from '@/app/share';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { CoursePlan, MeetingPicture } from '@/components/docs/Teaching';
+import { PAIR_PROGRAMMING } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
@@ -45,8 +46,43 @@ export default function TeachingDocs() {
         </p>
       </section>
 
+      <section className="doc-section" aria-labelledby="two-title">
+        <h2 id="two-title">Two children at one computer</h2>
+        <ol className="doc-numbered">
+          <li>
+            On the Learn page, a child presses their own face, then <strong>Two of us</strong>, and
+            the friend’s face.
+          </li>
+          <li>
+            On a level, the two faces show who presses and who tells. They change places at each new
+            level, and whenever somebody presses them.
+          </li>
+          <li>
+            Both get the stars of a level they pass, and each keeps their own best. To check one
+            child alone, let them play a level alone.
+          </li>
+          <li>
+            <strong>Just me</strong>, in the same menu, ends it. So does closing the tab, or an hour
+            in which nobody uses the page: the next class starts afresh.
+          </li>
+        </ol>
+        <p>
+          Programmers work in twos as well, and call it <em>pair programming</em>. The one who
+          presses is the <strong>driver</strong>, and the one who tells is the{' '}
+          <strong>navigator</strong>. The{' '}
+          <a href={PAIR_PROGRAMMING} target="_blank" rel="noopener">
+            Raspberry Pi Foundation’s two pages for teachers
+          </a>{' '}
+          say why it helps, and what to look out for: change over often, and let neither of the two
+          do it all.
+        </p>
+      </section>
+
       <section className="doc-section" aria-labelledby="plan-title">
         <h2 id="plan-title">The course as a plan</h2>
+        <p>
+          Press a unit for its sheet, to print: two minutes without a computer, and what to ask.
+        </p>
         <CoursePlan
           stretches={[
             {
@@ -79,7 +115,8 @@ export default function TeachingDocs() {
           ]}
         />
         <p>
-          Building the robot first? Unit 0 has its building guide. Older children may like the{' '}
+          Building the robot first? <Link href="/docs/teaching/units#unit-build">Unit 0</Link> has
+          its building guide. Older children may like the{' '}
           <Link href="/learn/projects">projects</Link>: a few levels each, about how a real thing
           works, such as a car that keeps its lane.
         </p>
@@ -96,7 +133,9 @@ export default function TeachingDocs() {
           </li>
           <li>
             Poor internet in the room? Press <strong>Keep on this device</strong> at home:{' '}
-            <Link href="/docs/grown-ups#offline-title">Without the internet</Link>.
+            <Link href="/docs/grown-ups#offline-title">Without the internet</Link>. Many computers?
+            One can give {PROJECT_NAME} to all of them:{' '}
+            <Link href="/docs/grown-ups#room-title">One copy for a whole room</Link>.
           </li>
           <li>
             Children who share a computer: press the round <strong>+</strong> on the Learn page for

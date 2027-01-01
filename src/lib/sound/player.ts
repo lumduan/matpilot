@@ -7,10 +7,13 @@
 import type { BlockCue } from './block-cues';
 import { motorTone, type MotorSpeeds } from './motor';
 import { soundSettings } from './settings';
+import { sleeper, type Sleeper } from './sleep';
 import { MotorVoice, Rev, makeNoise, playRecipe, type Effect } from './synth';
 
 interface Output {
   readonly context: AudioContext;
+  /** Lets the context sleep while nothing sounds (./sleep.ts). */
+  readonly sleep: Sleeper;
   readonly effects: GainNode;
   readonly motors: GainNode;
   readonly noise: AudioBuffer;
@@ -46,8 +49,15 @@ function makeOutput(): Output | null {
     const motors = context.createGain();
     motors.gain.value = 1;
     motors.connect(limiter);
+    const sleep = sleeper(context);
+    // Out of sight a run's playback stands still, and its motors would whine on at one pitch.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) sleep.away();
+      else sleep.back();
+    });
     output = {
       context,
+      sleep,
       effects,
       motors,
       noise: makeNoise(context),
@@ -59,11 +69,11 @@ function makeOutput(): Output | null {
   }
 }
 
-/** The output, woken if the browser put it to sleep; null where it cannot play now. */
+/** The output, woken if it sleeps; null where it cannot play now. */
 function ready(): Output | null {
   const out = output;
   if (!out) return null;
-  if (out.context.state === 'suspended') void out.context.resume().catch(() => undefined);
+  out.sleep.wake();
   return out.context.state === 'closed' ? null : out;
 }
 
@@ -76,7 +86,9 @@ export function primeSound(): void {
   unlocking = true;
   const unlock = () => {
     const out = makeOutput();
-    if (out && out.context.state === 'suspended') void out.context.resume().catch(() => undefined);
+    // Awake before the sound the press may make; with every sound switched off it can sleep on.
+    const { effects, motors } = soundSettings();
+    if (effects || motors) out?.sleep.wake();
   };
   // `click` too: the press that surely counts as one in every browser.
   for (const kind of ['pointerdown', 'keydown', 'touchend', 'click'] as const) {
@@ -124,7 +136,8 @@ export function playEffect(effect: Effect): void {
  */
 export function playHover(): void {
   if (!soundSettings().effects) return;
-  if (makeOutput()?.context.state === 'running') playEffect('hover');
+  const out = makeOutput();
+  if (out?.context.state === 'running' || out?.sleep.asleep) playEffect('hover');
 }
 
 /** Plays the sound of a change to the blocks. */
@@ -174,6 +187,7 @@ export function startMotorSound(robots: number): MotorSound | null {
     for (const robot of team) for (const voice of [robot.left, robot.right]) voice.stop();
     return null;
   }
+  const release = out.sleep.hold();
   let stopped = false;
   return {
     set(index, speeds) {
@@ -200,6 +214,7 @@ export function startMotorSound(robots: number): MotorSound | null {
     stop() {
       if (stopped) return;
       stopped = true;
+      release();
       for (const robot of team) {
         for (const voice of [robot.left, robot.right, ...robot.parts]) {
           try {

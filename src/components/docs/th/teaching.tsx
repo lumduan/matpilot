@@ -1,6 +1,7 @@
-// from: src/app/(site)/docs/teaching/page.tsx 7dcd489d6ecb
+// from: src/app/(site)/docs/teaching/page.tsx dc38e722e05d
 
 import { PageLink as Link } from '@/components/PageLink';
+import { PAIR_PROGRAMMING } from '@/lib/links';
 import { DocsNext } from '../DocsNav';
 import { CoursePlan, MeetingPicture } from '../Teaching';
 
@@ -38,8 +39,38 @@ export default function TeachingDocsTh() {
         </p>
       </section>
 
+      <section className="doc-section" aria-labelledby="two-title">
+        <h2 id="two-title">เด็กสองคนต่อคอมพิวเตอร์หนึ่งเครื่อง</h2>
+        <ol className="doc-numbered">
+          <li>
+            ในหน้าเรียน ให้เด็กกดหน้าของตัวเอง กด <strong>มากันสองคน</strong> แล้วกดหน้าของเพื่อน
+          </li>
+          <li>
+            ในด่าน หน้าของทั้งสองคนบอกว่าใครเป็นคนกด ใครเป็นคนบอก และจะสลับที่กันทุกครั้งที่ขึ้นด่านใหม่
+            หรือเมื่อไรก็ได้ที่มีคนกดตรงนั้น
+          </li>
+          <li>
+            ผ่านด่านแล้วได้ดาวทั้งสองคน และแต่ละคนเก็บผลที่ดีที่สุดของตัวเองไว้ ถ้าอยากรู้ว่าเด็กคนหนึ่งทำเองได้แค่ไหน
+            ให้ลองเล่นคนเดียวหนึ่งด่าน
+          </li>
+          <li>
+            <strong>คนเดียว</strong> ในเมนูเดิม คือเลิกเล่นด้วยกัน ปิดแท็บก็เลิกเหมือนกัน
+            หรือเมื่อไม่มีใครใช้หน้านี้นานหนึ่งชั่วโมง: ห้องถัดไปจึงเริ่มใหม่ได้เลย
+          </li>
+        </ol>
+        <p>
+          โปรแกรมเมอร์ก็ทำงานกันสองคนแบบนี้ เรียกว่า <em>pair programming</em> คนที่กดเรียกว่า{' '}
+          <strong>driver</strong> (คนขับ) คนที่บอกเรียกว่า <strong>navigator</strong> (คนนำทาง){' '}
+          <a href={PAIR_PROGRAMMING} target="_blank" rel="noopener">
+            เอกสารสองหน้าสำหรับครูของ Raspberry Pi Foundation
+          </a>{' '}
+          (ภาษาอังกฤษ) อธิบายว่าทำไมถึงช่วยได้ และครูควรดูอะไร: ให้สลับกันบ่อย ๆ และอย่าให้คนใดคนหนึ่งทำอยู่คนเดียว
+        </p>
+      </section>
+
       <section className="doc-section" aria-labelledby="plan-title">
         <h2 id="plan-title">แผนของทั้งหลักสูตร</h2>
+        <p>กดที่ชื่อบทเพื่อเปิดแผ่นของบทนั้น พิมพ์ออกมาได้: มีกิจกรรมสองนาทีที่ไม่ใช้คอมพิวเตอร์ และคำถามที่ควรถาม</p>
         <CoursePlan
           stretches={[
             {
@@ -72,7 +103,8 @@ export default function TeachingDocsTh() {
           ]}
         />
         <p>
-          อยากต่อหุ่นก่อนใช่ไหม? บทที่ 0 มีคู่มือการต่อหุ่นให้ เด็กโตอาจชอบ
+          อยากต่อหุ่นก่อนใช่ไหม? <Link href="/docs/teaching/units#unit-build">บทที่ 0</Link> มีคู่มือการต่อหุ่นให้
+          เด็กโตอาจชอบ
           <Link href="/learn/projects">โปรเจกต์</Link>: เรื่องละไม่กี่ด่าน ว่าของจริงทำงานอย่างไร เช่น
           รถที่วิ่งอยู่ในเลน
         </p>
@@ -89,7 +121,9 @@ export default function TeachingDocsTh() {
           </li>
           <li>
             อินเทอร์เน็ตในห้องไม่ดีใช่ไหม? กด <strong>เก็บไว้ในเครื่องนี้</strong> มาจากที่บ้าน: ดู{' '}
-            <Link href="/docs/grown-ups#offline-title">ใช้โดยไม่มีอินเทอร์เน็ต</Link>
+            <Link href="/docs/grown-ups#offline-title">ใช้โดยไม่มีอินเทอร์เน็ต</Link> ถ้ามีหลายเครื่อง
+            ให้เครื่องเดียวแจก MatPilot ให้ทุกเครื่องได้: ดู{' '}
+            <Link href="/docs/grown-ups#room-title">ชุดเดียวใช้ได้ทั้งห้อง</Link>
           </li>
           <li>
             ถ้าเด็กใช้คอมพิวเตอร์ร่วมกัน: กดปุ่มกลม <strong>+</strong> ในหน้าเรียนให้ทุกคน เด็กเลือกหน้าเอง

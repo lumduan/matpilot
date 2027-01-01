@@ -8,6 +8,7 @@ import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
 import { VIDEOS_OUT } from '@/lib/video-programs/out';
 import { PageIcon } from './PageIcon';
 import { OfflineButton } from './offline/OfflineButton';
+import { RenewedNotice } from './offline/UpdateNotice';
 import { SoundMenu } from './SoundMenu';
 import { ThemeMenu } from './ThemeMenu';
 
@@ -72,6 +73,7 @@ export function StudioBrand({
       <StudioNav current={current} heading={heading} ahead={ahead} />
       <span className="status-pill">{PROJECT_STATUS}</span>
       <OfflineButton />
+      <RenewedNotice />
       <SoundMenu />
       <ThemeMenu />
       {children}

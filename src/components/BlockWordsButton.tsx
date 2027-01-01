@@ -25,7 +25,9 @@ export function BlockWordsButton() {
       data-translated={translated}
     >
       <Icon name="translate" />
-      <span>{words(translated ? 'blockWords.english' : 'blockWords.translate')}</span>
+      <span className="button-words">
+        {words(translated ? 'blockWords.english' : 'blockWords.translate')}
+      </span>
     </button>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   MatError,
   matFileName,
@@ -26,6 +26,7 @@ import type { RobotProfile } from '@/lib/robots/profile';
 import { keepWatch } from '@/lib/storage/keep';
 import { SaveSoon } from '@/lib/storage/save-soon';
 import { downloadTextFile } from './downloadFile';
+import { useFollowOtherWindow } from './useFollowOtherWindow';
 
 /**
  * The mats kept in this browser (ADR 0016, step 7b): their list, the one open, its picture, and
@@ -199,6 +200,24 @@ export function useMats(): MatsStore {
     };
   }, [soon]);
 
+  // MatPilot open in a second window (ADR 0031, D15): coming back to this one, the mats are as they
+  // were left there. A change here keeps the whole mat, so an older one would take back the other
+  // window's areas and lines.
+  const changes = useRef(0);
+  const follow = useCallback(() => {
+    soon.saveNow();
+    const before = changes.current;
+    listMats().then(
+      (list) => {
+        if (changes.current !== before) return;
+        setMats((old) => (JSON.stringify(old) === JSON.stringify(list) ? old : list));
+        setOpenId((id) => (list.some((mat) => mat.id === id) ? id : (list[0]?.id ?? null)));
+      },
+      () => undefined,
+    );
+  }, [soon]);
+  useFollowOtherWindow(follow, status === 'ready' && !busy);
+
   const setOpen = useCallback((id: string) => {
     setOpenId(id);
     writeOpen(id);
@@ -223,6 +242,7 @@ export function useMats(): MatsStore {
   }, []);
 
   const store = useCallback(async (mat: Mat, source: Blob, picture: Blob) => {
+    changes.current += 1;
     // Not kept: the page says why where the mat was added, and the page's notice what to do.
     await saveMat(mat, { source, picture }).then(
       () => keepWatch.kept('mats'),
@@ -302,6 +322,7 @@ export function useMats(): MatsStore {
 
   const update = useCallback(
     (mat: Mat) => {
+      changes.current += 1;
       setMats((list) => list.map((each) => (each.id === mat.id ? mat : each)));
       soon.change(mat.id, mat);
     },
@@ -310,6 +331,7 @@ export function useMats(): MatsStore {
 
   const remove = useCallback(
     async (id: string) => {
+      changes.current += 1;
       soon.forget(id);
       await deleteMat(id);
       const index = mats.findIndex((mat) => mat.id === id);

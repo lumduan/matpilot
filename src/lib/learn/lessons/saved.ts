@@ -53,6 +53,8 @@ export interface ClipCaches {
 }
 
 export interface SavedEnv extends FetchEnv {
+  /** Always there: a browser with Cache Storage is at an address that has Web Crypto too. */
+  readonly digest: NonNullable<FetchEnv['digest']>;
   /** `window.caches`, or undefined where the browser has none (an http:// address). */
   readonly caches: () => ClipCaches | undefined;
   /** Whether the browser says it is online. */

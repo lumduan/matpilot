@@ -375,7 +375,8 @@ hard. The map shows a unit with no levels yet as coming.
 Added while the maintainer was away ("เรื่องไหนที่คิดว่าปรับปรุงแล้วดีขึ้น ทำได้เลย", "do whatever you
 think makes it better"), for review:
 
-- **🐍 Python** shows the Python the blocks make, beside the blocks (under them on a phone), as
+- **🐍 Python** shows the Python the blocks make, beside the blocks (under them on a phone, and
+  since 2027-01-01 in any window under 80rem wide), as
   they change: the step from blocks to text, as code.org's "show code" does. It is the same
   Python the Blocks page makes, read-only here. ➡️ Editable since 2026-12-08, within the
   level's blocks: see
@@ -826,6 +827,21 @@ the page said "as few as it can take":
   are left out (their program is given), and so are levels driven by a controller. Project 6's third
   level was not run: its runs are too long for it.
 
+**One corner, and counts that did not agree (proposed 2027-01-01).** A reader of the lesson clips passed
+level 1-5 in four blocks: two slanted drives with one corner between them, where the page said that six are
+as few as it can take. The check of straight drives turns only at the places a level asks for, so it
+cannot see such a way. Every level was then tried with one corner anywhere on its mat, and every `best`
+was compared with the number of blocks in the level's own solution:
+
+| Levels                                              | Found                                                | What is done                                                                                        |
+| --------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 1-5 Around the flower bed                           | four blocks do it, `best` 6                          | A par (`Level.par`): the plan of three turns keeps its three stars, and a shorter one gets them too |
+| 5-1, 5-2 (two puddles), 11-2, 11-3 (two flowerbeds) | four blocks go past everything, `best` 13 and 9      | They ask for the unit's block, “go_round” or “square”, as their units' other levels do              |
+| 5-3 Steps of your own, 14-7 Against the clock again | `best` 8 and 26, their own solutions 7 and 24 blocks | `best` is 7 and 24                                                                                  |
+
+`levels.test.ts` now checks both for every level called "the fewest": its `best` is its own solution's
+number of blocks, and no way with one corner passes.
+
 ## The level page's run controls: Start over with Undo, and Stop (2026-12-15)
 
 The maintainer asked for two items of the review of 2026-12-14 to be fixed that night (their
@@ -1052,3 +1068,35 @@ The map of the levels is some fifteen windows long on a computer and more on a p
 
 `scripts/e2e/learn_find_unit.py` checks both. The Learn how-to clip and the Docs' pictures of the map
 show it without the pictures and are made again if this is accepted.
+
+## Amendment (accepted 2027-01-01): a level in a low window
+
+Beside the brief, the robot, its buttons and the blocks share the window's height. The page was looked at
+in windows 720 px high and more; the window of a laptop with a full HD screen enlarged to 150 %, as
+Windows sets many of them, is about 1280 × 600. There the robot had 165 px. On an older screen at 125 %
+(1093 × 520) it had 82, on a large phone on its side 45, and with the browser's text at its largest, on a
+window of 1280 × 720, 19: a child who needs large letters did not see the robot at all.
+
+- **The buttons give way before the robot does.** In a window up to 43rem high, those that watch a run
+  show only their picture, and in one that is narrower too, all but Run: one row each. The words stay for a
+  screen reader and as each button's title. (The robot: 201 px at 1280 × 600, 166 at 1093 × 520.)
+- **Two columns need room, and room is measured by the reader's own text size.** Under 56.25rem of width a
+  level is one column and the page scrolls, as it was under 900 px. So very large text gives the page that a
+  zoomed one had already, with the robot 504 px high. A window under 60rem wide and 32rem high is one column
+  too: a large phone on its side.
+- **A wider window keeps its two columns however low it gets**, and under 30rem the page scrolls. Some
+  browsers make a tablet's window lower while the keyboard is open. The thinking helper, Ask your own AI and
+  the recorder change their place with the layout and would begin again, with what the child was typing gone.
+- **The Python opens under the blocks in a window under 80rem wide**, as it does on a phone, and beside them
+  in a wider one. Beside them on a tablet lying down it left the program 117 px of width at 1180 × 820 and 26
+  at 1024 × 768: the two could not be compared, which is what it is for. (Now 435 and 279.) The blocks and
+  the Python have 22rem together, so there is room to edit it: the robot's view gives up to 50 px, and in a
+  low window the page scrolls, to the Python as it opens and back to the robot on Run. Step by step scrolls
+  the lines alone.
+- **A level that asks first** keeps 10rem for the program to judge; what does not fit is scrolled to.
+- **In one column the robot leaves room for Run**: on a phone on its side the two fit in the window
+  together.
+- A window 720 px high, which the how-to clips show, is as it was.
+
+`scripts/e2e/learn_low_window.py` checks it. The one place where the width and height are written, beside
+the style sheet, is `ONE_COLUMN` in `src/lib/learn/in-view.ts`.

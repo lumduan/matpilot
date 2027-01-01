@@ -25,6 +25,7 @@ export const PAGES_IN_EVERY_LANGUAGE = [
   '/docs',
   '/docs/get-started',
   '/docs/teaching',
+  '/docs/teaching/units',
   '/docs/grown-ups',
   '/docs/privacy',
 ] as const;

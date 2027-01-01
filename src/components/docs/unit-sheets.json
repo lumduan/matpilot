@@ -1,0 +1,128 @@
+{
+  "build": {
+    "play": "Three children are one robot. The brain, eyes shut, gives the orders. The eyes only say what they see. The legs move only when told. Can they reach the door?",
+    "before": "Which cable makes the left wheel turn?",
+    "wrong": "Follow the cable with a finger: where does it end?",
+    "slip": "A cable in another port than the blocks name: the wrong part moves.",
+    "today": "A washing machine has such a small computer in it too: an embedded system."
+  },
+  "moves": {
+    "play": "One child is the robot. The others first write the whole way to the door: how many steps, which way to turn. Then the robot walks it, and nobody may help.",
+    "before": "Put a finger on the mat: where will the robot stop?",
+    "wrong": "Which move was the first that surprised you?",
+    "slip": "Left and right: when the robot comes towards you, its left is your right.",
+    "today": "3D printers and machine tools get such a list of moves. Its language is G-code."
+  },
+  "loops": {
+    "play": "Make up a dance of three moves, and dance it four times. Then write it down in as few words as you can. Can another group dance it from your paper?",
+    "before": "Where will the robot be after one time round? And at the end?",
+    "wrong": "How many times did it go round, and how many did it need?",
+    "slip": "One time round too few. Programmers call it an off-by-one error.",
+    "today": "The stepper, which prints computer chips: one picture, one step, and again."
+  },
+  "sensors": {
+    "play": "Agree on a rule: if the paper has a drawing, sit down, else stand on one foot. Turn the paper behind your back, show it, and everyone does what the rule says.",
+    "before": "What will the robot do at this card? And at another one?",
+    "wrong": "What did the sensor see just then, and what did the program ask?",
+    "slip": "Measuring instead of looking: right on one mat, wrong on the next.",
+    "today": "Optical sorting: in recycling, a machine looks at each piece, and then chooses."
+  },
+  "lines": {
+    "play": "Draw a winding road on paper. Look at it once, shut your eyes, and go along it with a finger. Then do it again with your eyes open.",
+    "before": "At the first bend, which sensor meets the line first?",
+    "wrong": "Where did it lose the road, and what did each sensor see there?",
+    "slip": "Left and right sensor mixed up: the robot steers away from the road.",
+    "today": "Factory carts that follow a line: AGV, automated guided vehicle."
+  },
+  "functions": {
+    "play": "Make up a name for a job of three moves, such as clap, turn, sit. Teach it once, then say only the name. Change one move: what does the name mean now?",
+    "before": "Where is the robot when your block is done? Facing which way?",
+    "wrong": "Is the mistake inside your block, or where it is used?",
+    "slip": "The block ends in the wrong place, so its next use starts wrong too.",
+    "today": "Programmers do the same: an API is a set of jobs that are called by name."
+  },
+  "variables": {
+    "play": "Put a paper with 0 on it in a cup. Walk once round the room. At each red thing, take the paper out, write one more on a new one, and throw the old one away.",
+    "before": "What number will the variable hold when the loop ends?",
+    "wrong": "What was the number at the start, and when did it change?",
+    "slip": "Counting from 1 before anything was counted: it ends one too early.",
+    "today": "The pedometer in a phone: one number, and one more at every step."
+  },
+  "claw": {
+    "play": "Five papers: go there, close, carry, open, come back. Mix them up, and lay them in order. One child is the claw, takes a cup, and does just what they say.",
+    "before": "Be the claw with your hand: when does it open?",
+    "wrong": "Where was the parcel when the claw last held it?",
+    "slip": "The claw opens too soon, or not at all.",
+    "today": "Pick and place: machines that put the small parts on circuit boards."
+  },
+  "controller": {
+    "play": "One child walks like a robot with eyes shut, and looks only when told to. The driver points the way. Say look once; then say it again and again. What changes?",
+    "before": "How often will the program look at the controller?",
+    "wrong": "When the driver pressed the button, was the program looking?",
+    "slip": "The program looks once, at the start, and never again.",
+    "today": "ROVs, remotely operated vehicles: driven under the sea from a ship."
+  },
+  "sure": {
+    "play": "Shut your eyes. A friend turns you a little, and you walk four steps to the door. Now once more, but first stand with your back flat against the wall.",
+    "before": "What if it is put down a little crooked?",
+    "wrong": "On which start did it miss, and what was different there?",
+    "slip": "One good run taken as proof, when the robot was put down just right.",
+    "today": "Homing: a 3D printer first moves to its end stops, to know where it is."
+  },
+  "mission": {
+    "play": "Getting ready to go out: write four jobs on four papers. Act each one alone, then all four in a row. What did you have to change to join them?",
+    "before": "Which parts have you tried on their own already?",
+    "wrong": "Which is the first part that did not work?",
+    "slip": "Right on two cards of three, and taken as done.",
+    "today": "Unit tests and integration tests: each part alone, then all of them together."
+  },
+  "inputs": {
+    "play": "Say clap 2, and then clap 5: one order, another number. Now an order with two numbers: walk 4, jump 1. Swap the numbers, and see.",
+    "before": "Which number goes where, and what will it change?",
+    "wrong": "Where does your block use the number you gave it?",
+    "slip": "The number is given but never used: every square comes out the same.",
+    "today": "Parametric design: change one number, and the whole drawing changes."
+  },
+  "parking": {
+    "play": "Walk slowly backward to a wall. A friend watches the gap and says stop at an arm’s length. Then again, but the friend may look only after every three steps.",
+    "before": "How close to the wall will it stop? And from further away?",
+    "wrong": "How far does it drive between two looks?",
+    "slip": "Too big a move between two looks: it is at the wall before it looks again.",
+    "today": "A car’s ultrasonic parking sensor: it sends out a sound and times the echo."
+  },
+  "tables": {
+    "play": "Four jobs, with points: touch the door 10, a tower of three cups 20, draw a house 30, put the shoes in pairs 40. Plan, then one minute: only finished jobs count.",
+    "before": "Which jobs will you do, and in what order?",
+    "wrong": "Which line of the score sheet lost its points?",
+    "slip": "The program fits one draw, and the judge draws again.",
+    "today": "Activity planning: a Mars rover’s team chooses what to do, and what can wait."
+  },
+  "together": {
+    "play": "Do two jobs at once: walk to the wall and back, and count aloud to ten. Go on when both are done. Then again: go on as soon as one is done.",
+    "before": "Which will finish first, and what does the other do then?",
+    "wrong": "What was each part doing just when it went wrong?",
+    "slip": "Two parts move the same motor: the one that speaks last wins.",
+    "today": "Multitasking: a computer plays music while you write."
+  },
+  "team": {
+    "play": "Two children have to get through a gap between two chairs. The second goes only when the first says clear. Then again: each waits for the other to speak first.",
+    "before": "Who speaks first, and what is the word?",
+    "wrong": "What was each robot waiting for?",
+    "slip": "Both wait for each other, and nobody starts. Its name is a deadlock.",
+    "today": "On some single railway tracks, a driver may go only with the one token."
+  },
+  "events": {
+    "play": "Everyone draws. Each time the teacher raises a hand, all say the next number, once, and go on drawing. At a clap, all pencils down.",
+    "before": "When could it happen? What will the robot be doing just then?",
+    "wrong": "Did the robot notice? And what did it do next?",
+    "slip": "The wheels stop, but the program goes on with its next block.",
+    "today": "Event handlers: what an app does when a button is pressed."
+  },
+  "where": {
+    "play": "Eyes shut, a friend beside you: go six steps from the door, two to the side, and say where you are. Again, but touch a chair on the way whose place you know.",
+    "before": "At which x and y will the robot be after this block?",
+    "wrong": "Where did the robot think it was, and where was it?",
+    "slip": "Trusting the start: put down a little off, the robot arrives a little off.",
+    "today": "Dead reckoning: how a car knows where it is in a tunnel, without satellites."
+  }
+}
