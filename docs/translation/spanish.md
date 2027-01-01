@@ -143,7 +143,7 @@ One name each, everywhere. A text names a button exactly as the page shows it, w
 | move forward for 300 mm            | mover hacia adelante 300 mm                       |
 | turn right 90 degrees              | girar 90 grados a la derecha                      |
 | move until … sees …                | mover … hasta que … vea …                         |
-| start moving, stop moving          | empezar a mover, dejar de mover                   |
+| start moving, stop moving          | empezar a moverse, dejar de moverse               |
 | wait 1 seconds, wait until …       | esperar 1 segundos, esperar hasta que … (Scratch) |
 | repeat 4 times, repeat forever     | repetir 4 veces, repetir por siempre (Scratch)    |
 | repeat while …, repeat until …     | repetir mientras …, repetir hasta que … (Scratch) |
@@ -169,5 +169,35 @@ One name each, everywhere. A text names a button exactly as the page shows it, w
 ## The blocks a text quotes
 
 As in Thai, the blocks start in English, and the button Traducir al español shows their Spanish words (ADR 0029, D5
-step 3). A text of the site quotes a block in the block's Spanish; `es-quotes.json` gives the English one shown while
-the blocks are English. A name a program gives (step, deliver, side, count) is the same in every language.
+step 3). A text of the site quotes a block in the block's Spanish, as the block reads; `es-quotes.json` gives the
+English one shown while the blocks are English. A name a program gives (step, deliver, side, count) is the same in every
+language.
+
+**A block that a text names is always in “…”**, in a hint's list of blocks too: “repetir 4 veces”: “mover hacia adelante
+350 mm”, “girar 90° a la izquierda”. The English needs no quotes there, since its words are the blocks' own, and the
+first Spanish left them out as it did: a child read "girar 90° a la izquierda" and looked for it among blocks that said
+"turn".
+
+## Words the second reading settled
+
+| Not                                                        | But                                                | Why                                                            |
+| ---------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
+| arriba de, abajo de la calle (for above, below on the mat) | del lado de arriba, más arriba que                 | "arriba de" is "on top of" in Mexico and much of Latin America |
+| hasta dentro de la casa                                    | hasta que quede dentro de, mételo en               | "hasta dentro de" is said of time                              |
+| todo recto                                                 | sigue recto, en línea recta                        | Spain                                                          |
+| pila de bloques                                            | grupo de bloques                                   | "pila" is a battery                                            |
+| espacio, lugar (of "at the same time")                     | parte                                              | "espacio" is room                                              |
+| qué tan seguro es                                          | qué tan confiable es                               | "seguro" is safe                                               |
+| tapete (the red one on the road)                           | alfombra                                           | the mat is the tapete                                          |
+| hacer los bloques                                          | ejecutar los bloques                               | "hacer" is to make                                             |
+| testigo (of a relay)                                       | pasar el relevo                                    | a witness                                                      |
+| pestaña principal, botón del centro, bloques simples       | pestaña main, botón central, bloques sencillos     | one name for one thing                                         |
+| Ejecuta Primero lee el código                              | Ejecuta el programa de 13-3, Primero lee el código | a title that is an order needs "el nivel" before it            |
+
+## For a native reader to judge
+
+- "esperar hasta que sensor de color D ve rojo": a question block has one wording wherever it stands, so after "hasta
+  que" its verb is not in the form a teacher would write. Scratch sets its questions in ¿…? instead.
+- "ganancia" for the gain of a controller, "navegante" for what works out where the robot is, "jardinera" for a flower
+  bed (a nursery teacher in Argentina), "bodega", "marrón" beside Mexico's "café".
+- The messages “clear”, “crossing” and “free” stay English, as the programs send them.
