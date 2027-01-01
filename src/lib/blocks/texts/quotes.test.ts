@@ -245,7 +245,8 @@ const LANGUAGES = [
       'reflejo − 50',
       'reflejo < 40',
       // A block of Advanced, whose “motor” is the child's own name for it.
-      'motor girar a … °/s por …',
+      'motor girar … ° a … °/s',
+      'motor girar',
     ]),
     define: 'definir ',
     forward: 'mover',

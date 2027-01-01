@@ -15,9 +15,9 @@
     "story": "Ahora tu robot tiene el sensor de distancia al frente, en el puerto F, mirando hacia adelante como el radar de un auto. Más adelante hay un auto estacionado, más cerca en una versión del tapete. Avanza hacia él y detente cuando esté cerca.",
     "goal": "Empieza a avanzar, espera hasta que el auto esté a menos de 100 mm y detente justo detrás de él, sin tocarlo.",
     "hints": [
-      "“empezar a mover hacia adelante”, luego espera, luego detente.",
+      "“empezar a moverse hacia adelante”, luego espera, luego detente.",
       "Pon “sensor de distancia F está a menos de 100 mm” dentro de “esperar hasta que”.",
-      "empezar a mover hacia adelante, esperar hasta que el sensor de distancia F esté a menos de 100 mm, dejar de mover."
+      "“empezar a moverse hacia adelante”, “esperar hasta que sensor de distancia F está a menos de 100 mm”, “dejar de moverse”."
     ],
     "label": "Auto adelante",
     "trials": ["Auto más cerca"]
@@ -28,9 +28,9 @@
     "story": "En P2-1 el robot avanzó siempre a la misma velocidad y luego se detuvo de golpe: una frenada brusca, que en un auto lanza a todos hacia adelante. Mejor baja la velocidad a medida que la distancia se acorta: fija la velocidad a (la distancia − 60) × la ganancia, una y otra vez. Lejos del auto, eso es rápido; cerca de él, lento. Guarda la ganancia en una variable llamada gain.",
     "goal": "Fija la velocidad según la distancia hasta que el auto esté a menos de 60 mm, y detente con suavidad, justo detrás de él, en 5 segundos o menos.",
     "hints": [
-      "Primero “fijar gain a 0.5”. Luego, una y otra vez hasta que el auto esté a menos de 60 mm: fijar la velocidad de movimiento según la distancia, y empezar a mover.",
+      "Primero “fijar gain a 0.5”. Luego, una y otra vez hasta que el auto esté a menos de 60 mm: fijar la velocidad de movimiento según la distancia, y empezar a moverse.",
       "Pon “distancia del sensor de distancia F (mm)” en el bloque “−”, antes del 60. Pon eso en el bloque “×”, y gain después. Luego pon el bloque “×” en “fijar velocidad de movimiento a … %”.",
-      "fijar gain a 0.5; repetir hasta que el sensor de distancia F esté a menos de 60 mm: fijar velocidad de movimiento a ((distancia del sensor de distancia F (mm) − 60) × gain) %, empezar a mover hacia adelante."
+      "“fijar gain a 0.5”; “repetir hasta que sensor de distancia F está a menos de 60 mm”: “fijar velocidad de movimiento a ((distancia del sensor de distancia F (mm) − 60) × gain) %”, “empezar a moverse hacia adelante”."
     ],
     "label": "Auto lejos",
     "trials": ["Auto más cerca"]
@@ -38,12 +38,12 @@
   "cruise-3": {
     "from": "921b1e8c",
     "title": "Sigue al auto de adelante",
-    "story": "El robot B es el auto de adelante, y su programa ya está hecho: avanza, se detiene 2 segundos en el semáforo en rojo, sigue más lento y se estaciona en el azul. El semáforo y el lugar para estacionar están en otra parte en cada versión del tapete. El robot A es el tuyo. El programa de P2-2 se detendría detrás del semáforo en rojo y se quedaría ahí mientras el robot B se va. Haz que no se quede ahí: una y otra vez, si el auto está a menos de 60 mm, detente; si no, fija la velocidad según la distancia y empieza a avanzar.",
+    "story": "El robot B es el auto de adelante, y su programa ya está hecho: avanza, se detiene 2 segundos en el semáforo en rojo, sigue más lento y se estaciona en el lugar azul. El semáforo y el lugar para estacionar están en otra parte en cada versión del tapete. El robot A es el tuyo. El programa de P2-2 se detendría detrás del semáforo en rojo y se quedaría ahí mientras el robot B se va. Haz que no se quede ahí: una y otra vez, si el auto está a menos de 60 mm, detente; si no, fija la velocidad según la distancia y empieza a avanzar.",
     "goal": "Haz que el robot A siga al robot B: que nunca lo toque, que nunca se quede más de 200 mm atrás y que baje la velocidad antes de detenerse.",
     "hints": [
       "El programa del robot B ya está hecho: haz el del robot A. El “repetir hasta que” de P2-2 termina la primera vez que el robot se detiene; “repetir por siempre” no termina.",
-      "Dentro de “repetir por siempre”: si el sensor de distancia F está a menos de 60 mm, dejar de mover; si no, fijar la velocidad de movimiento según la distancia, como en P2-2, y empezar a mover.",
-      "fijar gain a 0.5; repetir por siempre: si el sensor de distancia F está a menos de 60 mm: dejar de mover; si no: fijar velocidad de movimiento a ((distancia del sensor de distancia F (mm) − 60) × gain) %, empezar a mover hacia adelante."
+      "Dentro de “repetir por siempre”: si el sensor de distancia F está a menos de 60 mm, dejar de moverse; si no, fijar la velocidad de movimiento según la distancia, como en P2-2, y empezar a moverse.",
+      "“fijar gain a 0.5”; “repetir por siempre”: “si sensor de distancia F está a menos de 60 mm”: “dejar de moverse”; “si no”: “fijar velocidad de movimiento a ((distancia del sensor de distancia F (mm) − 60) × gain) %”, “empezar a moverse hacia adelante”."
     ],
     "label": "Semáforo cerca",
     "trials": ["Semáforo más lejos"]
@@ -51,12 +51,12 @@
   "cruise-4": {
     "from": "9323d87c",
     "title": "Carril y distancia a la vez",
-    "story": "Ahora la calle tiene una curva, a la izquierda en una versión del tapete y a la derecha en la otra, y el robot B sigue su línea y se estaciona en el azul. El robot A debe mantenerse en su carril, como en el proyecto 1, y mantener su distancia, como en P2-2, al mismo tiempo. Dale a cada tarea una parte de “al mismo tiempo”: una fija la velocidad según la distancia hasta que el auto esté a menos de 60 mm; la otra gira según la línea, una y otra vez. Cuando la primera termina, las dos se detienen.",
+    "story": "Ahora la calle tiene una curva, a la izquierda en una versión del tapete y a la derecha en la otra, y el robot B sigue su línea y se estaciona en el lugar azul. El robot A debe mantenerse en su carril, como en el proyecto 1, y mantener su distancia, como en P2-2, al mismo tiempo. Dale a cada tarea una parte de “al mismo tiempo”: una fija la velocidad según la distancia hasta que el auto esté a menos de 60 mm; la otra gira según la línea, una y otra vez. Cuando la primera termina, las dos se detienen.",
     "goal": "Con “al mismo tiempo”, mantén el robot A sobre la línea y su velocidad según la distancia: que nunca toque al robot B, que nunca se quede más de 200 mm atrás y que baje la velocidad antes de detenerse.",
     "hints": [
       "Usa “al mismo tiempo, hasta que termine el primero”: cuando el auto está cerca, la parte que cuida la distancia termina, y la otra también se detiene.",
-      "Una parte: repetir hasta que el sensor de distancia F esté a menos de 60 mm: fijar la velocidad de movimiento según la distancia, como en P2-2. La otra: repetir por siempre: empezar a mover, dirección ((reflejo de D − 50) × 1.2), como en P1-3.",
-      "fijar gain a 0.5; al mismo tiempo, hasta que termine el primero: repetir hasta que el sensor de distancia F esté a menos de 60 mm: fijar velocidad de movimiento a ((distancia del sensor de distancia F (mm) − 60) × gain) %; y repetir por siempre: empezar a mover, dirección ((reflejo de D − 50) × 1.2)."
+      "Una parte: “repetir hasta que sensor de distancia F está a menos de 60 mm”: fijar la velocidad de movimiento según la distancia, como en P2-2. La otra: “repetir por siempre”: “empezar a moverse, dirección ((reflejo de D − 50) × 1.2)”, como en P1-3.",
+      "“fijar gain a 0.5”; “al mismo tiempo, hasta que termine el primero”: “repetir hasta que sensor de distancia F está a menos de 60 mm”: “fijar velocidad de movimiento a ((distancia del sensor de distancia F (mm) − 60) × gain) %”; y “repetir por siempre”: “empezar a moverse, dirección ((reflejo de D − 50) × 1.2)”."
     ],
     "label": "Curva izquierda",
     "trials": ["Curva derecha"]
@@ -64,8 +64,8 @@
   "cruise-5": {
     "from": "d2740977",
     "title": "La distancia de verdad",
-    "story": "En la pantalla, el sensor ve todas las cajas y todos los robots. Un sensor de distancia real escucha un eco: una cosa blanda, una angosta o una más baja que el sensor puede no responder, así que pon un lado plano y duro de tu caja frente al sensor. Coloca el sensor al frente de tu robot y prueba tus programas con una caja real. Basta con un robot: en la pantalla, el robot B es el auto de adelante; de verdad, es cualquier caja ligera que puedas arrastrar con la mano, como una caja de cartón.",
-    "goal": "Coloca el sensor de distancia al frente del robot real, ejecuta el programa de P2-2 hacia una caja y luego el programa del robot A de P2-3 detrás de una caja que tú arrastras.",
+    "story": "En la pantalla, el sensor ve todas las cajas y todos los robots. Un sensor de distancia real escucha un eco: una cosa blanda, una angosta o una más baja que el sensor puede no devolver el eco, así que pon un lado plano y duro de tu caja frente al sensor. Coloca el sensor al frente de tu robot y prueba tus programas con una caja real. Basta con un robot: en la pantalla, el robot B es el auto de adelante; de verdad, es cualquier caja ligera que puedas arrastrar con la mano, como una caja de cartón.",
+    "goal": "Coloca el sensor de distancia al frente del robot real, ejecuta el programa de P2-2 con una caja más adelante, y luego el programa del robot A de P2-3 detrás de una caja que tú arrastras.",
     "hints": [
       "Marca cada paso cuando lo termines.",
       "Pide ayuda a una persona adulta con los pasos de la computadora."

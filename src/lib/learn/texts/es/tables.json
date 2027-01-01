@@ -13,12 +13,12 @@
   "tables-2": {
     "from": "dec58408",
     "title": "Fuera las rojas",
-    "story": "Hay tres piezas arriba de la calle, y antes de cada recorrido el juez sortea cuáles son rojas. Las piezas rojas van al área de reciclaje, a lo largo de la pared de arriba; las amarillas deben quedarse donde están. Una tarjeta en la calle, abajo de cada pieza, tiene su color.",
+    "story": "Hay tres piezas del lado de arriba de la calle, y antes de cada recorrido el juez sortea cuáles son rojas. Las piezas rojas van al área de reciclaje, a lo largo de la pared de arriba; las amarillas deben quedarse donde están. En la calle, frente a cada pieza, una tarjeta tiene su color.",
     "goal": "Lleva todas las piezas rojas al área de reciclaje, deja la amarilla donde está y estaciona el robot por completo en el área de inicio.",
     "hints": [
       "Las piezas están a 400 mm una de otra, y la primera tarjeta está 400 mm adelante. Llena “check” para mirar la tarjeta que está debajo del robot y llevar la pieza hacia arriba solo si es roja.",
       "En “check”: si D ve rojo, girar a la izquierda, mover 140 mm, cerrar la pinza, mover 250 mm, abrir la pinza, mover hacia atrás 390 mm y girar otra vez a la derecha.",
-      "Programa: repetir 3 veces: mover 400 mm, check. Luego girar 180° y mover 1200 mm de regreso al área de inicio."
+      "Programa: “repetir 3 veces”: “mover hacia adelante 400 mm”, check. Luego “girar 180°” y “mover hacia adelante 1200 mm” de regreso al área de inicio."
     ],
     "label": "Roja, amarilla, roja",
     "trials": ["Amarilla, roja, roja", "Roja, roja, amarilla"]
@@ -46,8 +46,8 @@
       "El punto de control está 700 mm más adelante, a la mitad del camino entre las dos áreas; los centros de las áreas están a 643 mm uno de otro.",
       "si D ve verde: mover 700 mm, girar 90° a la izquierda, mover 643 mm, girar 90° a la izquierda, mover 700 mm; si no: lo mismo con giros a la derecha."
     ],
-    "label": "Colocado en el área verde",
-    "trials": ["Colocado en el área azul"]
+    "label": "Empieza en el área verde",
+    "trials": ["Empieza en el área azul"]
   },
   "tables-5": {
     "from": "26768a93",
@@ -55,15 +55,15 @@
     "story": "Una tormenta tiró tres ramas en la calle. Empuja cada una hasta que ninguna parte de ella toque la calle, pero no tan lejos como para mover una cerca. Luego estaciona el robot de regreso en el área de inicio. Las ramas son demasiado grandes para la pinza: el robot las empuja.",
     "goal": "Empuja las tres ramas fuera de la calle sin mover las cercas y luego estaciona el robot por completo en el área de inicio.",
     "hints": [
-      "Las ramas están a 400 mm una de otra, y la primera está 400 mm adelante. Llena “clear” para empujar fuera de la calle la rama que está arriba del robot, y luego volver a bajar.",
-      "Del centro del robot a la rama hay 270 mm. Empuja 280 mm: la rama termina justo arriba de la calle, bastante antes de la cerca.",
-      "clear: girar 90° a la izquierda, mover 280 mm, mover hacia atrás 280 mm, girar 90° a la derecha. Programa: repetir 3 veces: mover 400 mm, clear; luego girar 180° y mover 1200 mm."
+      "Las ramas están a 400 mm una de otra, y la primera está 400 mm adelante. Llena “clear” para empujar fuera de la calle la rama que está más arriba que el robot en el tapete, y luego volver a bajar.",
+      "Del centro del robot a la rama hay 270 mm. Empuja 280 mm: la rama queda justo fuera de la calle, hacia arriba, bastante antes de la cerca.",
+      "clear: “girar 90° a la izquierda”, “mover hacia adelante 280 mm”, “mover hacia atrás 280 mm”, “girar 90° a la derecha”. Programa: “repetir 3 veces”: “mover hacia adelante 400 mm”, clear; luego “girar 180°” y “mover hacia adelante 1200 mm”."
     ]
   },
   "tables-6": {
     "from": "3ac61352",
     "title": "Agua donde está el fuego",
-    "story": "El robot empieza con agua en la pinza, igual que a veces los robots de la WRO empiezan con una pieza a bordo. En una de las tres habitaciones hay un incendio, y el juez sortea en cuál: una tarjeta roja de alarma de incendio está en el pasillo, frente a su puerta. Encuéntrala y pon el agua dentro de esa habitación. No entres a las otras habitaciones.",
+    "story": "El robot empieza con agua en la pinza, igual que los robots de la WRO, que a veces empiezan con una pieza a bordo. En una de las tres habitaciones hay un incendio, y el juez sortea en cuál: una tarjeta roja de alarma de incendio está en el pasillo, frente a su puerta. Encuéntrala y pon el agua dentro de esa habitación. No entres a las otras habitaciones.",
     "goal": "Lleva el agua a la habitación que tiene la tarjeta roja en su puerta, y no entres a las otras habitaciones.",
     "hints": [
       "Primero cierra la pinza para sujetar el agua. Las puertas están a 400 mm una de otra, y la primera está 400 mm adelante.",
@@ -92,7 +92,7 @@
     "story": "Una mesa completa, como el día de la competencia. Lee la tarjeta de código, lleva el paquete por el paso entre las barreras hasta el área del color del código, empuja la rama caída fuera de la calle lateral y estaciona el robot por completo en el área de inicio: 100 puntos, en dos minutos. Cada trabajo sin hacer te cuesta sus puntos, así que planea todo el recorrido antes de armarlo.",
     "goal": "Consigue 100: el paquete por completo en el área del código, la rama fuera de la calle lateral, las dos barreras en su lugar y todo el robot de regreso en el área de inicio.",
     "hints": [
-      "Es Primero lee el código (13-3) con un camino de regreso: entrega, vuelve al cruce y mira otra vez hacia el mismo lado antes del siguiente trabajo.",
+      "Es el nivel 13-3, Primero lee el código, con un camino de regreso: entrega, vuelve al cruce y mira otra vez hacia el mismo lado antes del siguiente trabajo.",
       "Desde el cruce, la rama está 390 mm adelante: empújala avanzando 420 mm y quedará fuera de la calle lateral. Luego retrocede, da media vuelta, y el área de inicio está a 1100 mm.",
       "mover 250 mm, fijar code al color que ve D, mover 250 mm, cerrar la pinza, mover 600 mm; si code = azul: girar 90° a la izquierda, mover 300 mm, abrir, mover hacia atrás 300 mm, girar 90° a la derecha; si no: lo mismo, girando a la derecha y luego a la izquierda; mover 420 mm, mover hacia atrás 420 mm, girar 180°, mover 1100 mm."
     ],
@@ -103,10 +103,10 @@
     "from": "39e72071",
     "title": "Trae la herramienta correcta",
     "story": "En esta mesa, el color de una tarjeta es un número, como en la WRO 2015, donde cada color de cubo decía cuántas pelotas soltar: azul es 1, verde es 2, rojo es 3. La tarjeta del área de inicio dice de qué garaje trae el robot su herramienta. Convierte el color en un número en la variable “n”: así “n” puede decir cuánto avanzar para llegar, y cuánto para regresar.",
-    "goal": "Trae la herramienta del garaje que dice el número de la tarjeta hasta que quede por completo en el área de inicio, y deja las otras herramientas donde están.",
+    "goal": "Trae la herramienta del garaje que dice el número de la tarjeta: debe quedar por completo en el área de inicio. Deja las otras herramientas donde están.",
     "hints": [
       "Primero convierte la tarjeta en un número: si D ve azul, fijar n a 1; si no, si D ve verde, fijar n a 2; si no, fijar n a 3.",
-      "Las puertas de los garajes están a 300 mm una de otra, la primera 300 mm adelante: “repetir n veces: mover hacia adelante 300 mm” lleva el robot a la puerta correcta, y lo mismo otra vez lo trae de regreso. Pon la variable “n” en el número del bloque de repetir.",
+      "Las puertas de los garajes están a 300 mm una de otra, la primera 300 mm adelante: “repetir (n) veces”: “mover hacia adelante 300 mm” lleva el robot a la puerta correcta, y lo mismo otra vez lo trae de regreso. Pon la variable “n” en el número del bloque “repetir”.",
       "Después de los bloques de si … si no: repetir n veces: mover 300 mm; girar 90° a la izquierda, mover 220 mm, cerrar la pinza, mover hacia atrás 220 mm, girar 90° a la izquierda; repetir n veces: mover 300 mm; abrir la pinza."
     ],
     "label": "Tarjeta azul: 1",
@@ -116,8 +116,11 @@
     "from": "8feaa977",
     "title": "Una mesa de verdad",
     "story": "Una mesa de competencia en casa: del tamaño de las de la WRO, con paredes alrededor, piezas que se sacan de una bolsa antes de cada recorrido, dos minutos y una hoja de puntuación. Hazlo con otra persona como juez.",
-    "goal": "Ejecuta Primero lee el código (13-3) en una mesa de verdad, con puntaje y tiempo como en una competencia.",
-    "hints": ["Marca cada paso cuando lo termines.", "Pide a una persona adulta que haga de juez."],
+    "goal": "Ejecuta el programa de 13-3, Primero lee el código, en una mesa de verdad, con puntaje y tiempo como en una competencia.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pídele a una persona adulta que haga de juez."
+    ],
     "steps": [
       "Pasa el nivel 13-3, Primero lee el código, en la pantalla.",
       "Marca la mesa en el piso o en una mesa grande con cinta de papel: 2362 × 1143 mm, como el tapete de la WRO. Ponle paredes alrededor, de al menos 50 mm de alto: tablas, libros o cajas.",
@@ -135,7 +138,7 @@
     "hints": [
       "Las paradas están donde estaban las de 13-7, con una más: la primera a 250 mm del inicio, y luego una cada 400 mm. Cada tarjeta está debajo del robot cuando su paquete está en la pinza.",
       "“deliver” es el de 13-7, con la regla de siempre: cerrar la pinza, luego si D ve azul: subir y regresar; si no: bajar y regresar. Subir y regresar es girar 90° a la izquierda, mover 300 mm, abrir la pinza, mover hacia atrás 300 mm, girar 90° a la derecha.",
-      "Programa: mover 250 mm, deliver, luego repetir 2 veces: mover 400 mm, deliver. Luego girar 180° y mover 1050 mm para estacionar."
+      "Programa: “mover hacia adelante 250 mm”, deliver, luego “repetir 2 veces”: “mover hacia adelante 400 mm”, deliver. Luego “girar 180°” y “mover hacia adelante 1050 mm” para estacionar."
     ],
     "label": "Azul, verde, azul",
     "trials": ["Verde, azul, verde", "Verde, verde, azul"]
@@ -143,8 +146,8 @@
   "tables-12": {
     "from": "2d0720e9",
     "title": "Extra: Contra el reloj",
-    "story": "La WRO ordena por su tiempo a los equipos que tienen el mismo puntaje, así que gana el recorrido correcto más rápido. Este es Tres paradas, resuelto: consigue 100, pero tarda unos 30 segundos. El juez de esta noche da 23. Haz que el robot vaya más rápido sin perder ni un punto.",
-    "goal": "Consigue 100 en Tres paradas en 23 segundos o menos.",
+    "story": "La WRO ordena por su tiempo a los equipos que tienen el mismo puntaje, así que gana el recorrido correcto más rápido. Este es el programa de Tres paradas, ya resuelto: consigue 100, pero tarda unos 30 segundos. El juez de esta noche da 23. Haz que el robot vaya más rápido sin perder ni un punto.",
+    "goal": "Consigue 100 en la mesa Tres paradas, en 23 segundos o menos.",
     "hints": [
       "El programa está bien: el único problema es su velocidad. ¿Qué bloque de Movimiento hace más rápidos todos los movimientos?",
       "“fijar velocidad de movimiento a 50 %”, al principio de todo, cambia todos los movimientos que vienen después. Prueba un número más grande y mira el tiempo en la hoja de puntuación.",

@@ -2,11 +2,11 @@
   "categories": {
     "start": {
       "from": "15fedbce",
-      "about": "Todo programa tiene un bloque de inicio. Ya está en la página cuando abres Bloques. Un bloque “cuando” empieza una pila propia, que se ejecuta junto con el programa."
+      "about": "Todo programa tiene un bloque de inicio. Ya está en la página cuando abres Bloques. Un bloque “cuando” empieza su propio grupo de bloques, que se ejecuta junto con el programa."
     },
     "movement": {
       "from": "1f73b1e6",
-      "about": "El robot se mueve con dos motores de rueda. Elige tu robot arriba de los bloques (Robot), y estos bloques usan sus ruedas y sus puertos."
+      "about": "El robot se mueve con dos motores, uno en cada rueda. Elige tu robot arriba de los bloques (Robot), y estos bloques usan sus ruedas y sus puertos."
     },
     "motors": {
       "from": "f2f39d87",
@@ -130,13 +130,13 @@
     },
     "alike-4": {
       "from": "128b8b07",
-      "question": "¿“mover hacia adelante” o “empezar a mover”?",
-      "answer": "“mover hacia adelante” recorre una distancia fija, y el bloque siguiente espera a que el robot llegue. “empezar a mover” pone el robot en marcha y pasa enseguida al bloque siguiente; el robot sigue hasta “dejar de mover”."
+      "question": "¿“mover hacia adelante” o “empezar a moverse”?",
+      "answer": "“mover hacia adelante” recorre una distancia fija, y el bloque siguiente espera a que el robot llegue. “empezar a moverse” pone el robot en marcha y pasa enseguida al bloque siguiente; el robot sigue hasta “dejar de moverse”."
     },
     "alike-5": {
       "from": "fc19177b",
-      "question": "¿“dejar de mover”, “detener el programa” o “salir del bucle”?",
-      "answer": "“dejar de mover” detiene las ruedas y el programa continúa. “salir del bucle” sale del bucle en el que está y continúa después de él. “detener el programa” termina todo, y todos los motores se detienen."
+      "question": "¿“dejar de moverse”, “detener el programa” o “salir del bucle”?",
+      "answer": "“dejar de moverse” detiene las ruedas y el programa continúa. “salir del bucle” sale del bucle en el que está y continúa después de él. “detener el programa” termina todo, y todos los motores se detienen."
     },
     "alike-6": {
       "from": "bc51aca3",
@@ -151,7 +151,7 @@
     "alike-8": {
       "from": "c12323c2",
       "question": "¿“esperar hasta recibir el mensaje” o “último mensaje”?",
-      "answer": "“esperar hasta recibir el mensaje go” detiene el programa hasta que el otro robot envíe “go”. “último mensaje” da lo que el otro robot está enviando ahora, enseguida, sin esperar: úsalo con “si” o para leer un número que envía. Un mensaje se mantiene hasta que el robot envía otro."
+      "answer": "“esperar hasta recibir el mensaje go” pausa el programa hasta que el otro robot envíe “go”. “último mensaje” da lo que el otro robot está enviando ahora, enseguida, sin esperar: úsalo con “si” o para leer un número que envía. Un mensaje se mantiene hasta que el robot envía otro."
     },
     "alike-9": {
       "from": "56709ddd",
@@ -166,7 +166,7 @@
     "alike-11": {
       "from": "26cc6ada",
       "question": "¿“si … si no, si” o “según”?",
-      "answer": "Los dos eligen uno entre varios casos. “según” lee una cosa una sola vez, como el color que ve el sensor, y hace el caso que coincide; es más corto cuando todas las preguntas son para el mismo sensor. Usa “si … si no, si” cuando cada caso pregunta algo diferente."
+      "answer": "Los dos eligen uno entre varios casos. “según” lee una cosa una sola vez, como el color que ve el sensor, y ejecuta el caso que coincide; es más corto cuando todas las preguntas son para el mismo sensor. Usa “si … si no, si” cuando cada caso pregunta algo diferente."
     },
     "alike-12": {
       "from": "d18ff64f",
@@ -176,7 +176,7 @@
     "alike-13": {
       "from": "1530e91d",
       "question": "¿“botón … está presionado” o “botón … se acaba de presionar” (control de Xbox)?",
-      "answer": "“está presionado” es verdadero todo el tiempo que el botón se mantiene presionado: úsalo para algo que pasa mientras lo tienes presionado. “se acaba de presionar” es verdadero una vez cada vez que el botón baja: úsalo para contar cuántas veces se presiona o para encender y apagar algo."
+      "answer": "“está presionado” es verdadero todo el tiempo que el botón se mantiene presionado: úsalo para algo que pasa mientras lo tienes presionado. “se acaba de presionar” es verdadero una sola vez cada vez que presionas el botón: úsalo para contar cuántas veces se presiona o para encender y apagar algo."
     },
     "alike-14": {
       "from": "1fd264b4",
@@ -214,34 +214,34 @@
       "from": "0e368328",
       "what": "Mueve el robot en línea recta, hacia adelante o hacia atrás, y luego lo detiene. El bloque siguiente espera a que el robot llegue. Toca la unidad para elegir rotaciones de las ruedas, milímetros o segundos.",
       "when": "Para recorrer una distancia fija: la forma habitual de moverse.",
-      "alike": "“empezar a mover” se pone en marcha y pasa enseguida al bloque siguiente."
+      "alike": "“empezar a moverse” se pone en marcha y pasa enseguida al bloque siguiente."
     },
     "block-mp_move_turn": {
       "from": "8b95f16c",
-      "what": "Gira el robot en el lugar el ángulo que marca el dial, y luego se ejecuta el bloque siguiente.",
+      "what": "Gira el robot en el lugar, tantos grados como marca el dial, y luego se ejecuta el bloque siguiente.",
       "when": "Para mirar en otra dirección. Arrastra el robot del dial hacia donde debe mirar."
     },
     "block-mp_move_until": {
       "from": "ad0e8f63",
-      "what": "Avanza en línea recta, hacia adelante o hacia atrás, hasta que el sensor de color de ese puerto está sobre la línea, y luego se detiene. Toca “la línea” si quieres que se detenga en rojo, amarillo, verde, azul o blanco. El bloque siguiente espera a que el robot se haya detenido. Si el sensor no encuentra nada en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor.",
+      "what": "Se mueve en línea recta, hacia adelante o hacia atrás, hasta que el sensor de color de ese puerto está sobre la línea, y luego se detiene. Toca “la línea” si quieres que se detenga en rojo, amarillo, verde, azul o blanco. El bloque siguiente espera a que el robot se haya detenido. Si el sensor no encuentra nada en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor.",
       "when": "Para encontrar tu lugar en el tapete. Al avanzar y girar se suman pequeños errores; una línea está siempre en el mismo lugar, así que el robot vuelve a saber dónde está cuando se detiene en una.",
-      "alike": "“empezar a mover”, luego “esperar hasta que …” y luego “dejar de mover” hacen lo mismo en tres bloques, pero nunca se rinden cuando no hay una línea."
+      "alike": "“empezar a moverse”, luego “esperar hasta que …” y luego “dejar de moverse” hacen lo mismo en tres bloques, pero nunca se rinden cuando no hay una línea."
     },
     "block-mp_line_set": {
       "from": "dc8146b5",
-      "what": "Le dice al robot lo que lee su sensor de color en la línea y en el tapete junto a ella, en %. “mover … hasta que … vea la línea” se detiene cuando la lectura pasa la mitad entre las dos. Sin este bloque: 10% y 90%, una línea negra en un tapete blanco.",
+      "what": "Le dice al robot lo que lee su sensor de color en la línea y en el tapete junto a ella, en %. “mover … hasta que … vea la línea” se detiene cuando la lectura pasa el punto medio entre las dos. Sin este bloque: 10% y 90%, una línea negra en un tapete blanco.",
       "when": "Al inicio del programa, cuando no tienes una línea negra sobre un tapete blanco. Mide los dos números con “reflejo del sensor de color …” en el tapete real."
     },
     "block-mp_follow_line": {
       "from": "525e5e5d",
       "what": "Sigue un borde de la línea con el sensor de color de ese puerto durante los milímetros que elijas, y luego se detiene. En el borde izquierdo, la línea está a la derecha del sensor, vista en la dirección en que avanza el robot; en el borde derecho, a su izquierda. El robot corrige para volver al borde, con más fuerza cuanto más se aleja de él la lectura del sensor, a 150 mm/s (FOLLOW_SPEED_MM_S en Config). El bloque siguiente espera a que el robot se haya detenido.",
-      "when": "Para avanzar por una línea y llegar en línea recta y al mismo lugar cada vez. Es para líneas rectas y de curvas suaves: en una esquina cerrada, detente con “… hasta que … vea la línea” y gira.",
+      "when": "Para avanzar por una línea y llegar en línea recta y al mismo lugar cada vez. Es para líneas rectas y con curvas suaves: en una esquina, detente con “… hasta que … vea la línea” y gira.",
       "alike": "“mover … hasta que … vea la línea” avanza recto hasta una línea; este avanza a lo largo de ella."
     },
     "block-mp_follow_line_until": {
       "from": "12c1d7b7",
       "what": "Sigue un borde de la línea con el primer sensor de color hasta que el segundo ve una línea, como una que cruza el camino, y luego se detiene. Necesita dos sensores de color en puertos diferentes. Si el segundo no encuentra ninguna línea en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor.",
-      "when": "Para seguir una línea hasta otra que la cruza o hasta una esquina, y detenerse ahí. En una esquina cerrada, gira después de este bloque y luego sigue la línea siguiente."
+      "when": "Para seguir una línea hasta otra que la cruza o hasta una esquina, y detenerse ahí. Si es una esquina, gira después de este bloque y luego sigue la línea siguiente."
     },
     "block-mp_follow_between": {
       "from": "469f4297",
@@ -251,13 +251,13 @@
     },
     "block-mp_follow_between_until": {
       "from": "6ea6345d",
-      "what": "Sigue la línea con dos sensores de color, uno a cada lado de ella, y la mantiene en medio, hasta que los dos ven una línea a la vez, como una línea que cruza el camino o una bifurcación, y luego se detiene. Si no encuentran ningún cruce en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor.",
-      "when": "Para seguir una línea hasta otra que la cruza o hasta una bifurcación, y detenerse ahí. Luego pásala con “mover … mm” antes de seguir la línea otra vez: si el robot sigue la línea hacia una bifurcación donde las líneas se separan, toma uno de los caminos.",
+      "what": "Sigue la línea con dos sensores de color, uno a cada lado de ella, y la mantiene en medio, hasta que los dos ven una línea a la vez, como una línea que cruza el camino o una unión de líneas, y luego se detiene. Si no encuentran ningún cruce en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor.",
+      "when": "Para seguir una línea hasta otra que la cruza o hasta una unión de líneas, y detenerse ahí. Luego pásala con “mover … mm” antes de seguir la línea otra vez: si el robot sigue la línea hasta donde las líneas se separan, toma uno de los caminos.",
       "alike": "“seguir la línea con … por el borde … hasta que … vea la línea” sigue un borde y se detiene cuando su segundo sensor ve una línea; este bloque mantiene la línea entre los dos sensores y se detiene cuando los dos ven una."
     },
     "block-mp_line_up": {
       "from": "5426272b",
-      "what": "Avanza hasta la línea, hacia adelante o hacia atrás, con dos sensores de color, uno a cada lado del robot. Cada rueda se mueve hacia el borde de la línea que está bajo el sensor de su propio lado, más despacio al acercarse y de regreso si se pasa, hasta que los dos sensores están en el borde: el robot termina en ángulo recto con la línea. Después, el robot cuenta su distancia y sus giros desde ahí. Si los sensores no encuentran ninguna línea en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor. El bloque siguiente espera a que el robot se haya alineado.",
+      "what": "Se mueve hasta la línea, hacia adelante o hacia atrás, con dos sensores de color, uno a cada lado del robot. Cada rueda se mueve hacia el borde de la línea que está bajo el sensor de su propio lado, más despacio al acercarse y de regreso si se pasa, hasta que los dos sensores están en el borde: el robot termina en ángulo recto con la línea. Después, el robot cuenta su distancia y sus giros desde ahí. Si los sensores no encuentran ninguna línea en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor. El bloque siguiente espera a que el robot se haya alineado.",
       "when": "Para empezar de nuevo en ángulo recto con una línea que cruza el camino, cuando los avances y los giros han sumado sus pequeños errores. Primero acércate a la línea, más o menos de frente a ella, con “mover … mm” o con la pestaña Ruta de la página Tapetes. Con los sensores a 32 mm uno del otro, termina a unos 2.5° o menos del ángulo recto; con más separación, todavía mejor.",
       "alike": "“mover … hasta que … vea la línea” se detiene con un sensor en la línea, en el ángulo en que llegó el robot; este bloque usa dos sensores y deja el robot en ángulo recto con la línea."
     },
@@ -265,29 +265,29 @@
       "from": "d8ee3dd6",
       "what": "Las dos ruedas empujan hacia la pared durante los segundos que elijas, al 40% de la potencia (WALL_PUSH en Config), para que el robot quede bien apoyado contra ella; luego se detiene. Después, el robot cuenta su distancia y sus giros desde ahí. Empuja durante un tiempo y no recorre todo el camino hasta la pared, así que primero acércate a ella. El bloque siguiente espera a que termine el empuje.",
       "when": "Para empezar de nuevo desde un lugar conocido cuando los avances y los giros han sumado sus pequeños errores: en ángulo recto con la pared, a una distancia conocida de ella. Pon antes un “mover hacia atrás … mm” que detenga el robot cerca de la pared, o planea el recorrido en la pestaña Ruta de la página Tapetes, que calcula la distancia. Aléjate de la pared antes de girar.",
-      "alike": "“mover hacia atrás 1 segundos” avanza a la velocidad de movimiento y sigue contando desde donde estaba el robot; este bloque empuja con una potencia fija y luego cuenta desde ahí."
+      "alike": "“mover hacia atrás 1 segundos” se mueve a la velocidad de movimiento y sigue contando desde donde estaba el robot; este bloque empuja con una potencia fija y luego cuenta desde ahí."
     },
     "block-mp_move_stalled": {
       "from": "90e0147b",
-      "what": "Es verdadero cuando el robot tiene la orden de avanzar pero algo lo detiene, como la pared o un objeto pesado: se mueve a menos de 20 grados de sus ruedas por segundo durante 0.2 segundos, con la misma regla que “motor … está atascado”.",
-      "when": "Para retroceder hasta que la pared detenga al robot, sin importar qué tan lejos esté: “empezar a mover hacia atrás”, “esperar hasta que el robot está atascado”, “dejar de mover”. La caja de bloques ofrece los tres juntos. En la página Tapetes necesita la Física en la pestaña Ejecutar.",
+      "what": "Es verdadero cuando el robot tiene la orden de moverse pero algo lo detiene, como la pared o un objeto pesado: sus ruedas giran a menos de 20 grados por segundo durante 0.2 segundos, con la misma regla que “motor … está atascado”.",
+      "when": "Para retroceder hasta que la pared detenga al robot, sin importar qué tan lejos esté: “empezar a moverse hacia atrás”, “esperar hasta que el robot está atascado”, “dejar de moverse”. La caja de bloques ofrece los tres juntos. En la página Tapetes necesita la Física en la pestaña Ejecutar.",
       "alike": "“enderezarse contra la pared” empuja cada rueda durante un tiempo fijo, así que el robot queda bien apoyado aunque llegue torcido a la pared; este bloque encuentra la pared, esté a la distancia que esté. Usa los dos: retrocede hasta que el robot se atasque, y luego enderézalo contra la pared durante medio segundo."
     },
     "block-mp_move_start": {
       "from": "880d2581",
-      "what": "Pone el robot en marcha y pasa enseguida al bloque siguiente. El robot sigue hasta “dejar de mover”.",
-      "when": "Para avanzar hasta que pase algo, por ejemplo, con “esperar hasta que”, hasta que el sensor de color vea negro.",
+      "what": "Pone el robot en marcha y pasa enseguida al bloque siguiente. El robot sigue hasta “dejar de moverse”.",
+      "when": "Para avanzar hasta que pase algo, por ejemplo, hasta que el sensor de color vea negro, con “esperar hasta que”.",
       "alike": "“mover hacia adelante” recorre una distancia fija y espera a que termine."
     },
     "block-mp_move_start_steering": {
       "from": "938ab0d4",
-      "what": "Como “empezar a mover”, pero en curva: -100 gira en el lugar a la izquierda, 0 va en línea recta, 100 gira en el lugar a la derecha.",
+      "what": "Como “empezar a moverse”, pero en curva: -100 gira en el lugar a la izquierda, 0 va en línea recta, 100 gira en el lugar a la derecha.",
       "when": "Para avanzar en curva, o para seguir una línea cambiando la dirección sobre la marcha."
     },
     "block-mp_move_stop": {
       "from": "cc9d3a76",
       "what": "Detiene las ruedas del robot. El programa continúa.",
-      "when": "Después de “empezar a mover”. La caja de bloques también lo ofrece con “esperar 1 segundos” debajo.",
+      "when": "Después de “empezar a moverse”. La caja de bloques también lo ofrece con “esperar 1 segundos” debajo.",
       "alike": "“detener el programa” termina todo el programa."
     },
     "block-mp_move_speed": {
@@ -309,7 +309,7 @@
       "from": "d54c8429",
       "what": "Gira un motor por rotaciones, grados o segundos, en sentido horario o antihorario. El bloque siguiente espera a que termine. ⊕ agrega un motor con su propio puerto y su propio sentido (⊖ quita el último): todos empiezan al mismo tiempo, cada uno a su propia velocidad, y el bloque siguiente los espera a todos.",
       "when": "Para brazos y herramientas que se mueven una cantidad fija; con ⊕, para una parte con dos motores, como un elevador o una pinza movidos desde los dos lados (los motores que están frente a frente necesitan sentidos opuestos).",
-      "alike": "Avanzado › Salida “motor girar a … °/s por …” hace lo mismo con una velocidad en °/s y te deja elegir cómo se detiene.",
+      "alike": "Avanzado › Salida “motor girar … ° a … °/s” hace lo mismo con una velocidad en °/s y te deja elegir cómo se detiene.",
       "englishBlocks": {
         "alike": {
           "Avanzado › Salida": "Advanced › Output"
@@ -328,7 +328,7 @@
     },
     "block-mp_motor_set_speed": {
       "from": "800cd53a",
-      "what": "Qué tan rápido hacen girar a este motor sus otros bloques, de aquí en adelante, en % de su velocidad máxima.",
+      "what": "Qué tan rápido gira este motor con sus otros bloques, de aquí en adelante, en % de su velocidad máxima.",
       "when": "Cuando un brazo debe moverse más despacio o más rápido."
     },
     "block-mp_motor_position": {
@@ -445,18 +445,18 @@
     },
     "block-controls_repeat_ext": {
       "from": "e9632862",
-      "what": "Hace los bloques de adentro cierto número de veces.",
+      "what": "Ejecuta los bloques de adentro cierto número de veces.",
       "when": "Para cosas que se repiten, como los cuatro lados de un cuadrado."
     },
     "block-mp_forever": {
       "from": "aa85cd5e",
-      "what": "Hace los bloques de adentro una y otra vez hasta que se detiene el programa. No se puede poner nada debajo.",
+      "what": "Ejecuta los bloques de adentro una y otra vez hasta que se detiene el programa. No se puede poner nada debajo.",
       "when": "Para un robot que revisa sus sensores o el control una y otra vez.",
       "alike": "“repetir mientras” deja de repetir cuando su pregunta se vuelve falsa."
     },
     "block-controls_if": {
       "from": "d3f6e848",
-      "what": "Hace los bloques de adentro solo cuando la pregunta es verdadera. El ⚙ agrega “si no, si” y “si no”.",
+      "what": "Ejecuta los bloques de adentro solo cuando la pregunta es verdadera. El ⚙ agrega “si no, si” y “si no”.",
       "when": "Para decidir algo. En Condiciones están las preguntas que puedes hacer.",
       "englishBlocks": {
         "when": {
@@ -466,22 +466,22 @@
     },
     "block-controls_if-2": {
       "from": "f7dfcb02",
-      "what": "Hace los bloques de “hacer” cuando la pregunta es verdadera; si no, los bloques de “si no”.",
+      "what": "Ejecuta los bloques de “hacer” cuando la pregunta es verdadera; si no, los bloques de “si no”.",
       "when": "Para elegir entre dos cosas, como girar a la izquierda o a la derecha."
     },
     "block-mp_wait_until": {
       "from": "a7f93689",
       "what": "Espera hasta que la pregunta sea verdadera, y luego se ejecuta el bloque siguiente.",
-      "when": "Para esperar un sensor o un botón, por ejemplo después de “empezar a mover”."
+      "when": "Para esperar la señal de un sensor o de un botón, por ejemplo después de “empezar a moverse”."
     },
     "block-controls_whileUntil": {
       "from": "4c779ed9",
-      "what": "Hace los bloques de adentro una y otra vez, mientras la pregunta sea verdadera.",
+      "what": "Ejecuta los bloques de adentro una y otra vez, mientras la pregunta sea verdadera.",
       "when": "Para seguir haciendo algo hasta que un sensor diga que pares."
     },
     "block-mp_at_once": {
       "from": "1d6a78cd",
-      "what": "Hace al mismo tiempo los bloques de cada parte. “esperar a todos”: el programa continúa abajo cuando terminan todas las partes. “hasta que termine el primero”: cuando termina una parte, las demás se detienen, junto con sus motores. ⊕ agrega una parte (hasta 4), ⊖ quita la última.",
+      "what": "Ejecuta al mismo tiempo los bloques de cada parte. “esperar a todos”: el programa continúa abajo cuando terminan todas las partes. “hasta que termine el primero”: cuando termina una parte, las demás se detienen, junto con sus motores. ⊕ agrega una parte (hasta 4), ⊖ quita la última.",
       "when": "Para ahorrar tiempo, como abrir la pinza mientras el robot avanza, o para ponerle un límite de tiempo a algo. El mismo motor en dos partes funciona, pero la orden que llega después manda: el bloque lo avisa.",
       "alike": "Un solo “motor … girar” con ⊕ gira varios motores juntos; “al mismo tiempo” ejecuta juntas listas enteras de bloques. Un programa que lo usa se ejecuta con run_task, así que su Python pone await en cada movimiento."
     },
@@ -489,7 +489,7 @@
       "from": "4937c2fd",
       "what": "Termina el programa, igual que el botón Detener. Todos los motores se detienen.",
       "when": "Para terminar un programa desde adentro, por ejemplo cuando se presiona un botón.",
-      "alike": "“dejar de mover” detiene solo las ruedas; “salir del bucle” sale solo del bucle."
+      "alike": "“dejar de moverse” detiene solo las ruedas; “salir del bucle” sale solo del bucle."
     },
     "block-controls_if-3": {
       "from": "b8f24260",
@@ -498,7 +498,7 @@
     },
     "block-mp_switch": {
       "from": "5db7bcc3",
-      "what": "Lee una cosa una sola vez, como el color que ve el sensor, y luego hace el caso que coincide, u “en otro caso”. ⊕ agrega un caso, ⊖ quita el último.",
+      "what": "Lee una cosa una sola vez, como el color que ve el sensor, y luego ejecuta el caso que coincide, u “en otro caso”. ⊕ agrega un caso, ⊖ quita el último.",
       "when": "Cuando todos los casos preguntan lo mismo, como un caso para cada color.",
       "alike": "“si … si no, si” hace una pregunta diferente en cada caso."
     },
@@ -525,7 +525,7 @@
     },
     "block-mp_hub_button": {
       "from": "f90f2973",
-      "what": "Es verdadero mientras ese botón del hub está presionado: izquierdo, derecho o Bluetooth. El botón central no se ofrece: detiene el programa.",
+      "what": "Es verdadero mientras ese botón del hub está presionado: izquierdo, derecho o Bluetooth. El botón central no se puede elegir: detiene el programa.",
       "when": "Para empezar algo presionando el hub."
     },
     "block-logic_compare": {
@@ -560,8 +560,8 @@
     },
     "block-mp_sensor_reflection": {
       "from": "5ecd21cf",
-      "what": "Cuánta de la propia luz del sensor regresa: poca en negro, mucha en blanco.",
-      "when": "Para seguir una línea: compárala con un número entre los dos."
+      "what": "Cuánta luz del propio sensor regresa: poca en negro, mucha en blanco.",
+      "when": "Para seguir una línea: compárala con un número entre el del negro y el del blanco."
     },
     "block-mp_sensor_distance": {
       "from": "35b871b6",
@@ -618,7 +618,7 @@
     },
     "block-mp_nav_line": {
       "from": "ab44351f",
-      "what": "Una línea negra cuyo lugar conoces: “x = 600” sube por el tapete a 600 mm de su borde izquierdo, “y = 300” lo cruza a 300 mm del borde de abajo. Cada vez que un sensor de color llega a ella, el robot corrige su x o su y. Una línea que no espera (a más de 80 mm de donde cree que está la línea) no se toma en cuenta.",
+      "what": "Una línea negra cuyo lugar conoces: “x = 600” sube por el tapete a 600 mm de su borde izquierdo, “y = 300” lo cruza a 300 mm del borde de abajo. Cada vez que un sensor de color llega a ella, el robot corrige su x o su y. Si llega a una línea que no esperaba (a más de 80 mm de donde cree que está la línea), no la toma en cuenta.",
       "when": "Después de “saber siempre dónde estoy”, uno por cada línea negra del tapete que el robot va a cruzar."
     },
     "block-mp_nav_where": {
@@ -662,11 +662,11 @@
       "from": "25274444",
       "what": "Es verdadero todo el tiempo que se mantiene presionado un botón del control.",
       "when": "Para algo que pasa mientras mantienes presionado el botón.",
-      "alike": "“se acaba de presionar” es verdadero una sola vez por cada presión."
+      "alike": "“se acaba de presionar” es verdadero una sola vez cada vez que se presiona el botón."
     },
     "block-mp_ctrl_clicked": {
       "from": "9b1a6c88",
-      "what": "Es verdadero una vez cada vez que baja un botón del control.",
+      "what": "Es verdadero una sola vez cada vez que se presiona un botón del control.",
       "when": "Para contar cuántas veces se presiona, o para encender y apagar algo con un solo botón."
     },
     "block-mp_ctrl_value": {
@@ -872,7 +872,7 @@
     "block-mp_motor_stop": {
       "from": "ab1f3f50",
       "what": "Detiene un motor: soltar (lo deja girar libre), frenar o mantener (conserva su lugar).",
-      "when": "Después de “motor … girar”.",
+      "when": "Después de “motor girar”.",
       "englishBlocks": {
         "what": {
           "soltar (lo deja girar libre), frenar o mantener (conserva su lugar)": "coast (lo deja girar libre), brake o hold (conserva su lugar)"
@@ -922,7 +922,7 @@
     "block-mp_hub_display_number": {
       "from": "1570398c",
       "what": "Muestra un número en las luces de 5×5.",
-      "when": "Para mostrar una cuenta en el hub."
+      "when": "Para mostrar un conteo en el hub."
     },
     "block-mp_hub_display_text": {
       "from": "e69bc094",
@@ -976,7 +976,7 @@
     },
     "block-mp_color_reflection": {
       "from": "0d2c61ef",
-      "what": "Cuánta de la propia luz del sensor regresa.",
+      "what": "Cuánta luz del propio sensor regresa.",
       "when": "Como Sensores › “reflejo”.",
       "englishBlocks": {
         "when": {

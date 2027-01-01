@@ -3,7 +3,7 @@
     "from": "a080c956",
     "title": "Agárralo y llévalo a casa",
     "story": "Un pequeño paquete azul espera en la calle. Avanza hasta que quede entre los dedos de la pinza, cierra la pinza, lleva el paquete hacia arriba, a la Casa azul, y abre la pinza para soltarlo.",
-    "goal": "Lleva el paquete azul con la pinza hasta dentro de la Casa azul, y suéltalo ahí.",
+    "goal": "Lleva el paquete azul con la pinza, mételo en la Casa azul y suéltalo ahí.",
     "hints": [
       "Avanza 250 mm: así el paquete queda entre los dedos abiertos de la pinza. Si avanzas más, la pinza lo golpea y lo aleja.",
       "“motor E girar … hasta que se atasque” cierra la pinza hasta que sujeta el paquete. “motor E girar … 40 grados” hacia el otro lado la abre.",
@@ -24,12 +24,12 @@
   "claw-3": {
     "from": "b22e867b",
     "title": "Clasifica el paquete",
-    "story": "El paquete está sobre una tarjeta. Una tarjeta azul significa la Casa azul, patio arriba; cualquier otro color, la Casa verde, patio abajo. Agarra el paquete, lee la tarjeta y llévalo a la casa correcta.",
+    "story": "El paquete está sobre una tarjeta. Una tarjeta azul significa la Casa azul, en la parte de arriba del patio; cualquier otro color, la Casa verde, en la parte de abajo. Agarra el paquete, lee la tarjeta y llévalo a la casa correcta.",
     "goal": "Lleva el paquete a la casa del color de su tarjeta, y suéltalo ahí.",
     "hints": [
       "Después de avanzar 250 mm, el sensor de color está sobre la tarjeta, y el paquete, entre los dedos.",
       "Primero cierra la pinza, luego decide con “si D ve azul”, y después de cualquiera de los dos caminos abre la pinza.",
-      "mover 250 mm, cerrar la pinza, si D ve azul: girar 90° a la izquierda, mover 300 mm; si no: girar 90° a la derecha, mover 300 mm; luego abrir la pinza."
+      "“mover hacia adelante 250 mm”, “cerrar la pinza”, “si D ve azul”: “girar 90° a la izquierda”, “mover hacia adelante 300 mm”; “si no”: “girar 90° a la derecha”, “mover hacia adelante 300 mm”; luego “abrir la pinza”."
     ],
     "label": "Tarjeta azul",
     "trials": ["Tarjeta verde"]
@@ -38,7 +38,7 @@
     "from": "b2fbacf0",
     "title": "Rodea las flores, paquete en mano",
     "story": "La Casa azul está del otro lado de la jardinera. Agarra el paquete, llévalo alrededor de las flores sin pasarles por encima y suéltalo en la casa.",
-    "goal": "Lleva el paquete alrededor de la jardinera hasta dentro de la Casa azul, y suéltalo ahí.",
+    "goal": "Lleva el paquete alrededor de la jardinera, mételo en la Casa azul y suéltalo ahí.",
     "hints": [
       "Primero agárralo: mover 250 mm y cerrar la pinza. Luego planea el camino alrededor en la cuadrícula.",
       "Sube, cruza hasta pasar las flores y luego baja a la casa: tres giros.",
@@ -49,11 +49,11 @@
     "from": "11a8a8f6",
     "title": "Tres paquetes, un trabajo",
     "story": "Hay tres paquetes a lo largo de la calle, a 200 mm uno de otro, y cada uno va a la bodega que tiene arriba. Subir un paquete es el mismo trabajo cada vez: ármalo una sola vez en “definir deliver”, y deja que un bucle lo haga tres veces. El trabajo debe dejar la pinza tan abierta como la encontró, lista para el siguiente paquete.",
-    "goal": "Sube cada paquete a la bodega que tiene arriba, con “deliver” dentro de un bloque de repetir.",
+    "goal": "Sube cada paquete a la bodega que tiene arriba, con “deliver” dentro de un bloque “repetir”.",
     "hints": [
       "Desde el inicio, 250 mm ponen el primer paquete entre los dedos; cada paquete siguiente está 200 mm más adelante.",
       "La pinza se cierra hasta que sujeta, de manera un poco distinta cada vez. Para abrirla siempre igual, mándala de regreso a una posición: primero “fijar posición del motor E a 0” al inicio, y luego “motor E ir a la posición 0” para soltar.",
-      "Programa: fijar posición del motor E a 0, mover 250 mm, luego repetir 3 veces: deliver, mover 200 mm. deliver: cerrar la pinza, girar 90° a la izquierda, mover 250 mm, motor E ir a la posición 0, mover hacia atrás 250 mm, girar 90° a la derecha."
+      "Programa: “fijar posición del motor E a 0”, “mover hacia adelante 250 mm”, luego “repetir 3 veces”: deliver, “mover hacia adelante 200 mm”. deliver: “cerrar la pinza”, “girar 90° a la izquierda”, “mover hacia adelante 250 mm”, “motor E ir a la posición 0”, “mover hacia atrás 250 mm”, “girar 90° a la derecha”."
     ]
   },
   "claw-7": {
@@ -70,7 +70,7 @@
   "claw-8": {
     "from": "dbf2a498",
     "title": "Justo en la marca",
-    "story": "En la WRO, muchas veces una pieza debe quedar exactamente sobre una marca pequeña, no en cualquier parte de un área grande. El paquete va sobre la X amarilla, más adelante en la calle. No está a una distancia redonda: mídela.",
+    "story": "En la WRO, muchas veces una pieza debe quedar exactamente sobre una marca pequeña, no en cualquier parte de un área grande. El paquete va sobre la X amarilla, más adelante en la calle. La distancia no es un número redondo: mídela.",
     "goal": "Deja el paquete sobre la X, y que se quede ahí.",
     "hints": [
       "Primero agarra el paquete: 250 mm lo ponen entre los dedos.",
@@ -81,10 +81,10 @@
   "claw-9": {
     "from": "48d23b18",
     "title": "¿A dónde va a ir?",
-    "story": "El paquete está sobre una tarjeta azul, y una tarjeta azul significa la Casa azul, patio arriba. Pero un robot hace lo que dice su programa, no lo que dice la tarjeta. Lee el programa: ¿hacia dónde gira con el paquete?",
+    "story": "El paquete está sobre una tarjeta azul, y una tarjeta azul significa la Casa azul, en la parte de arriba del patio. Pero un robot hace lo que dice su programa, no lo que dice la tarjeta. Lee el programa: ¿hacia dónde gira con el paquete?",
     "goal": "Elige dónde se va a detener el robot con el paquete y luego ejecuta el programa para verlo.",
     "hints": [
-      "El robot mira a lo largo de la calle, hacia la derecha. Desde ahí, un giro a la derecha lo apunta hacia abajo en el tapete; un giro a la izquierda, hacia arriba.",
+      "El robot mira a lo largo de la calle, hacia la derecha. Desde ahí, un giro a la derecha lo deja mirando hacia abajo en el tapete; un giro a la izquierda, hacia arriba.",
       "Después de cerrar la pinza, el programa dice “girar 90° a la derecha”.",
       "Hacia abajo, a la Casa verde: la tarjeta no cambia lo que hace el programa."
     ],
@@ -97,7 +97,7 @@
     "goal": "Trae el paquete de regreso al depósito con la pinza, y suéltalo ahí.",
     "hints": [
       "De ida: 250 mm ponen el paquete entre los dedos de la pinza. Cierra la pinza.",
-      "De regreso: pon un bloque de mover hacia atrás y recorre los mismos 250 mm con el paquete en la pinza. Luego abre la pinza.",
+      "De regreso: pon un bloque “mover” hacia atrás y recorre los mismos 250 mm con el paquete en la pinza. Luego abre la pinza.",
       "mover 250 mm, cerrar la pinza, mover hacia atrás 250 mm, abrir la pinza."
     ]
   },
@@ -113,7 +113,7 @@
     "steps": [
       "Pasa el nivel 7-1, Agárralo y llévalo a casa, en la pantalla.",
       "Haz un paquete de unos 32 mm de ancho y 40 mm de alto: sirven dos ladrillos LEGO de 2 × 4 uno al lado del otro, en cuatro capas. Gira cada capa un cuarto de vuelta respecto a la de abajo, para que se mantengan unidas.",
-      "En la página de 7-1, abre Ármalo de verdad: pon el paquete y la Casa azul donde se indica, y el robot donde se indica.",
+      "En la página de 7-1, abre Ármalo de verdad: pon el paquete, la Casa azul y el robot donde se indica.",
       "Abre bien la pinza con la mano: una pinza cerrada no puede tomar el paquete. Luego, en la página de 7-1, presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
       "¿La pinza se cierra sobre el paquete y lo lleva? Si empuja el paquete, revisa que el paquete esté donde dice la lista (su centro, 530 mm hacia la derecha y 450 mm hacia arriba), y pon el robot mirando en línea recta a lo largo del tapete."
     ]
@@ -126,7 +126,7 @@
     "hints": [
       "Desde el inicio, 250 mm ponen el primer paquete entre los dedos, con el sensor de color sobre su tarjeta; el segundo paquete está 200 mm más adelante.",
       "“deliver” cierra la pinza y luego pregunta “si D ve azul”: sube, suelta, baja hacia atrás y queda otra vez mirando a lo largo de la calle; si no, lo mismo, pero hacia abajo. Suelta con “motor E ir a la posición 0”, después de poner “fijar posición del motor E a 0” al principio de todo, para que la pinza se abra igual cada vez.",
-      "Programa: fijar posición del motor E a 0, mover 250 mm, deliver, mover 200 mm, deliver. deliver: cerrar la pinza, luego si D ve azul: girar 90° a la izquierda, mover 250 mm, motor E ir a la posición 0, mover hacia atrás 250 mm, girar 90° a la derecha; si no: lo mismo, cambiando izquierda por derecha y derecha por izquierda."
+      "Programa: “fijar posición del motor E a 0”, “mover hacia adelante 250 mm”, deliver, “mover hacia adelante 200 mm”, deliver. deliver: “cerrar la pinza”, luego “si D ve azul”: “girar 90° a la izquierda”, “mover hacia adelante 250 mm”, “motor E ir a la posición 0”, “mover hacia atrás 250 mm”, “girar 90° a la derecha”; “si no”: lo mismo, cambiando izquierda por derecha y derecha por izquierda."
     ],
     "label": "Azul, luego verde",
     "trials": ["Verde, luego azul", "Verde, luego verde"]
@@ -134,7 +134,7 @@
   "claw-12": {
     "from": "0c56d595",
     "title": "Extra: Rodea el estanque, hasta la X",
-    "story": "El paquete tiene que quedar sobre una pequeña X amarilla del otro lado del estanque, y luego el robot regresa al depósito. El estanque estorba tanto de ida como de regreso, y la X no está a una distancia redonda de nada: mídela.",
+    "story": "El paquete tiene que quedar sobre una pequeña X amarilla del otro lado del estanque, y luego el robot regresa al depósito. El estanque estorba tanto de ida como de regreso, y ninguna distancia hasta la X es un número redondo: mídela.",
     "goal": "Lleva el paquete alrededor del estanque, déjalo sobre la X y regresa al depósito.",
     "hints": [
       "Primero agarra el paquete: 250 mm lo ponen entre los dedos. Luego sube y avanza por el lado de arriba del estanque, para que el paquete termine justo sobre la X.",

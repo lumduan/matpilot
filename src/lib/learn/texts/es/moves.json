@@ -7,7 +7,7 @@
     "hints": [
       "Cada cuadro de la cuadrícula del tapete mide 100 mm (10 cm) de lado.",
       "Presiona Medir y luego toca el centro del robot y el centro de la Casa verde: la regla dice qué tan lejos está.",
-      "Cambia el bloque de mover para que diga “mover hacia adelante 450 mm”."
+      "Cambia el bloque “mover” para que diga “mover hacia adelante 450 mm”."
     ]
   },
   "moves-2": {
@@ -17,7 +17,7 @@
     "goal": "Entra en reversa al Garaje azul.",
     "hints": [
       "El garaje está detrás del robot, así que el robot va hacia atrás.",
-      "El bloque de mover también puede ir hacia atrás: toca su flecha y elige la flecha que apunta hacia abajo.",
+      "El bloque “mover” también puede ir hacia atrás: toca su flecha y elige la flecha que apunta hacia abajo.",
       "Prueba “mover hacia atrás 425 mm”."
     ]
   },
@@ -27,16 +27,16 @@
     "story": "Una carta para la Casa amarilla. Está colina arriba, a la vuelta de la esquina.",
     "goal": "Entra a la Casa amarilla.",
     "hints": [
-      "Ir por la parte de abajo, luego girar a la izquierda y subir: eso funciona. Pero no hay nada en el camino, así que existe una ruta más corta.",
-      "Gira hasta mirar hacia la Casa amarilla y luego avanza recto hasta ella. El bloque de girar gira a la derecha: arrastra su dial hacia el otro lado para girar a la izquierda.",
-      "girar 45° a la izquierda, mover hacia adelante 570 mm."
+      "Puedes ir por la parte de abajo, girar a la izquierda y subir, y funciona. Pero no hay nada en el camino, así que existe una ruta más corta.",
+      "Gira hasta mirar hacia la Casa amarilla y luego avanza recto hasta ella. El bloque “girar” gira a la derecha: arrastra su dial hacia el otro lado para girar a la izquierda.",
+      "“girar 45° a la izquierda”, “mover hacia adelante 570 mm”."
     ]
   },
   "moves-4": {
     "from": "1b99448d",
     "title": "Empuja el paquete",
     "story": "Un paquete azul espera en la calle. Empújalo hasta meterlo en la Casa azul. El paquete debe quedar adentro, no solo el robot.",
-    "goal": "Empuja el paquete azul hasta dentro de la Casa azul.",
+    "goal": "Empuja el paquete azul hasta que quede dentro de la Casa azul.",
     "hints": [
       "El robot empuja el paquete que tiene delante.",
       "El paquete está delante del robot, así que termina más lejos que el robot. Mide del centro del robot al centro de la casa y luego avanza unos 120 mm menos.",
@@ -51,7 +51,7 @@
     "hints": [
       "Rodea la jardinera: sube, cruza y luego baja.",
       "Por ahí hay que hacer tres giros. Planea el camino en la cuadrícula antes de armarlo.",
-      "girar 90° a la izquierda, mover 350 mm, girar 90° a la derecha, mover 800 mm, girar 90° a la derecha, mover 350 mm."
+      "“girar 90° a la izquierda”, “mover hacia adelante 350 mm”, “girar 90° a la derecha”, “mover hacia adelante 800 mm”, “girar 90° a la derecha”, “mover hacia adelante 350 mm”."
     ]
   },
   "moves-6": {
@@ -62,7 +62,7 @@
     "hints": [
       "Primero ejecútalo y mira hacia qué lado gira el robot.",
       "La Casa roja está hacia arriba en el tapete, así que ahí el robot debe girar a la izquierda: cambia “girar 90° a la derecha” por “girar 90° a la izquierda”.",
-      "No hay nada en el camino, así que bastan dos bloques: girar 45° a la izquierda, mover hacia adelante 460 mm."
+      "No hay nada en el camino, así que bastan dos bloques: “girar 45° a la izquierda”, “mover hacia adelante 460 mm”."
     ]
   },
   "moves-7": {
@@ -85,7 +85,7 @@
     "hints": [
       "Presiona Medir, toca el centro del robot y luego el centro de la Casa amarilla.",
       "La regla dice qué tan lejos está, cuánto debe girar el robot para mirar hacia ella y hacia qué lado.",
-      "girar 34° a la izquierda, luego mover hacia adelante 541 mm."
+      "“girar 34° a la izquierda”, luego “mover hacia adelante 541 mm”."
     ]
   },
   "moves-9": {
@@ -99,7 +99,7 @@
     ],
     "steps": [
       "Pasa el nivel 1-1, Hola, robot, en la pantalla.",
-      "En la página de 1-1, abre Ármalo de verdad: pon en el piso un papel verde de 200 × 200 mm donde se indica para la Casa verde, y el robot donde se indica. El Depósito gris solo marca el inicio: no hace falta ponerlo.",
+      "En la página de 1-1, abre Ármalo de verdad: ahí dice dónde poner en el piso un papel verde de 200 × 200 mm, que es la Casa verde, y dónde poner el robot. El Depósito gris solo marca el inicio: no hace falta ponerlo.",
       "En la página de 1-1, presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
       "Observa: ¿el robot se detiene en el cuadrado verde? En el piso puede quedarse un poco corto o pasarse un poco.",
       "Pruébalo tres veces, poniendo el robot de la misma manera cada vez. ¿Se detiene siempre en el mismo lugar? De eso trata la unidad 9, Que siempre salga bien."
@@ -113,18 +113,18 @@
     "hints": [
       "Presiona Medir, toca el centro del robot y luego la bandera 1: la regla dice qué tan lejos está y cuánto hay que girar.",
       "Todas las diagonales miden lo mismo que la primera. En la bandera 1 el robot mira hacia arriba por una diagonal, y la siguiente diagonal baja: ese giro es el doble de 45°, o sea, 90°.",
-      "girar 45° a la izquierda, mover 283 mm, girar 90° a la derecha, mover 283 mm, girar 90° a la izquierda, mover 283 mm, girar 90° a la derecha, mover 283 mm."
+      "“girar 45° a la izquierda”, “mover hacia adelante 283 mm”, “girar 90° a la derecha”, “mover hacia adelante 283 mm”, “girar 90° a la izquierda”, “mover hacia adelante 283 mm”, “girar 90° a la derecha”, “mover hacia adelante 283 mm”."
     ]
   },
   "moves-11": {
     "from": "8a0de473",
     "title": "Extra: Un día largo",
-    "story": "Un nivel más difícil. El último trabajo del día: empuja el paquete azul hasta dentro de la Casa azul y luego estaciona el robot para la noche. El garaje está en la parte de abajo del tapete, y es angosto. Mete el robot completo, en reversa, sin pasar por encima de la jardinera.",
-    "goal": "Empuja el paquete hasta dentro de la Casa azul y luego mete todo el robot en el garaje, en reversa.",
+    "story": "Un nivel más difícil. El último trabajo del día: empuja el paquete azul hasta que quede dentro de la Casa azul y luego estaciona el robot para la noche. El garaje está en la parte de abajo del tapete, y es angosto. Mete el robot completo, en reversa, sin pasar por encima de la jardinera.",
+    "goal": "Empuja el paquete hasta que quede dentro de la Casa azul y luego mete todo el robot en el garaje, en reversa.",
     "hints": [
       "Divide el plan en tres partes: empuja el paquete, como en 1-4; baja hasta la parte de abajo del tapete; y luego entra en reversa al garaje.",
       "Después de empujar, gira a la derecha para mirar hacia abajo en el tapete. Abajo, gira a la izquierda: así el garaje queda justo detrás del robot.",
-      "mover hacia adelante 530 mm, girar 90° a la derecha, mover hacia adelante 450 mm, girar 90° a la izquierda, mover hacia atrás 560 mm."
+      "“mover hacia adelante 530 mm”, “girar 90° a la derecha”, “mover hacia adelante 450 mm”, “girar 90° a la izquierda”, “mover hacia atrás 560 mm”."
     ]
   }
 }

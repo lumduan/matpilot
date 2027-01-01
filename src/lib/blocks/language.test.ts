@@ -402,7 +402,12 @@ describe.each(LANGUAGES)('the blocks’ words in $name (ADR 0029 step 3, ADR 006
     applyBlockLanguage(ENGLISH_BLOCKS);
     const tabs = programWith(sampleProgram());
     const workspace = tabs[0]!.workspace;
-    const ids = () => workspace.getAllBlocks(true).map((block) => block.id);
+    // Sorted: a language may put a block's gaps in another order, and the blocks in them with it.
+    const ids = () =>
+      workspace
+        .getAllBlocks(false)
+        .map((block) => block.id)
+        .sort();
     const before = { ids: ids(), python: generateTabs(tabs).files.map((file) => file.code) };
     const move = () => workspace.getBlocksByType('mp_move', false)[0]!.toString();
     try {

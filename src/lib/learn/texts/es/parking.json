@@ -5,9 +5,9 @@
     "story": "El robot tiene un sensor nuevo en la parte de atrás, que mira hacia atrás, como el sensor de estacionamiento de un auto: un sensor de distancia, en el puerto F. Dice qué tan lejos está la pared de atrás. Retrocede y detente cuando la pared esté cerca.",
     "goal": "Retrocede hasta que la pared esté a menos de 100 mm y luego detente en el lugar para estacionar.",
     "hints": [
-      "“empezar a mover hacia atrás”, luego esperar, luego detenerse.",
+      "“empezar a moverse hacia atrás”, luego esperar, luego detenerse.",
       "Pon “sensor de distancia F está a menos de 100 mm” en “esperar hasta que”.",
-      "empezar a mover hacia atrás, esperar hasta que el sensor de distancia F esté a menos de 100 mm, dejar de mover."
+      "“empezar a moverse hacia atrás”, “esperar hasta que sensor de distancia F está a menos de 100 mm”, “dejar de moverse”."
     ],
     "label": "Colocado aquí",
     "trials": ["Colocado más adelante", "Colocado más cerca"]
@@ -20,7 +20,7 @@
     "hints": [
       "Un bloque “repetir hasta que” mira antes de cada repetición.",
       "Dentro de él: “mover hacia atrás 20 mm”. Su pregunta: “sensor de distancia F está a menos de 200 mm”.",
-      "repetir hasta que el sensor de distancia F esté a menos de 200 mm: mover hacia atrás 20 mm."
+      "“repetir hasta que sensor de distancia F está a menos de 200 mm”: “mover hacia atrás 20 mm”."
     ],
     "label": "Colocado aquí",
     "trials": ["Colocado más adelante", "Colocado más cerca"]
@@ -32,8 +32,8 @@
     "goal": "Corrige el programa para que el robot retroceda y se detenga en el lugar para estacionar.",
     "hints": [
       "¿Hacia dónde mira el sensor de estacionamiento? ¿Hacia dónde va el robot?",
-      "Cambia “empezar a mover hacia adelante”: tiene que ser hacia atrás.",
-      "empezar a mover hacia atrás, esperar hasta que el sensor de distancia F esté a menos de 100 mm, dejar de mover."
+      "Cambia “empezar a moverse hacia adelante”: tiene que ser hacia atrás.",
+      "“empezar a moverse hacia atrás”, “esperar hasta que sensor de distancia F está a menos de 100 mm”, “dejar de moverse”."
     ]
   },
   "parking-4": {
@@ -56,7 +56,7 @@
     "hints": [
       "Primero estaciona el robot como en 12-1. Entonces está a unos 220 mm de la pared, de espaldas a ella.",
       "El garaje está arriba: gira 90° a la izquierda y luego sube 400 mm.",
-      "empezar a mover hacia atrás, esperar hasta que el sensor de distancia F esté a menos de 100 mm, dejar de mover, girar 90° a la izquierda, mover hacia adelante 400 mm."
+      "“empezar a moverse hacia atrás”, “esperar hasta que sensor de distancia F está a menos de 100 mm”, “dejar de moverse”, “girar 90° a la izquierda”, “mover hacia adelante 400 mm”."
     ],
     "label": "Colocado aquí",
     "trials": ["Colocado más adelante", "Colocado más cerca"]
@@ -68,8 +68,8 @@
     "goal": "Si la pared está a menos de 300 mm, avanza 300 mm hasta el jardín; si no, retrocede y detente en el lugar para estacionar.",
     "hints": [
       "Un bloque “si … si no”: su pregunta es “sensor de distancia F está a menos de 300 mm”.",
-      "Si la respuesta es sí: mover hacia adelante 300 mm. Si no: retroceder hasta que la pared esté a menos de 100 mm, como en 12-1.",
-      "si el sensor de distancia F está a menos de 300 mm: mover hacia adelante 300 mm; si no: empezar a mover hacia atrás, esperar hasta que el sensor de distancia F esté a menos de 100 mm, dejar de mover."
+      "Si la respuesta es sí: “mover hacia adelante 300 mm”. “si no”: retroceder hasta que la pared esté a menos de 100 mm, como en 12-1.",
+      "“si sensor de distancia F está a menos de 300 mm”: “mover hacia adelante 300 mm”; “si no”: “empezar a moverse hacia atrás”, “esperar hasta que sensor de distancia F está a menos de 100 mm”, “dejar de moverse”."
     ],
     "label": "Colocado lejos de la pared",
     "trials": ["Colocado cerca de la pared"]
@@ -82,7 +82,7 @@
     "hints": [
       "El robot solo mira entre un paso y otro. ¿Qué tan lejos puede llegar en un paso?",
       "Cambia el 200 por 20: con pasos de 20 mm, nunca se pasa más de 20 mm de donde debería detenerse.",
-      "repetir hasta que el sensor de distancia F esté a menos de 100 mm: mover hacia atrás 20 mm."
+      "“repetir hasta que sensor de distancia F está a menos de 100 mm”: “mover hacia atrás 20 mm”."
     ],
     "label": "Colocado aquí",
     "trials": ["Colocado más adelante", "Colocado más cerca"]
@@ -98,7 +98,7 @@
     ],
     "steps": [
       "Busca una viga de 9 agujeros, cuatro pines negros y el sensor de distancia.",
-      "Mete dos pines en los dos agujeros de los extremos, por atrás de la viga de la rueda loca, apuntando hacia atrás.",
+      "Mete dos pines por la parte de atrás de la viga de la rueda loca, en los dos agujeros de los extremos, apuntando hacia atrás.",
       "Pon la viga de 9 agujeros en esos dos pines, atravesada en la parte de atrás del robot.",
       "Mete dos pines en la viga, en el segundo agujero contando desde cada extremo, apuntando hacia atrás.",
       "Pon el sensor de distancia en esos dos pines, con sus ojos mirando hacia atrás.",
@@ -109,12 +109,12 @@
   "parking-9": {
     "from": "4125871e",
     "title": "Extra: La tarjeta dice qué tan lejos",
-    "story": "El estacionamiento del mercado tiene tres lugares para estacionar junto a la pared: el azul, el más cercano; el rojo, en medio; el verde, el más alejado. Cada mañana, una tarjeta debajo del robot dice cuál está libre, y el robot está colocado en un lugar distinto. Lee la tarjeta y luego retrocede hasta que la pared esté tan cerca como lo necesita ese lugar.",
+    "story": "El estacionamiento del mercado tiene tres lugares para estacionar junto a la pared: el azul, el más cercano; el rojo, en medio; el verde, el más alejado. Cada mañana, una tarjeta debajo del robot dice cuál está libre, y el robot está colocado en un lugar distinto. Lee la tarjeta y luego retrocede hasta que la pared esté a la distancia que necesita ese lugar.",
     "goal": "Estaciona en el lugar del color de la tarjeta, sea cual sea la tarjeta y sin importar dónde coloquen el robot.",
     "hints": [
       "Tres respuestas: pregunta “¿azul?” y, si no, “¿verde?”, como en Tres caminos (10-2). Cada respuesta retrocede hasta que la pared está a menos de una distancia distinta.",
       "El centro del robot se detiene unos 120 mm más lejos de la pared que la distancia del bloque. El lugar azul necesita 100 mm; el rojo, 250 mm; el verde, 400 mm.",
-      "si D ve azul: retroceder hasta que el sensor de distancia F esté a menos de 100 mm; si no: si D ve verde: retroceder hasta que esté a menos de 400 mm; si no: retroceder hasta que esté a menos de 250 mm. Cada “retroceder”: empezar a mover hacia atrás, esperar hasta que el sensor de distancia F esté a menos de …, dejar de mover."
+      "“si D ve azul”: retroceder hasta que el sensor de distancia F esté a menos de 100 mm; “si no”: “si D ve verde”: retroceder hasta que esté a menos de 400 mm; “si no”: retroceder hasta que esté a menos de 250 mm. Cada “retroceder”: “empezar a moverse hacia atrás”, “esperar hasta que sensor de distancia F está a menos de …”, “dejar de moverse”."
     ],
     "label": "Tarjeta azul",
     "trials": ["Tarjeta verde, más adelante", "Tarjeta roja"]
@@ -127,7 +127,7 @@
     "hints": [
       "Cambian dos cosas: dónde está colocado el robot y dónde está la pared del fondo. Primero alinéate con la línea negra (9-1), y luego el sensor de estacionamiento encuentra la pared del fondo.",
       "Después de alinearse, el centro del callejón está 150 mm más adelante. Gira para que la parte de atrás del robot, hacia donde mira el sensor de estacionamiento, apunte hacia el callejón.",
-      "alinearse con la línea yendo hacia adelante, mover hacia adelante 150 mm, girar 90° a la izquierda, empezar a mover hacia atrás, esperar hasta que el sensor de distancia F esté a menos de 100 mm, dejar de mover."
+      "“alinearse con la línea yendo hacia adelante”, “mover hacia adelante 150 mm”, “girar 90° a la izquierda”, “empezar a moverse hacia atrás”, “esperar hasta que sensor de distancia F está a menos de 100 mm”, “dejar de moverse”."
     ],
     "label": "Colocado recto",
     "trials": [

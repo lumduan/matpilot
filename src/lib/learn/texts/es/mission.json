@@ -2,12 +2,12 @@
   "mission-1": {
     "from": "6eeaf5de",
     "title": "Día de paquetes",
-    "story": "Día de misión en Pueblo Paquete. Hay dos paquetes sobre tarjetas a lo largo de la calle. Una tarjeta azul manda su paquete a la Casa azul, arriba de ella; una tarjeta verde, a la Casa verde, abajo de ella; y las tarjetas cambian de una prueba a otra. Entrega los dos y luego regresa al área de inicio, todo en dos minutos como máximo, igual que en la WRO.",
+    "story": "Día de misión en Pueblo Paquete. Hay dos paquetes sobre tarjetas a lo largo de la calle. Una tarjeta azul manda su paquete a la Casa azul, del lado de arriba; una tarjeta verde, a la Casa verde, del lado de abajo; y las tarjetas cambian de una prueba a otra. Entrega los dos y luego regresa al área de inicio, todo en dos minutos como máximo, igual que en la WRO.",
     "goal": "Entrega los dos paquetes en las casas que dicen sus tarjetas y luego termina en el área de inicio.",
     "hints": [
-      "Cada paquete es el mismo trabajo: agárralo, lee su tarjeta, llévalo hacia arriba o hacia abajo, suéltalo y regresa a la calle, mirando a lo largo de ella. Arma ese trabajo una sola vez, dentro de “definir deliver”.",
+      "Cada paquete es el mismo trabajo: agárralo, lee su tarjeta, llévalo hacia arriba o hacia abajo, suéltalo, regresa a la calle y deja el robot mirando a lo largo de ella. Arma ese trabajo una sola vez, dentro de “definir deliver”.",
       "Desde el inicio, 250 mm dejan el primer paquete entre los dedos, y 400 mm más, el segundo. Al final, da media vuelta y regresa al inicio.",
-      "deliver: cerrar la pinza; si D ve azul: girar 90° a la izquierda, mover 300 mm, abrir la pinza, mover hacia atrás 300 mm, girar 90° a la derecha; si no, lo mismo con los giros al revés. Programa: mover 250 mm, deliver, mover 400 mm, deliver, girar 180°, mover 650 mm."
+      "deliver: “cerrar la pinza”; “si D ve azul”: “girar 90° a la izquierda”, “mover hacia adelante 300 mm”, “abrir la pinza”, “mover hacia atrás 300 mm”, “girar 90° a la derecha”; si no, lo mismo con los giros al revés. Programa: “mover hacia adelante 250 mm”, deliver, “mover hacia adelante 400 mm”, deliver, “girar 180°”, “mover hacia adelante 650 mm”."
     ],
     "label": "Azul, luego verde",
     "trials": ["Verde, luego azul"]
@@ -15,12 +15,12 @@
   "mission-2": {
     "from": "3fbb7ac0",
     "title": "Tres caminos",
-    "story": "Un paquete, y tres casas a las que puede ir. Su tarjeta dice a cuál: la azul lo manda hacia arriba, a la Casa azul; la verde, hacia abajo, a la Casa verde; y la roja, todo recto, a la Casa roja. La tarjeta cambia de una prueba a otra, así que el programa tiene que preguntar dos veces: ¿es azul? Si no, ¿es verde?",
+    "story": "Un paquete, y tres casas a las que puede ir. Su tarjeta dice a cuál: la azul lo manda hacia arriba, a la Casa azul; la verde, hacia abajo, a la Casa verde; y la roja, en línea recta, a la Casa roja. La tarjeta cambia de una prueba a otra, así que el programa tiene que preguntar dos veces: ¿es azul? Si no, ¿es verde?",
     "goal": "Lleva el paquete a la casa del color de su tarjeta, sea cual sea el color.",
     "hints": [
       "Primero agarra el paquete: 250 mm lo dejan entre los dedos, con el sensor de color sobre la tarjeta.",
       "Pon un segundo “si … si no …” dentro del “si no” del primero: si no es azul, pregunta si es verde. Toca el color en “¿D ve azul?” para cambiarlo.",
-      "mover 250 mm, cerrar la pinza, luego si D ve azul: girar 90° a la izquierda, mover 300 mm, abrir la pinza; si no: si D ve verde: girar 90° a la derecha, mover 300 mm, abrir la pinza; si no: mover 300 mm, abrir la pinza."
+      "“mover hacia adelante 250 mm”, “cerrar la pinza”, luego “si D ve azul”: “girar 90° a la izquierda”, “mover hacia adelante 300 mm”, “abrir la pinza”; “si no”: “si D ve verde”: “girar 90° a la derecha”, “mover hacia adelante 300 mm”, “abrir la pinza”; “si no”: “mover hacia adelante 300 mm”, “abrir la pinza”."
     ],
     "label": "Tarjeta azul",
     "trials": ["Tarjeta verde", "Tarjeta roja"]
@@ -31,9 +31,9 @@
     "story": "Un paquete espera en la granja, al final de una calle con curvas, justo después de una línea que la cruza. La calle tiene la curva en un lugar distinto en cada prueba. Sigue la calle de ida, agarra el paquete y sigue la calle de regreso: la línea que la cruza detrás del inicio marca que ya estás de regreso. Cuidado: un robot que sigue una calle nunca va exactamente recto, y el paquete apenas cabe entre los dedos de la pinza.",
     "goal": "Trae el paquete de la granja al área de inicio, esté donde esté la curva de la calle.",
     "hints": [
-      "El bloque de seguir la línea se detiene en la línea que cruza la calle: ahí el paquete queda entre los dedos. Si un dedo lo golpea y lo aleja, abre mucho la pinza antes de salir.",
+      "El bloque “seguir la línea” se detiene en la línea que cruza la calle: ahí el paquete queda entre los dedos. Si un dedo lo golpea y lo aleja, abre mucho la pinza antes de salir.",
       "Después de agarrarlo, da media vuelta en el lugar y sigue la calle otra vez: el robot se detiene en la línea que está detrás del inicio.",
-      "abrir la pinza, seguir la línea entre D y C hasta que los dos vean una línea que cruza, cerrar la pinza, girar 180°, seguir la línea entre D y C hasta que los dos vean una línea que cruza, abrir la pinza."
+      "“abrir la pinza”, “seguir la línea entre D y C hasta que los dos vean una línea que cruza”, “cerrar la pinza”, “girar 180°”, “seguir la línea entre D y C hasta que los dos vean una línea que cruza”, “abrir la pinza”."
     ],
     "label": "Granja cerca",
     "trials": ["Granja lejos"]
@@ -41,12 +41,12 @@
   "mission-4": {
     "from": "c43b0a4a",
     "title": "Día de mucho trabajo",
-    "story": "El día con más trabajo en Pueblo Paquete. Hay dos paquetes sobre tarjetas a lo largo de la calle, y cada tarjeta puede ser azul, amarilla o verde: la azul manda su paquete a la Casa azul, muy arriba en el tapete; la amarilla, a la Casa amarilla, justo arriba de la calle; la verde, a la Casa verde, abajo. Entrega los dos y luego regresa al inicio, en dos minutos como máximo. Tu propio bloque, con la decisión adentro, hace cada entrega.",
+    "story": "El día con más trabajo en Pueblo Paquete. Hay dos paquetes sobre tarjetas a lo largo de la calle, y cada tarjeta puede ser azul, amarilla o verde: la azul manda su paquete a la Casa azul, muy arriba en el tapete; la amarilla, a la Casa amarilla, cerca de la calle, del lado de arriba; la verde, a la Casa verde, abajo. Entrega los dos y luego regresa al inicio, en dos minutos como máximo. Tu propio bloque, con la decisión adentro, hace cada entrega.",
     "goal": "Entrega los dos paquetes en las casas que dicen sus tarjetas, sean del color que sean, y luego termina en el área de inicio.",
     "hints": [
       "Planéalo como Día de paquetes (10-1), con tres respuestas en vez de dos: deliver pregunta “¿azul?” y, si no, “¿amarillo?”. Abre la pinza con “motor E ir a la posición 0”, para que quede igual de abierta para el segundo paquete.",
       "La Casa azul está 330 mm hacia arriba; la Casa amarilla, 140 mm hacia arriba; la Casa verde, 300 mm hacia abajo. Después de soltar el paquete, regresa por el mismo camino y gira para mirar otra vez a lo largo de la calle.",
-      "Programa: fijar posición del motor E a 0, mover 250 mm, deliver, mover 400 mm, deliver, girar 180°, mover 650 mm. deliver: cerrar la pinza; si D ve azul: subir 330 mm y regresar; si no, si D ve amarillo: subir 140 mm y regresar; si no: bajar 300 mm y regresar. Cada “subir y regresar”: girar 90° a la izquierda, mover, motor E ir a la posición 0, mover hacia atrás, girar 90° a la derecha (para bajar: primero a la derecha, luego a la izquierda)."
+      "Programa: “fijar posición del motor E a 0”, “mover hacia adelante 250 mm”, deliver, “mover hacia adelante 400 mm”, deliver, “girar 180°”, “mover hacia adelante 650 mm”. deliver: “cerrar la pinza”; “si D ve azul”: subir 330 mm y regresar; “si no, si D ve amarillo”: subir 140 mm y regresar; “si no”: bajar 300 mm y regresar. Cada “subir y regresar”: “girar 90° a la izquierda”, mover, “motor E ir a la posición 0”, “mover hacia atrás”, “girar 90° a la derecha” (para bajar: primero a la derecha, luego a la izquierda)."
     ],
     "label": "Azul, luego amarilla",
     "trials": ["Amarilla, luego verde", "Verde, luego azul"]
@@ -58,7 +58,7 @@
     "goal": "Corrige el programa para que el paquete vaya a la casa del color de su tarjeta, con cualquier tarjeta.",
     "hints": [
       "Ejecútalo y luego mira los botones que están arriba del robot en 3D: Tarjeta azul, Tarjeta verde, Tarjeta roja. ¿Cuál tiene ✗?",
-      "Con la tarjeta verde, el paquete va hacia arriba, pero la Casa verde está abajo de la calle. Encuentra los bloques que se ejecutan cuando D ve verde.",
+      "Con la tarjeta verde, el paquete va hacia arriba, pero la Casa verde está del lado de abajo de la calle. Encuentra los bloques que se ejecutan cuando D ve verde.",
       "En “si D ve verde”, cambia “girar 90° a la izquierda” por “girar 90° a la derecha”."
     ],
     "label": "Tarjeta azul",
@@ -72,18 +72,18 @@
     "hints": [
       "Primero agarra el paquete: 250 mm lo dejan entre los dedos.",
       "Rodea la obra: 250 mm hacia arriba, 500 mm a lo largo, 250 mm hacia abajo. Deja espacio: el robot es ancho, y lleva el paquete por delante, así que el paquete traza una curva cuando el robot gira.",
-      "mover 250 mm, cerrar la pinza, girar 90° a la izquierda, mover 250 mm, girar 90° a la derecha, mover 500 mm, girar 90° a la derecha, mover 250 mm, girar 90° a la izquierda, abrir la pinza."
+      "“mover hacia adelante 250 mm”, “cerrar la pinza”, “girar 90° a la izquierda”, “mover hacia adelante 250 mm”, “girar 90° a la derecha”, “mover hacia adelante 500 mm”, “girar 90° a la derecha”, “mover hacia adelante 250 mm”, “girar 90° a la izquierda”, “abrir la pinza”."
     ]
   },
   "mission-8": {
     "from": "03754f32",
     "title": "Tres paquetes",
-    "story": "Esta calle es más larga, con tres paquetes, cada uno sobre una tarjeta: la azul lo manda a la Casa azul, arriba; la verde, a la Casa verde, abajo. Las tarjetas cambian de una prueba a otra. Tu propio bloque hace todas las entregas. Suelta con “motor E ir a la posición 0”: así la pinza se abre siempre lo mismo.",
+    "story": "Esta calle es más larga, con tres paquetes, cada uno sobre una tarjeta: la azul lo manda a la Casa azul, arriba; la verde, a la Casa verde, abajo. Las tarjetas cambian de una prueba a otra. Tu propio bloque hace todas las entregas. Suelta cada paquete con “motor E ir a la posición 0”: así la pinza se abre siempre igual.",
     "goal": "Entrega los tres paquetes en las casas que dicen sus tarjetas y luego termina en el área de inicio.",
     "hints": [
       "Es Día de paquetes (10-1) con un paquete más: los paquetes están a 400 mm uno de otro, y el área de inicio está 1050 mm atrás de donde el robot toma el tercero.",
       "Primero fija la posición del motor E a 0. En deliver, suelta con “motor E ir a la posición 0” en vez de abrir la pinza unos grados: así queda igual de abierta para cada paquete.",
-      "Programa: fijar posición del motor E a 0, mover 250 mm, deliver, mover 400 mm, deliver, mover 400 mm, deliver, girar 180°, mover 1050 mm. deliver: cerrar la pinza; si D ve azul: girar 90° a la izquierda, mover 280 mm, motor E ir a la posición 0, mover hacia atrás 280 mm, girar 90° a la derecha; si no: girar 90° a la derecha, mover 300 mm, motor E ir a la posición 0, mover hacia atrás 300 mm, girar 90° a la izquierda. Aquí se sube 280 mm, no 300: con 300, el segundo paquete queda justo más allá de su casa."
+      "Programa: “fijar posición del motor E a 0”, “mover hacia adelante 250 mm”, deliver, “mover hacia adelante 400 mm”, deliver, “mover hacia adelante 400 mm”, deliver, “girar 180°”, “mover hacia adelante 1050 mm”. deliver: “cerrar la pinza”; “si D ve azul”: “girar 90° a la izquierda”, “mover hacia adelante 280 mm”, “motor E ir a la posición 0”, “mover hacia atrás 280 mm”, “girar 90° a la derecha”; “si no”: “girar 90° a la derecha”, “mover hacia adelante 300 mm”, “motor E ir a la posición 0”, “mover hacia atrás 300 mm”, “girar 90° a la izquierda”. Aquí se sube 280 mm, no 300: con 300, el segundo paquete queda un poco más allá de su casa."
     ],
     "label": "Azul, verde, azul",
     "trials": ["Verde, azul, verde", "Verde, verde, azul"]
@@ -96,7 +96,7 @@
     "hints": [
       "El programa de Día de paquetes (10-1) no basta aquí: colocado girado, el robot pasa junto a los paquetes en diagonal.",
       "Primero, “alinearse con la línea”. El robot se detiene en ángulo recto con la línea, 100 mm antes de donde toma el primer paquete.",
-      "Programa: alinearse con la línea yendo hacia adelante, mover 100 mm, deliver, mover 400 mm, deliver, girar 180°, mover 650 mm. deliver, como en Día de paquetes: cerrar la pinza; si D ve azul: girar 90° a la izquierda, mover 300 mm, abrir la pinza, mover hacia atrás 300 mm, girar 90° a la derecha; si no, lo mismo con los giros al revés."
+      "Programa: “alinearse con la línea yendo hacia adelante”, “mover hacia adelante 100 mm”, deliver, “mover hacia adelante 400 mm”, deliver, “girar 180°”, “mover hacia adelante 650 mm”. deliver, como en Día de paquetes: “cerrar la pinza”; “si D ve azul”: “girar 90° a la izquierda”, “mover hacia adelante 300 mm”, “abrir la pinza”, “mover hacia atrás 300 mm”, “girar 90° a la derecha”; si no, lo mismo con los giros al revés."
     ],
     "label": "Azul, luego verde, colocado recto",
     "trials": ["Verde, luego azul, girado a la izquierda", "Azul, luego azul, girado a la derecha"]
@@ -134,12 +134,12 @@
   "mission-11": {
     "from": "fef8a90f",
     "title": "Extra: La calle con más trabajo",
-    "story": "Una misión más difícil, por si la unidad te pareció fácil. La calle larga tiene tres paquetes, cada uno sobre una tarjeta que puede ser azul, amarilla o verde: la azul manda su paquete a la Casa azul, muy arriba; la amarilla, a la Casa amarilla, justo arriba de la calle; la verde, a la Casa verde, abajo. Las tarjetas cambian de una prueba a otra. Entrega los tres y regresa al inicio, con tu propio bloque y un bucle. Y esta noche el juez da solo 25 segundos.",
+    "story": "Una misión más difícil, por si la unidad te pareció fácil. La calle larga tiene tres paquetes, cada uno sobre una tarjeta que puede ser azul, amarilla o verde: la azul manda su paquete a la Casa azul, muy arriba; la amarilla, a la Casa amarilla, cerca de la calle, del lado de arriba; la verde, a la Casa verde, abajo. Las tarjetas cambian de una prueba a otra. Entrega los tres y regresa al inicio, con tu propio bloque y un bucle. Y esta noche el juez da solo 25 segundos.",
     "goal": "Entrega los tres paquetes en las casas que dicen sus tarjetas, sean del color que sean, y luego termina en el área de inicio, en 25 segundos o menos.",
     "hints": [
       "Con cada paquete se hace lo mismo que en Día de mucho trabajo (10-4): agárralo, pregunta “¿azul?” y, si no, “¿amarillo?”. Ármalo una sola vez, dentro de “definir deliver”. Los paquetes están a 400 mm uno de otro, como en Tres paquetes (10-7), así que un bucle puede llevar el robot al segundo y al tercero.",
       "La Casa azul está 330 mm hacia arriba; la Casa amarilla, 140 mm hacia arriba; la Casa verde, 300 mm hacia abajo. Suelta con “motor E ir a la posición 0”. Desde el tercer paquete, el área de inicio está 1050 mm atrás. Al 40%, todo tarda unos 29 segundos: “fijar velocidad de movimiento” lo hace más rápido, como en Contra el reloj (9-9).",
-      "Programa: fijar velocidad de movimiento a 100%, fijar posición del motor E a 0, mover 250 mm, deliver, repetir 2 veces: mover 400 mm, deliver; luego girar 180°, mover 1050 mm. deliver: cerrar la pinza; si D ve azul: subir 330 mm y regresar; si no, si D ve amarillo: subir 140 mm y regresar; si no: bajar 300 mm y regresar. Cada “subir y regresar”: girar 90° a la izquierda, mover, motor E ir a la posición 0, mover hacia atrás, girar 90° a la derecha (para bajar: primero a la derecha, luego a la izquierda)."
+      "Programa: “fijar velocidad de movimiento a 100 %”, “fijar posición del motor E a 0”, “mover hacia adelante 250 mm”, deliver, “repetir 2 veces”: “mover hacia adelante 400 mm”, deliver; luego “girar 180°”, “mover hacia adelante 1050 mm”. deliver: “cerrar la pinza”; “si D ve azul”: subir 330 mm y regresar; “si no, si D ve amarillo”: subir 140 mm y regresar; “si no”: bajar 300 mm y regresar. Cada “subir y regresar”: “girar 90° a la izquierda”, mover, “motor E ir a la posición 0”, “mover hacia atrás”, “girar 90° a la derecha” (para bajar: primero a la derecha, luego a la izquierda)."
     ],
     "label": "Azul, amarilla, verde",
     "trials": ["Verde, azul, amarilla", "Amarilla, verde, azul"]
@@ -152,7 +152,7 @@
     "hints": [
       "Primero agarra el paquete: 250 mm lo dejan entre los dedos, con el sensor de color sobre la tarjeta. Luego pregunta “¿azul?” y, si no, “¿verde?”, como en Tres caminos (10-2).",
       "Por arriba de la obra: 250 mm hacia arriba, 500 mm a lo largo, 250 mm hacia abajo, y luego mira otra vez a lo largo de la calle. Por abajo: lo mismo con todos los giros al revés. Con una tarjeta roja: 500 mm en línea recta. Abre la pinza al final, sin importar por dónde vino el robot.",
-      "mover 250 mm, cerrar la pinza, luego si D ve azul: girar 90° a la izquierda, mover 250 mm, girar 90° a la derecha, mover 500 mm, girar 90° a la derecha, mover 250 mm, girar 90° a la izquierda; si no: si D ve verde: lo mismo, con derecha e izquierda intercambiadas; si no: mover 500 mm. Luego abrir la pinza."
+      "“mover hacia adelante 250 mm”, “cerrar la pinza”, luego “si D ve azul”: “girar 90° a la izquierda”, “mover hacia adelante 250 mm”, “girar 90° a la derecha”, “mover hacia adelante 500 mm”, “girar 90° a la derecha”, “mover hacia adelante 250 mm”, “girar 90° a la izquierda”; “si no”: “si D ve verde”: lo mismo, con derecha e izquierda intercambiadas; “si no”: “mover hacia adelante 500 mm”. Luego “abrir la pinza”."
     ],
     "label": "Tarjeta azul",
     "trials": ["Tarjeta verde", "Tarjeta roja"]

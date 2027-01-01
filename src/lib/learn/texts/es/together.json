@@ -7,7 +7,7 @@
     "hints": [
       "Hoy la pinza tarda un rato en abrirse. ¿Qué más podría hacer el robot mientras se abre?",
       "Pon “al mismo tiempo” después de los bloques que ya están. Pon “motor E ir a la posición 0” en una parte y “mover hacia adelante 250 mm” en la otra.",
-      "Después de él: cerrar la pinza, girar 90° a la izquierda, mover 300 mm, e ir a la posición 0 para soltar."
+      "Después de ese bloque: “cerrar la pinza”, “girar 90° a la izquierda”, “mover hacia adelante 300 mm”, y “motor E ir a la posición 0” para soltar."
     ]
   },
   "together-2": {
@@ -30,7 +30,7 @@
     "hints": [
       "Una parte va al parque. La otra repite por siempre: encender la luz, esperar, apagar la luz, esperar.",
       "Con “esperar a todos”, el programa espera al parpadeo, que nunca termina. Elige la otra opción en la parte de arriba del bloque.",
-      "al mismo tiempo, hasta que termine el primero: hacer: mover 500 mm, y repetir por siempre: fijar luz del botón en verde, esperar 0.2 segundos, apagar la luz del botón, esperar 0.2 segundos."
+      "“al mismo tiempo, hasta que termine el primero”: una parte, “mover hacia adelante 500 mm”; la otra, “repetir por siempre”: “fijar luz del botón en verde”, “esperar 0.2 segundos”, “apagar la luz del botón”, “esperar 0.2 segundos”."
     ]
   },
   "together-4": {
@@ -41,7 +41,7 @@
     "hints": [
       "Dos cosas compiten en una carrera: el sensor de color que ve rojo, y el reloj. Gana la primera que termina.",
       "“hasta que termine el primero” ya está elegido en la parte de arriba de “al mismo tiempo”: déjalo así. Cuando termina una parte, la otra se detiene.",
-      "al mismo tiempo, hasta que termine el primero: hacer: mover hacia adelante hasta que D vea rojo, y esperar 2 segundos."
+      "“al mismo tiempo, hasta que termine el primero”: una parte, “mover hacia adelante hasta que D vea rojo”; la otra, “esperar 2 segundos”."
     ],
     "label": "Línea cerca",
     "trials": ["Línea lejos"]
@@ -64,19 +64,19 @@
     "goal": "Abre la pinza antes de que salga el robot, y lleva el paquete a la Casa azul en 7 segundos o menos.",
     "hints": [
       "Abrir la pinza, la canción y la entrega, una cosa después de otra, tardan demasiado. La canción y la entrega pueden pasar al mismo tiempo, cuando la pinza está abierta.",
-      "Una parte: ir a la posición 0, fijar ready a 1, tocar la nota por 2 segundos. La otra: esperar hasta que ready = 1, luego la entrega.",
-      "La entrega: mover 250 mm, cerrar la pinza, girar 90° a la izquierda, mover 300 mm, ir a la posición 0."
+      "Una parte: “motor E ir a la posición 0”, “fijar ready a 1”, tocar la nota por 2 segundos. La otra: “esperar hasta que ready = 1”, luego la entrega.",
+      "La entrega: “mover hacia adelante 250 mm”, “cerrar la pinza”, “girar 90° a la izquierda”, “mover hacia adelante 300 mm”, “motor E ir a la posición 0”."
     ]
   },
   "together-7": {
     "from": "e7d2dead",
     "title": "Extra: Otra vez contra el reloj",
     "story": "Tres paradas, de la unidad 13, a toda velocidad. Ahora el juez da menos tiempo que antes: solo un robot que suelta cada paquete mientras retrocede es lo bastante rápido.",
-    "goal": "Consigue 100 en Tres paradas en 21.4 segundos o menos, abriendo la pinza mientras el robot retrocede.",
+    "goal": "Consigue 100 en la mesa Tres paradas, en 21.4 segundos o menos, abriendo la pinza mientras el robot retrocede.",
     "hints": [
       "Dentro de “deliver”, abrir la pinza y retroceder pasan una cosa después de otra. Pueden pasar a la vez.",
       "En los dos lados del “si” (debajo de “hacer” y debajo de “si no”), pon el bloque que abre la pinza y “mover hacia atrás 300 mm” en las dos partes de “al mismo tiempo”.",
-      "En “deliver”: girar, mover 300 mm, al mismo tiempo: abrir la pinza, y mover hacia atrás 300 mm; luego girar de regreso."
+      "En “deliver”: girar, “mover hacia adelante 300 mm”, “al mismo tiempo”: “abrir la pinza”, y “mover hacia atrás 300 mm”; luego girar de regreso."
     ],
     "label": "Azul, verde, azul",
     "trials": ["Verde, azul, verde"]
@@ -89,7 +89,7 @@
     "hints": [
       "El parpadeo nunca termina, así que “hasta que termine el primero” tiene que terminarlo. El trabajo que debería acabar primero es la entrega.",
       "Con tres partes, abrir la pinza termina primero, y “hasta que termine el primero” detiene todo ahí. Bastan dos partes: abre la pinza al principio de la parte que parpadea, antes de su “repetir por siempre”.",
-      "al mismo tiempo, hasta que termine el primero. Una parte: mover 250 mm, cerrar la pinza, girar 90° a la izquierda, mover 300 mm, motor E ir a la posición 0. La otra: motor E ir a la posición 0, luego repetir por siempre: fijar luz del botón en verde, esperar 0.2 segundos, apagar la luz del botón, esperar 0.2 segundos."
+      "“al mismo tiempo, hasta que termine el primero”. Una parte: “mover hacia adelante 250 mm”, “cerrar la pinza”, “girar 90° a la izquierda”, “mover hacia adelante 300 mm”, “motor E ir a la posición 0”. La otra: “motor E ir a la posición 0”, luego “repetir por siempre”: “fijar luz del botón en verde”, “esperar 0.2 segundos”, “apagar la luz del botón”, “esperar 0.2 segundos”."
     ]
   },
   "together-9": {
@@ -98,9 +98,9 @@
     "story": "El autobús nocturno se detiene en tres líneas de parada a lo largo de la calle, y algunas líneas se han borrado. La regla de quien lo maneja, como en 14-4: avanza hasta la siguiente línea roja, pero nunca más de 2 segundos; luego sal de la línea y sigue hasta la siguiente parada. Escribe una parada, y deja que un bucle haga las tres.",
     "goal": "Detente tres veces, cada una en una línea roja o después de avanzar 2 segundos, y termina en la tercera parada en los dos tapetes.",
     "hints": [
-      "Una parada es la carrera de 14-4: al mismo tiempo, hasta que termine el primero, mover hasta que D vea rojo, y esperar 2 segundos. Luego mover 80 mm, para que el sensor esté fuera de la línea antes de buscar la siguiente.",
+      "Una parada es la carrera de 14-4: “al mismo tiempo, hasta que termine el primero”, “mover hacia adelante hasta que D vea rojo”, y “esperar 2 segundos”. Luego “mover hacia adelante 80 mm”, para que el sensor esté fuera de la línea antes de buscar la siguiente.",
       "Pon la parada dentro de “repetir 3 veces”.",
-      "repetir 3 veces: al mismo tiempo, hasta que termine el primero: hacer: mover hacia adelante hasta que D vea rojo, y esperar 2 segundos; luego mover 80 mm."
+      "“repetir 3 veces”: “al mismo tiempo, hasta que termine el primero”: una parte, “mover hacia adelante hasta que D vea rojo”; la otra, “esperar 2 segundos”. Luego “mover hacia adelante 80 mm”."
     ],
     "label": "Están todas las líneas",
     "trials": ["Falta la línea 2"]

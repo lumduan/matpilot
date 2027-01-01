@@ -5,9 +5,9 @@
     "story": "Tres escalones suben hasta la Casa roja, cada uno de una altura distinta: 100 mm, luego 200 y luego 150. Tu propio bloque, “step”, los sube todos. Tiene una entrada, “height”: cada vez que el programa usa “step”, el número de ese bloque va donde está “height”.",
     "goal": "Llena “definir step con height”: hacia arriba, tanto como “height”, y luego 200 mm a lo largo de la parte de arriba. Toca la bandera de cada escalón.",
     "hints": [
-      "Dentro de “definir step”: gira a la izquierda, sube, gira a la derecha, avanza a lo largo.",
-      "Para subir se usa “mover hacia adelante (height) mm”: arrastra el bloque “height” al número del bloque de mover.",
-      "Dentro de definir step: girar 90° a la izquierda, mover hacia adelante (height) mm, girar 90° a la derecha, mover hacia adelante 200 mm."
+      "Dentro de “definir step”: gira a la izquierda, sube, gira a la derecha, avanza.",
+      "Para subir se usa “mover hacia adelante (height) mm”: arrastra el bloque “height” al número del bloque “mover”.",
+      "Dentro de “definir step”: “girar 90° a la izquierda”, “mover hacia adelante (height) mm”, “girar 90° a la derecha”, “mover hacia adelante 200 mm”."
     ]
   },
   "inputs-2": {
@@ -18,7 +18,7 @@
     "hints": [
       "El número del bloque “square”, después de “side”, es lo que mide cada lado.",
       "Da la vuelta a la jardinera grande, avanza 450 mm hasta la jardinera pequeña, dale la vuelta y sigue hasta el garaje.",
-      "square side 400, mover hacia adelante 450 mm, square side 200, mover hacia adelante 450 mm."
+      "square side 400, “mover hacia adelante 450 mm”, square side 200, “mover hacia adelante 450 mm”."
     ]
   },
   "inputs-3": {
@@ -27,8 +27,8 @@
     "story": "Esta vez las jardineras necesitan cuadrados de 300 mm y de 200 mm, y el programa le da esos números a “square”. Pero el robot pasa por encima de la jardinera grande: “square” tiene su entrada, “side”, y nunca la usa. Por dentro, siempre mueve 200 mm.",
     "goal": "Haz que “square” use su entrada, para que cada cuadrado sea tan grande como el número que recibe.",
     "hints": [
-      "Mira dentro de “definir square”: ¿qué número usa el bloque de mover?",
-      "Arrastra el bloque “side” sobre el 200 del bloque de mover.",
+      "Mira dentro de “definir square”: ¿qué número usa el bloque “mover”?",
+      "Arrastra el bloque “side” sobre el 200 del bloque “mover”.",
       "En “definir square”, cambia “mover hacia adelante 200 mm” por “mover hacia adelante (side) mm”, y deja “girar 90° a la izquierda”."
     ]
   },
@@ -47,10 +47,10 @@
   "inputs-5": {
     "from": "6380da1a",
     "title": "Dos entradas",
-    "story": "Alrededor del parque hasta la Casa azul: 500 mm a lo largo, gira a la izquierda, 400 mm hacia arriba, gira a la izquierda, 300 mm a lo largo. Tu propio bloque puede recibir dos números: “drive” avanza tanto como “distancia” y luego gira según “angle”: 90 gira a la derecha, −90 gira a la izquierda, 0 no gira.",
+    "story": "Alrededor del parque hasta la Casa azul: avanza 500 mm, gira a la izquierda, sube 400 mm, gira a la izquierda, avanza 300 mm. Tu propio bloque puede recibir dos números: “drive” avanza tanto como “distancia” y luego gira según “angle”: 90 gira a la derecha, −90 gira a la izquierda, 0 no gira.",
     "goal": "Llena “definir drive con distance angle” y luego úsalo para tocar las dos banderas y llegar a la Casa azul.",
     "hints": [
-      "Dentro de “definir drive”: mover hacia adelante (distance) mm, luego girar (angle).",
+      "Dentro de “definir drive”: “mover hacia adelante (distance) mm”, luego “girar (angle)”.",
       "Luego el programa usa “drive” tres veces, una para cada lado del parque. Un giro a la izquierda es un ángulo de −90; el último lado no necesita giro, 0.",
       "Usa “drive” así: distance 500 angle −90, luego distance 400 angle −90, luego distance 300 angle 0."
     ]
@@ -63,7 +63,7 @@
     "hints": [
       "Cada cuadrado es 100 mm más grande que el anterior: el mismo bloque tres veces, con un número que crece. Una variable puede guardar ese número.",
       "Primero fija “size” a 100. Dentro de “repetir 3 veces”: “square”, con el bloque “size” arrastrado a su número, y luego “cambiar size en 100”.",
-      "fijar size a 100, luego repetir 3 veces: square side (size), cambiar size en 100."
+      "“fijar size a 100”, luego “repetir 3 veces”: square side (size), “cambiar size en 100”."
     ]
   },
   "inputs-7": {
@@ -85,18 +85,18 @@
     "hints": [
       "Dentro de “definir step”: gira a la izquierda, sube tanto como “up”, gira a la derecha, avanza tanto como “along”.",
       "Para el segundo movimiento, toma otro “mover hacia adelante (up) mm” y suelta “along” sobre su número. Luego el programa usa “step” tres veces, con los dos números de cada escalón.",
-      "Dentro de definir step: girar 90° a la izquierda, mover hacia adelante (up) mm, girar 90° a la derecha, mover hacia adelante (along) mm. Luego: step up 100 along 200, step up 150 along 150, step up 200 along 100."
+      "Dentro de “definir step”: “girar 90° a la izquierda”, “mover hacia adelante (up) mm”, “girar 90° a la derecha”, “mover hacia adelante (along) mm”. Luego: step up 100 along 200, step up 150 along 150, step up 200 along 100."
     ]
   },
   "inputs-9": {
     "from": "b6c17801",
     "title": "Extra: La vuelta a cualquier jardinera",
-    "story": "Hay tres jardineras a lo largo de una calle larga, cada una de un tamaño distinto, dos arriba de la calle y una abajo. Tu propio bloque da la vuelta a cualquiera de ellas, con tres entradas: “long”, cuánto a lo largo; “short”, cuánto hacia arriba o hacia abajo; y “way”, hacia dónde gira en cada esquina: −90 gira a la izquierda, alrededor de una jardinera arriba de la calle; 90 gira a la derecha, alrededor de una jardinera abajo de la calle.",
+    "story": "Hay tres jardineras a lo largo de una calle larga, cada una de un tamaño distinto, dos del lado de arriba de la calle y una del lado de abajo. Tu propio bloque da la vuelta a cualquiera de ellas, con tres entradas: “long”, cuánto a lo largo; “short”, cuánto hacia arriba o hacia abajo; y “way”, hacia dónde gira en cada esquina: −90 gira a la izquierda, alrededor de una jardinera del lado de arriba; 90 gira a la derecha, alrededor de una jardinera del lado de abajo.",
     "goal": "Llena “definir bed con long short way” y luego úsalo para dar la vuelta a las tres jardineras, tocando la bandera de la esquina más lejana de cada una, y estaciona el robot en el garaje.",
     "hints": [
-      "Dar la vuelta a una jardinera es hacer dos veces lo mismo: a lo largo, girar, hacia arriba (o hacia abajo), girar. Pon eso dentro de “repetir 2 veces” en “definir bed”, con “long”, “short” y “way” donde van sus números. Después, el robot está otra vez donde empezó esa jardinera, mirando a lo largo de la calle.",
+      "Dar la vuelta a una jardinera es hacer dos veces lo mismo: avanzar a lo largo, girar, subir (o bajar), girar. Pon eso dentro de “repetir 2 veces” en “definir bed”, con “long”, “short” y “way” donde van sus números. Después, el robot está otra vez donde empezó esa jardinera, mirando a lo largo de la calle.",
       "La primera jardinera mide 300 mm a lo largo y 250 mm hacia arriba; la segunda, 250 mm a lo largo y 300 mm hacia abajo; la tercera, 200 mm a lo largo y 200 mm hacia arriba. Entre ellas, avanza por la calle: 400 mm de la primera jardinera a la segunda, 350 mm hasta la tercera y 400 mm más hasta el garaje.",
-      "Dentro de definir bed: repetir 2 veces: mover hacia adelante (long) mm, girar (way), mover hacia adelante (short) mm, girar (way). Luego: bed long 300 short 250 way −90, mover hacia adelante 400 mm, bed long 250 short 300 way 90, mover hacia adelante 350 mm, bed long 200 short 200 way −90, mover hacia adelante 400 mm."
+      "Dentro de “definir bed”: “repetir 2 veces”: “mover hacia adelante (long) mm”, “girar (way)”, “mover hacia adelante (short) mm”, “girar (way)”. Luego: bed long 300 short 250 way −90, “mover hacia adelante 400 mm”, bed long 250 short 300 way 90, “mover hacia adelante 350 mm”, bed long 200 short 200 way −90, “mover hacia adelante 400 mm”."
     ]
   },
   "inputs-10": {
@@ -106,8 +106,8 @@
     "goal": "Sube los cuatro escalones con un solo “step” dentro de “repetir 4 veces”, con sus números en las variables, tocando cada bandera, hasta entrar a la Casa roja.",
     "hints": [
       "Primero fija “height” a 50 y “length” a 250. Luego, en cada repetición del bucle: un escalón, con “height” en “up” y “length” en “along”.",
-      "Después de cada escalón, haz el siguiente 50 mm más alto y 50 mm más corto: cambiar height en 50, y cambiar length en −50.",
-      "fijar height a 50, fijar length a 250, luego repetir 4 veces: step up (height) along (length), cambiar height en 50, cambiar length en −50."
+      "Después de cada escalón, haz el siguiente 50 mm más alto y 50 mm más corto: “cambiar height en 50”, y “cambiar length en −50”.",
+      "“fijar height a 50”, “fijar length a 250”, luego “repetir 4 veces”: step up (height) along (length), “cambiar height en 50”, “cambiar length en −50”."
     ]
   }
 }

@@ -19,7 +19,7 @@
       "Primero “esperar hasta recibir el mensaje clear”: el robot A se queda en su línea de parada hasta que el autobús dice que ya salió del cruce. Luego cruza hasta la Casa verde.",
       "esperar hasta recibir el mensaje clear; mover 870 mm."
     ],
-    "label": "El autobús ya sale",
+    "label": "Autobús en camino",
     "trials": ["Autobús en su parada"]
   },
   "crossing-2": {
@@ -40,10 +40,10 @@
     "goal": "Obedece la regla en tu línea de parada y di “clear” en cuanto salgas: los dos robots en casa en 8 segundos o menos, sin tocarse nunca.",
     "hints": [
       "Primero avanza hasta tu línea de parada, “mover hacia adelante hasta que D vea rojo”: ahí es donde decide el robot A.",
-      "Si último mensaje = “crossing”, esperar hasta recibir el mensaje clear. Luego enviar “crossing”, mover 420 mm, que saca al robot A del camino del autobús, enviar “clear” y avanzar 450 mm más hasta la Casa verde.",
+      "Si “último mensaje” es “crossing”, “esperar hasta recibir el mensaje clear”. Luego “enviar mensaje crossing”, “mover hacia adelante 420 mm”, que saca al robot A del camino del autobús, “enviar mensaje clear” y avanzar 450 mm más hasta la Casa verde.",
       "mover hacia adelante hasta que D vea rojo; si último mensaje = “crossing”: esperar hasta recibir el mensaje clear; enviar mensaje crossing; mover 420 mm; enviar mensaje clear; mover 450 mm."
     ],
-    "label": "El autobús ya sale",
+    "label": "Autobús en camino",
     "trials": ["Autobús en su parada"]
   },
   "crossing-4": {
@@ -57,7 +57,7 @@
       "mover hacia adelante hasta que D vea rojo; enviar mensaje crossing; esperar 0.2 segundos; si último mensaje = “crossing”: esperar hasta recibir el mensaje clear; mover 420 mm; enviar mensaje clear; mover 450 mm."
     ],
     "label": "Los dos a la vez",
-    "trials": ["El autobús ya sale", "Autobús en su parada"]
+    "trials": ["Autobús en camino", "Autobús en su parada"]
   },
   "crossing-5": {
     "from": "74daa425",

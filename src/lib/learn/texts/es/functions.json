@@ -3,7 +3,7 @@
     "from": "d9718793",
     "title": "Llena tu propio bloque",
     "story": "Hay dos charcos en la calle que va a la Casa roja. Rodear un charco es el mismo trabajo dos veces, así que el programa usa dos veces un bloque propio, “go_round”. Pero “go_round” está vacío.",
-    "goal": "Pon los bloques para rodear un charco dentro de “definir go_round”.",
+    "goal": "Dentro de “definir go_round”, pon los bloques para rodear un charco.",
     "hints": [
       "El programa que está debajo de “cuando empieza el programa” ya está hecho: solo a “go_round” le faltan sus bloques.",
       "Para rodear un charco: gira a la izquierda, sube, avanza hasta pasar el charco, baja otra vez y queda mirando a lo largo de la calle.",
@@ -25,10 +25,10 @@
     "from": "912b278c",
     "title": "Tus propios escalones",
     "story": "Otra vez la escalera de la Casa verde. Esta vez, un escalón es un bloque propio, “step”. Llénalo y luego úsalo en un bucle.",
-    "goal": "Sube pasando por las dos banderas hasta entrar a la Casa verde, con “step” dentro de un bloque de repetir.",
+    "goal": "Sube pasando por las dos banderas hasta entrar a la Casa verde, con “step” dentro de un bloque “repetir”.",
     "hints": [
       "Un escalón: avanza 200 mm, gira a la izquierda, sube 150 mm, gira a la derecha.",
-      "Debajo de “cuando empieza el programa”, un bloque de repetir con el bloque “step” adentro.",
+      "Debajo de “cuando empieza el programa”, un bloque “repetir” con el bloque “step” adentro.",
       "definir step: mover 200 mm, girar 90° a la izquierda, mover 150 mm, girar 90° a la derecha. Programa: repetir 3 veces: step."
     ]
   },
@@ -46,9 +46,9 @@
   },
   "functions-5": {
     "from": "bfd9e6a1",
-    "title": "Toca en todas las puertas",
-    "story": "Tres puertas dan a la calle, a 200 mm una de otra. En cada una, el robot sube hasta la puerta, toca y baja hacia atrás hasta la calle. Tocar en una puerta es el mismo trabajo tres veces: un bloque tuyo, en un bucle.",
-    "goal": "Sube hasta las tres puertas y regresa, con “knock” dentro de un bloque de repetir.",
+    "title": "Toca a todas las puertas",
+    "story": "Tres puertas dan a la calle, a 200 mm una de otra. En cada una, el robot sube hasta la puerta, toca y baja hacia atrás hasta la calle. Tocar a una puerta es el mismo trabajo tres veces: un bloque tuyo, en un bucle.",
+    "goal": "Sube hasta las tres puertas y regresa, con “knock” dentro de un bloque “repetir”.",
     "hints": [
       "Cada puerta está 200 mm más adelante por la calle, y 200 mm más arriba que la calle.",
       "knock: gira a la izquierda, sube 200 mm, baja hacia atrás 200 mm, gira a la derecha: el robot mira otra vez a lo largo de la calle.",
@@ -74,7 +74,7 @@
     "hints": [
       "Un “corner”: avanza 350 mm y luego gira un cuarto de vuelta a la izquierda.",
       "Tres esquinas: cruza el tapete hacia la derecha, luego sube y luego vuelve hacia la izquierda. El robot gira a la izquierda en cada esquina.",
-      "Termina 350 mm arriba del inicio: en A."
+      "Termina 350 mm más arriba que el inicio: en A."
     ],
     "question": "¿Dónde se va a detener el robot?"
   },
@@ -85,7 +85,7 @@
     "goal": "Corrige el programa para que el robot suba la escalera y se detenga en la Casa verde.",
     "hints": [
       "Ejecútalo y cuenta los escalones que sube el robot. ¿Cuántos escalones tiene la escalera?",
-      "“step” está bien: avanza un escalón y sube un escalón. El bloque de repetir dice cuántas veces se ejecuta.",
+      "“step” está bien: avanza un escalón y sube un escalón. El bloque “repetir” dice cuántas veces se ejecuta.",
       "Cambia “repetir 4 veces” por “repetir 3 veces”."
     ]
   },
@@ -103,8 +103,8 @@
   "functions-10": {
     "from": "9738dc44",
     "title": "Extra: Puertas en los dos lados",
-    "story": "Una calle más difícil, por si la unidad te pareció fácil. Cinco puertas dan a la calle, a 160 mm una de otra: unas del lado de arriba, otras del lado de abajo, y enfrente de cada puerta, al otro lado de la calle, hay una jardinera. Tocar en una puerta de arriba y tocar en una puerta de abajo son dos trabajos distintos, así que crea dos bloques propios y usa cada uno donde le toca. Las puertas no siguen ningún patrón, así que esta vez un bucle no ayuda.",
-    "goal": "Toca en las cinco puertas sin meterte en ninguna jardinera, con “knock_up” y “knock_down”.",
+    "story": "Una calle más difícil, por si la unidad te pareció fácil. Cinco puertas dan a la calle, a 160 mm una de otra: unas del lado de arriba, otras del lado de abajo, y enfrente de cada puerta, al otro lado de la calle, hay una jardinera. Tocar a una puerta de arriba y tocar a una puerta de abajo son dos trabajos distintos, así que crea dos bloques propios y usa cada uno donde le toca. Las puertas no siguen ningún patrón, así que esta vez un bucle no ayuda.",
+    "goal": "Toca a las cinco puertas sin meterte en ninguna jardinera, con “knock_up” y “knock_down”.",
     "hints": [
       "Lee la calle de izquierda a derecha: arriba, abajo, abajo, arriba, abajo. Cada puerta está 160 mm más adelante que la anterior, y la primera está a 160 mm del inicio.",
       "Pon también dentro de los bloques el avance hasta la siguiente puerta: knock_up avanza 160 mm, gira a la izquierda, sube hasta la puerta, vuelve a bajar y gira otra vez a la derecha. knock_down es igual, pero al revés.",
@@ -114,12 +114,12 @@
   "functions-11": {
     "from": "4bf30fd6",
     "title": "Extra: Puertas en cualquier lugar",
-    "story": "Tres puertas dan al lado de arriba de la calle, y una línea roja en la calle marca cada una. Las puertas están en otro lugar cada día, así que medir no sirve: el sensor de color tiene que encontrar cada línea. Encontrar una puerta y tocar en ella es un solo trabajo, que se hace tres veces.",
-    "goal": "Toca en las tres puertas, estén donde estén, con “knock” dentro de un bloque de repetir.",
+    "story": "Tres puertas dan al lado de arriba de la calle, y una línea roja en la calle marca cada una. Las puertas están en otro lugar cada día, así que medir no sirve: el sensor de color tiene que encontrar cada línea. Encontrar una puerta y tocar es un solo trabajo, que se hace tres veces.",
+    "goal": "Toca a las tres puertas, estén donde estén, con “knock” dentro de un bloque “repetir”.",
     "hints": [
       "En “knock”, primero encuentra la línea: “mover hacia adelante hasta que D vea rojo”. Desde ahí, la puerta está justo hacia arriba.",
       "Después de tocar, el sensor sigue viendo la misma línea roja, así que el siguiente “hasta que … vea rojo” se detendría de inmediato. Al final de “knock”, avanza un poco más, para salir de la línea.",
-      "knock: mover hasta que D vea rojo, girar 90° a la izquierda, mover 200 mm, mover hacia atrás 200 mm, girar 90° a la derecha, mover 40 mm. Programa: repetir 3 veces: knock."
+      "knock: “mover hacia adelante hasta que D vea rojo”, “girar 90° a la izquierda”, “mover hacia adelante 200 mm”, “mover hacia atrás 200 mm”, “girar 90° a la derecha”, “mover hacia adelante 40 mm”. Programa: “repetir 3 veces”: knock."
     ],
     "label": "Puertas aquí",
     "trials": ["Puertas juntas", "Puertas separadas"]

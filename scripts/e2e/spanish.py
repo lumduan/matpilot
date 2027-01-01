@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""End-to-end check of the site in Spanish (ADR 0061), in headless Chromium, as in a browser set to
+Mexico's Spanish (`es-MX`):
+
+- the site is in Spanish by itself: the home page, the Learn map, a level's own words, the names on
+  its mat and what a run's check says; `<html lang>` follows, and the footer says how the Spanish was
+  made, with the link to say a word better;
+- no English word of the home page or of a level shows before the Spanish ones, or before the limit
+  (src/lib/i18n/first-paint.ts);
+- the blocks start in English, the button beside them says "Traducir al español" and shows them in
+  Spanish, and a level's hint quotes the blocks as they are shown;
+- what is not in Spanish yet says so: a Docs page is English, marked as English, and a lesson clip
+  plays in English with the two languages it has;
+- the language button goes to English and the choice is kept; Thailand's time still means Thai;
+- Spanish words are long: nothing scrolls sideways and no word of a top bar's or a level's button
+  stands out of its button, at a phone's width and at 1024, 1280 and 1600;
+- no errors on the pages.
+
+Usage: spanish.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS keeps pictures)
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
+import docs_pictures as dp  # noqa: E402
+
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
+SHOTS = os.environ.get("E2E_SHOTS")
+T = dp.by_testid
+results = []
+
+# The first view: each change of the heading's words, and whether they are hidden.
+SAMPLER = """(() => {
+  const seen = []; window.__mpSeen = seen; let last = '';
+  const look = () => {
+    const heading = document.querySelector('.home-hero h1, #learn-title');
+    const key = [document.documentElement.hasAttribute('data-words-wait'), heading?.textContent.trim() ?? ''];
+    if (String(key) !== last) { seen.push([performance.now(), ...key]); last = String(key); }
+    requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+  const plain = CanvasRenderingContext2D.prototype.fillText;
+  window.__mpWritten = [];
+  CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+    window.__mpWritten.push(String(text));
+    return plain.call(this, text, ...rest);
+  };
+})();"""
+LIMIT_MS = 3000
+
+BLOCKS = ("[...document.querySelectorAll('[data-testid=blocks-workspace] .blocklyBlockCanvas .blocklyText,"
+          " .learn-blocks .blocklyBlockCanvas .blocklyText')].map((e) => e.textContent).join(' ')")
+
+# Buttons whose words stand out of them, or are cut: by more than two pixels.
+OUT = """(() => [...document.querySelectorAll('button, .button, summary, .studio-nav a')]
+  .filter((e) => e.checkVisibility() && !e.closest('.blocklySvg, .visually-hidden, [inert]') && e.getClientRects().length)
+  .filter((e) => {
+    const box = e.getBoundingClientRect();
+    if (box.width < 4 || box.height < 4) return false;
+    const range = document.createRange();
+    const walker = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent.trim() || !node.parentElement.checkVisibility() || node.parentElement.closest('.visually-hidden')) continue;
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        if (r.width > 1 && (r.left < box.left - 2 || r.right > box.right + 2 || r.top < box.top - 2 || r.bottom > box.bottom + 2)) return true;
+      }
+    }
+    return false;
+  })
+  .map((e) => (e.dataset.testid || '') + ' ' + e.textContent.trim().slice(0, 40)))()"""
+
+
+def check(name, ok, detail=""):
+    results.append((name, bool(ok), detail))
+    print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""), flush=True)
+
+
+def text(page, js):
+    return page.eval(f"(() => {{ const e = {js}; return e ? e.textContent.trim() : ''; }})()") or ""
+
+
+def heading(page):
+    return text(page, "document.querySelector('.home-hero h1, .learn-intro h2, #learn-title')")
+
+
+def visit(page, path, clear=False, zone="America/Mexico_City"):
+    page.send("Emulation.setTimezoneOverride", {"timezoneId": zone})
+    if clear:
+        page.go(f"{BASE}/robots.txt")
+        page.eval("localStorage.clear(); sessionStorage.clear()")
+    page.go(f"{BASE}{path}")
+    page.until(f"!!{T('language-button')}", timeout=60)
+    page.wait(0.8)
+
+
+def size(page, width, height, phone=False):
+    page.send("Emulation.setDeviceMetricsOverride",
+              {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": phone})
+    page.wait(0.3)
+
+
+def shot(page, name):
+    if SHOTS:
+        page.shot().convert("RGB").save(os.path.join(SHOTS, f"{name}.png"))
+
+
+def main():
+    chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
+    if not chrome:
+        sys.exit("Chromium or Chrome is needed: set CHROME.")
+    port = int(os.environ.get("E2E_PORT", "9374"))
+    profile = tempfile.mkdtemp(prefix="matpilot-spanish-profile-")
+    browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
+                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-angle=swiftshader",
+                                "--enable-unsafe-swiftshader", "about:blank"],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        page = dp.open_page(port)
+        agent = page.eval("navigator.userAgent")
+        page.send("Emulation.setUserAgentOverride", {"userAgent": agent, "acceptLanguage": "es-MX,es,en"})
+        sampler = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": SAMPLER})["identifier"]
+
+        # --- By itself, with no English before it ----------------------------------------------
+        for path, english in (("/", "Build a robot, code it, watch it go"), ("/learn/moves-1", "Hello, robot")):
+            visit(page, path, clear=True)
+            page.until("!document.documentElement.hasAttribute('data-words-wait')", timeout=30)
+            page.wait(0.5)
+            seen = page.eval("window.__mpSeen")
+            early = [s for s in seen if not s[1] and s[2] == english and s[0] < LIMIT_MS]
+            check(f"{path}: Spanish by itself, and no English words before it",
+                  heading(page) not in ("", english) and not early, f"{heading(page)} / {seen}")
+        check("<html lang> is es, and the button says ES",
+              page.eval("document.documentElement.lang") == "es" and text(page, T("language-button")) == "ES",
+              f"{page.eval('document.documentElement.lang')} / {text(page, T('language-button'))}")
+
+        # --- A level: its words, its mat, its check --------------------------------------------
+        page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", timeout=180)
+        page.click(T("learn-hint-button"))
+        page.wait(0.4)
+        said = " / ".join((heading(page), text(page, T("learn-goal")), text(page, T("learn-hint"))))
+        check("a level's title, goal and hint are in Spanish",
+              "Hola, robot" in said and "Casa verde" in said and "Green house" not in said, said[:200])
+        written = page.eval("window.__mpWritten")
+        check("the mat says “Casa verde”, as the goal does", "Casa verde" in written and "Green house" not in written,
+              str(written)[:200])
+        check("the level's buttons are in Spanish", "Ejecutar" in text(page, T("learn-run")), text(page, T("learn-run")))
+        page.click(T("learn-run"))
+        page.until(f"!!{T('learn-result')}", timeout=240)
+        page.wait(0.5)
+        result = text(page, T("learn-result"))
+        check("what the run's check says is in Spanish, naming the mat's house in Spanish",
+              "El robot se detuvo a" in result and "Casa verde" in result, result[:200])
+        shot(page, "level-result")
+        page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": sampler})
+
+        # --- The map, the footer -----------------------------------------------------------------
+        visit(page, "/learn")
+        check("the Learn map is in Spanish",
+              "un nivel a la vez" in heading(page) and "Hola, robot" in text(page, T("learn-bubble-moves-1")),
+              f"{heading(page)} / {text(page, T('learn-bubble-moves-1'))}")
+        visit(page, "/docs")
+        link = f"{T('footer-translation')}?.querySelector('a')"
+        check("the footer says the Spanish was made with AI's help, and where to say a word better",
+              "IA" in text(page, T("footer-translation")) and "/issues/new" in (page.eval(f"{link}?.href ?? ''") or ""),
+              text(page, T("footer-translation")))
+
+        # --- The blocks: English first -----------------------------------------------------------
+        visit(page, "/learn/moves-3")
+        page.until("!!document.querySelector('.learn-blocks .blocklyText')", timeout=120)
+        page.wait(0.5)
+        for _ in range(3):
+            page.click(T("learn-hint-button"))
+            page.wait(0.3)
+        check("the blocks start in English, with the button Traducir al español beside them",
+              "when the program starts" in page.eval(BLOCKS) and text(page, T("block-words")) == "Traducir al español",
+              f"{page.eval(BLOCKS)[:80]} / {text(page, T('block-words'))}")
+        check("a hint quotes the English blocks", "“turn left 45°”" in page.eval("document.body.innerText"))
+        page.click(T("block-words"))
+        page.until(f"/mover/.test({BLOCKS})", timeout=30)
+        page.wait(0.5)
+        check("the button shows the blocks in Spanish, and then offers English back",
+              "cuando empieza el programa" in page.eval(BLOCKS) and text(page, T("block-words")) == "Bloques en inglés",
+              f"{page.eval(BLOCKS)[:80]} / {text(page, T('block-words'))}")
+        check("the same hint then quotes the Spanish blocks",
+              "“girar 45° a la izquierda”" in page.eval("document.body.innerText")
+              and "“turn left 45°”" not in page.eval("document.body.innerText"))
+        shot(page, "level-spanish-blocks")
+        visit(page, "/blocks")
+        page.until(f"/cuando empieza/.test({BLOCKS})", timeout=120)
+        check("the Blocks page keeps the choice", "cuando empieza el programa" in page.eval(BLOCKS), page.eval(BLOCKS)[:80])
+        shot(page, "blocks")
+
+        # --- What is not in Spanish yet says so --------------------------------------------------
+        visit(page, "/docs/get-started")
+        check("a Docs page is in English, says so in Spanish, and is marked as English",
+              "inglés" in text(page, T("docs-in-english")) and page.eval("document.querySelector('.docs-main').lang") == "en",
+              text(page, T("docs-in-english")))
+        visit(page, "/learn")
+        page.click(T("lesson-clip-moves"))
+        page.until(f"!!{T('lesson-clip-lang-en')}", timeout=30)
+        page.wait(0.5)
+        check("a lesson clip plays in English, says it is not in Spanish, and offers its two languages",
+              page.eval(f"{T('lesson-clip-lang-en')}.getAttribute('aria-pressed')") == "true"
+              and page.eval(f"!!{T('lesson-clip-lang-th')}") and "no está en español" in page.eval("document.body.innerText"))
+        shot(page, "clip")
+
+        # --- Long words --------------------------------------------------------------------------
+        for path in ("/", "/learn", "/learn/moves-3", "/blocks", "/robot", "/mats", "/learn/make", "/videos"):
+            for width, height, phone in ((390, 844, True), (1024, 768, False), (1280, 800, False), (1600, 900, False)):
+                size(page, width, height, phone)
+                visit(page, path)
+                wide = page.eval("document.documentElement.scrollWidth - innerWidth")
+                out = page.eval(OUT)
+                check(f"{path} at {width}: nothing scrolls sideways, and no word stands out of its button",
+                      wide <= 1 and not out, f"{wide} px too wide / {out[:5]}")
+                if wide > 1 or out:
+                    shot(page, f"long-{path.strip('/').replace('/', '-') or 'home'}-{width}")
+        size(page, dp.WIDTH, dp.HEIGHT)
+
+        # --- The button wins; Thailand's time is still Thai --------------------------------------
+        visit(page, "/")
+        page.click(T("language-button"))
+        page.wait(0.3)
+        page.click(T("language-en"))
+        page.wait(0.6)
+        visit(page, "/")
+        check("English chosen with the button is kept over the browser's Spanish",
+              heading(page) == "Build a robot, code it, watch it go", heading(page))
+        check("an English page has no line about its translation", not page.eval(f"!!{T('footer-translation')}"))
+        visit(page, "/", clear=True, zone="Asia/Bangkok")
+        check("on a device that keeps Thailand's time the site is in Thai (ADR 0029 D3)",
+              page.eval("document.documentElement.lang") == "th")
+        page.eval("localStorage.clear()")
+        errors = page.errors()
+        check("no errors on the pages", not errors, "; ".join(errors[:3]))
+    finally:
+        dp.stop_browser(browser)
+        shutil.rmtree(profile, ignore_errors=True)
+    failed = [name for name, ok, _ in results if not ok]
+    print(f"{len(results) - len(failed)} of {len(results)} passed")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

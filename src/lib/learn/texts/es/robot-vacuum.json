@@ -5,7 +5,7 @@
     "about": "Limpia una habitación como una aspiradora robot: al azar, con un plan, y luego con las dos cosas: choca, gira y ve fila por fila.",
     "video": "La aspiradora robot",
     "realThing": "Una aspiradora robot no puede ver tu habitación como tú. Una manera de limpiarla es al azar: avanzar hasta que el parachoques toca algo, girar hacia otra dirección y seguir. Otra es planear: algunos robots miden la habitación con un láser o una cámara, hacen un mapa de ella y avanzan por filas. Incluso esos conservan su parachoques, porque un láser mira a una sola altura y puede no ver una cosa baja en el piso.",
-    "program": "Tu robot tiene al frente un sensor de toque como parachoques, y un piso de baldosas para limpiar. Primero encuentra un armario con el toque, luego limpia una habitación al azar y después fila por fila. Al final hay un sofá en el camino: una ronda de filas deja polvo detrás de él, la suerte por sí misma se salta baldosas en otras partes, y las dos juntas lo logran.",
+    "program": "Tu robot tiene al frente un sensor de toque como parachoques, y un piso de baldosas para limpiar. Primero encuentra un armario con el toque, luego limpia una habitación al azar y después fila por fila. Al final hay un sofá en el camino: una ronda de filas deja polvo detrás de él, la suerte por sí sola se salta baldosas en otras partes, y las dos juntas lo logran.",
     "need": "Para empezar no hace falta un robot: todos los niveles se ejecutan en 3D en la pantalla. Para hacerlo de verdad, basta con un robot LEGO® SPIKE Prime: el robot con pinza del curso, con el sensor de toque al frente (un paso más, en P6-5). El segundo motor grande y el segundo sensor de color vienen en el set de expansión SPIKE Prime; este proyecto no usa ningún sensor de color. Para la habitación: libros o cajas, papel para el piso, cinta y un marcador lavable.",
     "grownUps": "El proyecto enseña el toque como una manera de encontrar cosas, los números al azar, esperar una de dos cosas (“o”) y planear un camino que cubra todo un piso. Compara las dos maneras con un número, las baldosas que se limpian en un tiempo fijo, y termina con un programa que usa las dos. Los niveles de la pantalla toman unos 45 minutos. Conviene hacer antes las unidades 2 (Bucles), 3 (Sensores) y 5 (Tus propios bloques)."
   },
@@ -15,10 +15,10 @@
     "story": "Ahora tu robot tiene un sensor de toque al frente, en el puerto F: un botón que se presiona cuando el robot choca con algo, como el parachoques de una aspiradora robot. Más adelante, en algún lugar, hay un armario, y está en un lugar diferente en cada tapete. Encuéntralo con el toque.",
     "goal": "Avanza hasta que el sensor de toque esté presionado, detente y retrocede 40 mm.",
     "hints": [
-      "“mover hacia adelante …” necesita la distancia, y tú no la sabes. “empezar a mover hacia adelante” sigue avanzando hasta que lo detienes.",
+      "“mover hacia adelante …” necesita la distancia, y tú no la sabes. “empezar a moverse hacia adelante” sigue avanzando hasta que lo detienes.",
       "Pon “sensor de toque F está presionado” dentro de “esperar hasta que”.",
-      "empezar a mover hacia adelante, esperar hasta que el sensor de toque F esté presionado, dejar de mover, mover hacia atrás 40 mm.",
-      "Un bloque sobra: “mover hacia atrás” reemplaza a “empezar a mover hacia adelante”, así que el robot se detiene por sí mismo antes de retroceder."
+      "empezar a moverse hacia adelante, esperar hasta que el sensor de toque F esté presionado, dejar de moverse, mover hacia atrás 40 mm.",
+      "Puedes quitar un bloque: “mover hacia atrás” toma el lugar de “empezar a moverse hacia adelante”, así que el robot se detiene por sí mismo antes de retroceder."
     ],
     "label": "Armario en el medio",
     "trials": ["Armario cerca", "Armario lejos"]
@@ -31,7 +31,7 @@
     "hints": [
       "Pon el programa de P6-1 dentro de “repetir por siempre” y agrega un giro al final: uno al azar, de 90 a 270 grados.",
       "¿Se queda esperando en el rincón para siempre? Ahí el botón no está presionado, pero “el robot está atascado” es verdadero. Usa “… o …” para esperar cualquiera de las dos cosas. Las ruedas de un robot real pueden patinar en vez de detenerse, y entonces solo el botón lo sabe: así que conserva las dos.",
-      "repetir por siempre: empezar a mover hacia adelante, esperar hasta que (el sensor de toque F esté presionado o el robot esté atascado), dejar de mover, mover hacia atrás 40 mm, girar (número entero al azar de 90 a 270)."
+      "repetir por siempre: empezar a moverse hacia adelante, esperar hasta que (el sensor de toque F esté presionado o el robot esté atascado), dejar de moverse, mover hacia atrás 40 mm, girar (número entero al azar de 90 a 270)."
     ]
   },
   "vacuum-3": {
@@ -43,7 +43,7 @@
       "La fila siguiente está una baldosa a la derecha: girar 90 grados, mover hacia adelante 100 mm y girar 90 grados otra vez. Ahora el robot mira de regreso, hacia abajo.",
       "Abajo, pásate otra vez a la derecha. Ahora el robot mira hacia abajo, así que la derecha de la habitación está a la izquierda del robot: girar −90 grados, mover hacia adelante 100 mm, girar −90 grados.",
       "repetir 4 veces: bump, girar 90, mover hacia adelante 100 mm, girar 90, bump, girar −90, mover hacia adelante 100 mm, girar −90. Luego un bump más, para la novena fila.",
-      "Un bloque sobra: con repetir 5 veces no hace falta un último bump, porque la quinta vez empieza con la novena fila. El piso queda limpio antes de que el robot llegue a la pared de la derecha."
+      "Puedes quitar un bloque: con repetir 5 veces no hace falta un último bump, porque la quinta vez empieza con la novena fila. El piso queda limpio antes de que el robot llegue a la pared de la derecha."
     ]
   },
   "vacuum-4": {

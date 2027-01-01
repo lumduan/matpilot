@@ -4,7 +4,7 @@
     "title": "¿Dónde estoy?",
     "about": "Saber dónde estás sin GPS, como un auto en un túnel: lleva la cuenta del camino y corrígela en un punto de referencia.",
     "video": "¿Dónde estoy?",
-    "realThing": "En un túnel o en un estacionamiento subterráneo, un celular o un auto no puede oír los satélites del GPS. Pero el sistema de navegación de un auto puede seguir contando: cuánto han girado sus ruedas, y hacia dónde dice un giroscopio que ha girado el auto, y así el mapa se sigue moviendo. Solo que toda cuenta se equivoca un poco, y el error crece cuanto más avanza el auto. Un punto de referencia cuyo lugar se conoce, como una baliza en la pared de un túnel o una marca en el piso de un almacén, vuelve a corregir la cuenta.",
+    "realThing": "En un túnel o en un estacionamiento subterráneo, un celular o un auto no puede oír los satélites del GPS. Pero el sistema de navegación de un auto puede seguir contando: cuánto han girado sus ruedas y, según un giroscopio, hacia dónde ha girado el auto, y así el mapa se sigue moviendo. Solo que toda cuenta se equivoca un poco, y el error crece cuanto más avanza el auto. Un punto de referencia cuyo lugar se conoce, como una baliza en la pared de un túnel o una marca en el piso de un almacén, vuelve a corregir la cuenta.",
     "program": "Tu robot lleva la cuenta de su camino como un auto, con el navegante de la unidad 17: sus ruedas dicen cuánto, su giroscopio hacia dónde, y su x y su y son el lugar donde cree que está. En un camino largo la cuenta se equivoca cada vez más, así que dejas espacio para el error, o la corriges en una línea negra cuyo lugar conoces.",
     "need": "Para empezar no hace falta un robot: todos los niveles se ejecutan en 3D en la pantalla. Para hacerlo de verdad, basta con un robot LEGO® SPIKE Prime: el robot con pinza del curso tal como es, con sus dos sensores de color mirando hacia abajo. El segundo motor grande y el segundo sensor de color vienen en el set de expansión SPIKE Prime; con un solo sensor de color, el izquierdo, también funciona. También necesitas cinta negra y un camino recto de unos 1.5 metros de largo en un piso claro o sobre cartulina blanca.",
     "grownUps": "El proyecto enseña la navegación por estima, que es calcular una posición a partir de la distancia y la dirección, y por qué su error crece con la distancia; luego, cómo corregirlo en puntos de referencia, como hacen los autos, los barcos y los robots. Toma unos 45 minutos. Conviene hacer antes la unidad 17 (Saber dónde estás)."
@@ -15,9 +15,9 @@
     "story": "En un túnel, el GPS de un auto no puede oír los satélites. Por eso el auto lleva la cuenta de su camino: cuánto han girado sus ruedas, y hacia dónde mira según su giroscopio. Tu robot cuenta de la misma manera. En la entrada del túnel todavía sabe dónde está: “saber siempre dónde estoy” dice x 150, y 300. Mientras avanza, “dónde estoy: x (mm)” dice hasta dónde cree que ha llegado a lo ancho del tapete. La salida verde va de x 1300 a x 1480.",
     "goal": "Atraviesa el túnel y detente en la salida, según dónde cree el robot que está: cuando su x sea mayor que 1380.",
     "hints": [
-      "“empezar a mover hacia adelante”, luego “esperar hasta que …”, luego “dejar de mover”.",
+      "“empezar a moverse hacia adelante”, luego “esperar hasta que …”, luego “dejar de moverse”.",
       "Pon “dónde estoy: x (mm)” en el bloque de comparación, antes del “>”, y escribe 1380 después. Luego pon eso dentro de “esperar hasta que”.",
-      "empezar a mover hacia adelante; esperar hasta que dónde estoy: x (mm) > 1380; dejar de mover."
+      "“empezar a moverse hacia adelante”; “esperar hasta que dónde estoy: x (mm) > 1380”; “dejar de moverse”."
     ]
   },
   "tunnel-2": {
@@ -41,7 +41,7 @@
     "hints": [
       "Pon “una línea en x = 1800 mm” debajo de “saber siempre dónde estoy”. Luego lleva la cuenta del camino, como en P3-1.",
       "Mira cómo salta el robot transparente cuando los sensores cruzan la línea: es la cuenta, que se corrige.",
-      "saber siempre dónde estoy; una línea en x = 1800 mm; empezar a mover hacia adelante; esperar hasta que dónde estoy: x (mm) > 2150; dejar de mover."
+      "“saber siempre dónde estoy”; “una línea en x = 1800 mm”; “empezar a moverse hacia adelante”; “esperar hasta que dónde estoy: x (mm) > 2150”; “dejar de moverse”."
     ],
     "label": "Robot 1",
     "trials": ["Robot 2", "Robot 3"]
@@ -54,7 +54,7 @@
     "hints": [
       "“ir a” lleva el robot a un lugar: primero por el túnel (hasta x 2150, y 200) y luego hacia arriba hasta el lugar azul.",
       "Una línea en x corrige solo la x, y una línea en y, solo la y. El robot 2 se equivoca en las dos.",
-      "Debajo de “saber siempre dónde estoy”: una línea en x = 2050 y una línea en y = 350; luego “ir a” x: 2150 y: 200, y “ir a” x: 2150 y: 760."
+      "Debajo de “saber siempre dónde estoy”: “una línea en x = 2050” y “una línea en y = 350”; luego “ir a” x: 2150 y: 200, y “ir a” x: 2150 y: 760."
     ],
     "label": "Robot 1",
     "trials": ["Robot 2, más abajo", "Robot 3"]

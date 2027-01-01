@@ -17,7 +17,7 @@
     "hints": [
       "“reflejo del sensor de color D” dice cuánta luz regresa: unos 10 sobre la línea negra, unos 98 sobre el tapete blanco. A la mitad, 50, está el borde.",
       "Una y otra vez hasta que D vea verde: si el reflejo de D es menor que 50, gira a la izquierda; si no, gira a la derecha.",
-      "repetir hasta que el sensor de color D vea verde: si reflejo de D < 50: empezar a mover, dirección a la izquierda 20; si no: empezar a mover, dirección a la derecha 20."
+      "“repetir hasta que sensor de color D ve verde”: “si reflejo de D < 50”: “empezar a moverse, dirección 20 a la izquierda”; “si no”: “empezar a moverse, dirección 20 a la derecha”."
     ],
     "label": "Termina arriba",
     "trials": ["Termina abajo"]
@@ -28,9 +28,9 @@
     "story": "La regla de dos opciones siempre gira mucho, y por eso el robot se tambalea. Un auto gira un poco cuando se ha desviado un poco, y más cuando se ha desviado más. “reflejo − 50” dice cuánto se ha desviado el robot: 0 en el borde, menos de 0 sobre la línea, más de 0 junto a ella. Gira esa cantidad, multiplicada por un número guardado en una variable llamada gain: la ganancia. La línea se curva a la izquierda en una versión del tapete y a la derecha en la otra.",
     "goal": "Haz que la dirección sea (reflejo de D − 50) × gain, y sigue la línea hasta la llegada verde.",
     "hints": [
-      "Primero “fijar gain a 0.5”. Luego, una y otra vez hasta que D vea verde: empezar a mover, con la dirección según el desvío, multiplicado por la ganancia.",
+      "Primero “fijar gain a 0.5”. Luego, una y otra vez hasta que D vea verde: empezar a moverse, con la dirección según el desvío, multiplicado por la ganancia.",
       "Pon “reflejo del sensor de color D” en el bloque “−”, antes del 50. Pon eso en el bloque “×”, y gain después. Luego pon el bloque “×” en el bloque de la dirección.",
-      "fijar gain a 0.5; repetir hasta que el sensor de color D vea verde: empezar a mover, dirección ((reflejo de D − 50) × gain)."
+      "“fijar gain a 0.5”; “repetir hasta que sensor de color D ve verde”: “empezar a moverse, dirección ((reflejo de D − 50) × gain)”."
     ],
     "label": "Curva izquierda",
     "trials": ["Curva derecha"]
@@ -43,7 +43,7 @@
     "hints": [
       "Ejecútalo y mira la curva: ¿el robot gira muy poco, o va en zigzag?",
       "Gira muy poco: haz más grande la ganancia. Prueba con 1, 2 y 3, y mira qué hace el robot con cada una.",
-      "Entre 1 y 1.5 va suave a esta velocidad: fija gain a 1.2."
+      "Entre 1 y 1.5 va suave a esta velocidad: “fijar gain a 1.2”."
     ],
     "label": "Curva cerca",
     "trials": ["Curva lejos"]
@@ -55,8 +55,8 @@
     "goal": "Cruza el hueco, conserva tu ganancia y sigue la línea hasta la llegada verde.",
     "hints": [
       "En el borde de la línea, D lee unos 50. Solo sobre el hueco lee más de 90.",
-      "Dentro del bloque de repetir: si el reflejo de D es mayor que 90, empezar a mover, dirección recto; si no, la dirección según el desvío, multiplicado por la ganancia, como en P1-2.",
-      "fijar gain a 1.2; repetir hasta que el sensor de color D vea verde: si reflejo de D > 90: empezar a mover, dirección recto; si no: empezar a mover, dirección ((reflejo de D − 50) × gain)."
+      "Dentro del bloque “repetir”: si el reflejo de D es mayor que 90, “empezar a moverse, dirección recto”; si no, la dirección según el desvío, multiplicado por la ganancia, como en P1-2.",
+      "“fijar gain a 1.2”; “repetir hasta que sensor de color D ve verde”: “si reflejo de D > 90”: “empezar a moverse, dirección recto”; “si no”: “empezar a moverse, dirección ((reflejo de D − 50) × gain)”."
     ],
     "label": "Hueco antes de la curva",
     "trials": ["Hueco después de la curva"]

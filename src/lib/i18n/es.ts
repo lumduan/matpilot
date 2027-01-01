@@ -115,7 +115,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'blocks.newLines': 'líneas nuevas',
   'blocks.plotter': 'Gráfica',
   'blocks.newValues': 'valores nuevos',
-  'blocks.controller': 'Control',
+  'blocks.controller': 'Control de Xbox',
   'blocks.connected': 'conectado',
   'blocks.deletedShared':
     'Se eliminó de todas las pestañas la variable compartida “{name}”, y con ella {blocks} donde se usaba.',
@@ -209,7 +209,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'blocks.pad.state.lost': 'perdido',
   'blocks.pad.state.menu': 'Menu',
   'blocks.pad.state.ended': 'terminó',
-  'blocks.pad.controls': 'Tus controles',
+  'blocks.pad.controls': 'Tus palancas y botones',
   'blocks.pad.leftStick': 'Palanca izquierda',
   'blocks.pad.rightStick': 'Palanca derecha',
   'blocks.pad.triggers': 'Gatillos',
@@ -276,7 +276,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'code.ok': 'Este Python se puede convertir en bloques. Presiona Actualizar bloques.',
   'code.updated': 'Los bloques de “{tab}” se actualizaron con su Python.',
   'code.updatedDroppedOne':
-    'Los bloques de “{tab}” se actualizaron con su Python. El bloque desactivado ({n}) no estaba en el Python, así que ya no está.',
+    'Los bloques de “{tab}” se actualizaron con su Python. {n} bloque desactivado no estaba en el Python, así que ya no está.',
   'code.updatedDroppedMany':
     'Los bloques de “{tab}” se actualizaron con su Python. Los {n} bloques desactivados no estaban en el Python, así que ya no están.',
 
@@ -297,9 +297,9 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'files.whatChanged': '¿Qué cambiaste? (opcional)',
   'files.changeExample': 'por ejemplo: giros más rápidos',
   'files.authorProgram':
-    'Tu nombre, “{author}”, va incluido: en el archivo del programa y en el historial de GitHub. En un repositorio público cualquiera puede leerlo ahí, y ahí se queda.',
+    'Tu nombre, “{author}”, se guarda también: en el archivo del programa y en el historial de GitHub. En un repositorio público cualquiera puede leerlo ahí, y ahí se queda.',
   'files.authorFile':
-    'Tu nombre, “{author}”, va incluido en el historial de GitHub. En un repositorio público cualquiera puede leerlo ahí, y ahí se queda.',
+    'Tu nombre, “{author}”, se guarda también en el historial de GitHub. En un repositorio público cualquiera puede leerlo ahí, y ahí se queda.',
   'files.saving': 'Guardando…',
   'files.saveGitHub': 'Guardar en GitHub',
   'files.keepPrograms':
@@ -390,7 +390,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'github.foundNoToken':
     'Se encontró {where}. Puedes abrir programas de ahí; agrega un token para guardar.',
   'github.foundNoPush':
-    'Se encontró {where}, pero tu cuenta de GitHub no puede cambiarlo. Pide a su dueño o dueña que te agregue.',
+    'Se encontró {where}, pero tu cuenta de GitHub no puede cambiarlo. Pídele a su dueño o dueña que te agregue.',
   'github.connected': 'Conectado a {where}. Puedes guardar y abrir programas.',
   'github.howTo': 'Cómo conseguir un token',
   'github.how1': 'Entra en GitHub con una cuenta que pueda cambiar el repositorio.',
@@ -461,7 +461,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'ai.check.askExplain': '¿Qué hace el bucle de repetir?',
   'ai.check.askReview': '¿Por qué mi robot no se detiene?',
   'ai.check.part': 'Di qué parte: un bloque, un motor o sensor, o una línea',
-  'ai.check.partExample': 'el bloque de girar en la línea 14',
+  'ai.check.partExample': 'el bloque “girar” en la línea 14',
   'ai.check.expect': 'Di qué quieres que haga el robot, o qué pasa ahora',
   'ai.check.expectExample': 'Quiero que se detenga en la línea negra, pero sigue avanzando',
   'ai.check.answer': 'Di cómo debe responder',
@@ -469,7 +469,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'ai.checkDone': '(hecho)',
   'ai.checkNotYet': '(todavía no)',
   'ai.ask': 'Preguntar a la IA',
-  'ai.left': 'Hoy te quedan {left} de {limit} preguntas',
+  'ai.left': 'Preguntas que te quedan hoy: {left} de {limit}',
   'ai.sees': 'Qué ve la IA',
   'ai.seesText':
     'Este texto exacto va a {provider} cuando presionas Preguntar a la IA: primero las instrucciones fijas, luego tu programa y tu mensaje.',
@@ -756,7 +756,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'hub.error.details': 'Detalles técnicos',
   'hub.error.noApi.title': 'Web Bluetooth no está disponible',
   'hub.error.noApi':
-    'Este navegador no puede conectarse con un hub por Bluetooth. Usa Chrome o Edge en Windows, macOS, ChromeOS o Android. Sin un hub, igual puedes aprender, armar programas y ejecutarlos aquí sobre un tapete.',
+    'Este navegador no puede conectarse con un hub por Bluetooth. Usa Chrome o Edge en Windows, macOS, ChromeOS o Android. Sin un hub también puedes aprender, armar programas y ejecutarlos aquí sobre un tapete.',
   'hub.error.noBluetooth.title': 'Bluetooth no está disponible',
   'hub.error.noBluetooth':
     'El navegador no pudo usar un adaptador Bluetooth. Revisa que Bluetooth esté encendido y que el navegador tenga permiso para usarlo.',
@@ -816,7 +816,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'offline.updating': 'Actualizando MatPilot a la nueva versión…',
   'offline.notice': 'Hay una nueva versión de MatPilot.',
   'offline.noticeReload':
-    'Recarga cuando te quede bien: primero detén el programa si hay uno en marcha en el hub.',
+    'Recarga cuando quieras, pero primero detén el programa si hay uno en marcha en el hub.',
   'offline.noticeElsewhere': 'Otra ventana ya cambió a ella; esta página todavía es la anterior.',
   'offline.reloadNow': 'Recargar ahora',
   'offline.later': 'Más tarde',
@@ -888,7 +888,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'program.intro':
     'Escribe un programa de Pybricks MicroPython, presiona Ejecutar y mira lo que imprime: como texto en el monitor y como gráfica en vivo. El programa se compila en este navegador y se envía al hub por Bluetooth; nada va a un servidor.',
   'program.stopNote':
-    'Detener termina el programa. Salir de la página o desconectar también lo detiene primero. Si se corta la conexión Bluetooth, el programa se sigue ejecutando en el hub: presiona el botón central del hub para detenerlo.',
+    'Detener termina el programa. Si sales de la página o desconectas el hub, el programa también se detiene primero. Si se corta la conexión Bluetooth, el programa se sigue ejecutando en el hub: presiona el botón central del hub para detenerlo.',
   'program.heading': 'Programa',
   'program.stop': 'Detener',
   'program.loading': 'Cargando el editor…',
@@ -918,7 +918,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Sensor de color en el puerto D, sensor de toque en el puerto F. Grafica el reflejo (%) y la fuerza (N).',
   'program.example.xbox-check.title': 'Prueba del control de Xbox (sin motores)',
   'program.example.xbox-check.description':
-    'Sin nada conectado. Enciende el control y mantén presionado su botón de emparejar hasta que el logo de Xbox parpadee rápido; luego presiona Ejecutar. Mientras el hub lo busca, su luz está en azul y la fila de luces de arriba está encendida. Conectado: verde, y una luz sigue la palanca izquierda. Menú lo termina.',
+    'Sin nada conectado. Enciende el control y mantén presionado su botón de emparejar hasta que el logo de Xbox parpadee rápido; luego presiona Ejecutar. Mientras el hub lo busca, su luz está en azul y la fila de luces de arriba está encendida. Conectado: verde, y una luz sigue la palanca izquierda. Menu termina el programa.',
 
   'compat.title': '1. Compatibilidad del dispositivo',
   'compat.recheck': 'Repetir las pruebas',
@@ -956,7 +956,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'compat.reason.firefox': 'Firefox no tiene Web Bluetooth.',
   'compat.reason.safari': 'Safari no tiene Web Bluetooth.',
   'compat.reason.linux':
-    'Linux no es una plataforma compatible: Chromium en Linux deja Web Bluetooth detrás de una opción experimental.',
+    'Linux no es una plataforma compatible: en Linux, Chromium solo ofrece Web Bluetooth si se activa una opción experimental.',
   'compat.reason.supported': 'Este navegador y esta plataforma son compatibles.',
   'compat.reason.untested':
     'Este navegador o esta plataforma no está en la lista de los compatibles, así que no se ha probado.',
@@ -978,7 +978,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Enciende un hub LEGO® SPIKE Prime que tenga el firmware Pybricks (probado con la v{version}; otras versiones también se anotan).',
   'hwtest.before.close': 'Cierra Pybricks Code y cualquier otra aplicación conectada con el hub.',
   'hwtest.before.android':
-    'En Android, permite “Nearby devices” (o Ubicación) cuando el navegador lo pida.',
+    'En Android, permite “Dispositivos cercanos” (o Ubicación) cuando el navegador lo pida.',
   'hwtest.before.unsupported':
     'En un navegador no compatible (Firefox, Safari, iPhone, iPad), abre esta página de todos modos: el informe anota entonces cómo se comporta ese navegador.',
   'hwtest.steps': 'Pasos de la prueba',
@@ -1015,7 +1015,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Navegador no compatible: aparece el mensaje y Conectar hub está desactivado',
   'hwtest.step.unsupported':
     'La página muestra el mensaje de navegador no compatible, con los navegadores y las plataformas compatibles, y Conectar hub está desactivado. Pruebas que fallaron: {failed}.',
-  'hwtest.step.checks.title': 'Se pasan las pruebas de compatibilidad',
+  'hwtest.step.checks.title': 'El navegador pasa las pruebas de compatibilidad',
   'hwtest.step.checks.pass': 'Pasaron todas las pruebas obligatorias.',
   'hwtest.step.checks.fail': 'Falló: {failed}. Corrígelo y luego haz clic en Repetir las pruebas.',
   'hwtest.step.cancel.title': 'Cancelar en la lista de dispositivos muestra “Ningún hub elegido”',
@@ -1050,7 +1050,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'En este momento el hub está conectado. Haz clic primero en Desconectar y luego haz este paso.',
   'hwtest.hint.turnOff': 'Conectado. Ahora apaga el hub con su botón.',
 
-  'nav.report.title': 'Dónde creía que estaba',
+  'nav.report.title': 'Dónde creía estar el robot',
   'nav.report.words':
     'La mitad del tiempo, a {typical} mm o menos de donde estaba; como máximo a {worst} mm, a los {at}; al final, a {end} mm.',
   'nav.report.fixNone': 'Ninguna línea lo corrigió.',
@@ -1234,7 +1234,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'robots.sensor.force': 'Toque (fuerza)',
   'robots.ahead': 'Adelante',
   'robots.left': 'Izquierda',
-  'robots.looks': 'Mira',
+  'robots.looks': 'Mira hacia',
   'robots.facing.down': 'abajo',
   'robots.facing.forward': 'adelante',
   'robots.facing.backward': 'atrás',
@@ -1437,7 +1437,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'calibrate.driveText':
     'Deja un metro libre delante del robot. Marca el piso en el frente del robot (con cinta o una línea de lápiz). Ejecuta el programa y luego mide desde la marca hasta el frente del robot.',
   'calibrate.drove': 'Avanzó',
-  'calibrate.side': 'Terminó desviado hacia un lado (izquierda o derecha, si lo mediste)',
+  'calibrate.side': 'Cuánto se desvió hacia un lado (izquierda o derecha, si lo mediste)',
   'calibrate.sideHint': 'Se guarda como su desvío por metro.',
   'calibrate.turn': '2. Dar {n} vueltas',
   'calibrate.turnText':
@@ -1446,10 +1446,10 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'calibrate.notMeasured': '— sin medir —',
   'calibrate.times': '{n} vueltas',
   'calibrate.andStopped': 'y se detuvo',
-  'calibrate.exactly': 'en la dirección del inicio',
-  'calibrate.before': 'antes de la dirección del inicio',
-  'calibrate.past': 'pasada la dirección del inicio',
-  'calibrate.by': 'por',
+  'calibrate.exactly': 'en la dirección inicial',
+  'calibrate.before': 'antes de la dirección inicial',
+  'calibrate.past': 'pasada la dirección inicial',
+  'calibrate.by': 'cuánto',
   'calibrate.byHint': 'Haz que el dibujo se vea como tu robot.',
   'calibrate.runFirst': 'Ejecuta una prueba y escribe lo que mediste.',
   'calibrate.drivenOff':
@@ -1461,11 +1461,11 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'calibrate.drift': 'Desvío por metro: {to}',
   'calibrate.use': 'Usar estos números',
   'calibrate.saved':
-    'Guardado. Ejecuta las dos pruebas otra vez para comprobarlo: ahora debería avanzar {mm} mm y terminar apuntando en la dirección del inicio. Los programas de la página Bloques que usan este robot ofrecen {update}.',
+    'Guardado. Ejecuta las dos pruebas otra vez para comprobarlo: ahora debería avanzar {mm} mm y terminar apuntando en la dirección inicial. Los programas de la página Bloques que usan este robot ofrecen {update}.',
   'calibrate.update': 'Actualizar',
-  'calibrate.dialSame': 'Apunta en la dirección del inicio.',
-  'calibrate.dialPast': 'Se pasó {deg}° de la dirección del inicio.',
-  'calibrate.dialBefore': 'Le faltan {deg}° para llegar a la dirección del inicio.',
+  'calibrate.dialSame': 'Apunta en la dirección inicial.',
+  'calibrate.dialPast': 'Se pasó {deg}° de la dirección inicial.',
+  'calibrate.dialBefore': 'Le faltan {deg}° para llegar a la dirección inicial.',
 
   'model.title': 'Créalo a partir de un modelo LEGO®',
   'model.intro':
@@ -1483,7 +1483,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'model.inModels': ', en {n} modelos',
   'model.withHub': ', con un {hub}',
   'model.front': 'En la imagen desde arriba, el frente está en la parte de arriba.',
-  'model.turnFront': 'Dar la vuelta al frente',
+  'model.turnFront': 'Cambiar de lado el frente',
   'model.found': 'Lo que MatPilot encontró',
   'model.wheels': 'Ruedas:',
   'model.wheelsText':
@@ -1505,10 +1505,10 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'model.balanceWarn': 'Equilibrio: revísalo.',
   'model.load': 'Con una carga',
   'model.loadHint':
-    'Lo que lleva el robot, como lo que agarra una pinza: su peso y dónde está su centro. El equilibrio de arriba la tiene en cuenta, y el robot la conserva cuando usas estos números.',
+    'Lo que lleva el robot, como lo que agarra una pinza: su peso y dónde está su centro. El equilibrio de arriba cuenta esa carga, y el robot la conserva cuando usas estos números.',
   'model.loadMass': 'Su peso',
   'model.loadAhead': 'Delante del eje de las ruedas',
-  'model.loadUp': 'Su centro, sobre el piso',
+  'model.loadUp': 'Altura de su centro desde el piso',
   'model.loadLeft': 'A la izquierda (derecha: menos de 0)',
   'model.loadMissing':
     'Escribe su peso, qué tan adelante está y a qué altura, para tenerla en cuenta.',
@@ -1641,7 +1641,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'model.movedBy': 'Lo mueve',
   'model.turnsAbout': 'Gira sobre',
   'model.gearRatio': 'Relación de engranajes',
-  'model.whatTurns': 'Qué hace girar {name}',
+  'model.whatTurns': 'Qué hace girar a {name}',
   'model.nothing': 'Nada (no se mueve)',
   'model.courseMoving':
     'Este es el robot con pinza de MatPilot, así que los dedos de su pinza ya están puestos: los hace girar el motor del puerto {port}. Cámbialos si tu pinza está armada de otra manera.',
@@ -1709,7 +1709,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'hubPorts.do.turn': 'Gira {what} con la mano, más o menos un cuarto de vuelta.',
   'hubPorts.do.turnGently': 'Gira {what} con la mano, con suavidad.',
   'hubPorts.do.under': 'Pon la mano bajo {what} y luego quítala.',
-  'hubPorts.do.front': 'Pon la mano ante {what} y luego quítala.',
+  'hubPorts.do.front': 'Haz que {what} vea tu mano y luego quítala.',
   'hubPorts.do.press': 'Presiona {what} y luego suelta.',
   'hubPorts.leftIs':
     'La izquierda es la del propio robot: ponte detrás de él, mirando hacia donde avanza.',
@@ -1757,7 +1757,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'hubPorts.usedNote':
     'Se llenó desde el hub. Nada se guarda hasta que presiones Usar estos números.',
   'hubPorts.pickedNote':
-    'Ya está lo que el hub encontró hasta ahora: elige el resto a mano. Nada se guarda hasta que presiones Usar estos números.',
+    'Ya está puesto lo que el hub encontró hasta ahora: elige el resto a mano. Nada se guarda hasta que presiones Usar estos números.',
   'hubPorts.finishFirst': 'Primero termina Llenar desde el hub, o cancélalo.',
   'hubPorts.pressed': 'presionado',
   'hubPorts.notPressed': 'sin presionar',
@@ -1781,7 +1781,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'model.key.hub': 'Hub',
   'model.key.motor': 'Motor',
   'model.key.sensor': 'Sensor',
-  'model.key.wheel': 'Rueda motriz',
+  'model.key.wheel': 'Rueda con motor',
   'model.key.other': 'Otras piezas',
   'model.key.weight': 'Su peso',
   'model.key.load': 'La carga',
@@ -1941,7 +1941,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'path.bar.lineUp': 'Alinearse',
   'path.bar.lineUpTitle': 'Alinearse con la línea con dos sensores de color',
   'path.bar.wall': 'Pared',
-  'path.bar.wallTitle': 'Enderezarse contra la pared que toca la parte de atrás del robot',
+  'path.bar.wallTitle': 'Enderezarse contra la pared con la parte de atrás del robot',
   'path.changeBack': 'Deshacer cambios',
   'path.undo': 'Deshacer',
   'path.undoTitle': 'Deshacer el último cambio',
@@ -1988,7 +1988,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'path.edge': 'de la línea',
   'path.untilSees': 'hasta que {port} vea una línea que cruza',
   'path.followHint':
-    'Para líneas rectas y curvas suaves. En una esquina cerrada, detente en el cruce y gira.',
+    'Para líneas rectas y curvas suaves. En una esquina, detente en el cruce y gira.',
   'path.driveWhat': '{n}. Ir',
   'path.until': 'hasta que',
   'path.whichLooks': 'Movimiento {n}: qué sensor de color mira',
@@ -2032,7 +2032,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'path.whichEdge': 'Movimiento {n}: qué borde de la línea',
   'path.toPointHow': 'Movimiento {n}: ir al punto hacia adelante o hacia atrás',
   'path.pointAt': 'x {x}, y {y} mm',
-  'path.thereAlready': 'ya está ahí: ningún bloque',
+  'path.thereAlready': 'ya está ahí: sin bloques',
   'path.howFar': 'Movimiento {n}: qué distancia, en milímetros',
   'path.rightOrLeft': 'Movimiento {n}: girar a la derecha o a la izquierda',
   'path.howFarTurn': 'Movimiento {n}: cuánto girar, en grados',
@@ -2057,7 +2057,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'path.say.lineUpBack': 'Alinearse con la línea hacia atrás',
   'path.say.wallBack': 'La parte de atrás contra la pared',
   'path.say.wallFront': 'El frente contra la pared',
-  'path.sure': '9 de cada 10 a menos de {mm} mm, con un rumbo de ±{deg}°',
+  'path.sure': '9 de cada 10 a menos de {mm} mm, con ±{deg}° de rumbo',
   'path.up': 'Subir el movimiento {n}',
   'path.down': 'Bajar el movimiento {n}',
   'path.remove': 'Quitar el movimiento {n}',
@@ -2079,7 +2079,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Este movimiento necesita dos sensores de color: elige otro puerto para el que busca la línea que cruza.',
   'path.problem.edgeFollowing': '{port} llega al borde del tapete mientras sigue la línea.',
   'path.problem.loses':
-    'El robot pierde la línea después de {mm} mm: {port} solo lee el tapete. Empieza con {port} en el borde de la {edge} de la línea.',
+    'El robot pierde la línea después de {mm} mm: {port} ya solo ve el tapete. Empieza con {port} en el borde de la {edge} de la línea.',
   'path.problem.noCrossing':
     '{port} no ve ninguna línea que cruce en {mm} mm: el robot se detiene ahí.',
   'path.problem.turnsRound':
@@ -2101,7 +2101,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Este movimiento necesita dos sensores de color, uno a cada lado de la línea: elige otro puerto para uno de ellos.',
   'path.problem.betweenEdge': 'Un sensor llega al borde del tapete mientras sigue la línea.',
   'path.problem.betweenLoses':
-    'El robot pierde la línea después de {mm} mm: los dos sensores solo leen el tapete. Empieza con la línea entre los dos.',
+    'El robot pierde la línea después de {mm} mm: los dos sensores ya solo ven el tapete. Empieza con la línea entre los dos.',
   'path.problem.betweenNoCrossing':
     'Los sensores no ven a la vez ninguna línea que cruce en {mm} mm: el robot se detiene ahí.',
   'path.problem.betweenTurns':
@@ -2119,8 +2119,8 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'path.note.wide':
     'Los dos sensores están a {mm} mm uno del otro, más del doble de los {line} mm de la línea: el robot puede ir en zigzag. Para esta línea conviene una separación de unos {from} a {to} mm.',
   'path.note.narrow':
-    'Los dos sensores están a solo {mm} mm uno del otro, menos que los {line} mm de la línea: el robot puede ladearse en las curvas. Para esta línea conviene una separación de unos {from} a {to} mm.',
-  'path.resets': '✓ se reajusta: {what}',
+    'Los dos sensores están a solo {mm} mm uno del otro, menos que los {line} mm de la línea: el robot puede ir de un lado a otro en las curvas. Para esta línea conviene una separación de unos {from} a {to} mm.',
+  'path.resets': '✓ se corrige: {what}',
   'path.resets.toLine': 'su posición a lo largo de su camino, con {port} en el borde de la línea',
   'path.resets.toColour': 'su posición a lo largo de su camino, con {port} sobre {colour}',
   'path.resets.follow': 'en el borde de la {edge} de la línea, mirando a lo largo de ella',
@@ -2129,14 +2129,14 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'path.resets.wallFront': '{facing}, con el frente bien pegado a la pared {wall}',
   'path.resets.wallBack': '{facing}, con la parte de atrás bien pegada a la pared {wall}',
   'path.unreliable':
-    'Este reajuste no es confiable: los robots que empiezan un poco desviados terminan con diferencias de hasta {mm} mm y {deg}°.',
+    'Esta corrección no es confiable: los robots que empiezan un poco desviados terminan con diferencias de hasta {mm} mm y {deg}°.',
   'path.facing.up': 'mirando hacia arriba',
   'path.facing.down': 'mirando hacia abajo',
   'path.facing.left': 'mirando a la izquierda',
   'path.facing.right': 'mirando a la derecha',
   'path.facing.deg': 'mirando a {deg}°',
   'path.step.straight': 'mover {way} {mm} mm',
-  'path.step.turn': 'girar a la {side} {deg}°',
+  'path.step.turn': 'girar {deg}° a la {side}',
   'path.step.wait': 'esperar {s} segundos',
   'path.step.speed': 'fijar velocidad de movimiento a {n}%',
   'path.step.setLine': 'fijar la línea: en la línea {onLine}%, en el tapete {onMat}%',
@@ -2158,17 +2158,17 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'path.row.for': 'por',
   'path.row.untilBoth': 'hasta que los dos vean una línea que cruza',
   'path.row.untilSees': 'hasta que {port} vea la línea',
-  'path.howSure': 'Qué tan seguro es',
+  'path.howSure': 'Qué tan confiable es',
   'path.noDrift':
-    'Pon el desvío del robot en la página Robots ({button} encuentra el desvío por metro) para ver cuánto puede alejarse el robot real después de cada movimiento.',
-  'path.workingOut': 'Calculando qué tan seguro es…',
+    'Pon el desvío del robot en la página Robots ({button} encuentra el desvío por metro) para ver qué tan desviado puede quedar el robot real después de cada movimiento.',
+  'path.workingOut': 'Calculando qué tan confiable es…',
   'path.pretendRuns':
     '{n} recorridos de ensayo hacen estos mismos movimientos, cada uno con un robot un poco distinto según su desvío. Al final, 9 de cada 10 quedan a menos de:',
-  'path.withReset': 'Con {n} reajuste',
-  'path.withResets': 'Con {n} reajustes',
-  'path.withoutResets': 'Sin ellos',
+  'path.withReset': 'Con {n} corrección',
+  'path.withResets': 'Con {n} correcciones',
+  'path.withoutResets': 'Sin ellas',
   'path.withoutHint':
-    '“Sin ellos” hace la misma ruta solo con distancias y ángulos. Toca el número de un movimiento para ver su círculo en el tapete.',
+    '“Sin ellas” hace la misma ruta solo con distancias y ángulos. Toca el número de un movimiento para ver su círculo en el tapete.',
   'path.lengthOne': '{n} bloque, {mm} mm de recorrido.',
   'path.lengthMany': '{n} bloques, {mm} mm de recorrido.',
   'path.runOnMat': 'Ejecutar en el tapete',
@@ -2261,7 +2261,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'matrun.happened.stuck': '“{what}” no se movió más: algo lo impide',
   'matrun.happened.grip': 'Agarró “{what}”',
   'matrun.happened.release': 'Soltó “{what}”',
-  'matrun.happened.driveStall': 'La base motriz se atascó: algo detuvo al robot',
+  'matrun.happened.driveStall': 'Las ruedas se atascaron: algo detuvo al robot',
   'matrun.happened.motorStall': 'El motor {port} se atascó',
   'matrun.differ.ports':
     'El programa mueve los puertos {left} y {right}, pero las ruedas del robot están en {robotLeft} y {robotRight}.',
@@ -2309,17 +2309,17 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'matrun.per90': '{n}° por giro de 90°',
   'matrun.typical': '{figure} (típico, sin medir)',
   'matrun.driftHint':
-    'Cada vez que presionas Ejecutar es otro robot, un poco desviado como los reales: según el desvío del robot, {metre} y {turn}, con una semilla nueva en cada prueba. Sus motores y la base motriz informan lo que giraron sus ruedas, así que se apartan de donde está de verdad; el giroscopio del hub suele tener un error de menos de 1° por vuelta completa. Mide el desvío en la página Robots.',
+    'Cada vez que presionas Ejecutar, el robot es otro, un poco desviado como los reales: según el desvío del robot, {metre} y {turn}, con una semilla nueva en cada prueba. Sus motores y la base motriz informan lo que giraron sus ruedas, así que el lugar que calculan se aparta de donde el robot está de verdad; el giroscopio del hub suele tener un error de menos de 1° por vuelta completa. Mide el desvío en la página Robots.',
   'matrun.and': '{a} y {b}',
-  'matrun.driftRobot': 'El robot de esta prueba (semilla {seed}), sacado de {from}:',
+  'matrun.driftRobot': 'El robot de esta prueba (semilla {seed}), sorteado según {from}:',
   'matrun.noSpread':
     'Un robot real no termina exactamente aquí. Para ver dónde puede terminar, pon el desvío del robot en la página Robots: {button} encuentra su desvío por metro, y puedes escribir su desvío por giro de 90°.',
   'matrun.timeIn': '{n} vez de cada {of}',
   'matrun.timesIn': '{n} veces de cada {of}',
-  'matrun.sureLabel': 'Qué tan seguro es',
-  'matrun.sure': '¿Qué tan seguro es?',
+  'matrun.sureLabel': 'Qué tan confiable es',
+  'matrun.sure': '¿Qué tan confiable es?',
   'matrun.showSpread': 'Mostrar dónde puede terminar el robot real ({n} recorridos de ensayo)',
-  'matrun.within': '9 de cada 10 terminan a menos de {mm} de este final, con un rumbo de {deg}.',
+  'matrun.within': '9 de cada 10 terminan a menos de {mm} de este final, y su rumbo varía {deg}.',
   'matrun.endsInside': 'Termina dentro de “{name}” {times}.',
   'matrun.touches': 'Toca “{name}” {times}.',
   'matrun.goesOff': 'Se sale del tapete {times}.',
@@ -2402,7 +2402,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'mats.drawing': 'Dibujando el tapete…',
   'mats.addIt': 'Agregar el tapete',
   'mats.fileStays':
-    'El archivo se queda en este navegador. Los tapetes de competencia son obra de quien la organiza: guárdalos para tu propia práctica.',
+    'El archivo se queda en este navegador. Los tapetes de una competencia son obra de quienes la organizan: guárdalos para tu propia práctica.',
 
   'matrun.3d.label': 'El recorrido en 3D',
   'matrun.3d.drawing': 'Dibujando el recorrido en 3D…',
@@ -2411,7 +2411,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'El robot no tiene un modelo LEGO, así que aquí es una caja: créalo a partir de un modelo en la página Robots.',
 
   'view3d.noWebGl':
-    'Este navegador no puede dibujar en 3D (WebGL está apagado o no es compatible).',
+    'Este navegador no puede dibujar en 3D (WebGL está desactivado o no es compatible).',
 
   'matrun.3d.failed': 'No se pudo dibujar el recorrido en 3D.',
   'matrun.3d.failedWhy': 'No se pudo dibujar el recorrido en 3D: {message}',
@@ -2430,11 +2430,11 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'model.part.wheel88': 'Rueda de 88 mm',
   'model.error.big': 'Este archivo de modelo es demasiado grande (más de 1 MB) para MatPilot.',
   'model.error.detailed':
-    'Las piezas que trae este modelo se colocan unas a otras demasiadas veces para poder leerlo. ¿Es el archivo correcto?',
+    'Este modelo trae piezas hechas de otras piezas, tantas veces que no se puede leer. ¿Es el archivo correcto?',
   'model.error.many':
     'Este modelo tiene más de {n} piezas: más que un robot. ¿Es el archivo correcto?',
   'model.error.loop':
-    'Los submodelos de este modelo se colocan unos a otros en círculo, así que no se puede leer.',
+    'Los submodelos de este modelo se contienen unos a otros en círculo, así que no se puede leer.',
   'model.error.none':
     'MatPilot no encontró piezas LEGO® en este archivo. ¿Es un modelo LDraw (.ldr o .mpd)?',
   'model.error.wheels':
@@ -2452,7 +2452,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'model.note.rightWheel':
     'La rueda derecha no está en el eje de un motor (puede tener engranajes o estar en su propio eje). MatPilot toma el motor más cercano: revisa hacia qué lado gira.',
   'model.note.noMotors':
-    'MatPilot no encontró un motor para cada rueda motriz: elige el tipo de los motores de las ruedas en la página Robots.',
+    'MatPilot no encontró un motor para cada rueda con motor: elige el tipo de los motores de las ruedas en la página Robots.',
   'model.note.twoKinds':
     'Los dos motores de las ruedas no son iguales ({left} y {right}): MatPilot usa las velocidades del izquierdo.',
   'model.note.sameWay':
@@ -2532,24 +2532,23 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'today.loop.title': 'Una y otra vez',
   'today.loop.story':
     'El guardia nocturno pasa por todas las banderas y vuelve a casa. Todos los lados son iguales.',
-  'today.loop.goal': 'Pasa por las {n} banderas y vuelve al depósito, con un bloque de repetir.',
+  'today.loop.goal': 'Pasa por las {n} banderas y vuelve al depósito, con un bloque “repetir”.',
   'today.loop.hint1': 'Un lado es: avanza hasta la siguiente bandera y luego gira.',
-  'today.loop.hint2': 'Pon un lado dentro del bloque de repetir. ¿Cuántos lados hay?',
+  'today.loop.hint2': 'Pon un lado dentro del bloque “repetir”. ¿Cuántos lados hay?',
   'today.loop.hint3': 'Repite {times} veces: avanza {a} mm, gira {deg}° a la {side}.',
   'today.stairs.title': 'Sube la escalera',
   'today.stairs.story':
     '{thing} para la {house}, al final de la escalera. Todos los escalones son iguales.',
-  'today.stairs.goal':
-    'Pasa por todas las banderas y entra en la {house}, con un bloque de repetir.',
+  'today.stairs.goal': 'Pasa por todas las banderas y entra a la {house}, con un bloque “repetir”.',
   'today.stairs.hint1': 'Primero arma un escalón: avanza, gira, avanza, gira de vuelta.',
-  'today.stairs.hint2': 'Pon el escalón dentro del bloque de repetir. ¿Cuántos escalones hay?',
+  'today.stairs.hint2': 'Pon el escalón dentro del bloque “repetir”. ¿Cuántos escalones hay?',
   'today.stairs.hint3':
     'Repite {times} veces: avanza {a} mm, gira 90° a la {side}, avanza {b} mm, gira 90° a la {other}.',
   'today.line.title': 'Busca la línea',
   'today.line.story':
     'La línea de color {colour} nunca está en el mismo lugar, y la {house} siempre está a su lado. No adivines: deja que el robot mire.',
   'today.line.goal':
-    'Llega a la línea de color {colour} y luego entra en la {house}, estén donde estén.',
+    'Llega a la línea de color {colour} y luego entra a la {house}, estén donde estén.',
   'today.line.hint1': 'Hay dos tapetes. La línea cambia de lugar, y la casa se mueve con ella.',
   'today.line.hint2':
     'Avanza hasta que el sensor de color vea la línea. Luego gira y avanza hasta la casa.',
@@ -2559,13 +2558,13 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'today.mistake.title': 'Encuentra el error',
   'today.mistake.story':
     'Este programa debería llevar al robot a la {house}, pero un bloque está mal. Ejecútalo y mira.',
-  'today.mistake.goal': 'Arregla el programa: el robot entra en la {house} sin tocar la jardinera.',
+  'today.mistake.goal': 'Arregla el programa: el robot entra a la {house} sin tocar la jardinera.',
   'today.mistake.hint1':
     'Fíjate en el momento en que sale mal. ¿Qué bloque está haciendo el robot entonces?',
-  'today.mistake.hint2': 'Mira {which}.',
+  'today.mistake.hint2': 'Mira {which}',
   'today.mistake.hint3': 'Avanza {a} mm, gira 90° a la {side}, avanza {b} mm.',
   'today.mistake.first': 'el primer bloque: ¿cuánto debe avanzar el robot antes de la esquina?',
-  'today.mistake.turn': 'el bloque de girar: ¿hacia dónde está la casa?',
+  'today.mistake.turn': 'el bloque “girar”: ¿hacia dónde está la casa?',
   'today.mistake.last': 'el último bloque: ¿cuánto hay de la esquina a la casa?',
   'today.claw.title': 'Llévalo a casa',
   'today.claw.story': 'Un paquete pequeño espera en la calle. Su lugar es la {house}.',
@@ -2656,7 +2655,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'videos.open': 'Abrir en Bloques',
   'videos.openOne': 'Abrir en Bloques: {name}',
   'videos.opening': 'Abriendo…',
-  'videos.didNotCome': 'El programa no llegó. ¿Hay internet? Luego inténtalo de nuevo.',
+  'videos.didNotCome': 'El programa no llegó. Revisa si hay internet e inténtalo de nuevo.',
   'videos.build': 'Ármalo como en el video',
   'videos.leftWheel': 'rueda izquierda',
   'videos.rightWheel': 'rueda derecha',
@@ -2681,18 +2680,18 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'learn2d.sound': 'Último sonido',
   'learn2d.port': 'Puerto {port}, {kind}',
   'learn2d.handOver':
-    'Este navegador no deja que la página lo guarde. Permite los datos del sitio e inténtalo de nuevo.',
+    'Este navegador no deja que la página lo guarde. Permite que este sitio guarde datos e inténtalo de nuevo.',
   'learn2d.stepsNotMade': 'No se pudo hacer Paso a paso con este programa.',
   'learn2d.stepsDiffer':
     'Paso a paso salió distinto del recorrido. Presiona Ejecutar de nuevo y luego pruébalo.',
   'learn2d.stepsNone': 'Ningún bloque se ejecutó en esta prueba.',
   'learn2d.stepsFailed': 'Paso a paso no pudo ejecutarse: {message}',
   'learn2d.chooseFirst': 'Primero elige dónde se va a detener el robot.',
-  'learn2d.allDone': '¡Todo hecho!',
+  'learn2d.allDone': '¡Terminaste!',
   'learn2d.stage': 'El robot en el tapete',
   'learn2d.versions': 'Versiones del tapete',
   'learn2d.loadingRobot': 'Preparando el robot…',
-  'learn2d.cameras': 'Desde dónde mira la vista en 3D',
+  'learn2d.cameras': 'Desde dónde se ve en 3D',
   'learn2d.cameraAgain': 'Presiona otra vez para poner la vista como estaba al principio.',
   'learn2d.end': 'El final del recorrido.',
   'learn2d.editingFirst': 'Primero presiona Actualizar bloques o Cancelar',
@@ -2701,11 +2700,11 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'learn2d.toStartDone': 'Vuelve a poner el robot donde empieza. Tus bloques se quedan como están.',
   'learn2d.toStartIdle':
     'El robot está en el inicio. Después de un recorrido, esto lo pone aquí de nuevo.',
-  'learn2d.startOverTitle': 'Volver a poner los bloques propios del nivel',
+  'learn2d.startOverTitle': 'Volver a poner los bloques con los que empieza el nivel',
   'learn2d.realRobotTitle': 'Abre tu programa en la página Bloques, que se conecta con el hub',
   'learn2d.undo': 'Deshacer',
   'learn2d.ok': 'OK',
-  'learn2d.pythonMatched': 'Ahora tus bloques son iguales al Python.',
+  'learn2d.pythonMatched': 'Ahora tus bloques dicen lo mismo que el Python.',
   'learn2d.program': 'Tu programa',
   'learn2d.whose': 'De quién es el programa',
   'learn2d.robotWho': 'Robot {who}',
@@ -2788,7 +2787,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'timeline.more': 'y {n} veces más después en el recorrido',
 
   'tape.own': 'Tu propia grabación',
-  'tape.driver': 'La grabación de quien maneja',
+  'tape.driver': 'La grabación del conductor',
   'tape.press':
     'Presiona Ejecutar: tu programa lee la grabación como si alguien tuviera el control en las manos, y el dibujo de aquí muestra lo que se presiona.',
   'tape.styleOne': 'con una palanca',
@@ -2809,7 +2808,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'tape.stop': 'Detener',
   'tape.again': 'Grabar de nuevo',
   'tape.record': 'Grabar mi propio recorrido',
-  'tape.useDriver': 'Usar la grabación de quien maneja',
+  'tape.useDriver': 'Usar la grabación del conductor',
 
   'own.title': 'Tus niveles',
   'own.about': 'Crea un nivel para alguien más, o abre uno que te hayan hecho.',
@@ -2831,11 +2830,11 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Se abrió “{title}”. Es distinto del nivel del mismo nombre que hay aquí, así que se guardan los dos.',
   'own.opened': 'Se abrió “{title}”.',
   'own.notKeptNew':
-    'Este navegador no pudo guardar un nivel nuevo. Permite los datos del sitio e inténtalo de nuevo.',
+    'Este navegador no pudo guardar un nivel nuevo. Permite que este sitio guarde datos e inténtalo de nuevo.',
   'own.notKept':
-    'Este navegador no pudo guardar el nivel. Permite los datos del sitio e inténtalo de nuevo.',
+    'Este navegador no pudo guardar el nivel. Permite que este sitio guarde datos e inténtalo de nuevo.',
   'own.notKeptIt':
-    'Este navegador no lo pudo guardar. Permite los datos del sitio e inténtalo de nuevo.',
+    'Este navegador no lo pudo guardar. Permite que este sitio guarde datos e inténtalo de nuevo.',
   'own.full': 'Este navegador guarda hasta {n} niveles. Elimina uno para hacer espacio.',
   'own.oneBlock': 'un bloque',
   'own.blocks': '{n} bloques',
@@ -2866,10 +2865,10 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'own.useTape': 'Usar esta grabación en el nivel',
   'own.try.title': 'Estás probando tu nivel.',
   'own.try.text':
-    'Pásalo para demostrar que se puede: el programa con el que pasas fija sus tres estrellas, y cuantos menos bloques, mejor.',
+    'Pásalo para demostrar que se puede. Quien use tantos bloques como el programa con el que pasas, o menos, gana tres estrellas: cuantos menos bloques, mejor.',
   'own.try.versions': ' Debe pasar todas las versiones del tapete.',
   'own.try.choose': ' Elige la respuesta como si estuvieras jugando.',
-  'own.try.driven': ' Su grabación maneja sus programas.',
+  'own.try.driven': ' La grabación del nivel maneja sus programas.',
   'own.try.record':
     'Graba un recorrido con un control conectado a la computadora ({button}), y guárdalo para el nivel.',
   'own.try.solved': '✓ Resuelto con {blocks}: tres estrellas con esa cantidad o menos.',
@@ -2878,15 +2877,15 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'own.try.guideText':
     'Marca sus pasos como lo harán los demás. Una guía no necesita demostración: pasa cuando todos los pasos están marcados.',
   'own.try.extra':
-    'Este programa tiene un bloque que el nivel no ofrece, que quedó de antes, así que no puede demostrar el nivel. Quítalo y pásalo otra vez.',
+    'Este programa tiene un bloque que el nivel no ofrece, que quedó de antes, así que no puede demostrar que el nivel se puede pasar. Quítalo y pásalo otra vez.',
   'own.try.predict':
-    'Un nivel de predecir se demuestra con su programa inicial, ejecutado tal como está. Primero presiona “Usar estos bloques como programa inicial”, o Empezar de nuevo, y luego elige y ejecútalo.',
+    'Un nivel de predicción se demuestra con su programa inicial, ejecutado tal como está. Primero presiona “Usar estos bloques como programa inicial”, o Empezar de nuevo, y luego elige y ejecútalo.',
   'own.try.ownTape':
     'Esta prueba se manejó con tu propia grabación, así que no demuestra nada: para que sea la del nivel, presiona “Usar esta grabación en el nivel”.',
   'own.try.noTape':
-    'El nivel todavía no tiene grabación: presiona “Usar esta grabación en el nivel”, y con esto queda demostrado.',
+    'El nivel todavía no tiene grabación: presiona “Usar esta grabación en el nivel”, y esta prueba lo deja demostrado.',
   'own.try.notKeptProof':
-    'Este navegador no pudo guardar la demostración. Permite los datos del sitio e inténtalo de nuevo.',
+    'Este navegador no pudo guardar la demostración. Permite que este sitio guarde datos e inténtalo de nuevo.',
   'own.try.extraStart':
     'Este programa tiene un bloque que el nivel no ofrece, que quedó de antes. Primero quítalo, u ofrece ese bloque en el editor.',
   'own.try.keptStart':
@@ -2915,8 +2914,8 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'own.goal.neverTouch': 'Los robots nunca se tocan',
   'own.goal.stopGently': 'El robot baja su velocidad a menos de {mmS} mm/s antes de detenerse',
   'own.goal.keepGap':
-    'El robot A sigue al robot B: nunca lo toca y nunca se queda a más de {limit} detrás',
-  'own.goal.clean': 'Al menos {n} cuadros están limpios',
+    'El robot A sigue al robot B: nunca lo toca y nunca se queda más de {limit} atrás',
+  'own.goal.clean': 'Al menos {n} baldosas están limpias',
   'own.goal.light': 'La luz cambia al menos {times} veces',
   'own.goal.facing': 'Termina mirando {way}',
   'own.goal.uses': 'Usa el bloque “{name}”',
@@ -2924,7 +2923,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'own.goal.noParcel': '(sin paquete)',
   'own.goal.predict':
     'Elige dónde se va a detener el robot y luego ejecuta el programa para verlo.',
-  'own.goal.none': 'Haz que el robot cumpla el trabajo.',
+  'own.goal.none': 'Haz que el robot cumpla la tarea.',
   'own.goal.next': '{list}, {each}',
   'own.goal.last': '{list} y {last}',
   'own.goal.end': '{goals}.',
@@ -2978,9 +2977,9 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Una parte del robot está fuera del tapete al empezar: muévelo hacia adentro.',
   'own.problem.onTop': 'El robot empieza encima de “{thing}”: mueve uno de los dos.',
   'own.problem.predictOne':
-    'Un nivel de predecir tiene una sola versión del tapete: elimina las demás, o elige otro tipo.',
+    'Un nivel de predicción tiene una sola versión del tapete: elimina las demás, o elige otro tipo.',
   'own.problem.predictProgram':
-    'Un nivel de predecir empieza con un programa: haz uno en ▶ Probar y presiona “Usar estos bloques como programa inicial”.',
+    'Un nivel de predicción empieza con un programa: haz uno en ▶ Probar y presiona “Usar estos bloques como programa inicial”.',
   'own.problem.choices':
     'La pregunta necesita de {least} a {most} zonas para elegir: márcalas en la pestaña Metas.',
   'own.problem.hiddenChoice':
@@ -3008,7 +3007,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     '✓ Resuelto por quien lo hizo con {blocks}: tres estrellas con esa cantidad o menos.',
   'make.unproved':
     'Quien lo hizo todavía no lo resolvió: presiona ▶ Probar y pásalo, para demostrar que se puede.',
-  'make.predictOne': 'Un nivel de predecir tiene una sola versión del tapete.',
+  'make.predictOne': 'Un nivel de predicción tiene una sola versión del tapete.',
   'make.mostVersions': 'Un nivel tiene hasta {n} versiones del tapete.',
   'make.anotherVersion': '+ Otra versión',
   'make.anotherVersionLong': '+ Otra versión del tapete',
@@ -3028,7 +3027,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'make.beforeTry': 'Antes de poder probarlo:',
   'make.beforePlay': 'Antes de que otros puedan jugarlo:',
   'make.notKeptChanges':
-    'Este navegador no pudo guardar tus últimos cambios: su almacenamiento puede estar lleno o apagado. Guarda ahora el nivel en un archivo y luego elimina los niveles que ya no necesites.',
+    'Este navegador no pudo guardar tus últimos cambios: su almacenamiento puede estar lleno o desactivado. Guarda ahora el nivel en un archivo y luego elimina los niveles que ya no necesites.',
   'make.copy': 'Hacer una copia',
   'make.delete': 'Eliminar…',
   'make.deleteAsk':
@@ -3036,7 +3035,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'make.deleteYes': 'Eliminarlo',
   'make.keep': 'Conservarlo',
   'make.saveTitle': 'Guarda este nivel',
-  'make.public': 'Su nombre de “Hecho por”, {name}, va con él: cualquiera puede leerlo ahí.',
+  'make.public': 'El nombre de “Hecho por”, {name}, va con el nivel: cualquiera puede leerlo ahí.',
   'make.notDrawn': '{name} (sin dibujar)',
   'make.matAria': 'El tapete del nivel. Elige una pieza y muévela con las flechas del teclado.',
   'make.matLabel': 'El tapete, {w} × {h} mm',
@@ -3068,7 +3067,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'make.giveProgram':
     'Para que empiece con un programa, haz el programa en ▶ Probar y presiona “Usar estos bloques como programa inicial”.',
   'make.predictProgram':
-    ' En un nivel de predecir, hay que predecir dónde se detiene ese programa.',
+    ' En un nivel de predicción, quienes juegan dicen dónde se detiene ese programa.',
   'make.story': 'La historia',
   'make.storyPlaceholder': 'Un paquete para la Casa verde: está detrás de la jardinera…',
   'make.goal': 'La meta, en una oración',
@@ -3121,13 +3120,13 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'make.small': 'Pequeño, 32 mm: la pinza puede llevarlo',
   'make.big': 'Grande, 60 mm: el robot lo empuja',
   'make.parcelHint':
-    'Su centro, desde la esquina de abajo a la izquierda del tapete. La pinza toma un paquete pequeño cuando está de 76 a 86 mm por delante del centro entre las ruedas del robot: 80 es lo mejor.',
-  'make.aBlock': 'Un obstáculo que no se mueve',
+    'Su centro, desde la esquina inferior izquierda del tapete. La pinza toma un paquete pequeño cuando está de 76 a 86 mm por delante del centro entre las ruedas del robot: 80 es lo mejor.',
+  'make.aBlock': 'Un edificio: no se mueve',
   'make.acrossMat': 'A lo ancho del tapete',
-  'make.upMat': 'Hacia arriba del tapete',
+  'make.upMat': 'A lo alto del tapete',
   'make.high': 'Altura',
   'make.blockHint':
-    'Su centro, desde la esquina de abajo a la izquierda del tapete. El robot se detiene cuando choca con él.',
+    'Su centro, desde la esquina inferior izquierda del tapete. El robot se detiene cuando choca con él.',
   'make.colour': 'Color',
   'make.passes': 'Una prueba pasa cuando cumple todas las metas.',
   'make.passesPredict':
@@ -3171,7 +3170,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'make.group.navigator': 'Dónde estoy',
   'make.group.controller': 'El control de Xbox',
   'make.variables': 'Variables',
-  'make.varNeeded': 'Los bloques de variables necesitan una variable que fijar y leer.',
+  'make.varNeeded': 'Los bloques de variables necesitan una variable para fijarla y leerla.',
   'make.newVariable': 'Una variable nueva',
   'make.nameRule': 'El nombre que quieras, en cualquier idioma: {n} letras como máximo.',
   'make.addShort': 'Agregar',
@@ -3202,7 +3201,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
 
   'problem.did': 'Lo que hice:',
   'problem.wanted': 'Lo que esperaba:',
-  'problem.happened': 'Lo que pasó en cambio:',
+  'problem.happened': 'Lo que pasó en realidad:',
   'problem.github': 'Escribirlo en GitHub',
   'problem.copy': 'Copiarlo',
   'problem.label': 'Qué contarles a quienes mantienen MatPilot',
@@ -3297,7 +3296,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'askAi.p.more': '(… y {n} líneas más)',
   'askAi.p.ran': 'Lo que pasó cuando lo ejecuté:',
   'askAi.p.version':
-    'El tapete tiene {of} versiones, y {failed} no pasaron. Esto es sobre la versión “{name}”.',
+    'El tapete tiene {of} versiones, y no pasé {failed} de ellas. Esto es sobre la versión “{name}”.',
   'askAi.p.at': 'x {x}, y {y}, mirando a {deg}°',
   'askAi.p.went': 'El robot empezó en {from}. Se detuvo en {to}.',
   'askAi.p.wentWho': 'El robot {who} empezó en {from}. Se detuvo en {to}.',
@@ -3382,7 +3381,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'askAi.idea.robots-that-talk':
     'Los autos o robots que no se ven unos a otros pueden avanzar seguros si se envían mensajes y acuerdan quién pasa primero, como dos personas que llegan a una puerta y una dice: pasa tú.',
   'askAi.idea.robot-vacuum':
-    'Un robot que no puede ver el cuarto de todos modos puede limpiarlo, al azar o fila por fila, y tú puedes medir qué es mejor, como podrías comparar barrer un piso por filas con barrer por cualquier lado.',
+    'Aunque un robot no pueda ver el cuarto, puede limpiarlo, al azar o fila por fila, y tú puedes medir qué es mejor, como podrías comparar barrer un piso por filas con barrer por cualquier lado.',
   'askAi.idea.two-minutes':
     'Cuando hay poco tiempo, planeas el orden de las tareas y miras el reloj antes de empezar la última, como haces en la mañana antes de ir a la escuela.',
   'askAi.idea.ai-wrote-this':
@@ -3461,7 +3460,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
 
   'project.lane-keeping.line': 'Sigue la línea, como un auto en su carril.',
   'project.adaptive-cruise.line': 'Mantén una distancia segura con el auto de adelante.',
-  'project.where-am-i.line': 'Saber dónde estás sin GPS.',
+  'project.where-am-i.line': 'Descubre dónde estás sin GPS.',
   'project.warehouse-robots.line': 'Lleva un estante a quien empaca.',
   'project.robots-that-talk.line': '¿Quién pasa primero? Envía un mensaje.',
   'project.robot-vacuum.line': 'Choca, gira y limpia fila por fila.',
@@ -3540,7 +3539,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
 
   'cert.brand': '{name} · Aprender',
   'cert.title': 'Certificado',
-  'cert.says': 'Este certificado dice que',
+  'cert.says': 'Este certificado reconoce que',
   'cert.name': 'Tu nombre',
   'cert.finished': 'ha terminado',
   'cert.unit': 'Unidad {n}: {title}',
@@ -3624,22 +3623,22 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Los robots se tocaron a los {at}. Deben turnarse: uno espera el mensaje del otro.',
   'check.stoppedGently': 'El robot bajó la velocidad antes de detenerse.',
   'check.stoppedHard':
-    'El robot se detuvo de golpe a los {at}, cuando iba a {n} mm/s: baja la velocidad a menos de {limit} mm/s antes de que se detenga.',
+    'El robot se detuvo de golpe a los {at}, cuando iba a {n} mm/s: baja la velocidad a menos de {limit} mm/s antes de detenerte.',
   'check.cleaned': 'El robot limpió {n} de las {total} baldosas.',
   'check.cleanedOnly': 'El robot limpió {n} de las {total} baldosas: necesita {least}.',
   'check.keptGap':
-    'El robot A mantuvo su distancia: nunca tocó al robot B ni se quedó a más de {limit} detrás.',
+    'El robot A mantuvo su distancia: nunca tocó al robot B ni se quedó más de {limit} atrás.',
   'check.ranInto':
     'El robot A chocó con el robot B a los {at}: baja la velocidad más pronto cuando se acorta la distancia.',
   'check.fellBehind':
-    'El robot A se quedó a {far} detrás del robot B a los {at}: acelera mientras la distancia sea grande.',
+    'El robot A se quedó {far} detrás del robot B a los {at}: acelera mientras la distancia sea grande.',
   'check.robotSays': 'Robot {who}: {said}',
   'check.waitedAll': 'El robot {who} esperó un mensaje durante todo el recorrido.',
   'check.waitedFrom': 'El robot {who} esperó un mensaje desde los {at} hasta el final.',
   'check.score': 'Puntaje: {points} de {most} puntos.',
   'check.scoreLowest':
     'Puntaje: {points} de {most} puntos, el más bajo de las {versions} versiones del tapete.',
-  'check.fullMarks': '¡Puntaje completo!',
+  'check.fullMarks': '¡Puntaje máximo!',
   'check.waiting':
     'Los {n} puntos por estacionarse solo cuentan cuando también hay una tarea con puntos, como dicen las reglas de la WRO.',
   'check.took': 'El recorrido tomó {seconds} s de los {allowed} s permitidos.',
@@ -3714,7 +3713,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'level.python': 'Python',
   'level.realRobot': 'En el robot real',
   'level.measure': 'Medir',
-  'level.cleanTiles': 'Limpias: {n} de {total} baldosas',
+  'level.cleanTiles': 'Baldosas limpias: {n} de {total}',
   'level.camera.whole': 'Todo el tapete',
   'level.camera.above': 'Desde arriba',
   'level.camera.follow': 'Seguir al robot',
@@ -3749,7 +3748,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'lesson.title': 'Video de la lección: unidad {n}, {title}',
   'lesson.play': 'Reproducir',
   'lesson.pause': 'Pausa',
-  'lesson.seek': 'En qué parte del video',
+  'lesson.seek': 'Posición en el video',
   'lesson.noSeek':
     'Esta copia de MatPilot reproduce el video desde el principio: no puede saltar a otra parte.',
   'lesson.time': '{now} de {all}',
@@ -3805,7 +3804,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'sheet.idea': 'La idea',
   'sheet.play': 'Dos minutos sin computadora',
   'sheet.before': 'Pregunta antes de Ejecutar',
-  'sheet.wrong': 'Pregunta cuando algo salió mal',
+  'sheet.wrong': 'Pregunta cuando algo sale mal',
   'sheet.slip': 'Donde es fácil equivocarse',
   'sheet.today': 'Dónde se usa hoy',
   'sheet.time': '¿Poco tiempo?',
@@ -3830,7 +3829,8 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'docs.page.learn.about':
     'Un curso de niveles cortos para un robot, desde los primeros movimientos hasta una misión al estilo de la WRO.',
   'docs.page.blocks.title': 'Bloques',
-  'docs.page.blocks.about': 'La página Bloques: bloques, imágenes, si y según, Python, pestañas.',
+  'docs.page.blocks.about':
+    'La página Bloques: bloques, imágenes, decisiones (si, según), Python, pestañas.',
   'docs.page.everyBlock.title': 'Todos los bloques',
   'docs.page.everyBlock.about':
     'Qué hace cada bloque, cuándo usarlo, el Python que genera y cuáles se parecen.',
@@ -3841,7 +3841,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'docs.page.mats.about': 'Un tapete de competencia en la pantalla y un recorrido de ensayo.',
   'docs.page.linesAndWalls.title': 'Líneas y paredes',
   'docs.page.linesAndWalls.about':
-    'Vuelve a encontrar el lugar del robot en el tapete: una línea, dos sensores, la pared, qué tan seguro es.',
+    'Vuelve a encontrar el lugar del robot en el tapete: una línea, dos sensores, la pared, qué tan confiable es.',
   'docs.page.teaching.title': 'Enseñar',
   'docs.page.teaching.about':
     'Para una clase, un club o una familia: una reunión en cuatro pasos, el curso como plan y qué hacer cuando alguien se atasca.',
@@ -3882,7 +3882,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Este archivo no es un archivo de progreso de Aprender (no es JSON).',
   'learn.progressFile.notProgress': 'Este archivo no es un archivo de progreso de Aprender.',
   'learn.progressFile.newer':
-    'Este archivo se guardó con un MatPilot más nuevo. Recarga la página para actualizar e inténtalo de nuevo.',
+    'Este archivo se guardó con una versión más nueva de MatPilot. Recarga la página para actualizar e inténtalo de nuevo.',
   'learn.robotFailed':
     'No se pudo cargar el robot. Recarga la página para intentarlo de nuevo. ({error})',
 
@@ -3950,7 +3950,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'backup.restoreNow': 'Restaurar',
   'backup.restoring': 'Restaurando… {done} de {total}',
   'backup.restored':
-    'Se restauró “{file}”. Estudiantes que se sumaron al mismo nombre de aquí: {merged}; estudiantes nuevos: {learners}; otras cosas agregadas: {added}; ya estaban aquí: {same}.',
+    'Se restauró “{file}”. Estudiantes que ya estaban aquí con el mismo nombre: {merged}; estudiantes nuevos: {learners}; otras cosas agregadas: {added}; ya estaban aquí: {same}.',
   'backup.restoredPaths': '{n} rutas volvieron a sus tapetes.',
   'backup.learnersLeft':
     '{n} estudiantes quedaron fuera: esta computadora ya tiene el máximo que guarda.',
@@ -3960,7 +3960,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'backup.notBackup':
     'Este archivo no es un respaldo de MatPilot. Un archivo de progreso se abre con Abrir las estrellas de un archivo, en el menú de cada estudiante.',
   'backup.newer':
-    'Este respaldo se guardó con un MatPilot más nuevo. Recarga la página para actualizar e inténtalo de nuevo.',
+    'Este respaldo se guardó con una versión más nueva de MatPilot. Recarga la página para actualizar e inténtalo de nuevo.',
   'backup.program': 'El programa de la página Bloques: “{name}”',
   'backup.python': 'El Python de la página Programa y monitor',
   'backup.programPut': 'El programa “{name}” está en la página Bloques.',
@@ -4021,7 +4021,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'debug.next': 'Siguiente',
   'debug.nextTitle': 'Ejecuta este bloque y haz una pausa antes del siguiente',
   'debug.continue': 'Continuar',
-  'debug.continueTitle': 'Sigue sin pausas (Pausa lo vuelve a pausar)',
+  'debug.continueTitle': 'Sigue sin pausas (con Pausa se detiene otra vez)',
   'debug.pause': 'Pausa',
   'debug.pauseTitle': 'Haz una pausa antes del siguiente bloque',
   'debug.close': 'Cerrar',
@@ -4152,7 +4152,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'coach.say.idea.turn':
     'Algo para pensar: la izquierda y la derecha son las del robot, no las tuyas cuando miras el tapete. Cuando el robot gira, su izquierda y su derecha giran con él.',
   'coach.say.idea.angle':
-    'Algo para pensar: el número de un bloque de girar dice cuánto gira el robot, no qué tan lejos va.',
+    'Algo para pensar: el número de un bloque “girar” dice cuánto gira el robot, no qué tan lejos va.',
   'coach.say.idea.direction':
     'Algo para pensar: hacia adelante y hacia atrás se cuentan desde la nariz del robot, no desde donde tú miras el tapete.',
   'coach.say.idea.distance':
@@ -4228,7 +4228,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'coach.tell.past': 'Después de ese bloque, el robot se había pasado del siguiente lugar.',
   'coach.tell.heard': 'El ayudante de la página me pidió pensar en {idea}.',
   'coach.tell.idea.turn': 'la izquierda y la derecha del propio robot',
-  'coach.tell.idea.angle': 'lo que dice el número de un bloque de girar',
+  'coach.tell.idea.angle': 'lo que dice el número de un bloque “girar”',
   'coach.tell.idea.direction': 'hacia dónde apunta la nariz del robot',
   'coach.tell.idea.distance': 'desde dónde se cuenta una distancia',
   'coach.tell.idea.order': 'el orden de los bloques',
@@ -4392,7 +4392,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'race.say.whoWins': '¿Quién gana?',
   'race.say.faster': '¿Más rápido?',
   'race.say.waitingFor': '¿A cuál esperan?',
-  'race.say.missNone': '¿Nadie sin atender?',
+  'race.say.missNone': '¿Atiendes a todos?',
   'race.say.shorter': '¿Esperas más cortas?',
   'race.say.missed': '{n} sin atender',
   'race.say.cold': 'Huevo frío',
@@ -4400,9 +4400,9 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'race.say.forgotten': '¡El piso 5 espera!',
   'race.say.oneNumber': 'IA: uno espera 5',
   'race.say.busy': '¡Ahora viene mucha gente!',
-  'race.say.whichLate': '¿Cuál no puede tardar más?',
-  'race.late.min': 'Puede tardar {n} min más',
-  'race.late.s': 'Puede tardar {n} s más',
+  'race.say.whichLate': '¿Cuál no puede retrasarse?',
+  'race.late.min': 'Puede retrasarse {n} min',
+  'race.late.s': 'Puede retrasarse {n} s',
   'race.won.me': 'Ganas tú',
   'race.won.ai': 'Gana la IA',
   'race.won.none': 'Empate',
@@ -4425,7 +4425,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'race.says.dinner': '¡Los dos a la vez!',
   'race.step.plan': 'Plan',
   'race.step.race': 'Carrera',
-  'race.step.better': 'Mejor',
+  'race.step.better': 'Mejorar',
   'race.me': 'Yo',
   'race.ai': 'IA',
   'race.runYours': 'Primero ejecuta el tuyo',
@@ -4503,7 +4503,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'why.nothing.try': 'Primero haz que el robot espere un mensaje.',
   'why.whole': 'El robot se detuvo porque un bloque necesita un número entero, como 2, no 2.5.',
   'why.whole.try': 'Quita el punto y lo que viene después.',
-  'why.order': 'El robot se detuvo porque se pidió un número al azar de grande a pequeño.',
+  'why.order': 'El robot se detuvo porque se pidió un número al azar de mayor a menor.',
   'why.order.try': 'Pon primero el número pequeño y luego el grande: de 1 a 10.',
   'why.far':
     'El robot se detuvo porque este movimiento es demasiado largo, o demasiado lento para terminar algún día.',
@@ -4563,7 +4563,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'share.tooBigOpen':
     'Este enlace contiene más de lo que cabe en un programa de MatPilot, así que no se abrió.',
   'share.notOpened':
-    'No se pudieron abrir los bloques de este enlace. Puede que estén dañados o que se hayan hecho con un MatPilot más nuevo: recarga la página y abre el enlace otra vez.',
+    'No se pudieron abrir los bloques de este enlace. Puede que estén dañados o que se hayan hecho con una versión más nueva de MatPilot: recarga la página y abre el enlace otra vez.',
   'share.oldBrowserOpen':
     'Este navegador es demasiado antiguo para abrir un programa desde un enlace. Actualízalo o pide el programa como archivo.',
   'share.send': 'Enviar a alguien',
@@ -4582,7 +4582,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Primero pasa tu propio nivel. Así tus amigos sabrán que se puede hacer.',
   'share.level.finishFirst': 'Primero termina este nivel.',
   'share.level.holds': 'El enlace mismo contiene el nivel. No se sube nada.',
-  'share.level.madeBy': 'El nombre {name} va con él.',
+  'share.level.madeBy': 'El nombre {name} va con el enlace.',
   'share.level.anybody': 'Cualquier persona con el enlace puede jugarlo.',
   'share.level.tooBigQr': 'Este nivel es demasiado grande para un código QR: usa el enlace.',
   'share.level.tooBigLink': 'Este nivel es demasiado grande para un enlace: guárdalo como archivo.',
@@ -4609,26 +4609,27 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'stars.holds': 'Niveles pasados: {levels}; estrellas: {stars}',
   'stars.whose': '¿De quién son estas estrellas?',
   'stars.keep': 'Guardarlas aquí',
-  'stars.gains': '{n} estrellas más',
+  'stars.gains': 'estrellas nuevas: {n}',
   'stars.hasAll': 'ya las tiene todas',
   'stars.here': '{name} tiene todas estas estrellas.',
   'stars.someoneElse': 'Son de otra persona',
   'stars.stay': 'Se quedan en este navegador. Si juegas en otro, abre este enlace ahí.',
-  'stars.unknown': 'Este MatPilot no tiene {n} de los niveles. Sus estrellas también se guardan.',
+  'stars.unknown':
+    'Esta versión de MatPilot no tiene {n} de los niveles. Sus estrellas también se guardan.',
   'stars.kept': 'Ahora las tiene {name}.',
   'stars.notKept': 'Este navegador no pudo guardar las estrellas. Todavía están en el enlace.',
   'stars.newer':
-    'Estas estrellas son de un MatPilot más nuevo. Recarga la página para actualizar y abre el enlace otra vez.',
+    'Estas estrellas son de una versión más nueva de MatPilot. Recarga la página para actualizar y abre el enlace otra vez.',
 
   'inApp.label': 'MatPilot está abierto dentro de otra aplicación',
   'inApp.stars': 'Las estrellas que ganes aquí se quedan en esta aplicación.',
   'inApp.stars.link': 'Usa tu navegador para conservarlas.',
-  'inApp.stars.menu': 'Para conservarlas, presiona ⋯ y abre en el navegador.',
+  'inApp.stars.menu': 'Para conservarlas, presiona ⋯ y abre MatPilot en el navegador.',
   'inApp.work': 'Lo que hagas aquí se queda en esta aplicación.',
   'inApp.work.link': 'Usa tu navegador para conservarlo.',
-  'inApp.work.menu': 'Para conservarlo, presiona ⋯ y abre en el navegador.',
+  'inApp.work.menu': 'Para conservarlo, presiona ⋯ y abre MatPilot en el navegador.',
   'inApp.open': 'Abrir en mi navegador',
-  'inApp.menu': 'Presiona ⋯ en el borde de la pantalla y abre en el navegador.',
+  'inApp.menu': 'Presiona ⋯ en el borde de la pantalla y abre MatPilot en el navegador.',
   'inApp.copied': 'Copiado. Pégalo en tu navegador.',
   'inApp.refused.title': 'Esta aplicación no puede guardar archivos',
   'inApp.refused.text': '{file} no se guardó. Lo que hiciste sigue aquí, en esta aplicación.',
@@ -4673,7 +4674,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'address.hub':
     'La dirección empieza con http://, y los navegadores no dejan que ninguna página de ese tipo use Bluetooth o USB. Para manejar un robot, usa Chrome o Edge en la computadora que le da MatPilot a este salón, o abre https://matpilot.org. Aquí todavía puedes aprender, armar programas y ejecutarlos en un tapete.',
   'address.key':
-    'No escribas aquí una clave ni un token. Esta dirección empieza con http://, así que alguien en la misma red podría tomarlos. Configúralo en https://matpilot.org.',
+    'No escribas aquí una clave ni un token. Esta dirección empieza con http://, así que alguien en la misma red podría tomarlos. Haz este ajuste en https://matpilot.org.',
 
   'offline.insecureLong':
     'MatPilot no se puede instalar ni guardar en este dispositivo desde esta dirección',

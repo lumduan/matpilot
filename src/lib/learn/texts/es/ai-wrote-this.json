@@ -19,7 +19,7 @@
       "La casa está a 800 mm del borde izquierdo, y el robot empieza a 300 mm de ese borde: 800 − 300 = 500."
     ],
     "ai": {
-      "request": "Lleva el robot hasta dentro de la Casa roja. No entres en el estanque ni en la jardinera.",
+      "request": "Mete el robot en la Casa roja. No entres en el estanque ni en la jardinera.",
       "answer": "La Casa roja está a 800 mm, así que el robot sube hasta pasar el estanque, luego avanza 800 mm a la derecha y luego baja hasta entrar en la casa.",
       "why": "El centro de la Casa roja está a 800 mm del borde izquierdo del tapete. Pero el robot no empieza en el borde: empieza a 300 mm de él, así que solo le quedan 500 mm por avanzar. La distancia que hay que avanzar empieza donde está el robot."
     }
@@ -35,7 +35,7 @@
       "Debe estar a la derecha del paquete, y el estanque está en el camino. ¿Por qué lado puede rodearlo?"
     ],
     "ai": {
-      "request": "Empuja el paquete verde hasta dentro de la Casa verde. No entres en el estanque.",
+      "request": "Empuja el paquete verde hasta que quede dentro de la Casa verde. No entres en el estanque.",
       "answer": "El robot avanza 700 mm alejándose de la casa, luego sube, y luego avanza 580 mm de regreso hacia la casa.",
       "why": "El robot empuja lo que tiene enfrente. Para empujar el paquete a la izquierda, debe estar a la derecha del paquete, y el estanque está en medio. Así que dar la vuelta larga es lo correcto."
     }
@@ -59,7 +59,7 @@
   "ai-answer-4": {
     "from": "7686657b",
     "title": "En la línea roja",
-    "story": "El robot está en el depósito y mira a lo largo de la calle. La Casa verde está arriba de la línea roja. La línea y la casa no siempre están en el mismo lugar: este tapete tiene dos versiones.",
+    "story": "El robot está en el depósito y mira a lo largo de la calle. Desde la línea roja, la Casa verde está hacia arriba. La línea y la casa no siempre están en el mismo lugar: este tapete tiene dos versiones.",
     "goal": "Di si el programa de la IA está bien, y luego ejecútalo y mira. Si está mal, arréglalo.",
     "hints": [
       "Haz de robot: pon un dedo sobre el robot en la imagen y muévelo bloque por bloque. Las líneas tenues del tapete están a 100 mm una de otra, y Medir dice cualquier distancia.",
@@ -101,15 +101,15 @@
       "El robot B avanza solo cuando oye “free”. ¿Podría pasar si el robot A se quedara donde estaba?"
     ],
     "ai": {
-      "request": "Robot A: empuja el paquete verde hasta dentro de la Casa verde. Los dos robots no deben tocarse nunca.",
-      "answer": "El robot A empuja el paquete hasta dentro de la casa. Luego retrocede 300 mm y envía el mensaje “free”.",
+      "request": "Robot A: empuja el paquete verde hasta que quede dentro de la Casa verde. Los dos robots no deben tocarse nunca.",
+      "answer": "El robot A empuja el paquete hasta que queda dentro de la casa. Luego retrocede 300 mm y envía el mensaje “free”.",
       "why": "Después del primer bloque, el paquete está en la casa, pero el robot A está en medio del cruce. El robot B también necesita el cruce, y espera la palabra “free”. Así que el robot A sale otra vez y lo dice. Cuando algo es de todos, se usa por turnos, y luego se devuelve."
     }
   },
   "ai-answer-7": {
     "from": "83c8b9b5",
     "title": "Y luego al garaje",
-    "story": "El paquete azul está entre los dedos abiertos del robot. La Casa azul está al final de la calle, y el garaje está abajo de ella. El motor E mueve la pinza: ↺ la cierra, ↻ la abre.",
+    "story": "El paquete azul está entre los dedos abiertos del robot. La Casa azul está al final de la calle, y el garaje está más abajo. El motor E mueve la pinza: ↺ la cierra, ↻ la abre.",
     "goal": "Di si el programa de la IA está bien, y luego ejecútalo y mira. Si está mal, arréglalo.",
     "hints": [
       "Haz de robot: pon un dedo sobre el robot en la imagen y muévelo bloque por bloque. Las líneas tenues del tapete están a 100 mm una de otra, y Medir dice cualquier distancia.",
@@ -117,7 +117,7 @@
       "Debajo del bloque que abre la pinza, pon “mover hacia atrás 100 mm”. Así no hay nada entre los dedos cuando el robot gira."
     ],
     "ai": {
-      "request": "Lleva el paquete azul hasta dentro de la Casa azul y luego entra en el garaje. Una regla: el robot nunca sale de la casa con la pinza cerrada.",
+      "request": "Mete el paquete azul en la Casa azul y luego entra en el garaje. Una regla: el robot nunca sale de la casa con la pinza cerrada.",
       "answer": "Primero se abre la pinza, y solo entonces gira el robot. Así el paquete se queda en la casa, y el robot entra en el garaje.",
       "why": "La IA cumplió la regla: la pinza estaba abierta. Pero el paquete seguía entre los dedos abiertos, y se lo llevaron con ellos. Entre soltar y girar tiene que haber un momento en que el robot solo retrocede, hasta que no hay nada entre sus dedos. Una regla se puede cumplir y aun así no bastar: entonces la gente vuelve a pensar y hace una mejor."
     }

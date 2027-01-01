@@ -2,10 +2,10 @@
   "two-minutes": {
     "from": "81a5e097",
     "title": "Dos minutos",
-    "about": "Varias tareas y un solo reloj, como en una competencia de robots: dale a cada tarea su propio bloque y luego encuentra el orden que alcanza a terminar.",
+    "about": "Varias tareas y un solo reloj, como en una competencia de robots: dale a cada tarea su propio bloque y luego encuentra un orden con el que alcance el tiempo.",
     "video": "Dos minutos",
     "realThing": "Una persona que reparte paquetes puede tener más de cien paradas en un solo día. Con diez paradas ya hay más de tres millones y medio de maneras de ordenarlas, así que nadie las prueba todas: una computadora busca una buena. Ir siempre a la parada más cercana suena inteligente, pero muchas veces deja un rincón lejano para el final, y un largo camino de regreso. Un robot en una competencia tiene el mismo problema con solo cuatro o cinco tareas, y un reloj que no espera.",
-    "program": "Tu robot tiene unas pocas tareas en una habitación: regar las plantas, encender la lámpara, llevar una caja y una taza a sus lugares. Cada tarea es un bloque propio que empieza por ir a su propio lugar, así que el programa es una lista y puedes cambiar el orden arrastrando. Descubres por qué hacer primero la tarea más cercana no siempre es lo más rápido, haces que el robot mire el cronómetro antes de su última tarea, y luego eliges entre 24 órdenes.",
+    "program": "Tu robot tiene unas pocas tareas en una habitación: regar las plantas, encender la lámpara, llevar una caja y una taza a sus lugares. Cada tarea es un bloque propio que empieza por ir a su propio lugar, así que el programa es una lista y puedes cambiar el orden arrastrando. Descubres por qué hacer primero la tarea más cercana no siempre es lo más rápido, haces que el robot mire el cronómetro antes de su última tarea, y luego eliges entre 24 maneras de ordenarlas.",
     "need": "Para empezar no hace falta un robot: todos los niveles se ejecutan en 3D en la pantalla. Para hacerlo de verdad, basta con un robot LEGO® SPIKE Prime: el robot con pinza del curso tal como es; en P7-5 no se usan sus sensores de color. El segundo motor grande y el segundo sensor de color vienen en el set de expansión SPIKE Prime. Lo demás son cosas de todos los días: un piso de unos 2 × 1.1 metros, notas adhesivas, dos cuadrados de papel, cinta, dieciséis ladrillos LEGO de 2 × 4 y un cronómetro.",
     "grownUps": "El proyecto enseña a planear: dividir un trabajo grande en tareas, ver qué tarea debe ir antes que otra, comparar órdenes con un número en vez de por intuición, y decidir según el tiempo que queda. Las niñas y los niños conocen el problema del agente viajero sin su nombre. Los niveles de la pantalla toman unos 45 minutos. Conviene hacer antes las unidades 5 (Tus propios bloques), 7 (La pinza) y 17 (Saber dónde estás)."
   },
@@ -25,7 +25,7 @@
     "story": "Ahora son tres tareas: las plantas, la lámpara y una taza que hay que llevar a su lugar. El autobús llega en 26 segundos. Este programa siempre sigue con la tarea más cercana. Eso suena inteligente, pero deja el rincón lejano para el final, y el tiempo se acaba. Las tareas en sí toman el mismo tiempo en cualquier orden. Lo que puedes ahorrar son los viajes entre una y otra, sin nada en la pinza.",
     "goal": "Haz las tres tareas en 26 segundos.",
     "hints": [
-      "Tres tareas tienen seis órdenes. Arrastra los bloques a otro orden, ejecútalo y anota qué tareas no estaban hechas cuando se acabaron los 26 segundos.",
+      "Tres tareas se pueden ordenar de seis maneras. Arrastra los bloques a otro orden, ejecútalo y anota qué tareas no estaban hechas cuando se acabaron los 26 segundos.",
       "Mira dónde termina cada tarea, no solo dónde empieza. Las plantas llevan hacia la derecha, la lámpara está más a la derecha que todo, y el lugar de la taza está de regreso a la izquierda. Así que cruza la habitación una sola vez hacia la derecha y regresa una sola vez, con la taza.",
       "El orden es: plants, lamp, cup."
     ]
@@ -38,7 +38,7 @@
     "hints": [
       "“cronómetro (ms)” dice cuánto tiempo lleva ejecutándose el programa, en milésimas de segundo: 1000 es 1 segundo.",
       "El reloj da 18 segundos, y la lámpara y el camino de regreso necesitan 12. Así que empieza la lámpara solo cuando han pasado menos de 6 segundos: 6000 en el cronómetro.",
-      "find; si cronómetro (ms) < 6000 hacer lamp; home."
+      "find; “si cronómetro (ms) < 6000” hacer lamp; home."
     ],
     "label": "Tarjeta cerca",
     "trials": ["Tarjeta en el medio", "Tarjeta lejos"]
@@ -46,7 +46,7 @@
   "minutes-4": {
     "from": "eb4deeb7",
     "title": "Cuatro tareas, un reloj",
-    "story": "Las plantas, la lámpara, la taza y una caja que hay que llevar a su lugar: cuatro tareas tienen 24 órdenes, y solo tres de ellos alcanzan a terminar en 38 segundos. Como en una competencia de robots, cada tarea tiene puntos: 10 por cada planta, 10 por la lámpara, 20 por la caja y 40 por la taza. El juez mira la habitación cuando el reloj se detiene: una caja que dejaste en su lugar y luego sacaste de un golpe no cuenta nada. Antes de ejecutar un orden, adivina qué tarea estará haciendo todavía el robot al final.",
+    "story": "Las plantas, la lámpara, la taza y una caja que hay que llevar a su lugar: cuatro tareas se pueden ordenar de 24 maneras, y solo con tres de ellas alcanzan los 38 segundos. Como en una competencia de robots, cada tarea tiene puntos: 10 por cada planta, 10 por la lámpara, 20 por la caja y 40 por la taza. El juez mira la habitación cuando el reloj se detiene: una caja que dejaste en su lugar y luego sacaste de un golpe no cuenta nada. Antes de ejecutar un orden, adivina qué tarea estará haciendo todavía el robot al final.",
     "goal": "Haz las cuatro tareas en 38 segundos, para lograr 100 puntos.",
     "hints": [
       "Mira cómo el robot lleva la taza a su lugar: su camino pasa justo por donde está la caja. Así que la caja ya no debe estar ahí cuando llegue la taza.",
@@ -58,7 +58,7 @@
     "from": "92b40b10",
     "title": "Dos minutos en tu piso",
     "story": "Arma en el piso la habitación de P7-4 y prueba con el robot real y un reloj real. Un robot real gira y se detiene de manera un poco diferente al de la pantalla, y a veces falla. Así que esta vez hay dos preguntas: ¿qué orden es el más rápido, y cuál funciona más veces?",
-    "goal": "Mide el tiempo de tres órdenes en el robot real, luego ejecuta el mejor cinco veces y cuenta cuántas veces quedan hechas las cuatro tareas.",
+    "goal": "Mide en el robot real cuánto tardan las tareas en tres órdenes distintos, luego ejecuta el mejor orden cinco veces y cuenta cuántas veces quedan hechas las cuatro tareas.",
     "hints": [
       "Marca cada paso cuando lo termines.",
       "Pide ayuda a una persona adulta con los pasos de la computadora."

@@ -7,17 +7,17 @@
     "hints": [
       "“manejar con el control” lee el control una vez y pone las ruedas en marcha. Ahí termina su trabajo.",
       "Para seguir siempre al conductor, el programa tiene que leer el control una y otra vez: pon el bloque dentro de “repetir por siempre”.",
-      "repetir por siempre: manejar con el control: una palanca."
+      "“repetir por siempre”: “manejar con el control”: “una palanca”."
     ]
   },
   "controller-2": {
     "from": "e5926421",
     "title": "Dos palancas",
-    "story": "Este conductor maneja como en un tanque: la palanca izquierda mueve la rueda izquierda y la palanca derecha mueve la rueda derecha. Con las dos hacia arriba, el robot avanza; con una hacia arriba y otra hacia abajo, gira en el lugar. El programa solo lee la palanca izquierda, así que el robot nunca gira y se mete en la jardinera.",
+    "story": "Este conductor maneja como en un tanque: la palanca izquierda mueve la rueda izquierda y la palanca derecha mueve la rueda derecha. Con las dos hacia arriba, el robot avanza; con una hacia arriba y otra hacia abajo, gira en el lugar. El programa solo lee la palanca izquierda, así que el robot nunca gira, y por eso se mete en la jardinera.",
     "goal": "Haz que el programa maneje como maneja este conductor, para que la grabación lleve el robot a la Casa verde.",
     "hints": [
       "Lee la grabación: ¿qué palancas usa el conductor?",
-      "El bloque de manejar tiene tres formas de manejar. Toca sus palabras para elegir otra.",
+      "El bloque “manejar con el control” tiene tres formas de manejar. Toca sus palabras para elegir otra.",
       "Elige “dos palancas: una para cada lado (tanque)”."
     ]
   },
@@ -41,7 +41,7 @@
     "hints": [
       "Los dos bloques del control van dentro del mismo “repetir por siempre”: en cada repetición, el robot lee la palanca y los botones.",
       "“girar motores E ↺ con A ↻ y B ↺” gira el motor de la pinza hacia un lado mientras A está presionado, y hacia el otro lado mientras B está presionado.",
-      "repetir por siempre: manejar con el control: una palanca, luego girar motores E ↺ con A ↻ y B ↺."
+      "“repetir por siempre”: “manejar con el control”: “una palanca”, luego “girar motores E ↺ con A ↻ y B ↺”."
     ]
   },
   "controller-5": {
@@ -51,19 +51,19 @@
     "goal": "Dale a la pinza los botones que usa este conductor, para que la grabación entregue el paquete en la Casa verde.",
     "hints": [
       "Lee la grabación: ¿qué botones presiona este conductor para la pinza?",
-      "Toca “A ↻ y B ↺” en el bloque de motores para elegir otros botones.",
+      "Toca “A ↻ y B ↺” en el bloque “girar motores … con” para elegir otros botones.",
       "Elige “RB ↻ y LB ↺”."
     ]
   },
   "controller-6": {
     "from": "f7c93efc",
     "title": "El conductor de carreras",
-    "story": "El último conductor maneja al estilo de las carreras, con los gatillos, y mueve la pinza con los botones RB y LB. Lee la grabación: ¿qué forma de manejar usa, y qué botones para la pinza?",
+    "story": "El último conductor maneja al estilo de las carreras, con los gatillos, y mueve la pinza con los botones de arriba del control. Lee la grabación: ¿qué forma de manejar usa, y qué botones para la pinza?",
     "goal": "Haz que el programa maneje y mueva la pinza como lo hace este conductor, para que la grabación entregue el paquete.",
     "hints": [
-      "RT y LT mueven el robot y la palanca izquierda da la dirección: eso es “carreras” en el bloque de manejar.",
-      "La pinza se cierra con RB y se abre con LB: elige “RB ↻ y LB ↺” en el bloque de motores.",
-      "repetir por siempre: manejar con el control: carreras, luego girar motores E ↺ con RB ↻ y LB ↺."
+      "RT y LT mueven el robot y la palanca izquierda da la dirección: eso es “carreras” en el bloque “manejar con el control”.",
+      "La pinza se cierra con RB y se abre con LB: elige “RB ↻ y LB ↺” en el bloque “girar motores … con”.",
+      "“repetir por siempre”: “manejar con el control”: “carreras”, luego “girar motores E ↺ con RB ↻ y LB ↺”."
     ]
   },
   "controller-8": {
@@ -74,7 +74,7 @@
     "hints": [
       "¿Cuándo lee los botones el bloque de la pinza? Solo una vez, antes de que empiece el bucle, cuando todavía nadie ha presionado A.",
       "Todos los bloques que leen el control tienen que estar dentro de “repetir por siempre”, para leerlo una y otra vez.",
-      "Mueve “girar motores E ↺ con A ↻ y B ↺” adentro de “repetir por siempre”, debajo del bloque de manejar."
+      "Mueve “girar motores E ↺ con A ↻ y B ↺” adentro de “repetir por siempre”, debajo del bloque “manejar con el control”."
     ]
   },
   "controller-9": {
@@ -101,8 +101,8 @@
     "steps": [
       "Pasa el nivel 8-4, A y B mueven la pinza, en la pantalla.",
       "En la página de 8-4, presiona En el robot real. En la página Bloques, presiona Abrirlo y conecta el hub.",
-      "Presiona Ejecutar. El hub busca el control: su luz parpadea en azul. La primera vez, mantén presionado el pequeño botón de emparejar del control (en su borde de arriba) hasta que su botón Xbox parpadee rápido. Después, basta con encenderlo con su botón Xbox.",
-      "Cuando la luz se ponga verde y el hub haga un bip, maneja: la palanca izquierda mueve el robot, A cierra la pinza y B la abre. El panel Control de la página Bloques muestra lo que presionas.",
+      "Presiona Ejecutar. El hub busca el control, y la luz del hub parpadea en azul. La primera vez, mantén presionado el pequeño botón de emparejar del control (en su borde de arriba) hasta que su botón Xbox parpadee rápido. Después, basta con encenderlo con su botón Xbox.",
+      "Cuando la luz se ponga verde y el hub haga un bip, maneja: la palanca izquierda mueve el robot, A cierra la pinza y B la abre. El panel Control de Xbox de la página Bloques muestra lo que presionas.",
       "Presiona Menu (☰) para detener el programa."
     ]
   },
@@ -113,8 +113,8 @@
     "goal": "Haz que el programa maneje y mueva la pinza como lo hace este conductor, para que la grabación entregue los dos paquetes.",
     "hints": [
       "Mira las palancas en la grabación: ¿alguna vez el conductor mueve solo la palanca izquierda? Las dos palancas a la vez son una de las formas de manejar.",
-      "¿Qué botones presiona el conductor cuando la pinza se cierra y se abre? Toca “A ↻ y B ↺” en el bloque de motores para elegirlos.",
-      "repetir por siempre: manejar con el control: dos palancas: una para cada lado (tanque), luego girar motores E ↺ con X ↻ y Y ↺."
+      "¿Qué botones presiona el conductor cuando la pinza se cierra y se abre? Toca “A ↻ y B ↺” en el bloque “girar motores … con” para elegirlos.",
+      "“repetir por siempre”: “manejar con el control”: “dos palancas: una para cada lado (tanque)”, luego “girar motores E ↺ con X ↻ e Y ↺”."
     ]
   },
   "controller-11": {
@@ -125,7 +125,7 @@
     "hints": [
       "Lee la grabación: ¿qué hace avanzar al robot, y qué mueve la pinza? Luego compara con los dos bloques del programa.",
       "Uno de los errores no está en las palabras de un bloque, está en su lugar: un bloque del control fuera de “repetir por siempre” lee el control solo una vez.",
-      "Mueve el bloque de motores adentro de “repetir por siempre”, debajo del bloque de manejar; elige “carreras” en el bloque de manejar y “D-pad ▲ ↻ y ▼ ↺” en el bloque de motores."
+      "Mueve el bloque “girar motores … con” adentro de “repetir por siempre”, debajo del bloque “manejar con el control”; elige “carreras” en el bloque “manejar con el control” y “D-pad ▲ ↻ y ▼ ↺” en el bloque “girar motores … con”."
     ]
   }
 }

@@ -2,10 +2,10 @@
   "where-1": {
     "from": "6a5b9e5c",
     "title": "¿Dónde está la casa?",
-    "story": "En un mapa, cada lugar son dos números: qué tan lejos a lo ancho (la x) y qué tan arriba (la y). En este tapete, la x cuenta los milímetros desde el borde izquierdo, y la y, desde el borde de abajo; las líneas tenues están a 100 mm una de otra. El robot empieza en x 200, y 450: “saber siempre dónde estoy” se lo dice. La puerta de la Casa verde está en x 900, y 700.",
+    "story": "En un mapa, cada lugar tiene dos números: uno a lo ancho (la x) y otro a lo alto (la y). En este tapete, la x cuenta los milímetros desde el borde izquierdo, y la y, desde el borde de abajo; las líneas tenues están a 100 mm una de otra. El robot empieza en x 200, y 450: “saber siempre dónde estoy” se lo dice. La puerta de la Casa verde está en x 900, y 700.",
     "goal": "Ve a la Casa verde usando su x y su y.",
     "hints": [
-      "Cuenta las líneas tenues: cada una son 100 mm. Desde el robot, la casa está 7 líneas a lo ancho y 2½ líneas hacia arriba.",
+      "Cuenta las líneas tenues: cada una son 100 mm. Desde el robot, la casa está 7 líneas a la derecha y 2½ líneas hacia arriba.",
       "“ir a” gira el robot para que mire hacia el lugar, y luego avanza hasta ahí.",
       "Pon “ir a x: 900 mm y: 700 mm” debajo de “saber siempre dónde estoy”."
     ]
@@ -35,7 +35,7 @@
   "where-4": {
     "from": "0970e089",
     "title": "Tres robots",
-    "story": "Ningún robot real es exacto: sus ruedas son un pelito más grandes o más pequeñas, y sus giros, un poco largos o cortos. Aquí hay tres robots construidos igual, cada uno un poco distinto, como los de verdad. Hay un estanque entre el depósito y el parque, así que el camino lo rodea. Estos movimientos y giros llevan a un robot exacto al parque, pero no a estos tres. Un navegante se guía por el giroscopio, que sabe hacia dónde mira el robot.",
+    "story": "Ningún robot real es exacto: sus ruedas son un poquito más grandes o más pequeñas, y sus giros, un poco largos o cortos. Aquí hay tres robots construidos igual, cada uno un poco distinto, como los de verdad. Hay un estanque entre el depósito y el parque, así que el camino lo rodea. Estos movimientos y giros llevan a un robot exacto al parque, pero no a estos tres. Un navegante se guía por el giroscopio, que sabe hacia dónde mira el robot.",
     "goal": "Lleva los tres robots al parque.",
     "hints": [
       "Ejecútalo y mira cada robot: los movimientos y giros terminan en un lugar distinto con cada uno.",
@@ -52,7 +52,7 @@
     "goal": "Detente en el lugar del paquete, sin importar cómo coloquen el robot.",
     "hints": [
       "Lee en el tapete dónde está cada línea negra: dos van hacia arriba y una va a lo ancho.",
-      "Pon las líneas debajo de “saber siempre dónde estoy”: una línea en x = 600, una línea en x = 1000 y una línea en y = 650.",
+      "Pon las líneas debajo de “saber siempre dónde estoy”: “una línea en x = 600”, “una línea en x = 1000” y “una línea en y = 650”.",
       "Mira el robot transparente: salta a donde está el robot en realidad cuando un sensor cruza una línea."
     ],
     "label": "En su marca",
@@ -61,7 +61,7 @@
   "where-6": {
     "from": "3de86dde",
     "title": "Extra: Búscalo con números",
-    "story": "Un paquete para la Casa verde espera en la calle, en x 700, y 250. “ir a” lleva a un lugar el centro del robot, el punto entre sus ruedas. Pero la pinza sujeta un paquete unos 80 mm delante de las ruedas, y solo cuando el robot llega a él en línea recta, como en la unidad 7. Planea los lugares pensando en la pinza.",
+    "story": "Un paquete para la Casa verde espera en la calle, en x 700, y 250. “ir a” lleva hasta un lugar el centro del robot, es decir, el punto entre sus ruedas. Pero la pinza sujeta un paquete unos 80 mm delante de las ruedas, y solo cuando el robot llega a él en línea recta, como en la unidad 7. Planea los lugares pensando en la pinza.",
     "goal": "Lleva el paquete a la Casa verde, con “ir a”.",
     "hints": [
       "Directo desde el depósito, el robot llega al paquete en diagonal, lo golpea y lo aleja. Primero ve a un lugar en la calle del paquete, a su izquierda, para que el último tramo sea recto por la calle.",
@@ -77,7 +77,7 @@
     "hints": [
       "Una línea en x corrige solo la x, y una línea en y, solo la y. ¿Qué línea cruza el robot si va recto hasta el lugar del paquete?",
       "Primero sube y cruza la línea en y = 650, y luego baja hasta el lugar del paquete. Cruza cada línea bien lejos de la otra, para que el robot pueda saber cuál cruzó: sube muy a la izquierda.",
-      "Debajo de “saber siempre dónde estoy”: una línea en x = 600 y una línea en y = 650; luego “ir a” x 250 y 750, y “ir a” x 800 y 450."
+      "Debajo de “saber siempre dónde estoy”: “una línea en x = 600” y “una línea en y = 650”; luego “ir a” x 250 y 750, y “ir a” x 800 y 450."
     ],
     "label": "En su marca",
     "trials": ["Un poco adelante y arriba", "Un poco atrás y abajo"]

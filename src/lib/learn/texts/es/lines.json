@@ -31,7 +31,7 @@
     "hints": [
       "Si avanza recto desde el inicio, el robot termina torcido, con la mitad fuera del garaje.",
       "“alinearse con la línea” avanza hasta la línea y gira el robot hasta que los dos sensores están sobre ella.",
-      "alinearse con la línea yendo hacia adelante, luego mover hacia adelante 250 mm."
+      "“alinearse con la línea yendo hacia adelante”, luego “mover hacia adelante 250 mm”."
     ]
   },
   "lines-4": {
@@ -55,7 +55,7 @@
     "hints": [
       "El seguidor de línea se detiene cuando los dos sensores ven la calle lateral: el cruce.",
       "Los sensores están 24 mm delante de las ruedas. Avanza un poco más, para que el robot gire sobre el cruce, y luego gira a la izquierda.",
-      "seguir la línea hasta que los dos vean una línea que cruza, mover hacia adelante 30 mm, girar 90° a la izquierda, seguir la línea hasta que los dos vean una línea que cruza."
+      "“seguir la línea entre D y C hasta que los dos vean una línea que cruza”, “mover hacia adelante 30 mm”, “girar 90° a la izquierda”, “seguir la línea entre D y C hasta que los dos vean una línea que cruza”."
     ],
     "label": "Cruce cerca",
     "trials": ["Cruce lejos"]
@@ -63,19 +63,19 @@
   "lines-6": {
     "from": "0c693d8d",
     "title": "La segunda calle lateral",
-    "story": "La Casa azul está en la segunda calle lateral, no en la primera, y las calles laterales no siempre están en los mismos lugares. El seguidor de línea se detiene en cada cruce; el robot debe contar cruces, no milímetros. Los mismos pocos bloques dos veces: eso es un bucle.",
+    "story": "La Casa azul está en la segunda calle lateral, no en la primera, y las calles laterales no siempre están en los mismos lugares. El seguidor de línea se detiene en cada cruce; el robot debe contar cruces, no milímetros. Unos pocos bloques que se repiten dos veces: eso es un bucle.",
     "goal": "Pasa de largo la primera calle lateral, toma la segunda y síguela hasta la Casa azul.",
     "hints": [
       "Sigue la línea hasta un cruce y luego avanza 30 mm más, para salir de él; así la próxima vez el robot no se detiene de inmediato.",
       "Haz eso dos veces con “repetir 2 veces”; luego gira a la izquierda hacia la calle lateral y síguela.",
-      "repetir 2 veces: seguir la línea hasta que los dos vean una línea que cruza, mover hacia adelante 30 mm. Luego girar 90° a la izquierda, seguir la línea hasta que los dos vean una línea que cruza."
+      "“repetir 2 veces”: “seguir la línea entre D y C hasta que los dos vean una línea que cruza”, “mover hacia adelante 30 mm”. Luego “girar 90° a la izquierda”, “seguir la línea entre D y C hasta que los dos vean una línea que cruza”."
     ],
     "label": "Calles laterales juntas",
     "trials": ["Calles laterales separadas"]
   },
   "lines-7": {
     "from": "25881d7e",
-    "title": "¿Dónde se detiene el seguidor?",
+    "title": "¿Dónde se detiene el seguidor de línea?",
     "story": "La calle pasa junto a una calle lateral y llega a una línea que la cruza al final. El programa es un solo bloque: seguir la línea hasta que los dos sensores vean una línea que cruza. Léelo con cuidado: ¿qué encuentran primero los sensores?",
     "goal": "Elige dónde se va a detener el robot y luego ejecuta el programa para verlo.",
     "hints": [
@@ -92,8 +92,8 @@
     "goal": "Sigue la calle hasta el final, lee la tarjeta y ve a la casa de su color.",
     "hints": [
       "El seguidor de línea se detiene en la línea que cruza el final de la calle. La tarjeta está justo después: avanza 60 mm más.",
-      "Luego “si D ve azul”: arriba, a la Casa azul; si no: abajo, a la Casa verde.",
-      "seguir la línea entre D y C hasta que los dos vean una línea que cruza, mover hacia adelante 60 mm, luego si D ve azul: girar 90° a la izquierda, mover hacia adelante 250 mm; si no: girar 90° a la derecha, mover hacia adelante 250 mm."
+      "Luego “si D ve azul”: arriba, a la Casa azul; “si no”: abajo, a la Casa verde.",
+      "“seguir la línea entre D y C hasta que los dos vean una línea que cruza”, “mover hacia adelante 60 mm”, luego “si D ve azul”: “girar 90° a la izquierda”, “mover hacia adelante 250 mm”; “si no”: “girar 90° a la derecha”, “mover hacia adelante 250 mm”."
     ],
     "label": "Tarjeta azul",
     "trials": ["Tarjeta verde"]
@@ -118,12 +118,12 @@
   "lines-10": {
     "from": "5d9be77c",
     "title": "Extra: La tercera a la izquierda",
-    "story": "Un nivel más difícil, por si la unidad te pareció fácil. A la Casa azul se llega por la tercera calle lateral a la izquierda y luego por la primera calle a la derecha, hasta la línea que cruza su final. Las calles laterales están en otro lugar cada día, así que cuenta cruces, no milímetros.",
+    "story": "Un nivel más difícil, por si la unidad te pareció fácil. A la Casa azul se llega por la tercera calle lateral a la izquierda y luego por la primera calle a la derecha, hasta la línea que la cruza al final. Las calles laterales están en otro lugar cada día, así que cuenta cruces, no milímetros.",
     "goal": "Toma la tercera calle lateral a la izquierda y luego la primera calle a la derecha, hasta la Casa azul.",
     "hints": [
-      "Como en 4-6: sigue la línea hasta un cruce y luego avanza 30 mm más, para salir de él. Tres veces, con un bloque de repetir.",
+      "Como en 4-6: sigue la línea hasta un cruce y luego avanza 30 mm más, para salir de él. Tres veces, con un bloque “repetir”.",
       "Gira a la izquierda hacia la tercera calle lateral y síguela hasta el próximo cruce. Avanza 30 mm más, para que el robot gire sobre el cruce; luego gira a la derecha y sigue la calle hasta la línea del final.",
-      "repetir 3 veces: seguir la línea hasta que los dos vean una línea que cruza, mover hacia adelante 30 mm. Luego girar 90° a la izquierda, seguir hasta un cruce, mover hacia adelante 30 mm, girar 90° a la derecha, seguir hasta un cruce."
+      "“repetir 3 veces”: “seguir la línea entre D y C hasta que los dos vean una línea que cruza”, “mover hacia adelante 30 mm”. Luego “girar 90° a la izquierda”, seguir hasta un cruce, “mover hacia adelante 30 mm”, “girar 90° a la derecha”, seguir hasta un cruce."
     ],
     "label": "Calles juntas",
     "trials": ["Calles muy juntas", "Calles separadas"]
@@ -134,9 +134,9 @@
     "story": "Un nivel más difícil. El guardia nocturno de 2-5 ahora va por las calles, y las cuadras tienen otro tamaño cada noche. Da la vuelta a la Cuadra roja, pasando por su bandera, sigue y da la vuelta a la Cuadra azul, pasando por su bandera, y detente en la llegada. Cada esquina es un cruce: deja que el seguidor de línea los encuentre, y cuéntalos.",
     "goal": "Da la vuelta a las dos cuadras por las calles, pasa por las dos banderas y detente en la llegada.",
     "hints": [
-      "Un lado de una cuadra: seguir la línea hasta que los dos vean una línea que cruza, mover hacia adelante 30 mm, girar 90° a la izquierda. Cuatro lados dan la vuelta a la cuadra.",
+      "Un lado de una cuadra: “seguir la línea entre D y C hasta que los dos vean una línea que cruza”, “mover hacia adelante 30 mm”, “girar 90° a la izquierda”. Cuatro lados dan la vuelta a la cuadra.",
       "Después de dar la vuelta a una cuadra, sigue la línea hasta el próximo cruce y avanza 30 mm más: esa es la esquina de la cuadra siguiente. Dar la vuelta a una cuadra y seguir adelante, dos veces: un bucle dentro de un bucle, como en 2-5.",
-      "repetir 2 veces: (repetir 4 veces: seguir la línea hasta que los dos vean una línea que cruza, mover hacia adelante 30 mm, girar 90° a la izquierda), luego seguir la línea hasta que los dos vean una línea que cruza, mover hacia adelante 30 mm."
+      "“repetir 2 veces”: (“repetir 4 veces”: “seguir la línea entre D y C hasta que los dos vean una línea que cruza”, “mover hacia adelante 30 mm”, “girar 90° a la izquierda”), luego “seguir la línea entre D y C hasta que los dos vean una línea que cruza”, “mover hacia adelante 30 mm”."
     ],
     "label": "Cuadras pequeñas",
     "trials": ["Cuadras grandes"]

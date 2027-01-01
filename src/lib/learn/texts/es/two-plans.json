@@ -12,7 +12,7 @@
     "from": "1cc03430",
     "title": "Mientras hierven los huevos",
     "story": "Una sola persona prepara huevos duros, verduras y pan tostado. Una caja con una mano necesita las manos de quien cocina, y solo hay un par.",
-    "goal": "Ten todo preparado lo antes que puedas, y antes que la IA.",
+    "goal": "Ten todo preparado lo antes posible, y antes que la IA.",
     "hints": [
       "¿Qué hace quien cocina mientras hierven los huevos?",
       "Los huevos hierven por su cuenta. ¿Qué tareas se podrían hacer al mismo tiempo?",
@@ -26,8 +26,8 @@
     "goal": "Revuelve la sopa y date cuenta de cada cliente, presione cuando presione.",
     "hints": [
       "¿Qué pasa cuando alguien presiona mientras revuelves?",
-      "Una mirada se acaba en un momento. ¿Y si la mirada estuviera al lado de revolver, al mismo tiempo?",
-      "Al lado de revolver, el ojo se convierte en un timbre: llama cada vez que alguien presiona. Pon a su lado toda la tarea de revolver."
+      "Una mirada se acaba en un momento. ¿Y si Mirar estuviera al lado de Revolver, al mismo tiempo?",
+      "Al lado de Revolver, el ojo se convierte en un timbre: te llama cada vez que alguien presiona. Pon a su lado toda la tarea de revolver."
     ]
   },
   "race-3": {
@@ -67,7 +67,7 @@
     "from": "7511e88b",
     "title": "Cena a las seis",
     "story": "Dos brazos preparan pan tostado con un huevo frito encima. Una caja con un plato necesita el plato, y solo hay uno. Primero va el pan tostado, luego el huevo.",
-    "goal": "Ten todo preparado lo antes que puedas, con el huevo todavía caliente.",
+    "goal": "Ten todo preparado lo antes posible, con el huevo todavía caliente.",
     "hints": [
       "Los dos brazos pueden cocinar al mismo tiempo. ¿Qué cosa puede usar solo uno a la vez?",
       "Toma la parte buena de cada plan: cocinar a la vez, como la IA, y usar el plato uno después del otro, como tú.",
