@@ -443,7 +443,7 @@ const levels: Level[] = [
         goals: [...threeGoals(['green', 'blue', 'green'], false), USES],
       },
     ],
-    best: 26,
+    best: 24,
     // The usual deliver takes 21.8 s, the quick one 21.0 s, in the simulation.
     seconds: 21.4,
     hints: [

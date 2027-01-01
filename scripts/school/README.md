@@ -18,9 +18,12 @@ Every pull request's run in GitHub Actions keeps one of its own for seven days t
 **After each release of MatPilot** put the zip of `main`'s run in its place (a maintainer's step):
 
 ```sh
-gh run download <run> --repo lumduan/matpilot -n matpilot-school.zip
+gh api repos/lumduan/matpilot/actions/runs/<run>/artifacts --jq '.artifacts[] | "\(.id) \(.name)"'
+gh api repos/lumduan/matpilot/actions/artifacts/<id>/zip > matpilot-school.zip
 gh release upload school-copy matpilot-school.zip --repo lumduan/matpilot --clobber
 ```
+
+(`gh run download` is of no use here: it unpacks the zip.)
 
 To make one from a build:
 

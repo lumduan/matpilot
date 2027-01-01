@@ -827,6 +827,21 @@ the page said "as few as it can take":
   are left out (their program is given), and so are levels driven by a controller. Project 6's third
   level was not run: its runs are too long for it.
 
+**One corner, and counts that did not agree (proposed 2027-01-01).** A reader of the lesson clips passed
+level 1-5 in four blocks: two slanted drives with one corner between them, where the page said that six are
+as few as it can take. The check of straight drives turns only at the places a level asks for, so it
+cannot see such a way. Every level was then tried with one corner anywhere on its mat, and every `best`
+was compared with the number of blocks in the level's own solution:
+
+| Levels                                              | Found                                                | What is done                                                                                        |
+| --------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 1-5 Around the flower bed                           | four blocks do it, `best` 6                          | A par (`Level.par`): the plan of three turns keeps its three stars, and a shorter one gets them too |
+| 5-1, 5-2 (two puddles), 11-2, 11-3 (two flowerbeds) | four blocks go past everything, `best` 13 and 9      | They ask for the unit's block, “go_round” or “square”, as their units' other levels do              |
+| 5-3 Steps of your own, 14-7 Against the clock again | `best` 8 and 26, their own solutions 7 and 24 blocks | `best` is 7 and 24                                                                                  |
+
+`levels.test.ts` now checks both for every level called "the fewest": its `best` is its own solution's
+number of blocks, and no way with one corner passes.
+
 ## The level page's run controls: Start over with Undo, and Stop (2026-12-15)
 
 The maintainer asked for two items of the review of 2026-12-14 to be fixed that night (their
