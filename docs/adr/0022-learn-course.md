@@ -827,7 +827,7 @@ the page said "as few as it can take":
   are left out (their program is given), and so are levels driven by a controller. Project 6's third
   level was not run: its runs are too long for it.
 
-**One corner, and counts that did not agree (proposed 2027-01-01).** A reader of the lesson clips passed
+**One corner, and counts that did not agree (accepted 2027-01-01).** A reader of the lesson clips passed
 level 1-5 in four blocks: two slanted drives with one corner between them, where the page said that six are
 as few as it can take. The check of straight drives turns only at the places a level asks for, so it
 cannot see such a way. Every level was then tried with one corner anywhere on its mat, and every `best`
