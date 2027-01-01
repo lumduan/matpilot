@@ -714,6 +714,10 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
   - The last time that year, the evening of 2026-12-31: the Mats page's three tools stay in sight, so
     Mats was filmed again there; the others end on the pages as they are. What changed of all six is in
     `page-guides-2026-12-31b`.
+  - 2027-01-01: the Robots page shows the real motors, wheels and sensors
+    ([ADR 0016](0016-robots-and-mats.md), "the Robots page shows the real parts"), so its two clips and the scenes
+    of Blocks and Mats that open it were filmed again, with the same words and timing. Those eight files
+    are in `page-guides-2027-01-01b`; Learn, the level maker and the stills stay where they were.
 - **Smaller files** (the maintainer's yes, 2027-01-01): a clip costs a family on a small data plan real money, and a
   slow line real time. All 50 clips were made again from the same films at 1280 × 720 with
   `-c:v libx264 -preset slow -tune animation -crf 27 -refs 5 -level:v 3.1`, the sound copied bit for bit: 580 MB
