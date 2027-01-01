@@ -53,26 +53,26 @@ export interface Lesson {
   readonly showsSite?: true;
 }
 
-/** The clips, in the course's order; their lengths as ffprobe gave them on 2026-12-18. */
+/** The clips, in the course's order; their lengths as ffprobe gave them on 2027-01-01. */
 export const LESSONS: readonly Lesson[] = [
-  { unit: 'build', key: 'u00-build', seconds: 128.2 },
-  { unit: 'moves', key: 'u01-moves', seconds: 158.7 },
-  { unit: 'loops', key: 'u02-loops', seconds: 146.3 },
-  { unit: 'sensors', key: 'u03-sensors', seconds: 134.3 },
-  { unit: 'lines', key: 'u04-lines', seconds: 128.5 },
-  { unit: 'functions', key: 'u05-functions', seconds: 118.8 },
-  { unit: 'variables', key: 'u06-variables', seconds: 137.4 },
-  { unit: 'claw', key: 'u07-claw', seconds: 104.2 },
-  { unit: 'controller', key: 'u08-controller', seconds: 108.1 },
-  { unit: 'sure', key: 'u09-sure', seconds: 106.8 },
+  { unit: 'build', key: 'u00-build', seconds: 129 },
+  { unit: 'moves', key: 'u01-moves', seconds: 157.1 },
+  { unit: 'loops', key: 'u02-loops', seconds: 147.4 },
+  { unit: 'sensors', key: 'u03-sensors', seconds: 135.7 },
+  { unit: 'lines', key: 'u04-lines', seconds: 128 },
+  { unit: 'functions', key: 'u05-functions', seconds: 118.7 },
+  { unit: 'variables', key: 'u06-variables', seconds: 137.9 },
+  { unit: 'claw', key: 'u07-claw', seconds: 104.1 },
+  { unit: 'controller', key: 'u08-controller', seconds: 121.6 },
+  { unit: 'sure', key: 'u09-sure', seconds: 105.4 },
   { unit: 'mission', key: 'u10-mission', seconds: 131.9 },
-  { unit: 'inputs', key: 'u11-inputs', seconds: 133.7 },
-  { unit: 'parking', key: 'u12-parking', seconds: 100.7 },
-  { unit: 'tables', key: 'u13-tables', seconds: 121.6 },
-  { unit: 'together', key: 'u14-together', seconds: 108.1 },
+  { unit: 'inputs', key: 'u11-inputs', seconds: 136.2 },
+  { unit: 'parking', key: 'u12-parking', seconds: 106.7 },
+  { unit: 'tables', key: 'u13-tables', seconds: 121.8 },
+  { unit: 'together', key: 'u14-together', seconds: 108.5 },
   { unit: 'team', key: 'u15-team', seconds: 116.6 },
-  { unit: 'events', key: 'u16-events', seconds: 103.5 },
-  { unit: 'where', key: 'u17-where', seconds: 104.2 },
+  { unit: 'events', key: 'u16-events', seconds: 100.3 },
+  { unit: 'where', key: 'u17-where', seconds: 103 },
 ];
 
 /**

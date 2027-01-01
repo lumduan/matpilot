@@ -714,6 +714,10 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
   - The last time that year, the evening of 2026-12-31: the Mats page's three tools stay in sight, so
     Mats was filmed again there; the others end on the pages as they are. What changed of all six is in
     `page-guides-2026-12-31b`.
+  - 2027-01-01: the Robots page shows the real motors, wheels and sensors
+    ([ADR 0016](0016-robots-and-mats.md), "the Robots page shows the real parts"), so its two clips and the scenes
+    of Blocks and Mats that open it were filmed again, with the same words and timing. Those eight files
+    are in `page-guides-2027-01-01b`; Learn, the level maker and the stills stay where they were.
 - **Smaller files** (the maintainer's yes, 2027-01-01): a clip costs a family on a small data plan real money, and a
   slow line real time. All 50 clips were made again from the same films at 1280 × 720 with
   `-c:v libx264 -preset slow -tune animation -crf 27 -refs 5 -level:v 3.1`, the sound copied bit for bit: 580 MB
@@ -721,6 +725,12 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
   clip it was made from: SSIM 0.978 or more on average (1 is the same), never under 0.955. Three releases hold them,
   `lessons-2027-01-01`, `page-guides-2027-01-01` and `install-pybricks-2027-01-01`, with the stills and captions as they were.
   A new clip is made this small from the start.
+- **The units' clips, filmed again** (the maintainer's ask, 2027-01-01): since December they showed a map, buttons
+  and blocks the pages no longer had: no picture cards, no coloured pictures on the buttons, the hub and the
+  sensors as old signs on the blocks. All 18 were filmed again on the site as released that day, with the words they
+  had except where a page's had changed, in the same form (D5). In units 8, 12 and 15 the run is shown twice, the
+  second time at half speed (Play again), because it ends before the words about it do. Their files are in
+  `lessons-2027-01-01b`, made small from the start.
 - **A still for each language** (2026-12-30): a page guide's still shows the site, so a Thai child saw
   an English page before pressing play. Each of these clips has two, `guide-<id>.en.jpg` and
   `guide-<id>.th.jpg` (`Lesson.showsSite`). The units' clips and the one about installing keep one:

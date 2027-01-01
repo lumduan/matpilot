@@ -223,7 +223,8 @@ entry in [NOTICE](NOTICE).
     ports are in it, for whatever shows a hub (the port pickers, the light window, the help
     pictures, a run's view; the maintainer's ask of 2026-12-30). It, and the motor and sensors on
     the blocks (`PART_PICTURES` in `blocks/fields/images.ts`), are drawn from their LDraw parts by
-    `scripts/part-pictures/` into `public/parts/`: never draw a hub by hand, never show LEGO's logo,
+    `scripts/part-pictures/` into `public/parts/`, as are the Robots page's motors, wheel, sensors and
+    robot (`src/components/robots/part-pictures.ts`): never draw a hub by hand, never show LEGO's logo,
     and keep the sensors white, so that they are seen on a block's colour.
   - `src/lib/blocks/from-python/`: the Python of a tab turned back into its blocks
     ([ADR 0014](docs/adr/0014-python-editing-on-blocks-page.md)), and `python-editor.ts`, the

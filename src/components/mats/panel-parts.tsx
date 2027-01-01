@@ -5,7 +5,13 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useWords } from '@/hooks/useLocale';
 import type { PictureColour } from '@/lib/mats/area-colour';
 import type { RobotProfile } from '@/lib/robots/profile';
-import { PANEL_COLOURS, PanelLines, PanelPicture, type PanelPictureName } from './panel-pictures';
+import {
+  PANEL_COLOURS,
+  PanelLines,
+  PanelPicture,
+  type PanelPictureName,
+  type PictureName,
+} from './panel-pictures';
 
 /**
  * What the Mats page's side panel is made of (the maintainer's ask of 2026-12-30; ADR 0016,
@@ -26,7 +32,7 @@ export function PanelTile({
   onPress,
   testId,
 }: {
-  picture: PanelPictureName;
+  picture: PictureName;
   colour: string | PictureColour;
   word: string;
   /** One of a few to choose from: whether it is the chosen one. */
@@ -103,7 +109,7 @@ export function PanelFold({
   testId,
   children,
 }: {
-  picture: PanelPictureName;
+  picture: PictureName;
   colour: string | PictureColour;
   title: string;
   /** What is chosen inside, in a few words. */
@@ -148,7 +154,7 @@ export function PanelSwitch({
   onChange,
   testId,
 }: {
-  picture: PanelPictureName;
+  picture: PictureName;
   colour: string;
   title: string;
   line: string;

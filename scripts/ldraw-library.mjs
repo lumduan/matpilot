@@ -13,10 +13,10 @@
 //   frame, in LDraw units, so a model's size can be worked out from any part it uses; parts whose
 //   description starts with "Wheel" or "Tyre" are marked, so a model's wheels can be found;
 // - library/: the shapes the 3D view draws (ADR 0017, D2 as amended): the parts with the keyword
-//   "Spike Prime", the Technic families SPIKE robots are built from (FAMILIES below, without
-//   patterns, stickers, aliases and obsolete parts), the old names of those parts ("~Moved to"),
-//   and every sub-part and primitive they use, each file unchanged; shapes.json maps each name a
-//   model may place to its file; LDConfig.ldr holds the colours;
+//   "Spike Prime", the small angular motor (ALSO below), the Technic families SPIKE robots are built
+//   from (FAMILIES below, without patterns, stickers, aliases and obsolete parts), the old names of
+//   those parts ("~Moved to"), and every sub-part and primitive they use, each file unchanged;
+//   shapes.json maps each name a model may place to its file; LDConfig.ldr holds the colours;
 // - the library's licence files, which every copy must carry.
 //
 // The LDraw file format (https://www.ldraw.org/article/218.html): line type 1 places a sub-file
@@ -85,6 +85,11 @@ const FAMILIES = [
   'Technic Worm',
   'Technic Turntable',
 ];
+/**
+ * The small angular motor: in the SPIKE Essential set, not in SPIKE Prime's, but a robot may say it
+ * has one, and the Robots page shows its picture (scripts/part-pictures/).
+ */
+const ALSO = ['68488.dat', '68488c01.dat'];
 
 /** A file's own points and the sub-files it places. */
 const parsed = new Map();
@@ -214,7 +219,7 @@ const allParts = readdirSync(join(library, 'parts')).filter((name) =>
 );
 for (const name of allParts) {
   const file = parse(join(library, 'parts', name));
-  if (/spike prime/i.test(file.keywords)) {
+  if (/spike prime/i.test(file.keywords) || ALSO.includes(name.toLowerCase())) {
     chosen.add(name.toLowerCase());
     continue;
   }

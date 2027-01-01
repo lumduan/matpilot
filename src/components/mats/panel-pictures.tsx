@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Robot } from '@/components/home/pictures';
+import { ROBOT_PARTS, isPart, type PartName } from '@/components/robots/part-pictures';
 import { inkOn, type PictureColour } from '@/lib/mats/area-colour';
 import type { AreaKind } from '@/lib/mats/mat';
 import type { NewItemKind, PathItem } from '@/lib/mats/path';
@@ -53,16 +54,7 @@ export type PanelPictureName =
   | 'floor'
   | 'sky'
   | 'copy'
-  | 'body'
-  | 'wheel'
-  | 'motor'
-  | 'motorLarge'
-  | 'motorSmall'
   | 'claw'
-  | 'sensor'
-  | 'distance'
-  | 'touch'
-  | 'hub'
   | 'mirrored'
   | 'wrongWay'
   | 'model'
@@ -71,6 +63,9 @@ export type PanelPictureName =
   | 'turnRoom'
   | 'oneTurn'
   | 'more';
+
+/** A line drawing, or a part of the robot as it is. */
+export type PictureName = PanelPictureName | PartName;
 
 const SOLID = { fill: 'currentColor' } as const;
 
@@ -238,71 +233,10 @@ const PICTURES: Readonly<Record<PanelPictureName, ReactNode>> = {
       <path d="M16 4.5H6A2.5 2.5 0 0 0 3.5 7v9" />
     </>
   ),
-  // The robot's box, with its width and its height marked off.
-  body: (
-    <>
-      <rect x="8" y="3" width="13" height="12.5" rx="2" />
-      <path d="M8 20.5h13M8 18.7v3.6M21 18.7v3.6M3.5 3v12.5M1.7 3h3.6M1.7 15.5h3.6" />
-    </>
-  ),
-  wheel: (
-    <>
-      <circle cx="12" cy="12" r="9.3" strokeWidth="3" />
-      <circle cx="12" cy="12" r="2.2" {...SOLID} />
-      <path d="M12 5.5v3M12 15.5v3M5.5 12h3M15.5 12h3" />
-    </>
-  ),
-  motor: (
-    <>
-      <rect x="3" y="7" width="12" height="10" rx="2.5" />
-      <path d="M15 12h5M20 8.5v7M6.5 10.5v3M9.5 10.5v3" />
-    </>
-  ),
-  motorLarge: (
-    <>
-      <rect x="1.5" y="4" width="15.5" height="16" rx="3" />
-      <path d="M17 12h4.5M21.5 7v10M5.5 9v6M9 9v6M12.5 9v6" />
-    </>
-  ),
-  motorSmall: (
-    <>
-      <rect x="6" y="9" width="8" height="6.5" rx="1.8" />
-      <path d="M14 12.2h3.5M17.5 9.7v5" />
-    </>
-  ),
   claw: (
     <>
       <path d="M12 21v-7M12 14L5.5 9.5V4l4 2.5M12 14l6.5-4.5V4l-4 2.5" />
       <circle cx="12" cy="14" r="1.6" {...SOLID} />
-    </>
-  ),
-  // A colour sensor: its lens, and the light it throws on the floor.
-  sensor: (
-    <>
-      <rect x="5" y="2.5" width="14" height="9" rx="2.5" />
-      <circle cx="12" cy="7" r="1.7" {...SOLID} />
-      <path d="M9 14.5L6.5 21M12 14.5V21M15 14.5l2.5 6.5" />
-    </>
-  ),
-  distance: (
-    <>
-      <rect x="2" y="6" width="10" height="12" rx="2.5" />
-      <circle cx="7" cy="10" r="1.3" {...SOLID} />
-      <circle cx="7" cy="14.2" r="1.3" {...SOLID} />
-      <path d="M15.5 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11" />
-    </>
-  ),
-  touch: (
-    <>
-      <rect x="2" y="7" width="11" height="10" rx="2.5" />
-      <path d="M13 10h3.5v4H13M22 6.5v11" />
-    </>
-  ),
-  hub: (
-    <>
-      <rect x="4.5" y="2.5" width="15" height="19" rx="3" />
-      <path d="M8.5 6.5h7M8.5 10h7M8.5 13.5h7" strokeDasharray="0.1 3.45" strokeWidth="2.6" />
-      <circle cx="12" cy="18" r="1.2" {...SOLID} />
     </>
   ),
   // Two motors that face away from each other.
@@ -398,13 +332,13 @@ export const PANEL_COLOURS = {
   sure: '#1a7f52',
 } as const satisfies Record<string, string>;
 
-/** A picture on a square of its colour. `size` in pixels at the usual text size. */
+/** A picture on a square of its colour, or a part of the robot. `size` in pixels at the usual text size. */
 export function PanelPicture({
   name,
   colour,
   size = 44,
 }: {
-  name: PanelPictureName;
+  name: PictureName;
   colour: string | PictureColour;
   size?: number;
 }) {
@@ -415,7 +349,12 @@ export function PanelPicture({
       style={{ '--picture': fill, '--ink': ink, '--size': `${size / 16}rem` } as CSSProperties}
       aria-hidden="true"
     >
-      <PanelLines name={name} />
+      {isPart(name) ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a small picture of our own, as it is
+        <img src={ROBOT_PARTS[name]} alt="" decoding="async" draggable={false} />
+      ) : (
+        <PanelLines name={name} />
+      )}
     </span>
   );
 }

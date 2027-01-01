@@ -1370,6 +1370,9 @@ are as they were.
 `src/components/robots/robot-colours.test.ts`, `scripts/e2e/robots_pictures.py` and
 `scripts/e2e/robots_measure.py` in a browser.
 
+➡️ Its line drawings of motors, wheels and sensors are the real parts since "the Robots page shows the
+real parts" (2027-01-01), below.
+
 ## Amendment (accepted 2026-12-31): a mat's areas in the 3D view of a run
 
 A child draws areas on a mat, names them and chooses their colours, presses Run and then **3D**, and the
@@ -1391,3 +1394,30 @@ areas are gone: until now that view had the mat's own picture and the solid obje
 
 **Tests:** `src/lib/mats/areas-picture.test.ts` (the looks are the ones in `globals.css`) and
 `scripts/e2e/mats_areas_3d.py` in a browser.
+
+## Amendment (accepted 2027-01-01): the Robots page shows the real parts
+
+The Blocks page shows the hub, the motor and the sensors as they are; the Robots page, where a child
+says which motor and which sensor a robot has, had line drawings of them. The maintainer asked for "real
+pictures as on the Blocks page, because they are easy to understand and look like the real thing".
+
+- **Motors, wheels and sensors are the parts themselves,** drawn from their LDraw models
+  (`scripts/part-pictures/`, `src/components/robots/part-pictures.ts`) on the square of their group's
+  colour, which the white sensors need to be seen: on the tabs and Next, in the three motor types (each
+  its own motor, so that a child can hold theirs beside the picture), in the rows of the other motors
+  and the sensors, in Add a sensor, and in the ports read from the hub.
+- **The pictures of how to measure have the real robot in them:** the example robot, its wheel under the
+  caliper, and in Ahead and Left the sensor that the row is about. What moves in them, and how, is as it
+  was. The robot is pale where only its wheels or its sensor matter.
+- **The line drawings stay where a small real picture cannot be told apart:** the claw over Other motors,
+  the robot's face beside its name, the two motors of Mounted turned round, and the little robots of
+  "It drives the wrong way?", where what counts is which way the front points. A motor of another set,
+  which the hub can report, has the plain sign of a motor.
+- **The small motor's shape is now in the LDraw subset** ([ADR 0017](0017-lego-part-builder.md)): it
+  is in the SPIKE Essential set, so the keyword "Spike Prime" did not bring it. A model with one is now
+  drawn with it, too.
+- The drawing of the child's own robot, with the lengths on it, is as it was: it is drawn from the
+  numbers they type, and no picture of a part can show those.
+
+**Tests:** `src/lib/robots/robot-picture.test.ts`, `src/components/robots/measure-pictures.test.ts`, and
+the page's checks in a browser (`scripts/e2e/robots_*.py`).
