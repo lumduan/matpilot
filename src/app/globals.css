@@ -7635,6 +7635,10 @@ dialog.blocklyDialog {
   color: var(--muted);
 }
 
+.panel-tile:disabled .panel-picture img {
+  opacity: 0.45;
+}
+
 .panel-tile:focus-visible,
 .panel-tool:focus-visible,
 .panel-fold:focus-visible,

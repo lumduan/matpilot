@@ -7,7 +7,7 @@ import {
   ROBOT_WHEEL,
   type RobotPicture,
 } from '@/lib/robots/robot-picture';
-import { PART_PICTURES, SENSOR_PICTURES } from './part-pictures';
+import { ROBOT_PARTS, SENSOR_PICTURES, WHEEL_PICTURES } from './part-pictures';
 
 /**
  * How to measure, as small moving pictures (the maintainer's ask of 2026-12-30: "less text, icons
@@ -236,16 +236,27 @@ export interface PictureChange {
   readonly sensor?: SensorType;
 }
 
-/** Where a sensor is: the sensor itself, its picture's middle at (x, y). */
+/**
+ * Where a sensor is: the sensor itself, what it looks or feels with at (x, y). `SENSOR_EYES` is where that
+ * is in its picture, from its left and top, in parts of the picture's width.
+ */
+const SENSOR_EYES: Readonly<Record<SensorType, readonly [number, number]>> = {
+  color: [0.63, 0.6],
+  distance: [0.59, 0.39],
+  force: [0.99, 0.49],
+};
+
 function SensorAt({ x, y, type }: { x: number; y: number; type: SensorType }) {
-  const size = 40;
+  const size = 36;
+  const eye = SENSOR_EYES[type];
   return (
     <image
-      href={PART_PICTURES[SENSOR_PICTURES[type]]}
-      x={x - size / 2}
-      y={y - size / 2}
+      href={ROBOT_PARTS[SENSOR_PICTURES[type]]}
+      x={x - eye[0] * size}
+      y={y - eye[1] * size}
       width={size}
       height={size}
+      preserveAspectRatio="xMinYMin meet"
     />
   );
 }
@@ -310,7 +321,7 @@ const PICTURES: Readonly<Record<Measure, (change: PictureChange) => ReactNode>> 
   ),
   diameter: () => (
     <Scene tint={WHEEL}>
-      <image href="/parts/wheel-front.webp" x="42" y="30" width="80" height="80" />
+      <image href={WHEEL_PICTURES.front} x="42" y="30" width="80" height="80" />
       <Caliper left={42} right={122} />
       <Span from={[46, 70]} to={[118, 70]} />
     </Scene>
@@ -318,7 +329,7 @@ const PICTURES: Readonly<Record<Measure, (change: PictureChange) => ReactNode>> 
   // Nearer than the whole wheel, so that how wide it is can be seen: its lower end is out of sight.
   wheelWidth: () => (
     <Scene tint={WHEEL}>
-      <image href="/parts/wheel-edge.webp" x="68" y="30" width="36" height="144" />
+      <image href={WHEEL_PICTURES.edge} x="68" y="30" width="36" height="144" />
       <Caliper left={68} right={104} />
       <Span from={[72, 78]} to={[100, 78]} />
     </Scene>
@@ -338,8 +349,8 @@ const PICTURES: Readonly<Record<Measure, (change: PictureChange) => ReactNode>> 
     <Scene tint={SENSOR}>
       <RobotAbove x={100} y={60} scale={0.6} pale />
       <path d="M52 60h96" stroke={INK} strokeWidth="2" strokeDasharray="4 4" />
-      <SensorAt x={100} y={other ? 96 : 22} type={sensor} />
-      <Span from={[74, other ? 64 : 56]} to={[74, other ? 96 : 22]} />
+      <SensorAt x={100} y={other ? 96 : 24} type={sensor} />
+      <Span from={[125, other ? 64 : 56]} to={[125, other ? 96 : 24]} />
       <circle cx="100" cy="60" r="5" fill={PINK} stroke="#fff" strokeWidth="2" />
     </Scene>
   ),
@@ -380,13 +391,13 @@ export function WeighScene() {
 export function DriftScene() {
   return (
     <Scene tint={MORE}>
-      <path d="M14 44h172" stroke={INK} strokeWidth="2.5" strokeDasharray="7 6" />
+      <path d="M14 44h184" stroke={INK} strokeWidth="2.5" strokeDasharray="7 6" />
       <path d="M30 34v20M160 34v20" stroke={INK} strokeWidth="3" strokeLinecap="round" />
       <path d="M30 44C80 44 120 52 160 82" fill="none" stroke="#fff" strokeWidth="3" />
       <g className="m-drive">
-        <RobotAbove x={154} y={82} scale={0.32} turned={106} />
+        <RobotAbove x={160} y={82} scale={0.25} turned={106} />
       </g>
-      <Span from={[178, 47]} to={[178, 80]} />
+      <Span from={[191, 47]} to={[191, 80]} />
     </Scene>
   );
 }
@@ -412,7 +423,7 @@ export function TurnScene() {
 export function WheelPortScene({ side, port }: { side: 'left' | 'right'; port: string }) {
   const left = side === 'left';
   const x = left ? 34 : 166;
-  const cable = left ? 'M69 82C52 82 34 78 34 52' : 'M131 82C148 82 166 78 166 52';
+  const cable = left ? 'M65 72C50 77 34 74 34 52' : 'M135 72C150 77 166 74 166 52';
   return (
     <Scene tint="#ffd3e1">
       <RobotAbove x={100} y={60} scale={0.6} wheels={side} />

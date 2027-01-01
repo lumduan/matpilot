@@ -6,7 +6,7 @@ import type { MotorType, SensorType } from '@/lib/robots/profile';
  * "easy to understand, as the real thing looks"). PanelPicture (../mats/panel-pictures.tsx) puts
  * them on a square of their group's colour, on which the sensors' white shows.
  */
-export const PART_PICTURES = {
+export const ROBOT_PARTS = {
   robotCorner: '/parts/robot-corner.webp',
   hub: '/parts/hub-smile.webp',
   wheel: '/parts/wheel.webp',
@@ -18,9 +18,15 @@ export const PART_PICTURES = {
   touch: '/parts/touch.webp',
 } as const satisfies Record<string, `/parts/${string}.webp`>;
 
-export type PartName = keyof typeof PART_PICTURES;
+export type PartName = keyof typeof ROBOT_PARTS;
 
-export const isPart = (name: string): name is PartName => Object.hasOwn(PART_PICTURES, name);
+export const isPart = (name: string): name is PartName => Object.hasOwn(ROBOT_PARTS, name);
+
+/** The wheel under the caliper: from its side, and its tyre from the front. */
+export const WHEEL_PICTURES = {
+  front: '/parts/wheel-front.webp',
+  edge: '/parts/wheel-edge.webp',
+} as const;
 
 export const MOTOR_PICTURES: Readonly<Record<MotorType, PartName>> = {
   'spike-large': 'motorLarge',

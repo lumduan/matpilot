@@ -1,5 +1,5 @@
 {
   "robot-above": { "from": [0, 1, 0], "up": [1, 0, 0], "pxPerMm": 3 },
   "robot-side": { "from": [0, 0, 1], "up": [0, 1, 0], "pxPerMm": 3 },
-  "robot-corner": { "from": [0.9, 0.75, 0.75], "up": [0, 1, 0], "pxPerMm": 2 }
+  "robot-corner": { "from": [0.9, 0.75, 0.75], "up": [0, 1, 0], "pxPerMm": 1 }
 }

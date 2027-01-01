@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Robot } from '@/components/home/pictures';
-import { PART_PICTURES, isPart, type PartName } from '@/components/robots/part-pictures';
+import { ROBOT_PARTS, isPart, type PartName } from '@/components/robots/part-pictures';
 import { inkOn, type PictureColour } from '@/lib/mats/area-colour';
 import type { AreaKind } from '@/lib/mats/mat';
 import type { NewItemKind, PathItem } from '@/lib/mats/path';
@@ -351,7 +351,7 @@ export function PanelPicture({
     >
       {isPart(name) ? (
         // eslint-disable-next-line @next/next/no-img-element -- a small picture of our own, as it is
-        <img src={PART_PICTURES[name]} alt="" decoding="async" draggable={false} />
+        <img src={ROBOT_PARTS[name]} alt="" decoding="async" draggable={false} />
       ) : (
         <PanelLines name={name} />
       )}

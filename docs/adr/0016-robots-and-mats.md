@@ -1410,8 +1410,9 @@ pictures as on the Blocks page, because they are easy to understand and look lik
   caliper, and in Ahead and Left the sensor that the row is about. What moves in them, and how, is as it
   was. The robot is pale where only its wheels or its sensor matter.
 - **The line drawings stay where a small real picture cannot be told apart:** the claw over Other motors,
-  the robot's face beside its name, and the little robots of "It drives the wrong way?", where what
-  counts is which way the front points.
+  the robot's face beside its name, the two motors of Mounted turned round, and the little robots of
+  "It drives the wrong way?", where what counts is which way the front points. A motor of another set,
+  which the hub can report, has the plain sign of a motor.
 - **The small motor's shape is now in the LDraw subset** ([ADR 0017](0017-lego-part-builder.md)): it
   is in the SPIKE Essential set, so the keyword "Spike Prime" did not bring it. A model with one is now
   drawn with it, too.

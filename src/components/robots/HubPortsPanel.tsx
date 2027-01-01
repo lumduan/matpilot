@@ -13,9 +13,9 @@ import { isWordKey, sayPhrase } from '@/lib/i18n/phrase';
 import type { Words } from '@/lib/i18n/words';
 import type { ModelChoices } from '@/lib/ldraw/apply-model';
 import type { ModelRobot } from '@/lib/ldraw/robot-from-model';
-import { MOTOR_TYPES, type MotorType } from '@/lib/robots/profile';
+import type { MotorType } from '@/lib/robots/profile';
 import {
-  MOTOR_TYPE_IDS,
+  motorTypeOf,
   MOVED,
   STEP_TIMEOUT_MS,
   LIT_MS,
@@ -116,15 +116,16 @@ export function rowNotes(words: Words, row: ResultRow): string[] {
   return notes;
 }
 
-/** A device on the hub, as it is: a motor by its size, a sensor by its kind. */
+/** A device on the hub, as it is; a plain sign for a motor of another set, which has no picture. */
 function DevicePicture({ cls, typeId }: { cls: DeviceClass; typeId: number }) {
-  const motor = MOTOR_TYPES.find((each) => MOTOR_TYPE_IDS[each.value] === typeId)?.value;
-  return (
-    <PanelPicture
-      name={cls === 'motor' ? MOTOR_PICTURES[motor ?? 'spike-medium'] : SENSOR_PICTURES[cls]}
-      colour={cls === 'motor' ? ROBOT_COLOURS.motors : ROBOT_COLOURS.sensors}
-      size={34}
-    />
+  if (cls !== 'motor') {
+    return <PanelPicture name={SENSOR_PICTURES[cls]} colour={ROBOT_COLOURS.sensors} size={34} />;
+  }
+  const motor = motorTypeOf(typeId);
+  return motor ? (
+    <PanelPicture name={MOTOR_PICTURES[motor]} colour={ROBOT_COLOURS.motors} size={34} />
+  ) : (
+    <Icon name="motor" />
   );
 }
 

@@ -66,13 +66,14 @@ const lighter = (line) => {
     : line;
 };
 
-/** Each part's own colour: the hub's lid, the motors' and the sensors' fronts. Their blue, black and
- * yellow are written in the library's files. */
+/** Each part's own colour: the hub's lid, the motors' and the sensors' fronts; parts.json says
+ * another (`colour`: the wheel's rim is black). Their blue, black and yellow are written in the
+ * library's files. */
 const WHITE = 15;
 const PARTS = JSON.parse(read(root, 'scripts', 'part-pictures', 'parts.json'));
 const packed = {};
-for (const [name, { part }] of Object.entries(PARTS)) {
-  const text = `0 ${name}\n0 Name: ${name}.ldr\n1 ${WHITE} 0 0 0 1 0 0 0 1 0 0 0 1 ${part}.dat\n`;
+for (const [name, { part, colour = WHITE }] of Object.entries(PARTS)) {
+  const text = `0 ${name}\n0 Name: ${name}.ldr\n1 ${colour} 0 0 0 1 0 0 0 1 0 0 0 1 ${part}.dat\n`;
   const model = await packModel(text, `${name}.ldr`, shapes, table, async (path) =>
     path.endsWith(LOGO) ? PLAIN : read(ldraw, 'library', path),
   );

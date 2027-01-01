@@ -17,10 +17,10 @@ only when a LEGO model is opened (only the shape files a model uses are fetched)
 Release: **ldraw.org Parts Update 2026-11**, from
 `https://library.ldraw.org/library/updates/complete.zip` (dated 2026-11-29, 137,100,624 bytes,
 SHA-256 `5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241`), downloaded
-2026-12-05. (Since 2027-01-01 the small angular motor, 68488, is among them: 17 files more, for its
-picture on the Robots page.) (Before that, Parts Update 2026-10: of the 1,622 files the subset then held, 1,610
+2026-12-05. (Before that, Parts Update 2026-10: of the 1,622 files the subset then held, 1,610
 are the same in 2026-11, 11 changed only in their header, and one, `parts/s/60483s01.dat`, in
-its shape; none is a SPIKE part.)
+its shape; none is a SPIKE part.) Since 2027-01-01 the small angular motor, 68488, is among them: 17
+files more, for its picture on the Robots page.
 
 The 3D view draws each primitive that has a low-detail version (LDraw's `p/8`: 8 segments to a
 circle, not 16) as that version, for about half the triangles (`src/lib/ldraw/pack.ts`); the

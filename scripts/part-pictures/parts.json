@@ -16,9 +16,27 @@
   "motor": { "part": "54675", "from": [-0.5, 1, 0.7], "up": [0, 1, 0], "height": 160 },
   "motor-medium": { "part": "54696p01", "from": [-0.5, 1, 0.7], "up": [0, 1, 0], "height": 160 },
   "motor-small": { "part": "68488", "from": [-0.5, 1, 0.7], "up": [0, 1, 0], "height": 160 },
-  "wheel": { "part": "39367p01", "from": [-0.7, 0.35, 1], "up": [0, 1, 0], "height": 160 },
-  "wheel-front": { "part": "39367p01", "from": [0, 0, 1], "up": [0, 1, 0], "height": 240 },
-  "wheel-edge": { "part": "39367p01", "from": [1, 0, 0], "up": [0, 1, 0], "height": 260 },
+  "wheel": {
+    "colour": 0,
+    "part": "39367p01",
+    "from": [-0.7, 0.35, 1],
+    "up": [0, 1, 0],
+    "height": 160
+  },
+  "wheel-front": {
+    "colour": 0,
+    "part": "39367p01",
+    "from": [0, 0, 1],
+    "up": [0, 1, 0],
+    "height": 240
+  },
+  "wheel-edge": {
+    "colour": 0,
+    "part": "39367p01",
+    "from": [1, 0, 0],
+    "up": [0, 1, 0],
+    "height": 260
+  },
   "colour": { "part": "37308", "from": [-0.35, 0.35, 1], "up": [0, 1, 0], "height": 160 },
   "distance": { "part": "37316", "from": [-0.35, 0.45, 1], "up": [0, 1, 0], "height": 128 },
   "touch": { "part": "37312", "from": [-1, 0.5, 0.75], "up": [0, 1, 0], "height": 144 }
