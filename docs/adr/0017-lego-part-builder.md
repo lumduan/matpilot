@@ -256,7 +256,8 @@ The model dialog draws the model in 3D above the drawings from above and from th
 
 - **Shapes** (D2 as amended): `third_party/ldraw/library/`, 1,622 files of the release unchanged
   (➡️ since 2026-12-05: 1,650 files and 593 parts, from Parts Update 2026-11, with the low-detail
-  p/8 primitives the 3D view draws; third_party/ldraw/README.md)
+  p/8 primitives the 3D view draws; since 2027-01-01 1,667 files and 595 parts, with the small
+  angular motor; third_party/ldraw/README.md)
   (8.2 MB; each keeps its header naming its authors and licence): 591 parts (every part with the
   keyword "Spike Prime", the Technic beams, axles, pins, connectors, bushes, gears, cross blocks,
   angle connectors, plates, bricks, balls, panels, frames, worms and turntables, without patterns,

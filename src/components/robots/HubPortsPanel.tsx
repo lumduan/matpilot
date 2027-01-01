@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ConnectButton } from '@/components/hub/ConnectButton';
 import { linkSummary, programSummary } from '@/components/hub/status';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { useHubPorts } from '@/hooks/useHubPorts';
 import { useWords } from '@/hooks/useLocale';
@@ -13,8 +13,9 @@ import { isWordKey, sayPhrase } from '@/lib/i18n/phrase';
 import type { Words } from '@/lib/i18n/words';
 import type { ModelChoices } from '@/lib/ldraw/apply-model';
 import type { ModelRobot } from '@/lib/ldraw/robot-from-model';
-import type { MotorType } from '@/lib/robots/profile';
+import { MOTOR_TYPES, type MotorType } from '@/lib/robots/profile';
 import {
+  MOTOR_TYPE_IDS,
   MOVED,
   STEP_TIMEOUT_MS,
   LIT_MS,
@@ -32,7 +33,10 @@ import {
   type Plan,
   type ResultRow,
 } from '@/lib/robots/hub-ports';
+import { PanelPicture } from '../mats/panel-pictures';
 import { ModelFromAbove } from './ModelDrawing';
+import { MOTOR_PICTURES, SENSOR_PICTURES } from './part-pictures';
+import { ROBOT_COLOURS } from './robot-colours';
 
 /** What "Use these ports" (or Pick by hand) hands the dialog (ADR 0037 D6, D7). */
 export interface HubPortsUse {
@@ -112,12 +116,17 @@ export function rowNotes(words: Words, row: ResultRow): string[] {
   return notes;
 }
 
-const CLASS_ICON: Readonly<Record<DeviceClass, IconName>> = {
-  motor: 'motor',
-  color: 'sensor',
-  distance: 'sensor',
-  force: 'sensor',
-};
+/** A device on the hub, as it is: a motor by its size, a sensor by its kind. */
+function DevicePicture({ cls, typeId }: { cls: DeviceClass; typeId: number }) {
+  const motor = MOTOR_TYPES.find((each) => MOTOR_TYPE_IDS[each.value] === typeId)?.value;
+  return (
+    <PanelPicture
+      name={cls === 'motor' ? MOTOR_PICTURES[motor ?? 'spike-medium'] : SENSOR_PICTURES[cls]}
+      colour={cls === 'motor' ? ROBOT_COLOURS.motors : ROBOT_COLOURS.sensors}
+      size={34}
+    />
+  );
+}
 
 /** A reading as the readouts show it. */
 function readingText(words: Words, device: LiveDevice | null): string {
@@ -571,7 +580,7 @@ function SeesView({
             <li key={port} className={kind} data-testid={`hub-ports-port-${port}`}>
               <span className="hub-ports-letter">{port}</span>
               <span className="hub-ports-kind">
-                {device.cls && <Icon name={CLASS_ICON[device.cls]} />}{' '}
+                {device.cls && <DevicePicture cls={device.cls} typeId={device.typeId} />}
                 {kindWords(words, device.typeId)}
               </span>
               {text && (

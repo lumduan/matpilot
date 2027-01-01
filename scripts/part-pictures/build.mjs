@@ -120,13 +120,25 @@ for (const [kind, { file }] of Object.entries(COURSE_ROBOTS)) {
     ]),
   );
 }
+
+// The example robot as the Robots page shows it (./robot-views.json): its sensors white, as on the
+// blocks.
+const SENSOR = /^1 0 (.*) (37308c01|37316c01|37312c01)\.dat$/;
+robots.ours = {
+  ...robots.claw,
+  packed: robots.claw.packed
+    .split('\n')
+    .map((line) => lighter(line.replace(SENSOR, `1 ${WHITE} $1 $2.dat`)))
+    .join('\n'),
+};
+const views = JSON.parse(read(root, 'scripts', 'part-pictures', 'robot-views.json'));
 writeFileSync(
   join(OUT, 'robots-scene.js'),
   await bundle('scripts/part-pictures/robots.ts', 'iife', 'RobotScene'),
 );
 writeFileSync(
   join(OUT, 'robots.js'),
-  `window.ROBOT_PICTURES = ${JSON.stringify({ ldconfig: read(ldraw, 'LDConfig.ldr'), robots })};`,
+  `window.ROBOT_PICTURES = ${JSON.stringify({ ldconfig: read(ldraw, 'LDConfig.ldr'), robots, views })};`,
 );
 writeFileSync(
   join(OUT, 'robots.html'),

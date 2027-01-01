@@ -7551,6 +7551,13 @@ dialog.blocklyDialog {
   height: calc(var(--size) * 0.62);
 }
 
+/* A part of the robot as it is (src/components/robots/part-pictures.ts). */
+.panel-picture img {
+  width: calc(var(--size) * 0.84);
+  height: calc(var(--size) * 0.84);
+  object-fit: contain;
+}
+
 .panel-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -17528,6 +17535,9 @@ body:has(> .in-app-notice) {
 .hub-ports-kind {
   font-weight: 600;
   overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .hub-ports small {

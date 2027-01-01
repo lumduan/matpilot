@@ -9,7 +9,11 @@ With --robots it takes the Learn course's robots from above instead, for a run's
 (src/lib/ldraw/flat-view.ts): public/parts/robots/, and where each picture lies on the robot in
 places.json there, which goes to src/lib/learn/robot-top.json.
 
-Usage: shoot.py http://127.0.0.1:3399 public/parts [--robots]   (CHROME names the browser)
+With --ours it takes the example robot as the Robots page shows it
+(./robot-views.json), and prints where each picture's edges are, which
+src/lib/robots/robot-picture.ts holds.
+
+Usage: shoot.py http://127.0.0.1:3399 public/parts [--robots | --ours]   (CHROME names the browser)
 """
 import base64
 import io
@@ -46,7 +50,7 @@ def robots(page, base, out):
     folder = os.path.join(out, "robots")
     os.makedirs(folder, exist_ok=True)
     places = {"robots": {}, "moving": {}}
-    kinds = page.eval("Object.keys(ROBOT_PICTURES.robots).join(' ')").split()
+    kinds = [kind for kind in page.eval("Object.keys(ROBOT_PICTURES.robots).join(' ')").split() if kind != "ours"]
     for kind in kinds:
         if axles[kind] != axles[kinds[0]]:
             sys.exit(f"{kind}: its moving parts are not where {kinds[0]}'s are: draw them for each robot.")
@@ -65,6 +69,20 @@ def robots(page, base, out):
     with open(os.path.join(folder, "places.json"), "w", encoding="utf-8") as file:
         json.dump(places, file, indent=2)
         file.write("\n")
+
+
+def ours(page, base, out):
+    """The example robot as the Robots page shows it (./robot-views.json), and where its edges are."""
+    page.go(f"{base}/robots.html")
+    page.until("typeof window.drawOurs === 'function'", timeout=60)
+    for name in page.eval("Object.keys(ROBOT_PICTURES.views).join(' ')").split():
+        drawn = page.eval(f"drawOurs({json.dumps(name)})")
+        picture = Image.open(io.BytesIO(base64.b64decode(drawn["picture"].split(",")[1]))).convert("RGBA")
+        small = picture.resize((picture.width // 2, picture.height // 2), Image.LANCZOS)
+        path = os.path.join(out, f"{name}.webp")
+        small.save(path, "WEBP", quality=86, method=6)
+        edges = ", ".join(f"{key}: {round(drawn[key], 1)}" for key in ("left", "right", "bottom", "top"))
+        print(f"{path}: {small.width} x {small.height}, {os.path.getsize(path)} bytes; mm: {edges}")
 
 
 def main():
@@ -87,7 +105,9 @@ def main():
         page.until("typeof window.drawPart === 'function'", timeout=60)
         if "--robots" in sys.argv:
             robots(page, base, out)
-        names = "" if "--robots" in sys.argv else page.eval("Object.keys(PART_PICTURES.packed).join(' ')")
+        if "--ours" in sys.argv:
+            ours(page, base, out)
+        names = "" if {"--robots", "--ours"} & set(sys.argv) else page.eval("Object.keys(PART_PICTURES.packed).join(' ')")
         for name in names.split():
             data = page.eval(f"drawPart('{name}')").split(",")[1]
             picture = Image.open(io.BytesIO(base64.b64decode(data))).convert("RGBA")

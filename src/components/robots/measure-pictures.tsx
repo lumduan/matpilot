@@ -1,11 +1,19 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Measure } from '@/lib/robots/measures';
+import type { SensorType } from '@/lib/robots/profile';
+import {
+  ROBOT_ABOVE,
+  ROBOT_SIDE,
+  ROBOT_WHEEL,
+  type RobotPicture,
+} from '@/lib/robots/robot-picture';
+import { PART_PICTURES, SENSOR_PICTURES } from './part-pictures';
 
 /**
  * How to measure, as small moving pictures (the maintainer's ask of 2026-12-30: "less text, icons
  * and moving pictures instead"). They do what the page's clip shows: two books and a ruler, a book
- * lying on top, a caliper that closes on the wheel. Drawn for MatPilot, with no words and no LEGO®
- * element.
+ * lying on top, a caliper that closes on the wheel. Drawn for MatPilot, with no words. The robot, its
+ * wheel and its sensors are as they are (the maintainer's ask of 2027-01-01), from their 3D models.
  *
  * A picture is whole while it is still. Its parts with an `m-…` class come from where they are put
  * down (globals.css): first the books or the caliper, then the ruler, then the arrow grows; all in
@@ -13,8 +21,6 @@ import type { Measure } from '@/lib/robots/measures';
  */
 
 const INK = '#22304a';
-const TYRE = '#57bfd0';
-const TREAD = '#2b8fa1';
 const PINK = '#e6007a';
 
 /**
@@ -109,64 +115,62 @@ function Book({
   );
 }
 
-/** The robot from above, its front up: the point between its wheels is at (x, y). */
-export function RobotAbove({
+/** The robot, its sizes in mm round the point between its wheels, on the floor. */
+function Robot({ picture, opacity }: { picture: RobotPicture; opacity?: number }) {
+  return (
+    <image
+      href={picture.src}
+      x={picture.left}
+      y={-picture.top}
+      width={picture.right - picture.left}
+      height={picture.top - picture.bottom}
+      opacity={opacity}
+    />
+  );
+}
+
+/** How far forward and back of their axle the wheels are shown. */
+const ROUND_WHEEL = ROBOT_WHEEL.radiusMm + 2;
+
+/**
+ * The robot from above, its front up: the point between its wheels is at (x, y), and `scale` is how
+ * long 1 mm of it is.
+ */
+function RobotAbove({
   x = 0,
   y = 0,
-  size = 1,
+  scale,
   turned = 0,
   pale = false,
-  claw = true,
-  face = true,
   wheels = 'both',
 }: {
   x?: number;
   y?: number;
-  size?: number;
+  scale: number;
   turned?: number;
   /** Only its wheels matter: the rest is pale. */
   pale?: boolean;
-  claw?: boolean;
-  /** None where an arrow would go over it. */
-  face?: boolean;
-  /** The wheel that is lit up; the other one is grey. */
+  /** The wheel that matters; the other one is pale too. */
   wheels?: 'both' | 'left' | 'right';
 }) {
+  const clear =
+    wheels === 'both' ? (pale ? (['left', 'right'] as const) : []) : ([wheels] as const);
   return (
-    <g transform={`translate(${x} ${y}) rotate(${turned}) scale(${size})`}>
-      <g opacity={pale ? 0.45 : 1}>
-        {claw && (
-          <path
-            d="M0-26v-8M-10-46v8l5 4h10l5-4v-8"
-            fill="none"
-            stroke={INK}
-            strokeWidth="4.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        )}
-        <rect x="-24" y="-28" width="48" height="62" rx="9" fill="#fff" stroke="#b9c4d0" />
-        <rect x="-24" y="-28" width="48" height="11" rx="5.5" fill="#ffc531" />
-        <rect x="-16" y="-10" width="32" height="24" rx="6" fill={INK} />
-        {face && (
-          <>
-            <circle cx="-7" cy="-2" r="3" fill="#7ff0ff" />
-            <circle cx="7" cy="-2" r="3" fill="#7ff0ff" />
-            <path d="M-4.5 5q4.5 3.6 9 0" fill="none" stroke="#7ff0ff" strokeWidth="2" />
-          </>
-        )}
-      </g>
-      {([-1, 1] as const).map((side) => {
-        const lit = wheels === 'both' || (wheels === 'left') === side < 0;
+    <g transform={`translate(${x} ${y}) rotate(${turned}) scale(${scale})`}>
+      <Robot picture={ROBOT_ABOVE} {...(clear.length > 0 ? { opacity: 0.5 } : {})} />
+      {clear.map((side) => {
+        const from = side === 'left' ? ROBOT_ABOVE.left : ROBOT_ABOVE.right - ROBOT_WHEEL.widthMm;
         return (
-          <g key={side} transform={`translate(${side * 30.5} 0)`}>
-            <rect x="-5.5" y="-15" width="11" height="30" rx="4" fill={lit ? TYRE : '#aeb8c2'} />
-            <path
-              d="M-5-8.5h10M-5-3h10M-5 3h10M-5 8.5h10"
-              stroke={lit ? TREAD : '#8a96a3'}
-              strokeWidth="1.6"
-            />
-          </g>
+          <svg
+            key={side}
+            x={from}
+            y={-ROUND_WHEEL}
+            width={ROBOT_WHEEL.widthMm}
+            height={2 * ROUND_WHEEL}
+            viewBox={`${from} ${-ROUND_WHEEL} ${ROBOT_WHEEL.widthMm} ${2 * ROUND_WHEEL}`}
+          >
+            <Robot picture={ROBOT_ABOVE} />
+          </svg>
         );
       })}
     </g>
@@ -174,26 +178,10 @@ export function RobotAbove({
 }
 
 /** The robot from the side, its front on the right, standing at (x, y): the wheel's middle is at x. */
-function RobotSide({ x, y }: { x: number; y: number }) {
+function RobotSide({ x, y, scale }: { x: number; y: number; scale: number }) {
   return (
-    <g transform={`translate(${x} ${y})`}>
-      <path
-        d="M34-38h12v28h13"
-        fill="none"
-        stroke={INK}
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="-33" cy="-6.5" r="6.5" fill="#8a96a3" />
-      <rect x="-44" y="-50" width="80" height="35" rx="7" fill="#fff" stroke="#b9c4d0" />
-      <rect x="-44" y="-26" width="80" height="11" rx="5.5" fill="#ffc531" />
-      <rect x="-36" y="-64" width="46" height="18" rx="5" fill={INK} />
-      <circle cx="-2" cy="-55" r="2.8" fill="#7ff0ff" />
-      <circle cx="-13" cy="-55" r="2.8" fill="#7ff0ff" />
-      <circle cx="0" cy="-17" r="17" fill={TYRE} />
-      <circle cx="0" cy="-17" r="10.5" fill={INK} />
-      <circle cx="0" cy="-17" r="3" fill="#fff" />
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <Robot picture={ROBOT_SIDE} />
     </g>
   );
 }
@@ -244,137 +232,127 @@ function Caliper({ left, right }: { left: number; right: number }) {
 export interface PictureChange {
   /** The number is under zero: behind, or on the right. */
   readonly other?: boolean;
+  /** Which sensor it is. */
+  readonly sensor?: SensorType;
+}
+
+/** Where a sensor is: the sensor itself, its picture's middle at (x, y). */
+function SensorAt({ x, y, type }: { x: number; y: number; type: SensorType }) {
+  const size = 40;
+  return (
+    <image
+      href={PART_PICTURES[SENSOR_PICTURES[type]]}
+      x={x - size / 2}
+      y={y - size / 2}
+      width={size}
+      height={size}
+    />
+  );
 }
 
 const PICTURES: Readonly<Record<Measure, (change: PictureChange) => ReactNode>> = {
   width: () => (
     <Scene tint={BODY}>
-      <RobotAbove x={100} y={49} size={0.95} />
+      <RobotAbove x={100} y={50} scale={0.51} />
       <g className="m-left">
-        <Book x={55} y={12} width={11} height={98} fill="#ef5350" />
+        <Book x={56.6} y={4} width={11} height={106} fill="#ef5350" />
       </g>
       <g className="m-right">
-        <Book x={134} y={12} width={11} height={98} fill="#3cae6c" />
+        <Book x={132.4} y={4} width={11} height={106} fill="#3cae6c" />
       </g>
       <g className="m-up">
-        <Ruler x={66} y={99} length={118} />
+        <Ruler x={67.6} y={100} length={118} />
       </g>
-      <Span from={[69, 90]} to={[131, 90]} />
+      <Span from={[70.6, 84]} to={[129.4, 84]} />
     </Scene>
   ),
   length: () => (
     <Scene tint={BODY}>
-      <RobotAbove x={93} y={42} size={0.92} turned={90} />
+      <RobotAbove x={101.3} y={42} scale={0.57} turned={90} />
       <g className="m-left">
-        <Book x={50} y={6} width={11} height={106} fill="#ef5350" />
+        <Book x={37.6} y={4} width={11} height={108} fill="#ef5350" />
       </g>
       <g className="m-right">
-        <Book x={137} y={6} width={11} height={106} fill="#3cae6c" />
+        <Book x={151.4} y={4} width={11} height={108} fill="#3cae6c" />
       </g>
       <g className="m-up">
-        <Ruler x={61} y={99} length={124} />
+        <Ruler x={48.6} y={100} length={136} />
       </g>
-      <Span from={[64, 88]} to={[134, 88]} />
+      <Span from={[51.6, 89]} to={[148.4, 89]} />
     </Scene>
   ),
   height: () => (
     <Scene tint={BODY}>
       {TABLE}
-      <RobotSide x={82} y={104} />
+      <RobotSide x={91} y={104} scale={0.61} />
       <g className="m-down">
-        <Book x={42} y={29} width={119} height={11} fill="#8b5cf6" />
+        <Book x={32} y={29.3} width={126} height={11} fill="#8b5cf6" />
       </g>
       <g className="m-right">
-        <Ruler x={163} y={104} length={96} up />
+        <Ruler x={161} y={104} length={96} up />
       </g>
-      <Span from={[152, 103]} to={[152, 43]} />
+      <Span from={[152, 101]} to={[152, 43.5]} />
     </Scene>
   ),
   axle: () => (
     <Scene tint={BODY}>
       {TABLE}
-      <RobotSide x={96} y={88} />
+      <RobotSide x={106} y={90} scale={0.61} />
       <g className="m-left">
-        <Book x={41} y={16} width={11} height={98} fill="#ef5350" />
+        <Book x={38.6} y={14} width={11} height={101} fill="#ef5350" />
       </g>
       <g className="m-up">
-        <Ruler x={52} y={98} length={130} />
+        <Ruler x={49.6} y={100} length={130} />
       </g>
-      <Drop x={96} from={71} to={99} />
-      <Span from={[55, 71]} to={[91, 71]} />
+      <Drop x={106} from={73} to={101} />
+      <Span from={[52.6, 73]} to={[101, 73]} />
     </Scene>
   ),
   diameter: () => (
     <Scene tint={WHEEL}>
-      <circle cx="82" cy="70" r="40" fill={TYRE} />
-      <circle cx="82" cy="70" r="33" fill="none" stroke={TREAD} strokeWidth="1.6" />
-      <circle cx="82" cy="70" r="26" fill={INK} />
-      <path d="M82 48v44M60 70h44" stroke="#5d6b80" strokeWidth="6" />
+      <image href="/parts/wheel-front.webp" x="42" y="30" width="80" height="80" />
       <Caliper left={42} right={122} />
       <Span from={[46, 70]} to={[118, 70]} />
     </Scene>
   ),
+  // Nearer than the whole wheel, so that how wide it is can be seen: its lower end is out of sight.
   wheelWidth: () => (
     <Scene tint={WHEEL}>
-      <rect x="70" y="26" width="32" height="88" rx="10" fill={TYRE} />
-      <path
-        d="M71 38h30M71 48h30M71 58h30M71 82h30M71 92h30M71 102h30"
-        stroke={TREAD}
-        strokeWidth="2"
-      />
-      <Caliper left={70} right={102} />
-      <Span from={[74, 70]} to={[98, 70]} />
+      <image href="/parts/wheel-edge.webp" x="68" y="30" width="36" height="144" />
+      <Caliper left={68} right={104} />
+      <Span from={[72, 78]} to={[100, 78]} />
     </Scene>
   ),
   track: () => (
     <Scene tint={WHEEL}>
-      <RobotAbove x={100} y={49} size={0.98} pale />
+      <RobotAbove x={100} y={49} scale={0.53} pale />
       <g className="m-up">
-        <Ruler x={64.7} y={99} length={118} />
+        <Ruler x={66.3} y={99} length={118} />
       </g>
-      <Drop x={64.7} from={49} to={100} />
-      <Drop x={124.5} from={49} to={100} />
-      <Span from={[69, 86]} to={[120, 86]} />
+      <Drop x={66.3} from={49} to={100} />
+      <Drop x={126.2} from={49} to={100} />
+      <Span from={[70.5, 86]} to={[122, 86]} />
     </Scene>
   ),
-  ahead: ({ other = false }) => (
+  ahead: ({ other = false, sensor = 'color' }) => (
     <Scene tint={SENSOR}>
-      <RobotAbove x={100} y={62} size={1.35} pale claw={false} face={false} />
-      <path d="M58 62h84" stroke={INK} strokeWidth="2" strokeDasharray="4 4" />
-      <SensorDot x={100} y={other ? 97 : 27} />
-      <Span from={[100, other ? 66 : 58]} to={[100, other ? 86 : 38]} />
-      <circle cx="100" cy="62" r="5" fill={PINK} stroke="#fff" strokeWidth="2" />
+      <RobotAbove x={100} y={60} scale={0.6} pale />
+      <path d="M52 60h96" stroke={INK} strokeWidth="2" strokeDasharray="4 4" />
+      <SensorAt x={100} y={other ? 96 : 22} type={sensor} />
+      <Span from={[74, other ? 64 : 56]} to={[74, other ? 96 : 22]} />
+      <circle cx="100" cy="60" r="5" fill={PINK} stroke="#fff" strokeWidth="2" />
     </Scene>
   ),
-  left: ({ other = false }) => (
+  left: ({ other = false, sensor = 'color' }) => (
     <Scene tint={SENSOR}>
-      <RobotAbove x={100} y={72} size={1.35} pale claw={false} face={false} />
-      <path d="M100 8v104" stroke={INK} strokeWidth="2" strokeDasharray="4 4" />
-      <SensorDot x={other ? 132 : 68} y={26} />
-      <Span from={[other ? 103 : 97, 26]} to={[other ? 121 : 79, 26]} />
-      <circle cx="100" cy="72" r="5" fill={PINK} stroke="#fff" strokeWidth="2" />
+      <RobotAbove x={100} y={64} scale={0.6} pale />
+      <path d="M100 4v112" stroke={INK} strokeWidth="2" strokeDasharray="4 4" />
+      <SensorAt x={other ? 138 : 62} y={24} type={sensor} />
+      <Span from={[other ? 104 : 96, 48]} to={[other ? 138 : 62, 48]} />
+      <circle cx="100" cy="64" r="5" fill={PINK} stroke="#fff" strokeWidth="2" />
     </Scene>
   ),
 };
-
-/** Where a sensor is. */
-function SensorDot({ x, y }: { x: number; y: number }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect
-        x="-10"
-        y="-10"
-        width="20"
-        height="20"
-        rx="4"
-        fill={INK}
-        stroke="#fff"
-        strokeWidth="1.5"
-      />
-      <circle r="4.5" fill="#7ff0ff" />
-    </g>
-  );
-}
 
 /** How to measure one length. */
 export function MeasureScene({ measure, ...change }: { measure: Measure } & PictureChange) {
@@ -392,7 +370,7 @@ export function WeighScene() {
         <path d="M100 97l6.5-7" stroke={PINK} strokeWidth="3" strokeLinecap="round" />
       </g>
       <g className="m-down">
-        <RobotSide x={97} y={79} />
+        <RobotSide x={101} y={79} scale={0.62} />
       </g>
     </Scene>
   );
@@ -406,7 +384,7 @@ export function DriftScene() {
       <path d="M30 34v20M160 34v20" stroke={INK} strokeWidth="3" strokeLinecap="round" />
       <path d="M30 44C80 44 120 52 160 82" fill="none" stroke="#fff" strokeWidth="3" />
       <g className="m-drive">
-        <RobotAbove x={160} y={82} size={0.62} turned={106} claw={false} />
+        <RobotAbove x={154} y={82} scale={0.32} turned={106} />
       </g>
       <Span from={[178, 47]} to={[178, 80]} />
     </Scene>
@@ -420,7 +398,7 @@ export function TurnScene() {
       <path d="M76 58V4M76 58h104" stroke={INK} strokeWidth="2.5" strokeDasharray="7 6" />
       <path d="M76 58L176 88" stroke={PINK} strokeWidth="2.5" strokeDasharray="4 3" />
       <g className="m-turn" style={{ transformOrigin: '76px 58px' }}>
-        <RobotAbove x={76} y={58} size={0.86} turned={107} claw={false} />
+        <RobotAbove x={76} y={58} scale={0.46} turned={107} />
       </g>
       <g className="m-show" fill="none" strokeLinecap="round" strokeLinejoin="round">
         <path d="M164 60q1 11-3 21m-6-5l5.5 6.5 6.5-5" stroke="#fff" strokeWidth="8" />
@@ -437,7 +415,7 @@ export function WheelPortScene({ side, port }: { side: 'left' | 'right'; port: s
   const cable = left ? 'M69 82C52 82 34 78 34 52' : 'M131 82C148 82 166 78 166 52';
   return (
     <Scene tint="#ffd3e1">
-      <RobotAbove x={100} y={64} size={1.12} wheels={side} />
+      <RobotAbove x={100} y={60} scale={0.6} wheels={side} />
       <path d={cable} fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" />
       <path
         className="m-cable"

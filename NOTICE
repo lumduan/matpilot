@@ -533,8 +533,8 @@ https://library.ldraw.org/ (LDraw.org)
 Release used: ldraw.org Parts Update 2026-11 (complete.zip dated 2026-11-29,
   137,100,624 bytes, SHA-256
   5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241)
-License: each file's header names its authors and its licence. 1,526 of the
-  1,650 files here are under Creative Commons Attribution 4.0 International
+License: each file's header names its authors and its licence. 1,543 of the
+  1,667 files here are under Creative Commons Attribution 4.0 International
   (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ . The other 124 say
   "Licensed under CC BY 2.0 and CC BY 4.0": their work dated before 2023-03-05
   is under Creative Commons Attribution 2.0 (CC BY 2.0),
@@ -550,9 +550,9 @@ From the library ("The LDraw Parts Library", https://www.ldraw.org/legal-info):
 
   third_party/ldraw/library/ (served at /vendor/ldraw/library/) and
   third_party/ldraw/LDConfig.ldr
-    1,650 files of the release, unchanged: the parts with the keyword "Spike
-    Prime", the Technic parts listed in scripts/ldraw-library.mjs, the
-    sub-parts and primitives they use, the low-detail (p/8) version of each of
+    1,667 files of the release, unchanged: the parts with the keyword "Spike
+    Prime", the small angular motor (68488), the Technic parts listed in
+    scripts/ldraw-library.mjs, the sub-parts and primitives they use, the low-detail (p/8) version of each of
     those primitives that has one, and the colour definitions. Each part
     file's header names its authors and its licence.
 
@@ -578,10 +578,13 @@ From the library ("The LDraw Parts Library", https://www.ldraw.org/legal-info):
     which way they look, and the sizes of wheels 39367p01 and 49295p01.
 
   public/parts/*.webp and src/lib/hub/picture.ts
-    Changed: pictures of the hub (45601c01, 45601p01), the large motor (54675)
-    and the colour, distance and force sensors (37308, 37316, 37312), authored
-    by Philippe Hurbain, CC BY 4.0, drawn from their files by
-    scripts/part-pictures/. The LEGO logo moulded into the parts is left out,
+    Changed: pictures of the hub (45601c01, 45601p01), the large, medium and
+    small motors (54675, 54696p01, 68488), the wheel (39367p01) and the colour,
+    distance and force sensors (37308, 37316, 37312), authored by Philippe
+    Hurbain, CC BY 4.0, drawn from their files by scripts/part-pictures/; and
+    the example robot (robot-above, robot-side, robot-corner), drawn there from
+    src/lib/ldraw/fixtures/claw-bot.ldr with the library's part files, whose
+    authors are named in the files served from /vendor/ldraw/. The LEGO logo moulded into the parts is left out,
     the sensors' black backs are nearly white, and the lit lights are orange.
     The places of the hub's lights, buttons and ports in its picture are worked
     out from the same files.
