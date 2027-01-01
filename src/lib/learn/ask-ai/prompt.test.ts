@@ -284,6 +284,8 @@ describe.each(LOCALES)('a level’s text in “%s”', (locale) => {
 
 describe('a made level with as much to say as one may have (own-level.ts, OWN_LIMITS)', () => {
   const words = wordsFor('en');
+  // The blocks in the text's own language: the languages above leave the last one's.
+  beforeAll(() => applyBlockLanguage(ENGLISH_BLOCKS));
   const long = (length: number) => 'word '.repeat(length / 5).trim();
   const ask = {
     words,

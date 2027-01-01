@@ -72,6 +72,9 @@ OUT = """(() => [...document.querySelectorAll('button, .button, summary, .studio
     return false;
   }).map((e) => `${e.dataset.testid ?? ''} ${e.textContent.trim().slice(0, 30)}`))()"""
 
+# A phone, tablets and small laptops.
+ROOMS = ((390, 844), (1024, 768), (1180, 820), (1280, 720), (1366, 768))
+
 # What stands above the blocks or the mat: the bar's height, and where the blocks and a level's buttons begin.
 ROOM = """(() => { const at = (q, side) => { const e = document.querySelector(q);
     return e ? Math.round(e.getBoundingClientRect()[side]) : 0; };
@@ -101,6 +104,16 @@ def visit(page, path, clear=False, zone="America/Mexico_City"):
     page.go(f"{BASE}{path}")
     page.until(f"!!{T('language-button')}", timeout=60)
     page.wait(0.8)
+
+
+def open_maker(page):
+    """A level of one's own: the level maker shows its bar and buttons only with a level in it."""
+    visit(page, "/learn")
+    page.until(f"!!{T('learn-make-level')} && !{T('learn-make-level')}.disabled", timeout=60)
+    page.click(T("learn-make-level"))
+    page.until(f"location.pathname.startsWith('/learn/make') && !!{T('maker-mat')}", timeout=60)
+    page.wait(0.8)
+    return page.eval("location.pathname + location.search + location.hash")
 
 
 def size(page, width, height, phone=False):
@@ -217,37 +230,43 @@ def main():
         shot(page, "clip")
 
         # --- Long words --------------------------------------------------------------------------
-        for path in ("/", "/learn", "/learn/moves-3", "/blocks", "/robot", "/mats", "/learn/make", "/videos"):
+        maker = open_maker(page)
+        for path in ("/", "/learn", "/learn/moves-3", "/blocks", "/robot", "/mats", maker, "/videos"):
             for width, height, phone in ((390, 844, True), (1024, 768, False), (1280, 800, False), (1600, 900, False)):
                 size(page, width, height, phone)
                 visit(page, path)
                 wide = page.eval("document.documentElement.scrollWidth - innerWidth")
                 out = page.eval(OUT)
-                check(f"{path} at {width}: nothing scrolls sideways, and no word stands out of its button",
+                check(f"{path.split('#')[0].split('?')[0]} at {width}: nothing scrolls sideways, and no word stands out of its button",
                       wide <= 1 and not out, f"{wide} px too wide / {out[:5]}")
                 if wide > 1 or out:
-                    shot(page, f"long-{path.strip('/').replace('/', '-') or 'home'}-{width}")
+                    name = path.split("#")[0].split("?")[0].strip("/").replace("/", "-") or "home"
+                    shot(page, f"long-{name}-{width}")
         size(page, dp.WIDTH, dp.HEIGHT)
 
         # --- The room: the bars take no more of a small laptop than the English ones -------------
         rooms = {}
         for locale in ("en", "es"):
             page.eval(f"localStorage.setItem('matpilot.locale.v1', '{locale}')")
-            for path in ("/blocks", "/robot", "/mats", "/learn/moves-3", "/learn/make"):
+            for path in ("/blocks", "/robot", "/mats", "/learn/moves-3", maker):
                 size(page, 1366, 768)
                 visit(page, path)
                 page.wait(1.5)
-                for width, height in ((1024, 768), (1180, 820), (1280, 720), (1366, 768)):
-                    size(page, width, height)
+                for width, height in ROOMS:
+                    size(page, width, height, width < 600)
                     page.wait(0.3)
                     rooms[(locale, path, width)] = page.eval(ROOM)
         page.eval("localStorage.removeItem('matpilot.locale.v1')")
-        for path in ("/blocks", "/robot", "/mats", "/learn/moves-3", "/learn/make"):
-            less = [f"{width} px wide: {rooms[('es', path, width)]} against {rooms[('en', path, width)]}"
-                    for width in (1024, 1180, 1280, 1366)
-                    if any(es > en + 3 for es, en in zip(rooms[("es", path, width)], rooms[("en", path, width)]))]
-            check(f"{path}: the Spanish bars and buttons leave the blocks and the mat the English ones' room", not less,
-                  "; ".join(less))
+        for path in ("/blocks", "/robot", "/mats", "/learn/moves-3", maker):
+            less = []
+            for width, _ in ROOMS:
+                es, en = rooms[("es", path, width)], rooms[("en", path, width)]
+                # On a phone the button for the blocks' language has a row that English does not need.
+                pairs = list(zip(es, en))[: 1 if width < 600 else None]
+                if any(mine > theirs + 3 for mine, theirs in pairs):
+                    less.append(f"{width} px wide: {es} against {en}")
+            check(f"{path.split('#')[0].split('?')[0]}: the Spanish bars and buttons leave the blocks and the mat"
+                  " the room the English ones do", not less, "; ".join(less))
         size(page, dp.WIDTH, dp.HEIGHT)
 
         # --- The button wins; Thailand's time is still Thai --------------------------------------

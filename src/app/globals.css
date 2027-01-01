@@ -3232,6 +3232,22 @@ kbd {
   }
 }
 
+/* The level maker's Save, Share and way back, a little sooner as well. */
+@media (48rem < width <= 88rem) {
+  :root:lang(es) .maker-bar :is(.maker-save-word, .share-level-word, .maker-back-word) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  :root:lang(es) .maker-back-mark {
+    display: inline;
+  }
+}
+
 /* At 1280 px: the Blocks page's first row, and a level's row under the robot, 20 px too long. */
 @media (48rem < width <= 84rem) {
   :root:lang(es) .studio > .studio-bar :is(.offline-button-label, .page-guide .button-text) {
@@ -3383,6 +3399,22 @@ kbd {
   .pane + .pane {
     border-left: 0;
     border-top: 1px solid var(--border);
+  }
+}
+
+/* The Spanish names a little closer together, so that a phone's first row holds what the English one does. */
+@media (max-width: 48rem) {
+  :root:lang(es) .studio-brand {
+    gap: 0.3rem;
+  }
+
+  :root:lang(es) .studio-bar .page-guide .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 

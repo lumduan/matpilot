@@ -668,7 +668,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'hub.plot.window': 'últimos {seconds} s',
   'hub.live.label': 'Valores en vivo de los dispositivos',
   'hub.live.switch': 'En vivo',
-  'hub.live.connect': 'Conecta un hub para ver qué hay en cada puerto, con valores en vivo.',
+  'hub.live.connect': 'Conecta un hub para ver sus puertos en vivo.',
   'hub.live.unsupported':
     'El firmware de este hub no puede mostrar valores en vivo (necesita el protocolo de Pybricks 1.4 o más nuevo).',
   'hub.live.off': 'Los valores en vivo están apagados.',
@@ -810,7 +810,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'offline.savingLong': 'Guardando MatPilot en este dispositivo: {percent}% guardado',
   'offline.ready': 'Listo sin internet',
   'offline.readyLong': 'MatPilot funciona en este dispositivo sin internet',
-  'offline.install': 'Instalar',
+  'offline.install': 'App',
   'offline.installLong':
     'Instala MatPilot, o guárdalo en este dispositivo para usarlo sin internet',
   'offline.updating': 'Actualizando MatPilot a la nueva versión…',
@@ -2171,7 +2171,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     '“Sin ellas” hace la misma ruta solo con distancias y ángulos. Toca el número de un movimiento para ver su círculo en el tapete.',
   'path.lengthOne': '{n} bloque, {mm} mm de recorrido.',
   'path.lengthMany': '{n} bloques, {mm} mm de recorrido.',
-  'path.runOnMat': 'Ejecutar en el tapete',
+  'path.runOnMat': 'Ejecutar',
   'path.kind.move': 'un movimiento',
   'path.kind.moves': 'movimientos',
   'path.kind.turn': 'un giro',
