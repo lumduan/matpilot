@@ -14644,6 +14644,8 @@ select:focus-visible ~ .panel-card-ring {
 }
 
 .learn-step-link {
+  /* In one piece under the step's words: a short Thai step left half of a name at the end of its line. */
+  display: inline-block;
   margin-left: 1.65rem;
   font-size: 0.9rem;
 }
