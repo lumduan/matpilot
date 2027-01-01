@@ -3195,6 +3195,59 @@ kbd {
   }
 }
 
+/* Spanish words are longer, the pages' names too, and a row of buttons is a row less of the mat or the
+   blocks on a 1366 x 768 laptop. So a bar lets go of a word a little sooner there than in English, the
+   ones with the plainest pictures first; each stays for a screen reader and as the button's title
+   (scripts/e2e/spanish.py measures the bars against the English ones). */
+@media (48rem < width <= 87rem) {
+  :root:lang(es) main:not(.studio) > .studio-bar .button-file .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (48rem < width <= 75rem) {
+  :root:lang(es) .studio > .studio-bar :is(.toned-load, .toned-save, .toned-share) .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (48rem < width <= 70rem) {
+  :root:lang(es) .studio-bar :is(.offline-button-label, .page-guide .button-text) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* At 1280 px: the Blocks page's first row, and a level's row under the robot, 20 px too long. */
+@media (48rem < width <= 84rem) {
+  :root:lang(es) .studio > .studio-bar :is(.offline-button-label, .page-guide .button-text) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  :root:lang(es) .learn-stage > .learn-controls > .button {
+    padding-inline: 0.55rem;
+  }
+}
+
 /* Phones and narrow windows: the Python panel becomes a sheet over the blocks, panes stack. */
 @media (max-width: 48rem) {
   /* Two rows: home and hub; then the view switch, Start over and Run. */

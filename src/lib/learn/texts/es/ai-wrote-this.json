@@ -98,7 +98,7 @@
     "hints": [
       "Haz de robot: pon un dedo sobre el robot en la imagen y muévelo bloque por bloque. Las líneas tenues del tapete están a 100 mm una de otra, y Medir dice cualquier distancia.",
       "¿Dónde está el robot A después de su primer bloque? ¿Y qué está esperando el robot B?",
-      "El robot B avanza solo cuando oye “free”. ¿Podría pasar si el robot A se quedara donde estaba?"
+      "El robot B no avanza hasta que oye “free”. ¿Podría cruzar si el robot A se quedara donde estaba?"
     ],
     "ai": {
       "request": "Robot A: empuja el paquete verde hasta que quede dentro de la Casa verde. Los dos robots no deben tocarse nunca.",

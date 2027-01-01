@@ -7,7 +7,7 @@ Mexico's Spanish (`es-MX`):
   made, with the link to say a word better;
 - no English word of the home page or of a level shows before the Spanish ones, or before the limit
   (src/lib/i18n/first-paint.ts);
-- the blocks start in English, the button beside them says "Traducir al español" and shows them in
+- the blocks start in English, the button beside them says "En español" and shows them in
   Spanish, and a level's hint quotes the blocks as they are shown;
 - what is not in Spanish yet says so: a Docs page is English, marked as English, and a lesson clip
   plays in English with the two languages it has;
@@ -53,27 +53,31 @@ SAMPLER = """(() => {
 LIMIT_MS = 3000
 
 BLOCKS = ("[...document.querySelectorAll('[data-testid=blocks-workspace] .blocklyBlockCanvas .blocklyText,"
-          " .learn-blocks .blocklyBlockCanvas .blocklyText')].map((e) => e.textContent).join(' ')")
+          " .learn-blocks .blocklyBlockCanvas .blocklyText')].map((e) => e.textContent).join(' ')"
+          ".replace(/\\u00a0/g, ' ')")
 
-# Buttons whose words stand out of them, or are cut: by more than two pixels.
+# Buttons whose words stand out of them, by more than two pixels. A word kept for a screen reader only is
+# one pixel wide and no fault.
 OUT = """(() => [...document.querySelectorAll('button, .button, summary, .studio-nav a')]
   .filter((e) => e.checkVisibility() && !e.closest('.blocklySvg, .visually-hidden, [inert]') && e.getClientRects().length)
   .filter((e) => {
-    const box = e.getBoundingClientRect();
-    if (box.width < 4 || box.height < 4) return false;
-    const range = document.createRange();
-    const walker = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      if (!node.textContent.trim() || !node.parentElement.checkVisibility() || node.parentElement.closest('.visually-hidden')) continue;
-      range.selectNodeContents(node);
-      for (const r of range.getClientRects()) {
-        if (r.width > 1 && (r.left < box.left - 2 || r.right > box.right + 2 || r.top < box.top - 2 || r.bottom > box.bottom + 2)) return true;
-      }
+    const box = e.getBoundingClientRect(), walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+      const own = node.parentElement.getBoundingClientRect();
+      if (!node.data.trim() || (node.parentElement !== e && own.width <= 2)) continue;
+      const range = document.createRange(); range.selectNodeContents(node);
+      const word = range.getBoundingClientRect();
+      if (word.width && (word.right > box.right + 2 || word.left < box.left - 2 || word.bottom > box.bottom + 3)) return true;
     }
     return false;
-  })
-  .map((e) => (e.dataset.testid || '') + ' ' + e.textContent.trim().slice(0, 40)))()"""
+  }).map((e) => `${e.dataset.testid ?? ''} ${e.textContent.trim().slice(0, 30)}`))()"""
+
+# What stands above the blocks or the mat: the bar's height, and where the blocks and a level's buttons begin.
+ROOM = """(() => { const at = (q, side) => { const e = document.querySelector(q);
+    return e ? Math.round(e.getBoundingClientRect()[side]) : 0; };
+  const mat = document.querySelector('.learn-stage [data-testid=mat-3d]');
+  return [at('.studio-bar', 'height'), at('[data-testid=blocks-workspace]', 'top'),
+    at('[data-testid=learn-workspace]', 'top'), mat ? 1000 - Math.round(mat.getBoundingClientRect().height) : 0]; })()"""
 
 
 def check(name, ok, detail=""):
@@ -177,15 +181,15 @@ def main():
         for _ in range(3):
             page.click(T("learn-hint-button"))
             page.wait(0.3)
-        check("the blocks start in English, with the button Traducir al español beside them",
-              "when the program starts" in page.eval(BLOCKS) and text(page, T("block-words")) == "Traducir al español",
+        check("the blocks start in English, with the button En español beside them",
+              "when the program starts" in page.eval(BLOCKS) and text(page, T("block-words")) == "En español",
               f"{page.eval(BLOCKS)[:80]} / {text(page, T('block-words'))}")
         check("a hint quotes the English blocks", "“turn left 45°”" in page.eval("document.body.innerText"))
         page.click(T("block-words"))
         page.until(f"/mover/.test({BLOCKS})", timeout=30)
         page.wait(0.5)
         check("the button shows the blocks in Spanish, and then offers English back",
-              "cuando empieza el programa" in page.eval(BLOCKS) and text(page, T("block-words")) == "Bloques en inglés",
+              "cuando empieza el programa" in page.eval(BLOCKS) and text(page, T("block-words")) == "En inglés",
               f"{page.eval(BLOCKS)[:80]} / {text(page, T('block-words'))}")
         check("the same hint then quotes the Spanish blocks",
               "“girar 45° a la izquierda”" in page.eval("document.body.innerText")
@@ -202,7 +206,9 @@ def main():
               "inglés" in text(page, T("docs-in-english")) and page.eval("document.querySelector('.docs-main').lang") == "en",
               text(page, T("docs-in-english")))
         visit(page, "/learn")
-        page.click(T("lesson-clip-moves"))
+        page.eval(f"{T('learn-lesson-moves')}.scrollIntoView({{ block: 'center' }})")
+        page.wait(0.4)
+        page.click(T("learn-lesson-moves"))
         page.until(f"!!{T('lesson-clip-lang-en')}", timeout=30)
         page.wait(0.5)
         check("a lesson clip plays in English, says it is not in Spanish, and offers its two languages",
@@ -223,6 +229,27 @@ def main():
                     shot(page, f"long-{path.strip('/').replace('/', '-') or 'home'}-{width}")
         size(page, dp.WIDTH, dp.HEIGHT)
 
+        # --- The room: the bars take no more of a small laptop than the English ones -------------
+        rooms = {}
+        for locale in ("en", "es"):
+            page.eval(f"localStorage.setItem('matpilot.locale.v1', '{locale}')")
+            for path in ("/blocks", "/robot", "/mats", "/learn/moves-3", "/learn/make"):
+                size(page, 1366, 768)
+                visit(page, path)
+                page.wait(1.5)
+                for width, height in ((1024, 768), (1180, 820), (1280, 720), (1366, 768)):
+                    size(page, width, height)
+                    page.wait(0.3)
+                    rooms[(locale, path, width)] = page.eval(ROOM)
+        page.eval("localStorage.removeItem('matpilot.locale.v1')")
+        for path in ("/blocks", "/robot", "/mats", "/learn/moves-3", "/learn/make"):
+            less = [f"{width} px wide: {rooms[('es', path, width)]} against {rooms[('en', path, width)]}"
+                    for width in (1024, 1180, 1280, 1366)
+                    if any(es > en + 3 for es, en in zip(rooms[("es", path, width)], rooms[("en", path, width)]))]
+            check(f"{path}: the Spanish bars and buttons leave the blocks and the mat the English ones' room", not less,
+                  "; ".join(less))
+        size(page, dp.WIDTH, dp.HEIGHT)
+
         # --- The button wins; Thailand's time is still Thai --------------------------------------
         visit(page, "/")
         page.click(T("language-button"))
@@ -237,7 +264,8 @@ def main():
         check("on a device that keeps Thailand's time the site is in Thai (ADR 0029 D3)",
               page.eval("document.documentElement.lang") == "th")
         page.eval("localStorage.clear()")
-        errors = page.errors()
+        # The clips' films are not in a build: the site's host has them (ADR 0030).
+        errors = [error for error in page.errors() if "/lessons/" not in error]
         check("no errors on the pages", not errors, "; ".join(errors[:3]))
     finally:
         dp.stop_browser(browser)

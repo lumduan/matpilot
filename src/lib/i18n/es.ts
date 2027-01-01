@@ -21,10 +21,10 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'history.redo': 'Rehacer',
   'history.redoTitle': 'Rehacer ({key})',
 
-  'blockWords.translate': 'Traducir al español',
+  'blockWords.translate': 'En español',
   'blockWords.translateTitle':
     'Muestra las palabras de los bloques en este idioma. El programa sigue igual, y su Python también.',
-  'blockWords.english': 'Bloques en inglés',
+  'blockWords.english': 'En inglés',
   'blockWords.englishTitle':
     'Muestra otra vez las palabras de los bloques en inglés, como al principio.',
 
@@ -56,7 +56,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'blocks.status.ready': 'Todo listo. Presiona Ejecutar para enviar el programa al hub.',
   'blocks.status.uploaded':
     'Enviado, pero sin empezar: presiona el botón central del hub para ejecutarlo.',
-  'blocks.tryScreen': 'Probar en pantalla',
+  'blocks.tryScreen': 'En pantalla',
   'blocks.tryScreenTitle': 'Mira cómo se ejecuta este programa en 3D, sin hub',
   'blocks.upload': 'Subir',
   'blocks.uploadTitle':
@@ -596,7 +596,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'sound.motors': 'Sonidos de motores',
   'sound.motorsHint':
     'Los motores del robot mientras se ve un recorrido: cuanto más rápidos, más agudo el sonido',
-  'sound.motorButton': 'Sonido de motores',
+  'sound.motorButton': 'Motores',
   'sound.motorOn':
     'Los motores del robot se oyen durante el recorrido. Presiona para silenciarlos.',
   'sound.motorOff':
@@ -1006,7 +1006,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'El informe incluye el nombre de tu hub. Si es el nombre de una persona, cámbialo en el informe antes de publicarlo.',
   'hwtest.reportLabel': 'Informe de la prueba de hardware',
   'hwtest.keep':
-    'El informe incluye el nombre de tu hub. Quítalo antes de publicar el informe en cualquier lugar público. Los resultados se guardan en este navegador hasta que hagas clic en Empezar de nuevo.',
+    'El informe incluye el nombre de tu hub. Quítalo antes de publicar el informe en cualquier lugar público. Los resultados se guardan en este navegador hasta que hagas clic en Reiniciar.',
   'hwtest.yes': 'Sí, solo hubs Pybricks',
   'hwtest.no': 'No, también otros dispositivos',
   'hwtest.unknown': 'desconocido',
@@ -1119,7 +1119,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'home.checkProgram': 'Programa y monitor',
   'home.checkTest': 'la prueba de hardware',
   'home.later':
-    'Ahora todo está en español. Los bloques empiezan en inglés, como siempre: el botón Traducir al español, junto a ellos, muestra sus palabras en español, y un programa es el mismo en cualquiera de los dos idiomas.',
+    'Ahora todo está en español. Los bloques empiezan en inglés, como siempre: el botón En español, junto a ellos, muestra sus palabras en español, y un programa es el mismo en cualquiera de los dos idiomas.',
   'home.noScript': 'MatPilot necesita que JavaScript esté activado.',
 
   'robots.load': 'Abrir',
@@ -1384,7 +1384,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'con las mordazas juntas tiene que marcar 0 (en un calibrador digital, presiona su botón de cero).',
   'robots.help.step.diameterTitle': 'Diámetro de la rueda:',
   'robots.help.step.diameter':
-    'pon la rueda entre las mordazas exteriores, las grandes, pasando por su centro, y ciérralas hasta que apenas toquen el neumático. No aprietes: un neumático blando se encoge. La rueda de SPIKE Prime mide 56 mm de lado a lado.',
+    'pon la rueda entre las mordazas exteriores, las grandes, pasando por su centro, y ciérralas hasta que apenas toquen el neumático. No aprietes: un neumático blando se encoge. La rueda de SPIKE Prime mide 56 mm de diámetro.',
   'robots.help.step.widthTitle': 'Ancho de la rueda:',
   'robots.help.step.width':
     'el neumático de un lado al otro, entre las mismas mordazas. La rueda de SPIKE Prime mide 14 mm de ancho.',
@@ -1569,13 +1569,13 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'balance.how.left': 'hacia la izquierda',
   'balance.how.right': 'hacia la derecha',
   'balance.stop.ok':
-    'Al detenerse (o al arrancar hacia atrás): se vuelca {how} con {tip}, {times} veces los {rate} de su base motriz.',
+    'Al detenerse (o al arrancar hacia atrás): solo se volcaría {how} con {tip}, {times} veces los {rate} de su base motriz.',
   'balance.stop.near':
     'Al detenerse (o al arrancar hacia atrás) con los {rate} de su base motriz no se vuelca {how}, pero con {tip} sí: es menos del doble, y los cables y las piezas reales mueven el peso unos milímetros. Pruébalo en el piso.',
   'balance.stop.tips':
     'Al detenerse (o al arrancar hacia atrás) se vuelca {how} todas las veces: con {tip} ya se vuelca, y su base motriz frena a {rate}.',
   'balance.start.ok':
-    'Al arrancar hacia adelante (o al detenerse cuando va hacia atrás): se vuelca {how} con {tip}, {times} veces los {rate} de su base motriz.',
+    'Al arrancar hacia adelante (o al detenerse cuando va hacia atrás): solo se volcaría {how} con {tip}, {times} veces los {rate} de su base motriz.',
   'balance.start.near':
     'Al arrancar hacia adelante (o al detenerse cuando va hacia atrás) con los {rate} de su base motriz no se vuelca {how}, pero con {tip} sí: es menos del doble. Pruébalo en el piso.',
   'balance.start.tips':
@@ -1607,7 +1607,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'model.leftWheel': 'Rueda izquierda: {motor}{turned}',
   'model.rightWheel': 'Rueda derecha: {motor}{turned}',
   'model.noMotor': 'no se encontró ningún motor',
-  'model.turnedRound': ' (está al revés: gira en el otro sentido para avanzar)',
+  'model.turnedRound': ' (montado al revés: gira en el otro sentido para avanzar)',
   'model.leftPort': 'puerto de la rueda izquierda',
   'model.rightPort': 'puerto de la rueda derecha',
   'model.motorNamed': '{label}, {where}, con el nombre',
@@ -1802,7 +1802,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     '{n} tipos de pieza se dibujan como cajas simples de su tamaño: MatPilot solo tiene las formas de las piezas de SPIKE Prime y Technic.',
   'model.3d.title': 'En 3D',
 
-  'mats.add': 'Agregar un tapete',
+  'mats.add': 'Agregar tapete',
   'mats.addLine': 'Un PDF, una foto o una imagen',
   'mats.loadTitle': 'Abrir un tapete de esta computadora o de GitHub',
   'mats.saveTitle': 'Guardar este tapete en esta computadora o en GitHub',
@@ -2147,7 +2147,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'path.step.between': 'seguir la línea entre {left} y {right} por {mm} mm',
   'path.step.betweenUntil':
     'seguir la línea entre {left} y {right} hasta que los dos vean una línea que cruza',
-  'path.step.follow': 'seguir la línea con {port} por el borde que está a la {edge}, {mm} mm',
+  'path.step.follow': 'seguir la línea por {mm} mm con {port}, por el borde que está a la {edge}',
   'path.step.followUntil':
     'seguir la línea con {port} por el borde que está a la {edge} hasta que {stop} vea la línea',
   'path.row.straight': '{way} {mm} mm',
@@ -2577,7 +2577,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Avanza {a} mm, cierra la pinza, gira {deg}° a la {side}, avanza {b} mm, abre la pinza.',
   'today.card.title': 'Lee la tarjeta',
   'today.card.story': 'Hay una tarjeta en el cruce. Su color dice a qué casa ir.',
-  'today.card.goal': 'Avanza hasta la tarjeta y luego ve a la casa de su color.',
+  'today.card.goal': 'Avanza hasta quedar sobre la tarjeta y luego ve a la casa de su color.',
   'today.card.hint1': 'Primero avanza {a} mm, para que el sensor de color quede sobre la tarjeta.',
   'today.card.hint2': 'Si D ve {colour}, gira hacia un lado. Si no, gira hacia el otro.',
   'today.card.hint3':
@@ -2879,7 +2879,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'own.try.extra':
     'Este programa tiene un bloque que el nivel no ofrece, que quedó de antes, así que no puede demostrar que el nivel se puede pasar. Quítalo y pásalo otra vez.',
   'own.try.predict':
-    'Un nivel de predicción se demuestra con su programa inicial, ejecutado tal como está. Primero presiona “Usar estos bloques como programa inicial”, o Empezar de nuevo, y luego elige y ejecútalo.',
+    'Un nivel de predicción se demuestra con su programa inicial, ejecutado tal como está. Primero presiona “Usar estos bloques como programa inicial”, o Reiniciar, y luego elige y ejecútalo.',
   'own.try.ownTape':
     'Esta prueba se manejó con tu propia grabación, así que no demuestra nada: para que sea la del nivel, presiona “Usar esta grabación en el nivel”.',
   'own.try.noTape':
@@ -2889,7 +2889,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'own.try.extraStart':
     'Este programa tiene un bloque que el nivel no ofrece, que quedó de antes. Primero quítalo, u ofrece ese bloque en el editor.',
   'own.try.keptStart':
-    'Se guardó como programa inicial del nivel ({blocks}).{fix} Quienes jueguen empiezan con él. Aquí se queda tu último programa: Empezar de nuevo muestra el programa inicial.',
+    'Se guardó como programa inicial del nivel ({blocks}).{fix} Quienes jueguen empiezan con él. Aquí se queda tu último programa: Reiniciar muestra el programa inicial.',
   'own.try.nowFix': ' Ahora es un nivel de corregir el error.',
   'own.try.badTape': 'Esta grabación no se puede guardar: {message}',
   'own.try.keptTape':
@@ -3210,7 +3210,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Este navegador no dejó que la página copiara: selecciona el texto de arriba y cópialo.',
 
   'askAi.open': 'Pregunta a tu propia IA',
-  'askAi.short': 'Preguntar a la IA',
+  'askAi.short': 'Usar tu IA',
   'askAi.openFor': 'Pregunta a tu propia IA: {title}',
   'askAi.intro':
     'MatPilot escribió una pregunta para ti. Léela, cámbiala y luego cópiala en la aplicación de IA que usas.',
@@ -3227,7 +3227,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'askAi.think.wrong': 'Primero tú: ¿qué crees que pasó?',
   'askAi.think.life': 'Primero tú: ¿has visto algo que funcione así?',
   'askAi.think.place': 'Primero tú: ¿qué sabes ya de esto?',
-  'askAi.thinkSample.idea': 'Por ejemplo: entiendo el principio, pero no por qué …',
+  'askAi.thinkSample.idea': 'Por ejemplo: entiendo cómo empieza, pero no por qué …',
   'askAi.thinkSample.wrong': 'Por ejemplo: giró demasiado pronto, porque …',
   'askAi.thinkSample.life': 'Por ejemplo: las puertas de la tienda …',
   'askAi.thinkSample.place': 'Por ejemplo: creo que es como …',
@@ -3640,7 +3640,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Puntaje: {points} de {most} puntos, el más bajo de las {versions} versiones del tapete.',
   'check.fullMarks': '¡Puntaje máximo!',
   'check.waiting':
-    'Los {n} puntos por estacionarse solo cuentan cuando también hay una tarea con puntos, como dicen las reglas de la WRO.',
+    'Los {n} puntos por estacionarse solo cuentan cuando una tarea también ganó puntos, como dicen las reglas de la WRO.',
   'check.took': 'El recorrido tomó {seconds} s de los {allowed} s permitidos.',
 
   'result.unproved':
@@ -3709,9 +3709,9 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'level.steps': 'Paso a paso',
   'level.stepsLoading': 'Preparando los pasos…',
   'level.toStart': 'Robot al inicio',
-  'level.startOver': 'Empezar de nuevo',
+  'level.startOver': 'Reiniciar',
   'level.python': 'Python',
-  'level.realRobot': 'En el robot real',
+  'level.realRobot': 'Robot real',
   'level.measure': 'Medir',
   'level.cleanTiles': 'Baldosas limpias: {n} de {total}',
   'level.camera.whole': 'Todo el tapete',
@@ -3733,7 +3733,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'installClip.about': 'Toda la instalación, un paso a la vez ({time})',
   'installClip.title': 'Pon Pybricks en tu hub',
 
-  'guide.bar': 'Cómo se usa',
+  'guide.bar': 'Tutorial',
   'guide.line': 'Mira cómo',
   'guide.about': 'Mira y hazlo al mismo tiempo ({time})',
   'guide.robots.title': 'Mide tu propio robot',
@@ -4148,7 +4148,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'coach.say.yes': 'Sí, así está en el tapete. Ahora lee otra vez el bloque {n}.',
   'coach.say.lookSide': 'Mira el robot otra vez. Puedes inclinar la cabeza hacia donde él mira.',
   'coach.say.lookReach':
-    'Mira el robot otra vez. ¿Hacia dónde avanzó? ¿El lugar todavía está delante de él?',
+    'Mira el robot otra vez. ¿Hacia dónde se movió? ¿El lugar todavía está delante de él?',
   'coach.say.idea.turn':
     'Algo para pensar: la izquierda y la derecha son las del robot, no las tuyas cuando miras el tapete. Cuando el robot gira, su izquierda y su derecha giran con él.',
   'coach.say.idea.angle':
@@ -4510,14 +4510,14 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'why.far.try': 'Usa un número más pequeño para la distancia o una velocidad más alta.',
   'why.letters':
     'El robot se detuvo porque las luces del hub no pueden mostrar una de estas letras.',
-  'why.letters.try': 'Usa las letras de la A a la Z, números y signos como + y =.',
+  'why.letters.try': 'Usa las letras de la A a la Z, números y signos como ! y ?, pero no ¡ ni ¿.',
   'why.long': 'El robot se detuvo porque el mensaje es demasiado largo para enviarlo.',
   'why.long.try': 'Envía una palabra corta.',
   'why.carry': 'El robot se detuvo porque un mensaje solo puede ser una palabra o un número.',
   'why.carry.try': 'Envía una palabra o un número.',
   'why.memory': 'El robot se detuvo porque su memoria está llena.',
   'why.memory.try': '¿Hay una palabra que se hace más y más larga en un bucle? Que sea corta.',
-  'why.itself': 'El robot se detuvo porque un bloque propio se ejecuta a sí mismo, una y otra vez.',
+  'why.itself': 'El robot se detuvo porque un bloque tuyo se ejecuta a sí mismo, una y otra vez.',
   'why.itself.try': 'Sácalo de sus propios bloques. Para hacer algo otra vez, usa un bucle.',
   'why.big': 'El robot se detuvo porque un número se hizo demasiado grande para el hub.',
   'why.big.try':

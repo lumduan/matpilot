@@ -76,8 +76,8 @@
       "Mete los dos pines en el lado izquierdo del motor de la pinza, en su parte delantera, uno encima del otro.",
       "Pon el sensor de distancia en esos dos pines, por los dos agujeros de su lado derecho, con los ojos mirando hacia adelante, por encima de la pinza.",
       "Conecta su cable al puerto F.",
-      "Pon en el piso una caja de al menos 10 cm de alto, un metro adelante del robot. En la página de P2-2, presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar. ¿Baja la velocidad y se detiene cerca de la caja, sin tocarla?",
-      "Ahora el auto de adelante sigue su camino. En la página de P2-3, elige el robot A y presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar. Arrastra la caja despacio para alejarla, sujetándola por arriba o por el lado más lejano, nunca entre ella y el robot, y luego déjala quieta. ¿El robot la sigue, y se detiene otra vez con suavidad detrás de ella? Con un hilo atado a la caja, es más fácil arrastrarla de manera pareja. Presiona Detener cuando termines.",
+      "Pon en el piso una caja de al menos 10 cm de alto, un metro adelante del robot. En la página de P2-2, presiona Robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar. ¿Baja la velocidad y se detiene cerca de la caja, sin tocarla?",
+      "Ahora el auto de adelante sigue su camino. En la página de P2-3, elige el robot A y presiona Robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar. Arrastra la caja despacio para alejarla, sujetándola por arriba o por el lado más lejano, nunca entre ella y el robot, y luego déjala quieta. ¿El robot la sigue, y se detiene otra vez con suavidad detrás de ella? Con un hilo atado a la caja, es más fácil arrastrarla de manera pareja. Presiona Detener cuando termines.",
       "Prueba otras ganancias: la mejor para el robot real no es la de la pantalla. Si es muy grande, frena de golpe y puede inclinarse hacia adelante sobre la pinza; si es muy pequeña, tarda mucho."
     ]
   }

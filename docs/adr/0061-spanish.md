@@ -66,7 +66,7 @@ Spanish.
 
 ### D5 The blocks start in English
 
-As on a Thai page: the blocks show English until the button beside them, Traducir al español, is pressed. What the page
+As on a Thai page: the blocks show English until the button beside them, En español, is pressed. What the page
 quotes of a block follows it.
 
 ### D6 The clips stay as they are, in the language they have

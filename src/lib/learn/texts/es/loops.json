@@ -100,9 +100,9 @@
     "steps": [
       "Pasa el nivel 2-1, Vuelta a la cuadra, en la pantalla.",
       "Busca un piso plano y despejado. El robot recorre un cuadrado de 350 mm de lado, girando a la izquierda, así que deja espacio a su izquierda. Marca dónde empieza: un pedazo de cinta adhesiva delante de cada rueda.",
-      "En la página de 2-1, presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
+      "En la página de 2-1, presiona Robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
       "¿Dónde termina? Mide qué tan lejos están las ruedas de la cinta, y fíjate: ¿el robot apunta hacia el mismo lado que al principio?",
-      "En la página de 2-1, cambia el bucle para que se repita 8 veces (dos vueltas), presiona otra vez En el robot real y ejecútalo. ¿Queda más lejos? Luego prueba en otro piso, como una alfombra."
+      "En la página de 2-1, cambia el bucle para que se repita 8 veces (dos vueltas), presiona otra vez Robot real y ejecútalo. ¿Queda más lejos? Luego prueba en otro piso, como una alfombra."
     ]
   },
   "loops-10": {

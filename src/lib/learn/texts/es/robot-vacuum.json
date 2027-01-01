@@ -49,7 +49,7 @@
   "vacuum-4": {
     "from": "b1f4d1a1",
     "title": "El sofá",
-    "story": "Ahora hay un sofá en la habitación. Las filas siguen funcionando, pero donde el sofá detiene al robot, el robot da la vuelta, y el piso detrás del sofá se queda con polvo. Con la suerte, tarde o temprano el robot llega detrás del sofá, pero se salta baldosas en otras partes. Tienes dos minutos y dos buenas ideas.",
+    "story": "Ahora hay un sofá en la habitación. Las filas siguen funcionando, pero donde el sofá detiene al robot, el robot se regresa, y el piso detrás del sofá se queda con polvo. Con la suerte, tarde o temprano el robot llega detrás del sofá, pero se salta baldosas en otras partes. Tienes dos minutos y dos buenas ideas.",
     "goal": "Limpia al menos 66 de las 75 baldosas en 2 minutos.",
     "hints": [
       "Las filas terminan después de unos 50 de los 120 segundos, y luego el robot se queda quieto. ¿Qué podría hacer con el tiempo que queda?",
@@ -74,7 +74,7 @@
       "Conecta su cable al puerto F.",
       "En el piso, no en una mesa, haz una habitación de unos 110 × 100 cm con libros o cajas de al menos 10 cm de alto, tan pesados que el robot no pueda empujarlos. Cubre el piso con papel y pégalo con cinta, para que ningún borde trabe una rueda.",
       "Pega con cinta un marcador lavable en la parte de atrás del robot, con la punta apenas tocando el papel.",
-      "Coloca el robot en el centro de la habitación, mirando hacia una pared. En la página de P6-2, presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar. Deja que avance durante dos minutos y luego presiona Detener.",
+      "Coloca el robot en el centro de la habitación, mirando hacia una pared. En la página de P6-2, presiona Robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar. Deja que avance durante dos minutos y luego presiona Detener.",
       "Pon papel nuevo. Coloca el robot en un rincón, mirando a lo largo del lado más corto de la habitación, con una pared a su izquierda, a unos 9 cm: el programa de P6-3 se pasa de fila hacia la derecha, así que la habitación debe estar de ese lado. Luego haz lo mismo con el programa de P6-3. ¿Cuál deja los huecos más grandes?",
       "¿Las filas se tuercen después de un rato? Las ruedas reales patinan un poco en cada giro, así que las filas se desvían poco a poco. Y si el robot se queda en un rincón con las ruedas girando, no sabe que está atascado: presiona Detener y luego levántalo y sácalo de ahí."
     ]

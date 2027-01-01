@@ -46,7 +46,7 @@
   "minutes-4": {
     "from": "eb4deeb7",
     "title": "Cuatro tareas, un reloj",
-    "story": "Las plantas, la lámpara, la taza y una caja que hay que llevar a su lugar: cuatro tareas se pueden ordenar de 24 maneras, y solo con tres de ellas alcanzan los 38 segundos. Como en una competencia de robots, cada tarea tiene puntos: 10 por cada planta, 10 por la lámpara, 20 por la caja y 40 por la taza. El juez mira la habitación cuando el reloj se detiene: una caja que dejaste en su lugar y luego sacaste de un golpe no cuenta nada. Antes de ejecutar un orden, adivina qué tarea estará haciendo todavía el robot al final.",
+    "story": "Las plantas, la lámpara, la taza y una caja que hay que llevar a su lugar: cuatro tareas se pueden ordenar de 24 maneras, y solo tres de esas maneras caben en 38 segundos. Como en una competencia de robots, cada tarea tiene puntos: 10 por cada planta, 10 por la lámpara, 20 por la caja y 40 por la taza. El juez mira la habitación cuando el reloj se detiene: una caja que dejaste en su lugar y luego sacaste de un golpe no cuenta nada. Antes de ejecutar un orden, adivina qué tarea estará haciendo todavía el robot al final.",
     "goal": "Haz las cuatro tareas en 38 segundos, para lograr 100 puntos.",
     "hints": [
       "Mira cómo el robot lleva la taza a su lugar: su camino pasa justo por donde está la caja. Así que la caja ya no debe estar ahí cuando llegue la taza.",
@@ -69,7 +69,7 @@
       "Pega una nota para cada planta, a 40, 70 y 100 cm del borde izquierdo y a 50 cm del borde de abajo, y una para la lámpara, a 180 cm del borde izquierdo y a 80 cm del borde de abajo.",
       "Recorta dos cuadrados de papel, de 16 cm de lado, y pégalos con cinta. El centro del cuadrado de la caja está a 130 cm del borde izquierdo y a 20 cm del borde de abajo; el centro del cuadrado de la taza, a 30 cm del borde izquierdo y a 80 cm del borde de abajo.",
       "Haz la caja y la taza, cada una con ladrillos LEGO de 2 × 4, dos lado a lado en cada capa, cuatro capas de alto. Gira cada capa un cuarto de vuelta sobre la de abajo, para que se sostengan entre sí. El centro de la caja va a 60 cm del borde izquierdo y a 85 cm del borde de abajo; el centro de la taza, a 140 cm del borde izquierdo y a 90 cm del borde de abajo.",
-      "Abre bien la pinza con la mano. Pasa P7-4 en la pantalla; en su página, presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar. Pon en marcha un cronómetro en el mismo momento y anota cuándo termina la última tarea.",
+      "Abre bien la pinza con la mano. Pasa P7-4 en la pantalla; en su página, presiona Robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar. Pon en marcha un cronómetro en el mismo momento y anota cuándo termina la última tarea.",
       "Vuelve a poner todo en su lugar, arrastra los bloques de las tareas a otro orden y mide también ese tiempo. Hazlo con tres órdenes. ¿Cuál es el más rápido en tu piso? ¿Ese orden pasa P7-4 en la pantalla?",
       "Ejecuta tu mejor orden cinco veces. Después de cada recorrido, marca las tareas que de verdad están hechas, como haría un juez. Si una tarea falla más veces que las otras, arregla primero esa tarea: una tarea que funciona siempre vale más que dos segundos."
     ]

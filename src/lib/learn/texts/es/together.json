@@ -25,7 +25,7 @@
   "together-3": {
     "from": "274d71e6",
     "title": "Parpadea mientras avanzas",
-    "story": "El robot va al parque con la luz parpadeando, como música que suena hasta que llegas. Un parpadeo dentro de “repetir por siempre” nunca termina por sí mismo, así que con “esperar a todos” el programa tampoco terminaría nunca. “hasta que termine el primero” lo termina: cuando acaba el recorrido, se detiene el parpadeo.",
+    "story": "El robot va al parque con la luz parpadeando, como música que suena hasta que llegas. Un parpadeo dentro de “repetir por siempre” nunca termina por sí mismo, así que con “esperar a todos” el programa tampoco terminaría nunca. “hasta que termine el primero” lo termina: cuando el robot termina de avanzar, se detiene el parpadeo.",
     "goal": "Ve al parque con la luz parpadeando todo el camino, y haz que el programa termine cuando el robot llegue.",
     "hints": [
       "Una parte va al parque. La otra repite por siempre: encender la luz, esperar, apagar la luz, esperar.",

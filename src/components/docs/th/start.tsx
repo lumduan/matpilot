@@ -1,6 +1,6 @@
 'use client';
 
-// from: src/app/(site)/docs/page.tsx 3377dbc8f891
+// from: src/app/(site)/docs/page.tsx 5e4e842c134d
 
 import { PageLink as Link } from '@/components/PageLink';
 import type { ReactNode } from 'react';
@@ -71,7 +71,7 @@ export default function DocsHomeTh() {
         และเบราว์เซอร์นี้จะจำภาษาที่คุณเลือกไว้ ถ้าเบราว์เซอร์ตั้งเป็นภาษาสเปน จะเริ่มเป็นภาษาสเปนเอง
         และถ้าคอมพิวเตอร์ตั้งเวลาเป็นเวลาประเทศไทย จะเริ่มเป็นภาษาไทย ตอนนี้ทั้งเว็บเป็นภาษาไทยแล้ว
         ส่วนภาษาสเปนยังขาดแค่คู่มือนี้กับวิดีโอ ซึ่งยังเป็นภาษาอังกฤษ คำบนบล็อกจะเริ่มเป็นภาษาอังกฤษเหมือนเดิม: ปุ่ม{' '}
-        <strong>แปลเป็นไทย</strong> หรือ <strong lang="es">Traducir al español</strong> ข้างบล็อก
+        <strong>แปลเป็นไทย</strong> หรือ <strong lang="es">En español</strong> ข้างบล็อก
         จะแสดงคำบนบล็อกเป็นภาษานั้นด้วย โปรแกรมก็เป็นโปรแกรมเดิมไม่ว่าจะเปิดเป็นภาษาไหน
       </p>
       <p>

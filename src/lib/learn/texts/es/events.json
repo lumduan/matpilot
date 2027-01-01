@@ -43,7 +43,7 @@
     "goal": "Elige dónde se va a detener el robot y luego ejecuta el programa para verlo.",
     "hints": [
       "Cuenta con el robot: cada vez que el sensor llega a rojo es una.",
-      "Sobre la alfombra ancha, el sensor ve rojo durante mucho tiempo, pero el bloque “cuando” la cuenta una sola vez: primero espera a que el rojo desaparezca.",
+      "Sobre la alfombra ancha, el sensor ve rojo durante mucho tiempo, pero el bloque “cuando” la cuenta una sola vez: no vuelve a contar hasta que el rojo desaparece.",
       "La alfombra ancha es 1, la línea delgada es 2: el robot se detiene en la línea delgada."
     ],
     "question": "¿Dónde se va a detener el robot?"

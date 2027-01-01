@@ -49,7 +49,7 @@ export function PageGuide({ id, as }: { id: PageGuideId; as: 'bar' | 'card' | 'l
           data-testid={`page-guide-${id}`}
         >
           <ButtonPicture name="film" />
-          {words(as === 'bar' ? 'guide.bar' : 'guide.line')}
+          <span className="button-text">{words(as === 'bar' ? 'guide.bar' : 'guide.line')}</span>
         </button>
       )}
       {open && <ClipDialog lesson={clip} title={title} onClose={() => setOpen(false)} />}

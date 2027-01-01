@@ -100,7 +100,7 @@
     "steps": [
       "Pasa el nivel 1-1, Hola, robot, en la pantalla.",
       "En la página de 1-1, abre Ármalo de verdad: ahí dice dónde poner en el piso un papel verde de 200 × 200 mm, que es la Casa verde, y dónde poner el robot. El Depósito gris solo marca el inicio: no hace falta ponerlo.",
-      "En la página de 1-1, presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
+      "En la página de 1-1, presiona Robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
       "Observa: ¿el robot se detiene en el cuadrado verde? En el piso puede quedarse un poco corto o pasarse un poco.",
       "Pruébalo tres veces, poniendo el robot de la misma manera cada vez. ¿Se detiene siempre en el mismo lugar? De eso trata la unidad 9, Que siempre salga bien."
     ]

@@ -74,8 +74,8 @@ export default function DocsHome() {
         Spanish by itself, and on a computer set to Thailand&apos;s time in Thai. The whole site is
         in Thai; in Spanish, only this guide and the videos are in English still. The blocks start
         in English, as they always were: <strong>Translate into Thai</strong>, or{' '}
-        <strong lang="es">Traducir al español</strong>, beside the blocks, shows their words in that
-        language too. A program is the same program in every language.
+        <strong lang="es">En español</strong>, beside the blocks, shows their words in that language
+        too. A program is the same program in every language.
       </p>
       <p>
         The round button beside the loudspeaker in the top bar makes MatPilot light or dark. Auto,

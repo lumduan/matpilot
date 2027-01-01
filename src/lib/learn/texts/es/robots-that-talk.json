@@ -72,7 +72,7 @@
       "Construye el robot con pinza, o revisa el tuyo, con los pasos de la unidad 0.",
       "Recorta en papel una tarjeta roja y una tarjeta verde, cada una de unos 10 × 15 cm. En un piso claro, elige un cruce: dos tiras de cinta o dos filas de libros para las calles ayudan, pero no hacen falta.",
       "Pon la tarjeta roja, acostada en el piso, de lado a lado en la calle del robot, justo antes del cruce: es la línea de parada, y significa “el robot B está cruzando”. Coloca el robot 30 cm antes de ella, mirando hacia ella, con un metro de piso después de la tarjeta.",
-      "En la página de P5-1, elige el robot A y presiona En el robot real. En la página Bloques, presiona Abrirlo. Pon “mover hacia adelante hasta que D vea rojo” arriba de todo y, en lugar de “esperar hasta recibir el mensaje clear”, pon “esperar hasta que” con “sensor de color D ve verde” adentro. Conecta el hub y presiona Ejecutar. ¿El robot se detiene con el sensor D sobre la tarjeta roja, y espera?",
+      "En la página de P5-1, elige el robot A y presiona Robot real. En la página Bloques, presiona Abrirlo. Pon “mover hacia adelante hasta que D vea rojo” arriba de todo y, en lugar de “esperar hasta recibir el mensaje clear”, pon “esperar hasta que” con “sensor de color D ve verde” adentro. Conecta el hub y presiona Ejecutar. ¿El robot se detiene con el sensor D sobre la tarjeta roja, y espera?",
       "Cuenta hasta tres y luego desliza desde un lado la tarjeta verde encima de la roja, debajo del sensor D: el robot B ha dicho “clear”. ¿El robot avanza? No acerques los dedos a sus ruedas.",
       "Ejecútalo otra vez y desliza la tarjeta verde más pronto o más tarde. Por más que esperes, el robot también espera: eso es escuchar, no adivinar un tiempo."
     ]

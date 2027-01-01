@@ -103,23 +103,24 @@ Where the words live: `src/lib/i18n/es.ts`; `src/lib/learn/texts/es/<unit>.json`
 
 One name each, everywhere. A text names a button exactly as the page shows it, without quotes: "Presiona Ejecutar".
 
-| English                | Spanish             | English            | Spanish           |
-| ---------------------- | ------------------- | ------------------ | ----------------- |
-| Learn                  | Aprender            | Run                | Ejecutar          |
-| Blocks                 | Bloques             | Stop               | Detener           |
-| Robots                 | Robots              | Save               | Guardar           |
-| Mats                   | Tapetes             | Load               | Abrir             |
-| Docs                   | Guía                | Share              | Compartir         |
-| Videos                 | Videos              | Undo, Redo         | Deshacer, Rehacer |
-| Monitor                | Monitor             | Start over         | Empezar de nuevo  |
-| Plotter                | Gráfica             | Debug              | Depurar           |
-| Connect hub            | Conectar hub        | Hint               | Pista             |
-| How to                 | Cómo se usa         | Watch how to pass  | Mira cómo se pasa |
-| Help                   | Ayuda               | Think              | Pensar            |
-| Success!               | ¡Lo lograste!       | Ask AI             | Preguntar a la IA |
-| Try again              | Inténtalo de nuevo  | Next level         | Siguiente nivel   |
-| Step by step           | Paso a paso         | Set it up for real | Ármalo de verdad  |
-| Translate into Spanish | Traducir al español | Blocks in English  | Bloques en inglés |
+| English                | Spanish            | English            | Spanish           |
+| ---------------------- | ------------------ | ------------------ | ----------------- |
+| Learn                  | Aprender           | Run                | Ejecutar          |
+| Blocks                 | Bloques            | Stop               | Detener           |
+| Robots                 | Robots             | Save               | Guardar           |
+| Mats                   | Tapetes            | Load               | Abrir             |
+| Docs                   | Guía               | Share              | Compartir         |
+| Videos                 | Videos             | Undo, Redo         | Deshacer, Rehacer |
+| Monitor                | Monitor            | Start over         | Reiniciar         |
+| Plotter                | Gráfica            | Debug              | Depurar           |
+| Connect hub            | Conectar hub       | Hint               | Pista             |
+| How to                 | Tutorial           | Watch how to pass  | Mira cómo se pasa |
+| Help                   | Ayuda              | Think              | Pensar            |
+| Success!               | ¡Lo lograste!      | Ask AI             | Preguntar a la IA |
+| Try again              | Inténtalo de nuevo | Next level         | Siguiente nivel   |
+| Step by step           | Paso a paso        | Set it up for real | Ármalo de verdad  |
+| Set up (Real robot)    | Robot real         | Try on screen      | En pantalla       |
+| Translate into Spanish | En español         | Blocks in English  | En inglés         |
 
 ## The toolbox
 
@@ -168,7 +169,7 @@ One name each, everywhere. A text names a button exactly as the page shows it, w
 
 ## The blocks a text quotes
 
-As in Thai, the blocks start in English, and the button Traducir al español shows their Spanish words (ADR 0029, D5
+As in Thai, the blocks start in English, and the button En español shows their Spanish words (ADR 0029, D5
 step 3). A text of the site quotes a block in the block's Spanish, as the block reads; `es-quotes.json` gives the
 English one shown while the blocks are English. A name a program gives (step, deliver, side, count) is the same in every
 language.

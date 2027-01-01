@@ -73,7 +73,7 @@
     "steps": [
       "Construye el robot con pinza, o revisa el tuyo, con los pasos de la unidad 0.",
       "En un piso blanco o una hoja de cartulina blanca, pega una línea de cinta negra de unos 20 mm de ancho: un tramo recto, una curva suave y un hueco de unos 80 mm.",
-      "Pasa P1-4, Cuidado con el hueco, en la pantalla. En su página, presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
+      "Pasa P1-4, Cuidado con el hueco, en la pantalla. En su página, presiona Robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
       "Puede que con cinta y piso reales el sensor no lea 10 y 98. Si el robot no sigue el borde, en lugar de 50 pon el número que está a la mitad entre lo que D lee sobre la cinta y lo que lee junto a ella.",
       "Prueba otras ganancias: la mejor para el robot real no es la de la pantalla. Si es muy pequeña, el robot se sale en la curva; si es muy grande, va en zigzag."
     ]

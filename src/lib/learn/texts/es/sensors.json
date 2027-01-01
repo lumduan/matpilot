@@ -114,7 +114,7 @@
     "steps": [
       "Pasa el nivel 3-1, Detente en la línea roja, en la pantalla.",
       "En la página de 3-1, abre Ármalo de verdad. Haz la línea roja con papel rojo o cinta roja, de 30 mm de ancho y 400 mm de largo, donde se indica.",
-      "En la página de 3-1, presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
+      "En la página de 3-1, presiona Robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
       "¿El robot se detiene justo antes de la línea? Aleja la línea y ejecútalo otra vez: el mismo programa la encuentra.",
       "Prueba en un cuarto más oscuro, o con la línea en la sombra. ¿Todavía se detiene? Si no, el sensor ve el color de otra manera ahí."
     ]

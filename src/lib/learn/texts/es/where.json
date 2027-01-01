@@ -39,8 +39,8 @@
     "goal": "Lleva los tres robots al parque.",
     "hints": [
       "Ejecútalo y mira cada robot: los movimientos y giros terminan en un lugar distinto con cada uno.",
-      "Lleva la cuenta de dónde está el robot, y ve de un lugar a otro: la esquina en x 1000 y 450, luego x 1000 y 750, luego el parque.",
-      "“saber siempre dónde estoy”, luego “ir a” 1000, 450; 1000, 750; y 400, 750."
+      "Lleva la cuenta de dónde está el robot, y ve de un lugar a otro: la esquina en x: 1000 y: 450, luego x: 1000 y: 750, luego el parque.",
+      "“saber siempre dónde estoy”, luego “ir a” x: 1000 y: 450; x: 1000 y: 750; x: 400 y: 750."
     ],
     "label": "Robot 1",
     "trials": ["Robot 2", "Robot 3"]
@@ -66,7 +66,7 @@
     "hints": [
       "Directo desde el depósito, el robot llega al paquete en diagonal, lo golpea y lo aleja. Primero ve a un lugar en la calle del paquete, a su izquierda, para que el último tramo sea recto por la calle.",
       "Detente con el paquete 80 mm adelante: su x es 700, así que ve a x 630 en su calle (un poco más cerca que 80 está bien: la pinza lo empuja hasta su lugar). Luego cierra la pinza y ve a la casa.",
-      "“ir a” x 400 y 250, luego x 630 y 250; cerrar la pinza; “ir a” x 870 y 600; abrir la pinza."
+      "“ir a” x: 400 y: 250, luego x: 630 y: 250; cerrar la pinza; “ir a” x: 870 y: 600; abrir la pinza."
     ]
   },
   "where-7": {
@@ -77,7 +77,7 @@
     "hints": [
       "Una línea en x corrige solo la x, y una línea en y, solo la y. ¿Qué línea cruza el robot si va recto hasta el lugar del paquete?",
       "Primero sube y cruza la línea en y = 650, y luego baja hasta el lugar del paquete. Cruza cada línea bien lejos de la otra, para que el robot pueda saber cuál cruzó: sube muy a la izquierda.",
-      "Debajo de “saber siempre dónde estoy”: “una línea en x = 600” y “una línea en y = 650”; luego “ir a” x 250 y 750, y “ir a” x 800 y 450."
+      "Debajo de “saber siempre dónde estoy”: “una línea en x = 600” y “una línea en y = 650”; luego “ir a” x: 250 y: 750, y “ir a” x: 800 y: 450."
     ],
     "label": "En su marca",
     "trials": ["Un poco adelante y arriba", "Un poco atrás y abajo"]

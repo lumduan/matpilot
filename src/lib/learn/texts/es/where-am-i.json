@@ -72,7 +72,7 @@
       "Construye el robot con pinza, o revisa el tuyo, con los pasos de la unidad 0.",
       "Busca un camino recto de unos 1.5 metros de largo en un piso o una mesa de superficie lisa y clara, o pon hojas de cartulina blanca. Pega una nota adhesiva junto al inicio y coloca el robot con las ruedas a la altura de la nota, mirando a lo largo del camino.",
       "Pega una tira de cinta negra de unos 20 mm de ancho que cruce el camino, 650 mm adelante de las ruedas: es el punto de referencia en x 800. Pon un cuadrado pequeño de papel 1000 mm adelante de las ruedas: es el punto de carga en x 1150.",
-      "Pasa P3-3 en la pantalla. En su página, presiona En el robot real. En la página Bloques, presiona Abrirlo.",
+      "Pasa P3-3 en la pantalla. En su página, presiona Robot real. En la página Bloques, presiona Abrirlo.",
       "Tu camino es más corto que el de la pantalla, así que cambia dos números: 1800 por 800, donde está la línea, y 2150 por 1150, donde hay que detenerse.",
       "Conecta el hub y presiona Ejecutar. ¿A qué distancia del cuadrado de papel se detiene el centro del robot, entre sus ruedas?",
       "Arrastra “una línea en x = 800 mm” fuera del programa, vuelve a poner el robot en su inicio y ejecútalo otra vez. ¿Por cuánto se equivoca ahora al detenerse? Ese es el error propio de tu robot después de 1 metro.",

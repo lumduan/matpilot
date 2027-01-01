@@ -100,7 +100,7 @@
     ],
     "steps": [
       "Pasa el nivel 8-4, A y B mueven la pinza, en la pantalla.",
-      "En la página de 8-4, presiona En el robot real. En la página Bloques, presiona Abrirlo y conecta el hub.",
+      "En la página de 8-4, presiona Robot real. En la página Bloques, presiona Abrirlo y conecta el hub.",
       "Presiona Ejecutar. El hub busca el control, y la luz del hub parpadea en azul. La primera vez, mantén presionado el pequeño botón de emparejar del control (en su borde de arriba) hasta que su botón Xbox parpadee rápido. Después, basta con encenderlo con su botón Xbox.",
       "Cuando la luz se ponga verde y el hub haga un bip, maneja: la palanca izquierda mueve el robot, A cierra la pinza y B la abre. El panel Control de Xbox de la página Bloques muestra lo que presionas.",
       "Presiona Menu (☰) para detener el programa."
