@@ -1,6 +1,6 @@
 # ADR 0060: Two children at one computer
 
-- Status: **Proposed** 2026-12-31. Built as recommended below, on a branch to try.
+- Status: **Accepted** 2027-01-01, as built (proposed 2026-12-31). Two real children are still to try it.
 - Date: 2026-12-31
 - Builds on:
   - [ADR 0031](0031-learners-and-keeping-work.md): learners on one computer, each with their own

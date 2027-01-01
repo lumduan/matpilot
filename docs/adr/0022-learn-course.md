@@ -1054,7 +1054,7 @@ The map of the levels is some fifteen windows long on a computer and more on a p
 `scripts/e2e/learn_find_unit.py` checks both. The Learn how-to clip and the Docs' pictures of the map
 show it without the pictures and are made again if this is accepted.
 
-## Amendment (proposed 2027-01-01): a level in a low window
+## Amendment (accepted 2027-01-01): a level in a low window
 
 Beside the brief, the robot, its buttons and the blocks share the window's height. The page was looked at
 in windows 720 px high and more; the window of a laptop with a full HD screen enlarged to 150 %, as

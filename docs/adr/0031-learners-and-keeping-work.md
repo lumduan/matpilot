@@ -9,7 +9,7 @@
   - ➡️ **Amendment accepted 2026-12-31:** a learner's stars to another device by a QR code and a link
     (D6 to D14, the section at the end).
   - ➡️ Two learners at one computer at the same time, both with the stars of a level they pass:
-    [ADR 0060](0060-two-at-one-computer.md) (proposed 2026-12-31).
+    [ADR 0060](0060-two-at-one-computer.md) (accepted 2027-01-01).
 - Date: 2026-12-15
 - Builds on:
   - [ADR 0022](0022-learn-course.md): the Learn course, its progress kept in the browser and its
@@ -386,7 +386,7 @@ _Asked of the maintainer:_
 `scripts/e2e/learn_take_stars.py` plays it with two browsers, there and back, and
 `scripts/engines/layout.py` looks at both windows in Safari's engine.
 
-## Amendment 2026-12-31, evening (**Proposed**): MatPilot open in two windows
+## Amendment 2026-12-31, evening (**Accepted** 2027-01-01): MatPilot open in two windows
 
 **D15. The newest program is never written over by an older window.** Two windows, or two tabs, of
 MatPilot share one storage, which keeps one program for the Blocks page and one of each mat. That is

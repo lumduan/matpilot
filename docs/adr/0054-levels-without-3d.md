@@ -58,7 +58,7 @@ a child who only wants to see what it does is not left with a view that hardly m
 **D5. Only the Learn levels, the made ones and "Watch how to pass".** The Mats page has a view from
 above already. The Robots page's 3D model still needs WebGL, and says so.
 
-**D6. Graphics the device takes away** (2026-12-31, **Proposed**). A phone or tablet short of memory
+**D6. Graphics the device takes away** (2026-12-31, **Accepted** 2027-01-01). A phone or tablet short of memory
 takes a page's graphics away, mostly while another app is in front. When they come back the view
 is drawn again, as before. When they do not come back within 2 s with the page in front, the view is
 made anew on a new canvas, which gets graphics of its own: in 3D, with the robot where the run is.

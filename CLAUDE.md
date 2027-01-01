@@ -146,6 +146,9 @@ entry in [NOTICE](NOTICE).
     and the Blocks page, with documented ways out only. Every file is saved through
     `src/hooks/downloadFile.ts`, whose answer `false` means "not saved here" (`RefusedFile.tsx` says
     why): never say it was saved then. `scripts/e2e/in_app_browser.py`
+    What the page's address decides is `address.ts` ([ADR 0057](docs/adr/0057-a-copy-for-a-school.md)): at a plain
+    `http://` address in a room browsers give no Bluetooth, USB, clipboard, `crypto.subtle` or service worker. A
+    feature that needs one says that it is the address, never the browser. `scripts/e2e/school_copy.py`.
   - `src/lib/monitor/`: stdout line splitting, the monitor log, and the plotter's parser and scale
   - `src/lib/program/`: example programs for the Program and Monitor page (each cited)
   - `src/lib/blocks/`: the block editor ([ADR 0008](docs/adr/0008-block-editor.md),
@@ -437,6 +440,10 @@ entry in [NOTICE](NOTICE).
     **A new unit or project needs its little picture** in `src/components/learn/UnitPicture.tsx`
     (`UnitPicture.test.ts`): the map's rows, the column of units beside it and the round button on a
     phone (`UnitFinder.tsx`, `scripts/e2e/learn_find_unit.py`) show it.
+    **The page has a change to the blocks a frame or two late.** A press outside the blocks brings it at once
+    (`usePressCatchesUp`, `EditorHandle.catchUp`); code that starts something without a press calls `catchUp()` itself.
+    **After a change to a level's layout** look at it in low windows too: `scripts/e2e/learn_low_window.py`, and
+    `ONE_COLUMN` in `in-view.ts` is the style sheet's border between one column and two.
     **The four help tiles** (`HelpTile.tsx`, ADR 0022, proposed 2026-12-30): beside a level on a wide
     window, Watch, Hint, Think and Ask AI are one row of pictures (`tile` on each of the parts), what a
     press shows under all four (`.learn-help`: its wrappers are `display: contents`); in one column
@@ -467,6 +474,12 @@ entry in [NOTICE](NOTICE).
     the course: never in its counts, and Carry on leaves it out (`withPlayed`, `withPass`). Its page
     is `/learn/today` (`TodayPage.tsx`), its mats' pictures `TodayPicture.tsx`.
     `scripts/e2e/learn_today.py`.
+    **Draw with the robot** ([ADR 0059](docs/adr/0059-draw-with-the-robot.md); `draw.ts`): a level with `free`, which
+    asks nothing: `LevelPlayer` shows `FreeParts` in place of the goal, the verdict and the help. The robot's line and
+    the dots are `paper-picture.ts`, overlays of the run's view.
+    **Two at one computer** ([ADR 0060](docs/adr/0060-two-at-one-computer.md); `pair.ts`, `usePair`, `PairStrip.tsx`): a
+    pass is written through `pass()` of `useLearnProgress`, never `update(withPass)`, or the friend beside the learner
+    gets no star. The page stays the first learner's. With one learner nothing of it may show. `scripts/e2e/learn_two.py`.
     **A judge level** (`kind: 'judge'`, `Level.aiAnswer`; a trial, ADR 0033) asks whether an AI's
     program is right before Run (`ai-answer.ts`, `useJudgement`, `JudgeAnswer.tsx`): its answer is
     written beforehand, never fetched; every judge level has the same goal and first hint, and
@@ -652,6 +665,10 @@ entry in [NOTICE](NOTICE).
     change `GROUPS_1`, not even at its end**, nor the faces' order there: a new unit is written out by
     name by itself. What keeping them does is `src/lib/learn/stars-here.ts` (pure), through
     `useTakeStars`; `scripts/e2e/learn_take_stars.py`.
+    **A program as a picture** (D18 to D23): where all goes is `picture.ts` (pure), what draws it `picture-draw.ts`, the
+    blocks as drawings `src/lib/blocks/picture.ts`, which makes them again in a hidden workspace: a new field whose looks
+    come from a style sheet needs its property in that file's lists. Loaded on press only (`page-imports.test.ts`).
+    `scripts/e2e/blocks_picture.py`. A picture for a person to keep goes through `src/hooks/keepPicture.ts`.
   - `src/lib/sound/`: the small sounds (the maintainer's ask of 2026-12-09), made as they play
     with the Web Audio API from oscillators and noise (`synth.ts`: no sound files, nothing
     fetched, nobody else's recording): which sound a change to the blocks makes
@@ -732,6 +749,9 @@ entry in [NOTICE](NOTICE).
     of its own (`.github/workflows/ci.yml`, job `deploy`). **Work goes to `dev`** (a pull request's
     base is `dev`); `dev` is merged into `main` only on the maintainer's OK
     ([ADR 0032](docs/adr/0032-cloudflare-pages.md) D6).
+- `scripts/school/` ([ADR 0057](docs/adr/0057-a-copy-for-a-school.md)): the copy for a school, one zip with
+  `serve.py`, which gives the built site to a room. It is a static host and no backend: it only hands out files.
+  Python 3.7, standard library only. A new file type on the site goes in its `TYPES` too (`school.test.ts`).
 - `src/hooks/`: the only React code that creates or calls `src/lib/` objects with side effects
   (the hub probe, the compatibility check, the hub connection in `useHubRunner`, live device
   values in `useLiveDevices`, the block editor in `useBlocksEditor`, blocks handed over from the
@@ -756,6 +776,10 @@ entry in [NOTICE](NOTICE).
   until you do and set its `// from:` fingerprint, and checks the ids, pictures, marks and links stay
   the English's. Every block's Thai is `th/every-block.json` (`every-block.test.ts` names a changed
   entry, and keeps every quoted block word).
+  **A new unit needs its sheet for the teacher** ([ADR 0058](docs/adr/0058-a-page-for-the-teacher-of-each-unit.md)): its
+  words in `src/components/docs/unit-sheets.json` and `th/unit-sheets.json`, and the level its mistake comes from in
+  `src/lib/learn/unit-sheets.ts`; `unit-sheets.test.ts` fails, saying what to do, until it has one, and when a level a
+  sheet was written from changes. `scripts/e2e/unit_sheets.py` prints it.
   **When a change alters a page the Docs show, retake the pictures** with
   `scripts/docs-pictures/docs_pictures.py` (its docstring says how) and check the Docs' words; a
   test fails when a picture or a mark a page asks for is missing.

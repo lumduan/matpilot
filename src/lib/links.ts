@@ -84,8 +84,11 @@ export const HOST = {
 /** MatPilot's own source. */
 export const MATPILOT_SOURCE = 'https://github.com/lumduan/matpilot';
 
-/** Where the copy for a school is got (ADR 0057). When a release holds it, the release's page. */
-export const SCHOOL_COPY = `${MATPILOT_SOURCE}/tree/main/scripts/school`;
+/**
+ * Where the copy for a school is got (ADR 0057): the page of one GitHub release, whose zip is put in
+ * anew with each release of MatPilot, so this address never changes.
+ */
+export const SCHOOL_COPY = `${MATPILOT_SOURCE}/releases/tag/school-copy`;
 
 /** Python's own downloads, for the computer that gives that copy to a room (opened 2026-12-31). */
 export const PYTHON_DOWNLOADS = 'https://www.python.org/downloads/';

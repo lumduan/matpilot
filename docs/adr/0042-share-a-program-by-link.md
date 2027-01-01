@@ -8,7 +8,7 @@
     own share sheet (D9 to D16, the section at the end).
   - ➡️ **Proposed 2026-12-31:** a learner's stars in a link, with a shorter writing of its own:
     [ADR 0031](0031-learners-and-keeping-work.md), its amendment of that day (D6 to D14).
-  - ➡️ **Amendment 2026-12-31, proposed:** a program as a picture, with its blocks and its code (D18 to
+  - ➡️ **Amendment 2026-12-31, accepted 2027-01-01:** a program as a picture, with its blocks and its code (D18 to
     D23, the last section).
 - Date: 2026-12-26
 - Builds on:
@@ -145,7 +145,7 @@ window allows, one button (Copy link) and two sentences: what the link holds, an
   amendment at the end, D9 to D15.
 - **A project** or several programs in one link: no, a link holds one program.
 - The device's own share sheet (`navigator.share`; ➡️ built on 2026-12-29, D16), and printing the
-  code (➡️ proposed on 2026-12-31 as a picture to print, D18).
+  code (➡️ built on 2026-12-31 as a picture to print, D18).
 
 ## Consequences
 
@@ -280,7 +280,7 @@ apart from the phone's browser, does not confuse a child.
 
 ## Amendment 2026-12-31: a program as a picture
 
-Status: **Proposed**, built on a branch of its own.
+Status: **Accepted** 2027-01-01, as built. Still to do: print one and read it with a phone.
 
 A link and a code say nothing about what they open. A child who is proud of a program wants it seen:
 on the wall, in a notebook, in the family's chat. A teacher wants a worksheet with a program on it.

@@ -10,9 +10,19 @@ One computer gives MatPilot to all the others in a room without internet, or wit
 | `README.txt` | how a teacher starts it, in English and Thai (`copy-readme.txt` here)                      |
 | the licences | `LICENSE` and `NOTICE.txt`; those of the parts are in `site/vendor/`                       |
 
-**To get one:** every pull request's run in GitHub Actions keeps `matpilot-school.zip` for seven days
-(job `Lint, typecheck, test, build`; it needs a GitHub account). There is no release of
-it yet. To make one from a build:
+**To get one:** `matpilot-school.zip` on the page of the release
+[`school-copy`](https://github.com/lumduan/matpilot/releases/tag/school-copy), where the Docs send a teacher.
+Every pull request's run in GitHub Actions keeps one of its own for seven days too (job
+`Lint, typecheck, test, build`; it needs a GitHub account).
+
+**After each release of MatPilot** put the zip of `main`'s run in its place (a maintainer's step):
+
+```sh
+gh run download <run> --repo lumduan/matpilot -n matpilot-school.zip
+gh release upload school-copy matpilot-school.zip --repo lumduan/matpilot --clobber
+```
+
+To make one from a build:
 
 ```sh
 docker compose run --rm dev pnpm build

@@ -1,6 +1,6 @@
 # ADR 0059: Draw with the robot
 
-- Status: **Proposed** 2026-12-31. Built on a branch, for the maintainer to try.
+- Status: **Accepted** 2027-01-01, as built (proposed 2026-12-31). A pen on a real robot is still to be tried.
 - Date: 2026-12-31
 - Builds on:
   - [ADR 0022](0022-learn-course.md): a level's page, its blocks and its run;

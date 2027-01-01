@@ -84,7 +84,8 @@ jobs:
           if-no-files-found: error
 
       # A copy for a school (ADR 0057): the site and serve.py, which gives it to a room without
-      # internet, as one zip on this run's page to try. It is not a release.
+      # internet, as one zip on this run's page to try. main's goes to the release `school-copy` by hand
+      # (scripts/school/README.md).
       - name: Make the copy for a school
         if: >-
           github.event_name == 'pull_request' ||

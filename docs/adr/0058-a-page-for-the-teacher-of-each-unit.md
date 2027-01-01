@@ -1,6 +1,6 @@
 # ADR 0058: A page for the teacher of each unit
 
-- Status: **Proposed** 2026-12-31. It is built as described here, so that it can be tried.
+- Status: **Accepted** 2027-01-01, as built (proposed 2026-12-31). No teacher has tried one yet.
 - Date: 2026-12-31
 - Builds on:
   - [ADR 0022](0022-learn-course.md): the course, its units and what each level is;

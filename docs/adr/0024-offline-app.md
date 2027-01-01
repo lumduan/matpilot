@@ -216,7 +216,7 @@
     be shown.
   - Alternative: sign the list. The key would be in the page or the build, and the version in
     `sw.js`, which the browser fetches past every cache, already says which list is right.
-- **D12. The same notice on a page without a copy** (2026-12-31, **Proposed**).
+- **D12. The same notice on a page without a copy** (2026-12-31, **Accepted** 2027-01-01).
   - Why: a page loads some of its parts only when a press needs them, such as the Python editor or
     reading a PDF, and the host serves a file of an earlier release no longer (Cloudflare Pages, tried
     that day: 404). So on a page left open over a release, such a press did nothing, or the page said

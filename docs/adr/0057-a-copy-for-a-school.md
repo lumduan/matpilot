@@ -1,6 +1,6 @@
 # ADR 0057: A copy for a school
 
-- **Status:** Proposed 2026-12-31 (built on the branch `feat/school-copy`; nothing is published)
+- **Status:** Accepted 2027-01-01, as built (proposed 2026-12-31)
 - **Date:** 2026-12-31
 
 ## Context
@@ -104,9 +104,10 @@ Mac.**
 ## Open, for the maintainer
 
 1. **Where the zip is given away.** Cloudflare Pages takes [no file over 25 MiB](https://developers.cloudflare.com/pages/platform/limits/), so
-   a GitHub release of its own, as the lesson clips have. Until then it is kept for seven days on each CI run's
-   page, for people with a GitHub account, and the Docs link to `scripts/school/`. When there is one, change
-   `SCHOOL_COPY` in `src/lib/links.ts`.
+   a GitHub release of its own, as the lesson clips have. ➡️ **Decided 2027-01-01:** one release,
+   [`school-copy`](https://github.com/lumduan/matpilot/releases/tag/school-copy), whose zip is put in anew
+   after each release of MatPilot (`scripts/school/README.md` says how), so the link in the Docs
+   (`SCHOOL_COPY` in `src/lib/links.ts`) never changes.
 2. **The address as a QR code.** A page of its own, `/room`, could show the address it was opened at in large
    letters with its code (`src/lib/share/qr.ts`), for the projector; `serve.py` would name it. No page that is in a clip
    changes.
