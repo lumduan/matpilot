@@ -4,7 +4,7 @@
   its own, and the maintainer said yes to it on the page where every idea of those days was shown.
   Live since
   that day (PR #374, in with #382; released with #400).
-  ➡️ [ADR 0051](0051-films-follow-youtube.md), proposed 2026-12-31, changes D3 and D6: an episode is out
+  ➡️ [ADR 0051](0051-films-follow-youtube.md), accepted 2026-12-31, changes D3 and D6: an episode is out
   when YouTube says so, with nothing to edit on the day, and Videos is the top bar's last name.
 - Date: 2026-12-26
 - Builds on:

@@ -1275,8 +1275,9 @@ computer. The maintainer took ten of them the next morning, 2026-12-31, and one 
 - **Waiting: MatPilot on paper** (pull request #478), cards, a floor and four games to print, for a room
   without computers: for a real print and a try with three children.
 - **The films show on the site by themselves** ([ADR 0051](adr/0051-films-follow-youtube.md)): when
-  YouTube says a film is public. The maintainer wanted no dates written in the site. It starts to work
-  once it is on `main` and the repository has the secret `YOUTUBE_API_KEY`.
+  YouTube says a film is public. The maintainer wanted no dates written in the site. On `main` since
+  2026-12-31 (pull request #491); it starts to work once the repository has the secret
+  `YOUTUBE_API_KEY`.
 
 ## Keeping this roadmap current
 

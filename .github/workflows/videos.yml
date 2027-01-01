@@ -1,25 +1,28 @@
 name: Films
 
 # When one of MatPilot's films becomes public on YouTube, the site shows it by itself
-# (docs/adr/0051-films-follow-youtube.md). Four times an hour this asks YouTube which of the listed
-# videos are public; when the live site does not say the same, it has ci.yml build and deploy `main`
-# again. It changes nothing in the repository, and what is deployed is `main` as it is, checked as
-# ever. GitHub runs a timer from the default branch only, may start it late when it is busy, and
-# switches it off after 60 days without any change to the repository
+# (docs/adr/0051-films-follow-youtube.md). About every ten minutes this asks YouTube which of the
+# listed videos are public; when the live site does not say the same, it has ci.yml build and deploy
+# `main` again. It changes nothing in the repository, and what is deployed is `main` as it is, checked
+# as ever.
+#
+# Each run starts the next one: the job `again` waits in the environment `films-clock`, whose wait
+# timer is 10 minutes and takes no machine (Settings, Environments). GitHub's own timer below only
+# begins the chain again if it ever breaks: asked for four starts an hour, it gave one in ten hours
+# (measured 2026-12-31). It runs from the default branch only and is switched off after 60 days without
+# any change to the repository
 # (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+#
+# To look at once: Run workflow. To stop it for good: "Disable workflow" on its page.
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
   # To see whether a build is on its way, and to start one. Nothing else here can write.
   actions: write
-
-concurrency:
-  group: films
-  cancel-in-progress: false
 
 jobs:
   look:
@@ -28,6 +31,9 @@ jobs:
     if: github.repository == 'lumduan/matpilot' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      again: ${{ steps.look.outputs.again }}
+      looked: ${{ steps.look.outputs.looked }}
     steps:
       # The script and the two files it reads. It imports nothing but these and Node.js, and no
       # package is installed.
@@ -50,8 +56,41 @@ jobs:
           package-manager-cache: false
 
       - name: Ask, and have the site built again if it should be
+        id: look
         env:
           # A key that reads public data only, and that Google lets call nothing but this API.
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/videos-public.mjs --look
+
+  again:
+    name: Look again in ten minutes
+    needs: look
+    # Without a key there is nothing to look for. A look that failed is no reason to stop looking.
+    if: ${{ !cancelled() && needs.look.outputs.again == 'yes' }}
+    # One chain: a run begun by hand, or by GitHub's own timer, looks at once and leaves the wait to the
+    # one that waits already (the script asks). Should two ever start together, the later one stays.
+    concurrency:
+      group: films-clock
+      cancel-in-progress: true
+    environment:
+      name: films-clock
+      deployment: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Start the next look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOOKED: ${{ needs.look.outputs.looked }}
+        run: |
+          # Were the wait timer ever taken away, the runs would chase each other with no pause.
+          if [ $(($(date +%s) - LOOKED)) -lt 240 ]; then
+            echo "::error::The environment films-clock did not wait: its wait timer is missing. No next look is started."
+            exit 1
+          fi
+          for turn in 1 2 3 4; do
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/videos.yml/dispatches" -f ref=main && exit 0
+            sleep $((turn * 20))
+          done
+          exit 1
