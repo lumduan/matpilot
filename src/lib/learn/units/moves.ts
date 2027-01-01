@@ -142,10 +142,12 @@ const levels: Level[] = [
       { kind: 'robot-in', zone: 'green' },
       { kind: 'avoid', zone: 'flowers' },
     ],
+    // Two slanted drives do it in four blocks: a good number for three stars, not the fewest.
     best: 6,
+    par: true,
     hints: [
       'Go round the flower bed: up, across, then down.',
-      'It takes three turns. Plan the path on the grid before you build it.',
+      'That way takes three turns. Plan the path on the grid before you build it.',
       'turn left 90°, move 350 mm, turn right 90°, move 800 mm, turn right 90°, move 350 mm.',
     ],
     solution: [turn(-90), move(350), turn(90), move(800), turn(90), move(350)],

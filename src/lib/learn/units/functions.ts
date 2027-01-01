@@ -24,6 +24,8 @@ const STREET_GOALS = [
   { kind: 'robot-in', zone: 'house' },
   { kind: 'avoid', zone: 'puddle-1' },
   { kind: 'avoid', zone: 'puddle-2' },
+  // One corner leads round both puddles: the block of your own is what the level is about.
+  { kind: 'uses', block: 'mp_func_call', name: 'go_round' },
 ] as const;
 
 // --- Bonus: doors on both sides ---------------------------------------------------------------
@@ -184,7 +186,7 @@ const levels: Level[] = [
       { kind: 'robot-in', zone: 'green' },
       { kind: 'uses', block: 'mp_func_call', name: 'step' },
     ],
-    best: 8,
+    best: 7,
     hints: [
       'One step: move 200 mm along, turn left, move 150 mm up, turn right.',
       'Under “when the program starts”, a repeat block with the “step” block inside it.',

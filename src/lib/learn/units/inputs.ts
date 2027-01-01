@@ -64,6 +64,8 @@ const BED_GOALS = [
   { kind: 'avoid', zone: 'bed-1' },
   { kind: 'avoid', zone: 'bed-2' },
   { kind: 'robot-in', zone: 'garage' },
+  // One corner leads past both flags: the block with the input is what the level is about.
+  { kind: 'uses', block: 'mp_func_call', name: 'square' },
 ] as const;
 
 /** "define drive (distance, angle)": along, then turn. */
