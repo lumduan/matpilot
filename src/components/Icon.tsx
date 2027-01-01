@@ -412,13 +412,6 @@ const PICTURES = {
       <path d="M8 5.75v4.5M5.75 8h4.5" />
     </>
   ),
-  /** A sensor: a square with its eye. */
-  sensor: (
-    <>
-      <rect x="2.25" y="2.25" width="11.5" height="11.5" rx="2" />
-      <circle cx="8" cy="8" r="2.5" />
-    </>
-  ),
   /** A hand, open: lift the robot, a hand under a sensor. */
   hand: (
     <path d="M5.25 8.5V3.75a1 1 0 0 1 2 0V7.5M7.25 7V2.75a1 1 0 0 1 2 0V7M9.25 7V3.75a1 1 0 0 1 2 0v5.5c0 2.75-1.5 5-4.25 5-2 0-3-1-4-2.75L1.75 9.25a1 1 0 0 1 1.75-1L5.25 10" />

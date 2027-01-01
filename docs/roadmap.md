@@ -1303,6 +1303,11 @@ Faults that nobody had reported, looked for in one night, and a few new things. 
 - **A program saved as a picture** with its QR code ([ADR 0042](adr/0042-share-a-program-by-link.md), D18 to D23): built;
   open is to print one and read it with a phone.
 
+Accepted the same day, after a try: **the Robots page shows the real parts**, its motors, wheels and
+sensors as the Blocks page has them ([ADR 0016](adr/0016-robots-and-mats.md), "the Robots page shows the
+real parts"), with its Docs pictures made again. Still to do: the how-to clips that show the Robots page,
+its own two and short scenes of the Blocks and the Mats page's.
+
 ## Keeping this roadmap current
 
 Any change that completes or materially advances a milestone must update this file in the same pull

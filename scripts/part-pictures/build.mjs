@@ -66,13 +66,14 @@ const lighter = (line) => {
     : line;
 };
 
-/** Each part's own colour: the hub's lid, the motors' and the sensors' fronts. Their blue, black and
- * yellow are written in the library's files. */
+/** Each part's own colour: the hub's lid, the motors' and the sensors' fronts; parts.json says
+ * another (`colour`: the wheel's rim is black). Their blue, black and yellow are written in the
+ * library's files. */
 const WHITE = 15;
 const PARTS = JSON.parse(read(root, 'scripts', 'part-pictures', 'parts.json'));
 const packed = {};
-for (const [name, { part }] of Object.entries(PARTS)) {
-  const text = `0 ${name}\n0 Name: ${name}.ldr\n1 ${WHITE} 0 0 0 1 0 0 0 1 0 0 0 1 ${part}.dat\n`;
+for (const [name, { part, colour = WHITE }] of Object.entries(PARTS)) {
+  const text = `0 ${name}\n0 Name: ${name}.ldr\n1 ${colour} 0 0 0 1 0 0 0 1 0 0 0 1 ${part}.dat\n`;
   const model = await packModel(text, `${name}.ldr`, shapes, table, async (path) =>
     path.endsWith(LOGO) ? PLAIN : read(ldraw, 'library', path),
   );
@@ -120,13 +121,25 @@ for (const [kind, { file }] of Object.entries(COURSE_ROBOTS)) {
     ]),
   );
 }
+
+// The example robot as the Robots page shows it (./robot-views.json): its sensors white, as on the
+// blocks.
+const SENSOR = /^1 0 (.*) (37308c01|37316c01|37312c01)\.dat$/;
+robots.ours = {
+  ...robots.claw,
+  packed: robots.claw.packed
+    .split('\n')
+    .map((line) => lighter(line.replace(SENSOR, `1 ${WHITE} $1 $2.dat`)))
+    .join('\n'),
+};
+const views = JSON.parse(read(root, 'scripts', 'part-pictures', 'robot-views.json'));
 writeFileSync(
   join(OUT, 'robots-scene.js'),
   await bundle('scripts/part-pictures/robots.ts', 'iife', 'RobotScene'),
 );
 writeFileSync(
   join(OUT, 'robots.js'),
-  `window.ROBOT_PICTURES = ${JSON.stringify({ ldconfig: read(ldraw, 'LDConfig.ldr'), robots })};`,
+  `window.ROBOT_PICTURES = ${JSON.stringify({ ldconfig: read(ldraw, 'LDConfig.ldr'), robots, views })};`,
 );
 writeFileSync(
   join(OUT, 'robots.html'),

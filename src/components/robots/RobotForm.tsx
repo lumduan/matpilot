@@ -15,17 +15,23 @@ import {
   SENSOR_TYPES,
   robotProblems,
   type Facing,
+  type SensorType,
   type RobotProfile,
   type RobotSensor,
-  type SensorType,
 } from '@/lib/robots/profile';
 import { widthWithWheels } from '@/lib/robots/shape';
 import { PanelFold, PanelTile, PanelTool } from '../mats/panel-parts';
-import { PanelLines, PanelPicture, type PanelPictureName } from '../mats/panel-pictures';
+import {
+  PanelLines,
+  PanelPicture,
+  type PanelPictureName,
+  type PictureName,
+} from '../mats/panel-pictures';
 import { MeasureCard, MeasureCards } from './MeasureCard';
 import { MeasureHelp } from './MeasureHelp';
 import { NumberField } from './NumberField';
 import { WrongWayDialog } from './WrongWayDialog';
+import { MOTOR_PICTURES, SENSOR_PICTURES } from './part-pictures';
 import { ROBOT_COLOURS } from './robot-colours';
 import {
   DriftScene,
@@ -37,10 +43,15 @@ import {
 
 /** The page's tabs, each with its picture and its colour. */
 export const ROBOT_TABS = [
-  { value: 'body', picture: 'body', word: 'robots.body', fields: ['body.'] },
+  { value: 'body', picture: 'robotCorner', word: 'robots.body', fields: ['body.'] },
   { value: 'wheels', picture: 'wheel', word: 'robots.wheels', fields: ['wheels.'] },
-  { value: 'motors', picture: 'motor', word: 'robots.tab.motors', fields: ['drive.', 'motors.'] },
-  { value: 'sensors', picture: 'sensor', word: 'robots.sensors', fields: ['sensors.'] },
+  {
+    value: 'motors',
+    picture: 'motorLarge',
+    word: 'robots.tab.motors',
+    fields: ['drive.', 'motors.'],
+  },
+  { value: 'sensors', picture: 'colour', word: 'robots.sensors', fields: ['sensors.'] },
   {
     value: 'more',
     picture: 'speed',
@@ -49,17 +60,12 @@ export const ROBOT_TABS = [
   },
 ] as const satisfies readonly {
   value: string;
-  picture: PanelPictureName;
+  picture: PictureName;
   word: WordKey;
   fields: readonly string[];
 }[];
 export type RobotTab = (typeof ROBOT_TABS)[number]['value'];
 
-const SENSOR_PICTURES: Readonly<Record<SensorType, PanelPictureName>> = {
-  color: 'sensor',
-  distance: 'distance',
-  force: 'touch',
-};
 const FACING_PICTURES: Readonly<Record<Facing, PanelPictureName>> = {
   down: 'floor',
   forward: 'up',
@@ -161,7 +167,7 @@ function Group({
   title,
   children,
 }: {
-  picture: PanelPictureName;
+  picture: PictureName;
   colour: string;
   title: string;
   children: ReactNode;
@@ -429,17 +435,18 @@ export function RobotForm({
             />
           ))}
         </div>
-        <Group picture="motor" colour={ROBOT_COLOURS.motors} title={words('robots.motorType')}>
+        <Group picture="motorLarge" colour={ROBOT_COLOURS.motors} title={words('robots.motorType')}>
           <div
             className="panel-tiles"
             role="group"
             aria-label={words('robots.motorType')}
             data-testid="robot-motor-type"
           >
-            {MOTOR_TYPES.map((each, index) => (
+            {MOTOR_TYPES.map((each) => (
               <PanelTile
                 key={each.value}
-                picture={(['motorLarge', 'motor', 'motorSmall'] as const)[index]!}
+                picture={MOTOR_PICTURES[each.value]}
+                size={60}
                 colour={ROBOT_COLOURS.motors}
                 word={words(`robots.motorSize.${each.value}`)}
                 title={words(`robots.motor.${each.value}`)}
@@ -458,7 +465,7 @@ export function RobotForm({
               });
             return (
               <div key={index} className="robot-part" data-testid="robot-motor-row">
-                <PanelPicture name="claw" colour={ROBOT_COLOURS.parts} size={40} />
+                <PanelPicture name="motorMedium" colour={ROBOT_COLOURS.parts} size={44} />
                 <div className="robot-part-name">
                   <input
                     className="panel-name"
@@ -589,6 +596,7 @@ export function RobotForm({
               <PanelTile
                 key={each.value}
                 picture={SENSOR_PICTURES[each.value]}
+                size={60}
                 colour={ROBOT_COLOURS.sensors}
                 word={words(`robots.sensorWord.${each.value}`)}
                 title={full ? words('robots.portsFull') : words(`robots.sensor.${each.value}`)}
@@ -953,7 +961,7 @@ function SensorRow({
   ) => (
     <MeasureCard
       key={measure}
-      picture={<MeasureScene measure={measure} other={sensor[field] < 0} />}
+      picture={<MeasureScene measure={measure} other={sensor[field] < 0} sensor={sensor.type} />}
       title={words('robots.sensorsHint')}
       testId={`measure-card-${measure}`}
       {...turn}
@@ -983,7 +991,7 @@ function SensorRow({
           <PanelPicture
             name={SENSOR_PICTURES[sensor.type]}
             colour={ROBOT_COLOURS.sensors}
-            size={40}
+            size={44}
           />
           <strong>{words(`robots.sensor.${sensor.type}`)}</strong>
         </button>
@@ -1021,7 +1029,11 @@ function SensorRow({
               className="robot-chip-pick"
               testId="robot-sensor-type"
             >
-              <PanelLines name={SENSOR_PICTURES[sensor.type]} />
+              <PanelPicture
+                name={SENSOR_PICTURES[sensor.type]}
+                colour={ROBOT_COLOURS.sensors}
+                size={34}
+              />
               <span className="panel-words">
                 <span className="panel-line">{words('robots.sensor')}</span>
                 {words(`robots.sensor.${sensor.type}`)}
