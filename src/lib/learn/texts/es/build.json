@@ -1,0 +1,53 @@
+{
+  "build-1": {
+    "from": "d31b4345",
+    "title": "Conoce al robot con pinza",
+    "story": "Este es el robot de todos los niveles: arrastra la imagen para darle la vuelta. Avanza sobre dos ruedas, con una bola atrás, ve el tapete con dos sensores de color y agarra cosas con una pinza.",
+    "goal": "Encuentra sus piezas: casi todas están en tu set SPIKE Prime.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pide ayuda a una persona adulta con los pasos de la computadora."
+    ],
+    "steps": [
+      "El hub: el ladrillo amarillo y blanco con los botones y la cuadrícula de luces.",
+      "Dos motores grandes, uno para cada rueda, y dos ruedas de 56 mm. El set trae un motor grande: el segundo viene en el set de expansión SPIKE Prime (45681).",
+      "Un motor mediano, para la pinza.",
+      "Dos sensores de color, que miran hacia abajo, al tapete. El segundo también está en el set de expansión.",
+      "Dos engranajes de 16 dientes, que mueven juntos los dedos de la pinza: la única pieza que no está en el set SPIKE Prime. Sirve cualquier engranaje LEGO Technic de 16 dientes.",
+      "La rueda loca (la bola blanca en su soporte) y la estructura."
+    ]
+  },
+  "build-2": {
+    "from": "0f303041",
+    "title": "Constrúyelo",
+    "story": "El robot tiene una guía de construcción, como un libro de LEGO: imprímela y constrúyelo paso a paso. Su modelo LEGO se abre en BrickLink Studio, el programa gratuito de LEGO para construir, para verlo en 3D.",
+    "goal": "Construye el robot con pinza siguiendo sus pasos.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pide ayuda a una persona adulta con los pasos de la computadora."
+    ],
+    "steps": [
+      "Descarga la guía de construcción, e imprímela o ábrela en una tableta.",
+      "Constrúyelo paso a paso. Todas las piezas van unidas con pines, así que el robot queda firme. El modelo del robot muestra las mismas piezas en 3D en BrickLink Studio.",
+      "Ponlo en el piso: se apoya en sus ruedas y en la bola, y los sensores de color no tocan el piso.",
+      "Gira el motor de la pinza con la mano: los dos dedos se cierran juntos."
+    ]
+  },
+  "build-3": {
+    "from": "6cb35e14",
+    "title": "Conéctalo",
+    "story": "Los bloques de los niveles dicen qué puertos usan. Conecta cada cable en su puerto, y así el mismo programa funciona en el robot real.",
+    "goal": "Conecta cada motor y cada sensor en su puerto, y prepara el hub.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pide ayuda a una persona adulta con los pasos de la computadora."
+    ],
+    "steps": [
+      "El motor de la rueda izquierda va en el puerto B; el motor de la rueda derecha, en el puerto A.",
+      "El motor de la pinza va en el puerto E.",
+      "El sensor de color izquierdo va en el puerto D; el derecho, en el puerto C.",
+      "Instala Pybricks en el hub, con una persona adulta.",
+      "En la página Bloques, conecta el hub y ejecuta el programa de un nivel: el robot real hace lo mismo que hizo el de la pantalla."
+    ]
+  }
+}

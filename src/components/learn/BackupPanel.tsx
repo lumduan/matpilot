@@ -7,6 +7,7 @@ import { useBackup, type RestoreReport } from '@/hooks/useBackup';
 import { useLearners } from '@/hooks/useLearners';
 import { useLocale, useWords } from '@/hooks/useLocale';
 import type { Backup } from '@/lib/backup/backup';
+import { DATE_LOCALES } from '@/lib/i18n/locales';
 import type { Said } from '@/lib/learn/said';
 import { useLearnerLabel } from './LearnersPicker';
 
@@ -171,10 +172,11 @@ export function BackupPanel({ children }: { readonly children?: ReactNode }) {
             {state.backup.savedAt
               ? words('backup.holdsDated', {
                   file: state.file,
-                  date: new Date(state.backup.savedAt).toLocaleDateString(
-                    locale === 'th' ? 'th-TH' : 'en-GB',
-                    { day: 'numeric', month: 'long', year: 'numeric' },
-                  ),
+                  date: new Date(state.backup.savedAt).toLocaleDateString(DATE_LOCALES[locale], {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  }),
                 })
               : words('backup.holds', { file: state.file })}
           </p>

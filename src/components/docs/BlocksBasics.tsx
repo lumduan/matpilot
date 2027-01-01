@@ -11,6 +11,7 @@ import {
   UndoIcon,
 } from './icons';
 import { ByLocale } from './ByLocale';
+import { BlocksBasicsEs } from './es/BlocksBasicsEs';
 import { BlocksBasicsTh } from './th/BlocksBasicsTh';
 
 /** One thing the Blocks page does, with its picture. */
@@ -30,7 +31,7 @@ function Item({ icon, children }: { icon: ReactNode; children: ReactNode }) {
  */
 export function BlocksBasics() {
   return (
-    <ByLocale th={<BlocksBasicsTh />}>
+    <ByLocale th={<BlocksBasicsTh />} es={<BlocksBasicsEs />}>
       <BlocksBasicsEn />
     </ByLocale>
   );

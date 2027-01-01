@@ -1,0 +1,87 @@
+{
+  "warehouse-robots": {
+    "from": "882a9445",
+    "title": "Robots de almacén",
+    "about": "Lleva un estante a quien empaca, como hacen los robots de almacén: lugares en una cuadrícula, un código en el piso que corrige la cuenta y una regla de tránsito.",
+    "video": "Robots de almacén",
+    "realThing": "En algunos almacenes grandes, nadie camina para buscar un pedido. Un robot pequeño se mete debajo de un estante entero, lo levanta unos centímetros y lo lleva a una persona que empaca sin moverse de su lugar. El robot sabe dónde está porque lleva la cuenta de su camino, como un auto en un túnel, y una cámara que tiene debajo lee códigos en el piso, a más o menos un metro uno de otro, que corrigen la cuenta. Una computadora le asigna a cada robot tramos del piso, así que nunca se encuentran dos, y cuando a un robot le queda poca batería, va por sí mismo a un cargador.",
+    "program": "Tu robot no puede meterse debajo de un estante, así que el estante se hace pequeño: una caja que sujeta con la pinza. Va de un lugar a otro con el navegante de la unidad 17. Se detiene en el estante B por la línea negra que está frente a él, el código en el piso de ese estante, y no por su cuenta del camino, y deja que el código corrija esa cuenta. Así, robots que se equivocan un poco, cada uno a su manera, llevan todos el estante a la bandeja de empaque. Después, una tarjeta al final de los pasillos dice qué pasillo ha reservado otro robot.",
+    "need": "Para empezar no hace falta un robot: todos los niveles se ejecutan en 3D en la pantalla. Para hacerlo de verdad, basta con un robot LEGO® SPIKE Prime: el robot con pinza del curso tal como es, con sus sensores de color mirando hacia abajo. El segundo motor grande y el segundo sensor de color vienen en el set de expansión SPIKE Prime; con un solo sensor de color, el izquierdo, también funciona. Lo demás son cosas de todos los días: cinta negra, unas cajas como estanterías, ocho ladrillos LEGO de 2 × 4 como estante, un cuadrado de papel como bandeja, y una tarjeta de papel roja y una verde. El otro robot de P4-4 solo está en la pantalla.",
+    "grownUps": "El proyecto enseña los lugares como coordenadas y a planear una ruta en una cuadrícula, un sensor que corrige una cuenta (los códigos en el piso que leen los robots de almacén), una condición para una regla de tránsito, y a no entrar en el área de personas. Toma de 45 a 60 minutos, más o menos. Conviene hacer antes las unidades 7 (La pinza) y 17 (Saber dónde estás), y el proyecto 3 ayuda."
+  },
+  "shelf-1": {
+    "from": "baf10f93",
+    "title": "Tráeme el estante B",
+    "story": "Llegó un pedido de algo que está en el estante B. En un almacén con robots, el estante va a donde está quien empaca, y no al revés. Un robot de almacén real se mete debajo del estante y lo levanta; el nuestro no puede, así que el estante B es un estante en pequeño: una caja que la pinza puede sujetar. El robot empieza en el cargador 1 (x 1850, y 350), mirando hacia arriba. El estante B está en el pasillo B (x 900, y 550), y la bandeja de empaque está en el otro extremo del pasillo. Nunca entres en el área de personas.",
+    "goal": "Lleva el estante B a la bandeja de empaque con “ir a”, sin tocar las estanterías ni los otros estantes.",
+    "hints": [
+      "Si vas en diagonal desde el cargador, chocas con una estantería: primero sube por el pasillo del extremo (hasta x 1850, y 550) y luego sigue por el pasillo B.",
+      "“ir a” lleva a un lugar el centro del robot, entre sus ruedas, y la pinza sujeta el estante unos 88 mm más adelante. El estante está en x 900, así que ve a x 988 en su pasillo y luego cierra la pinza.",
+      "“ir a” x: 1850 y: 550, luego x: 988 y: 550; cerrar la pinza; “ir a” x: 300 y: 550; abrir la pinza."
+    ]
+  },
+  "shelf-2": {
+    "from": "811d9327",
+    "title": "Todo robot se equivoca un poco",
+    "story": "Este programa va a buscar el estante B según la cuenta del robot. Eso está bien para el robot 1. Pero ningún robot real es exacto, como mostró el proyecto 3: por cada metro que cuentan sus ruedas, el robot 2 avanza unos 25 mm menos, así que se detiene antes de llegar al estante y cierra la pinza en el aire. Los robots de almacén reales leen códigos en el piso. Hay uno frente al estante B: una línea negra que cruza el pasillo B, 60 mm antes del estante. Deja que el código, y no la cuenta, diga dónde detenerse.",
+    "goal": "Lleva el estante B a la bandeja de empaque con los tres robots.",
+    "hints": [
+      "Ejecútalo y mira el robot 2: cree que ya llegó a x 988, pero le faltan unos 2 cm, y la pinza se cierra en el aire.",
+      "En el pasillo B, gira hasta mirar al estante (180°) y luego “mover hacia adelante hasta que D vea la línea”: el robot se detiene en el código, con el estante entre los dedos de la pinza, diga lo que diga su cuenta.",
+      "“ir a” x: 1850 y: 550; “girar hasta mirar a” 180°; “mover hacia adelante hasta que D vea la línea”; cerrar la pinza; “ir a” x: 300 y: 550; abrir la pinza."
+    ],
+    "label": "Robot 1",
+    "trials": ["Robot 2", "Robot 3"]
+  },
+  "shelf-3": {
+    "from": "4ead603c",
+    "title": "El código corrige la cuenta",
+    "story": "Ahora la bandeja de empaque es pequeña, de 7 cm, y está justo enfrente del área de personas. Al detenerse en el código, todos los robots llegan al estante, pero sus cuentas siguen equivocadas, y los robots 2 y 3 sueltan el estante al lado de la bandeja. El código en el piso del estante está en un lugar que el programa conoce, x 960. Díselo con “una línea en x = 960”: cuando el sensor D se detiene sobre él, se corrige la cuenta de cada robot antes de que lleve el estante a la bandeja.",
+    "goal": "Lleva el estante B a la bandeja pequeña con los tres robots.",
+    "hints": [
+      "Pon “una línea en x = 960 mm” debajo de “saber siempre dónde estoy”. Luego busca el estante como en P4-2.",
+      "Mira cómo salta el robot transparente cuando el sensor D se detiene en el código: es la cuenta, que se corrige antes de que el robot lleve el estante a la bandeja.",
+      "“saber siempre dónde estoy”; “una línea en x = 960 mm”; “ir a” x: 1850 y: 550; “girar hasta mirar a” 180°; “mover hacia adelante hasta que D vea la línea”; cerrar la pinza; “ir a” x: 300 y: 550; abrir la pinza."
+    ],
+    "label": "Robot 1",
+    "trials": ["Robot 2", "Robot 3"]
+  },
+  "shelf-4": {
+    "from": "dab48e0c",
+    "title": "El pasillo reservado",
+    "story": "En un almacén real, una computadora le reserva tramos del piso a cada robot, así que nunca se encuentran dos. Otro robot ha reservado parte de un pasillo y está estacionado ahí. La tarjeta del plan, en el pasillo del extremo, queda debajo del sensor D cuando el robot está en (x 1850, y 450), y dice cuál es: rojo significa que el pasillo B está reservado, así que da la vuelta por el pasillo C y el pasillo transversal, y llega al estante B por el otro lado; verde significa que el pasillo C está reservado, y el pasillo B está libre. El estante B tiene un código en el piso a cada lado: x 960 desde la derecha, x 840 desde la izquierda, y la bandeja es tan pequeña como en P4-3. Entrega el estante, retrocede para alejarte de él y ve a cargar la batería en el cargador 2, al lado de quien empaca.",
+    "goal": "Lee la tarjeta, toma el camino libre, lleva el estante B a la bandeja y luego estaciónate en el cargador 2.",
+    "hints": [
+      "“ir a” x: 1850 y: 450 pone el sensor D sobre la tarjeta. Luego, “si D ve rojo …, si no …”.",
+      "Rojo: sube al pasillo C (y 950), síguelo hasta el pasillo transversal en x 600, baja al pasillo B y gira hasta mirar a 0°: así el código en x 840 queda adelante. Verde: como en P4-3. Dile al robot dónde están los dos códigos, x 960 y x 840.",
+      "Después de la bandeja: abrir la pinza, mover hacia atrás 100 mm para que los dedos suelten el estante, y luego “ir a” x: 250 y: 150, el cargador 2."
+    ],
+    "label": "Tarjeta verde",
+    "trials": [
+      "Tarjeta roja",
+      "Tarjeta verde, robot 2",
+      "Tarjeta roja, robot 2",
+      "Tarjeta verde, robot 3",
+      "Tarjeta roja, robot 3"
+    ]
+  },
+  "shelf-5": {
+    "from": "75b07ead",
+    "title": "Un almacén de verdad",
+    "story": "En la pantalla el piso es perfecto, y solo los robots de los niveles se equivocan. Cada robot real se equivoca a su manera. Arma el pasillo B en el piso con cinta y cajas, trae un estante B real con el programa de P4-3 y mira cuánto corrige el código en el piso.",
+    "goal": "Ejecuta el programa de P4-3 en el robot real, con “una línea en x = 960” y sin él, y mira dónde queda el estante cada vez.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pide ayuda a una persona adulta con los pasos de la computadora."
+    ],
+    "steps": [
+      "Construye el robot con pinza, o revisa el tuyo, con los pasos de la unidad 0.",
+      "En un piso claro, o sobre cartulina blanca de unos 2 × 1.2 metros, arma el pasillo B: dos filas de cajas, las estanterías, separadas 30 cm y de unos 90 cm de largo, con un libro dentro de cada una para que no se deslice. Pega una nota adhesiva, el cargador 1, 15 cm a la derecha del extremo derecho de las filas y 20 cm abajo del centro del pasillo. Coloca el robot sobre ella, bien alineado, mirando hacia arriba.",
+      "Pega una tira de cinta negra de unos 20 mm de ancho que cruce el pasillo, 89 cm a la izquierda del centro del robot: es el código en el piso, en x 960. Haz el estante B con ladrillos LEGO de 2 × 4, dos lado a lado en cada capa, cuatro capas de alto, cada capa girada un cuarto de vuelta sobre la de abajo, y ponlo en el centro del pasillo, 6 cm después de la cinta.",
+      "Pon un cuadrado de papel de 7 cm, la bandeja de empaque, en el centro del pasillo, 165 cm a la izquierda del centro del robot, y una hoja de color, el área de personas, justo después.",
+      "Abre bien la pinza con la mano. Pasa P4-3 en la pantalla; en su página, presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar. ¿El estante queda en el cuadrado de papel? Si la pinza lo empuja y lo aleja, mueve el estante para que quede entre los dedos abiertos cuando el robot se detiene.",
+      "Arrastra “una línea en x = 960 mm” fuera del programa, vuelve a poner el robot y el estante en su lugar, y ejecútalo otra vez. ¿Qué tan lejos queda ahora el estante? Ese es el error propio de tu robot.",
+      "Vuelve a poner la línea y abre el Monitor: la línea “@nav fix x 960” es la cinta que corrige la cuenta, y dice por cuántos milímetros."
+    ]
+  }
+}

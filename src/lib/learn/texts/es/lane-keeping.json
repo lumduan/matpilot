@@ -1,0 +1,81 @@
+{
+  "lane-keeping": {
+    "from": "13d24e88",
+    "title": "Mantenerse en el carril",
+    "about": "Haz que un robot siga su línea como un auto sigue su carril: gira según cuánto se ha desviado.",
+    "video": "Mantenerse en el carril",
+    "realThing": "Muchos autos nuevos pueden mantenerse en su carril por sí mismos. Una cámara detrás del parabrisas mira las líneas pintadas en la calle, y el auto calcula qué tan lejos está del centro de su carril. Cuanto más se ha desviado, más gira para volver: un poco si es poco, mucho si es mucho.",
+    "program": "Tu robot sigue el borde izquierdo de una línea negra con un solo sensor de color. Lo que lee el sensor dice cuánto se ha desviado el robot del borde, y el robot gira esa cantidad, multiplicada por un número que tú eliges: la ganancia. Si la ganancia es muy pequeña, el robot se sale en una curva; si es muy grande, va en zigzag.",
+    "need": "Para empezar no hace falta un robot: todos los niveles se ejecutan en 3D en la pantalla. Para construirlo de verdad, un set LEGO® SPIKE Prime y el robot con pinza del curso, y cinta negra para hacer una línea.",
+    "grownUps": "El proyecto enseña un bucle que se corrige a sí mismo, y la ganancia, que define con cuánta fuerza corrige: la idea detrás de los autos que se mantienen en su carril y de la dirección de la mayoría de los robots. Toma unos 45 minutos. Conviene hacer antes las unidades 4 (Líneas) y 6 (Variables)."
+  },
+  "lane-1": {
+    "from": "784220ab",
+    "title": "De un lado a otro",
+    "story": "Un auto que se mantiene en su carril mira las líneas de la calle. Tu robot mira el borde izquierdo de una línea negra con el sensor de color D, a su izquierda: oscuro sobre la línea, claro junto a ella. La regla de dos opciones: si D ve oscuro, el robot está demasiado a la derecha, así que gira a la izquierda; si no, gira a la derecha. La línea está un poco torcida, y está en otro lugar en cada versión del tapete.",
+    "goal": "Sigue el borde izquierdo de la línea con el sensor D, usando la regla de dos opciones, hasta la llegada verde.",
+    "hints": [
+      "“reflejo del sensor de color D” dice cuánta luz regresa: unos 10 sobre la línea negra, unos 98 sobre el tapete blanco. A la mitad, 50, está el borde.",
+      "Una y otra vez hasta que D vea verde: si el reflejo de D es menor que 50, gira a la izquierda; si no, gira a la derecha.",
+      "repetir hasta que el sensor de color D vea verde: si reflejo de D < 50: empezar a mover, dirección a la izquierda 20; si no: empezar a mover, dirección a la derecha 20."
+    ],
+    "label": "Termina arriba",
+    "trials": ["Termina abajo"]
+  },
+  "lane-2": {
+    "from": "6aacd42b",
+    "title": "Giros suaves",
+    "story": "La regla de dos opciones siempre gira mucho, y por eso el robot se tambalea. Un auto gira un poco cuando se ha desviado un poco, y más cuando se ha desviado más. “reflejo − 50” dice cuánto se ha desviado el robot: 0 en el borde, menos de 0 sobre la línea, más de 0 junto a ella. Gira esa cantidad, multiplicada por un número guardado en una variable llamada gain: la ganancia. La línea se curva a la izquierda en una versión del tapete y a la derecha en la otra.",
+    "goal": "Haz que la dirección sea (reflejo de D − 50) × gain, y sigue la línea hasta la llegada verde.",
+    "hints": [
+      "Primero “fijar gain a 0.5”. Luego, una y otra vez hasta que D vea verde: empezar a mover, con la dirección según el desvío, multiplicado por la ganancia.",
+      "Pon “reflejo del sensor de color D” en el bloque “−”, antes del 50. Pon eso en el bloque “×”, y gain después. Luego pon el bloque “×” en el bloque de la dirección.",
+      "fijar gain a 0.5; repetir hasta que el sensor de color D vea verde: empezar a mover, dirección ((reflejo de D − 50) × gain)."
+    ],
+    "label": "Curva izquierda",
+    "trials": ["Curva derecha"]
+  },
+  "lane-3": {
+    "from": "b242114d",
+    "title": "La curva cerrada",
+    "story": "Ahora el robot va más rápido, al 50%, y esta línea tiene una curva cerrada, en otro lugar en cada versión del tapete. Con la ganancia de 0.5 del nivel P1-2, gira muy poco y se sale de la línea en la curva. Con una ganancia demasiado grande, en cambio, va en zigzag. Encuentra una ganancia con la que tome la curva con suavidad, en 5 segundos o menos.",
+    "goal": "Cambia la ganancia para que el robot tome la curva cerrada y alcance la llegada verde en 5 segundos o menos.",
+    "hints": [
+      "Ejecútalo y mira la curva: ¿el robot gira muy poco, o va en zigzag?",
+      "Gira muy poco: haz más grande la ganancia. Prueba con 1, 2 y 3, y mira qué hace el robot con cada una.",
+      "Entre 1 y 1.5 va suave a esta velocidad: fija gain a 1.2."
+    ],
+    "label": "Curva cerca",
+    "trials": ["Curva lejos"]
+  },
+  "lane-4": {
+    "from": "77d5881e",
+    "title": "Cuidado con el hueco",
+    "story": "Las líneas de las calles tienen huecos. Esta línea se corta en un tramo corto y luego sigue, y el hueco está en otro lugar en cada versión del tapete. Sobre el hueco, D solo ve blanco, así que tu seguidor de línea gira mucho a la derecha y pierde la línea. Cuando D lee más de 90, no hay línea debajo: sigue recto hasta que la línea vuelva.",
+    "goal": "Cruza el hueco, conserva tu ganancia y sigue la línea hasta la llegada verde.",
+    "hints": [
+      "En el borde de la línea, D lee unos 50. Solo sobre el hueco lee más de 90.",
+      "Dentro del bloque de repetir: si el reflejo de D es mayor que 90, empezar a mover, dirección recto; si no, la dirección según el desvío, multiplicado por la ganancia, como en P1-2.",
+      "fijar gain a 1.2; repetir hasta que el sensor de color D vea verde: si reflejo de D > 90: empezar a mover, dirección recto; si no: empezar a mover, dirección ((reflejo de D − 50) × gain)."
+    ],
+    "label": "Hueco antes de la curva",
+    "trials": ["Hueco después de la curva"]
+  },
+  "lane-5": {
+    "from": "8846078a",
+    "title": "El carril de verdad",
+    "story": "En la pantalla, la línea es perfectamente negra y el tapete es perfectamente blanco. Una línea real no es así, y un robot real no es el de la pantalla. Construye el robot, pon una línea de cinta negra y prueba tu seguidor de línea de verdad.",
+    "goal": "Ejecuta el programa de P1-4 en el robot real, sobre una línea de cinta negra.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pide ayuda a una persona adulta con los pasos de la computadora."
+    ],
+    "steps": [
+      "Construye el robot con pinza, o revisa el tuyo, con los pasos de la unidad 0.",
+      "En un piso blanco o una hoja de cartulina blanca, pega una línea de cinta negra de unos 20 mm de ancho: un tramo recto, una curva suave y un hueco de unos 80 mm.",
+      "Pasa P1-4, Cuidado con el hueco, en la pantalla. En su página, presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
+      "Puede que con cinta y piso reales el sensor no lea 10 y 98. Si el robot no sigue el borde, en lugar de 50 pon el número que está a la mitad entre lo que D lee sobre la cinta y lo que lee junto a ella.",
+      "Prueba otras ganancias: la mejor para el robot real no es la de la pantalla. Si es muy pequeña, el robot se sale en la curva; si es muy grande, va en zigzag."
+    ]
+  }
+}

@@ -16,91 +16,21 @@
  * brought up to date and `from` set to the fingerprint the test prints. An entry the table lacks
  * is shown in English.
  */
-import type { ALIKE, BlockReference, ReferenceCategory } from '@/lib/blocks/reference';
-import { withEnglishBlocks } from '@/lib/i18n/block-quotes';
+import {
+  textAsBlocksShown,
+  type EntryText,
+  type EveryBlockTexts,
+  type TextField,
+} from '../every-block-words';
 import table from './every-block.json';
 
-/** The fields of the entries that are words to read. */
-export type ThaiField = 'about' | 'question' | 'answer' | 'what' | 'when' | 'alike';
+export * from '../every-block-words';
 
-/**
- * By field, each block or category name the field gives outside a quote, to its words while the
- * blocks are English.
- */
-export type EnglishBlockNames = Readonly<
-  Partial<Record<ThaiField, Readonly<Record<string, string>>>>
->;
-
-export interface ThaiCategory {
-  readonly from: string;
-  readonly about: string;
-  readonly englishBlocks?: EnglishBlockNames;
-}
-
-export interface ThaiAlike {
-  readonly from: string;
-  readonly question: string;
-  readonly answer: string;
-  readonly englishBlocks?: EnglishBlockNames;
-}
-
-export interface ThaiBlock {
-  readonly from: string;
-  readonly what: string;
-  readonly when: string;
-  readonly alike?: string;
-  readonly englishBlocks?: EnglishBlockNames;
-}
-
-/** Any entry of the table. */
-export type ThaiEntry = Partial<Record<ThaiField, string>> & {
-  readonly englishBlocks?: EnglishBlockNames;
-};
-
-/**
- * An entry's text as the blocks are shown: as it is while they are Thai (`translated`), else with
- * its block and category names (`englishBlocks`) and its quoted blocks in English.
- */
-export function thaiText(
-  entry: ThaiEntry | undefined,
-  field: ThaiField,
+/** An entry's Thai as the blocks are shown. */
+export const thaiText = (
+  entry: EntryText | undefined,
+  field: TextField,
   translated: boolean,
-): string | undefined {
-  const text = entry?.[field];
-  if (text === undefined || translated) return text;
-  const names = Object.entries(entry?.englishBlocks?.[field] ?? {});
-  const named = names.reduce((out, [thai, english]) => out.split(thai).join(english), text);
-  return withEnglishBlocks('th', named);
-}
+): string | undefined => textAsBlocksShown('th', entry, field, translated);
 
-export interface EveryBlockThai {
-  /** By the category's id. */
-  readonly categories: Readonly<Record<string, ThaiCategory>>;
-  /** By the look-alike's id on the page, `alike-<n>`. */
-  readonly alike: Readonly<Record<string, ThaiAlike>>;
-  /** By the block's id on the page (entryId). */
-  readonly blocks: Readonly<Record<string, ThaiBlock>>;
-}
-
-export const EVERY_BLOCK_TH: EveryBlockThai = table;
-
-/** A look-alike's id on the page, and its key in the table. */
-export const alikeKey = (index: number) => `alike-${index + 1}`;
-
-/** The English an entry is translated from. */
-export const categoryEnglish = (category: ReferenceCategory) => [category.about];
-export const alikeEnglish = (alike: (typeof ALIKE)[number]) => [alike.question, alike.answer];
-export const blockEnglish = (block: BlockReference) => [
-  block.what,
-  block.when,
-  block.alike ?? null,
-];
-
-/** A short fingerprint of some English (FNV-1a, 32 bits, over the UTF-8 of its JSON). */
-export function fingerprint(english: readonly (string | null)[]): string {
-  let hash = 0x811c9dc5;
-  for (const byte of new TextEncoder().encode(JSON.stringify(english))) {
-    hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
-  }
-  return hash.toString(16).padStart(8, '0');
-}
+export const EVERY_BLOCK_TH: EveryBlockTexts = table;

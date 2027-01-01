@@ -14,10 +14,9 @@
  * save the browser would not keep (its storage full or turned off) is said by the one notice of
  * work not kept (../../storage/keep.ts).
  */
-import { LOCALES, type Locale } from '../../i18n/locales';
 import { sha256Hex } from '../../offline/save';
 import { keepWatch, type KeepWatch } from '../../storage/keep';
-import { LESSONS, type ClipFile, type Lesson } from './lessons';
+import { CLIP_LOCALES, LESSONS, type ClipFile, type ClipLocale, type Lesson } from './lessons';
 import {
   ClipError,
   clipEntries,
@@ -62,14 +61,14 @@ export interface SavedEnv extends FetchEnv {
   /** The one notice of work not kept, which also asks to keep the storage for good. */
   readonly watch: Pick<KeepWatch, 'kept' | 'notKept'>;
   /** A clip's files in a language on the list (the tests give their own). */
-  readonly entriesOf?: (lesson: Lesson, locale: Locale) => readonly ClipFile[];
+  readonly entriesOf?: (lesson: Lesson, locale: ClipLocale) => readonly ClipFile[];
 }
 
 /** What saving is doing: one clip in one language, or all of them one after another. */
 export interface Saving {
   /** The unit whose clip is being saved now, and its language. */
   readonly unit: string;
-  readonly locale: Locale;
+  readonly locale: ClipLocale;
   readonly done: number;
   readonly total: number;
   /** Saving all: which clip of how many. */
@@ -85,14 +84,14 @@ export interface SavedView {
   /** The units with a clip saved, in one language or both. */
   readonly units: ReadonlySet<string>;
   /** The languages saved, by unit. */
-  readonly languages: ReadonlyMap<string, readonly Locale[]>;
+  readonly languages: ReadonlyMap<string, readonly ClipLocale[]>;
   /** All their bytes (both captions counted once a clip). */
   readonly bytes: number;
   readonly saving: Saving | null;
   /** The last save that failed, and why: 'space' when the browser would not keep it. */
   readonly failed: {
     readonly unit: string;
-    readonly locale: Locale;
+    readonly locale: ClipLocale;
     readonly why: ClipFailure | 'space';
   } | null;
 }
@@ -151,10 +150,10 @@ export class SavedLessons {
     } catch {
       names = new Set();
     }
-    const languages = new Map<string, Locale[]>();
+    const languages = new Map<string, ClipLocale[]>();
     let bytes = 0;
     for (const lesson of this.lessons) {
-      const saved = LOCALES.filter((locale) =>
+      const saved = CLIP_LOCALES.filter((locale) =>
         this.#entries(lesson, locale).every((file) => names.has(file.name)),
       );
       if (saved.length === 0) continue;
@@ -168,7 +167,7 @@ export class SavedLessons {
   }
 
   /** Whether a clip is saved in a language. */
-  has(lesson: Lesson, locale: Locale): boolean {
+  has(lesson: Lesson, locale: ClipLocale): boolean {
     return this.#view.languages.get(lesson.unit)?.includes(locale) ?? false;
   }
 
@@ -179,7 +178,7 @@ export class SavedLessons {
    * there now. A file saved as the list's whose bytes are not it is damaged: it goes, so the clip
    * is no longer called saved and can be saved again.
    */
-  async files(lesson: Lesson, locale: Locale): Promise<ClipBlobs | null> {
+  async files(lesson: Lesson, locale: ClipLocale): Promise<ClipBlobs | null> {
     // A save beside this read may put the right file where a damaged one was read.
     const alone = this.#stop === null;
     const saves = this.#saves;
@@ -211,7 +210,7 @@ export class SavedLessons {
    * Saves a clip in a language: its files from `blobs` when the player already has them (a clip
    * fetched whole), else fetched and checked. True when it is saved.
    */
-  async save(lesson: Lesson, locale: Locale, blobs: ClipBlobs | null = null): Promise<boolean> {
+  async save(lesson: Lesson, locale: ClipLocale, blobs: ClipBlobs | null = null): Promise<boolean> {
     if (this.#view.saving) return false;
     this.#stop = new AbortController();
     const ok = await this.#saveOne(lesson, locale, blobs, 1, 1, this.#stop.signal);
@@ -222,7 +221,7 @@ export class SavedLessons {
   }
 
   /** Saves every clip not yet saved in a language, one after another, until one fails or stop(). */
-  async saveAll(locale: Locale): Promise<void> {
+  async saveAll(locale: ClipLocale): Promise<void> {
     if (this.#view.saving) return;
     const todo = this.lessons.filter((lesson) => !this.has(lesson, locale));
     this.#stop = new AbortController();
@@ -243,7 +242,7 @@ export class SavedLessons {
   }
 
   /** The bytes of the clips not yet saved in a language: what "Save all" takes. */
-  bytesToSave(locale: Locale): number {
+  bytesToSave(locale: ClipLocale): number {
     return this.lessons
       .filter((lesson) => !this.has(lesson, locale))
       .reduce((sum, lesson) => sum + this.#bytes(lesson, locale), 0);
@@ -253,7 +252,7 @@ export class SavedLessons {
   async remove(lesson: Lesson): Promise<void> {
     const cache = await this.#cache();
     if (cache) {
-      for (const locale of LOCALES) {
+      for (const locale of CLIP_LOCALES) {
         for (const file of this.#entries(lesson, locale))
           await cache.delete(keyOf(file.name)).catch(() => false);
       }
@@ -273,7 +272,7 @@ export class SavedLessons {
 
   async #saveOne(
     lesson: Lesson,
-    locale: Locale,
+    locale: ClipLocale,
     blobs: ClipBlobs | null,
     clip: number,
     clips: number,
@@ -324,8 +323,8 @@ export class SavedLessons {
       // A clip half kept is no use: what was kept of it now goes (captions another language
       // still needs stay).
       const needed = new Set(
-        LOCALES.filter((other) => other !== locale && this.has(lesson, other)).flatMap((other) =>
-          this.#entries(lesson, other).map((file) => file.name),
+        CLIP_LOCALES.filter((other) => other !== locale && this.has(lesson, other)).flatMap(
+          (other) => this.#entries(lesson, other).map((file) => file.name),
         ),
       );
       for (const name of kept) {
@@ -344,11 +343,11 @@ export class SavedLessons {
     return true;
   }
 
-  #entries(lesson: Lesson, locale: Locale): readonly ClipFile[] {
+  #entries(lesson: Lesson, locale: ClipLocale): readonly ClipFile[] {
     return (this.env.entriesOf ?? clipEntries)(lesson, locale);
   }
 
-  #bytes(lesson: Lesson, locale: Locale): number {
+  #bytes(lesson: Lesson, locale: ClipLocale): number {
     return this.#entries(lesson, locale).reduce((sum, file) => sum + file.bytes, 0);
   }
 

@@ -15,12 +15,14 @@
 import type { PortName } from '../blocks/pybricks';
 import type { Locale } from '../i18n/locales';
 import { episodeVideo } from '../videos';
+import ES from './es.json';
 import TH from './th.json';
 
 /** The series' name in both languages, as its films say it. */
 export const SERIES: Readonly<Record<Locale, string>> = {
   en: 'How It Works, Then Build It',
   th: 'ดูของจริง เขียนเอง สร้างเอง',
+  es: 'Mira cómo funciona y constrúyelo',
 };
 
 /** What an episode's bench has on a port. */
@@ -383,8 +385,11 @@ export const episodeNumber = (episode: Episode): number =>
 /** The id of an episode's program, by its place in the list: its file's name. */
 export const programId = (episode: Episode, index: number): string => `${episode.id}-${index + 1}`;
 
-const THAI: Readonly<Record<string, string>> = TH;
+const TEXTS: Readonly<Partial<Record<Locale, Readonly<Record<string, string>>>>> = {
+  th: TH,
+  es: ES,
+};
 
 /** One of this list's texts in a language; the English where a word is missing. */
 export const listText = (locale: Locale, english: string): string =>
-  locale === 'th' ? (THAI[english] ?? english) : english;
+  TEXTS[locale]?.[english] ?? english;

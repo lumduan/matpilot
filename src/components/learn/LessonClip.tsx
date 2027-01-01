@@ -14,10 +14,18 @@ import {
 import { useLocale } from '@/hooks/useLocale';
 import { useLessMotion } from '@/hooks/useWatchToPass';
 import { plainAddress } from '@/lib/compat/address';
-import { LOCALE_NAMES, LOCALES, type Locale } from '@/lib/i18n/locales';
+import { LOCALE_NAMES } from '@/lib/i18n/locales';
 import type { WordKey } from '@/lib/i18n/words';
 import type { UnitCard } from '@/lib/learn/cards';
-import { clock, lessonFiles, type Lesson } from '@/lib/learn/lessons/lessons';
+import {
+  CLIP_LOCALES,
+  clipLocaleFor,
+  clock,
+  hasClips,
+  lessonFiles,
+  type ClipLocale,
+  type Lesson,
+} from '@/lib/learn/lessons/lessons';
 import { savedLessons } from '@/lib/learn/lessons/saved';
 import { thrownFacts, type ClipPart } from '@/lib/learn/lessons/diagnose';
 import {
@@ -144,7 +152,12 @@ export function ClipDialog({
   canSave?: boolean;
   onClose: () => void;
 }) {
-  const { locale, choose, words } = useLocale();
+  const { locale: shownLocale, choose, words } = useLocale();
+  // On a page in a language the clips are not made in, the clip has a language of its own here
+  // (ADR 0061 D6); elsewhere it is the page's, and its buttons change the page's.
+  const [other, setOther] = useState<ClipLocale | null>(null);
+  const ownLanguage = hasClips(shownLocale);
+  const locale = (ownLanguage ? null : other) ?? clipLocaleFor(shownLocale);
   const lessMotion = useLessMotion();
   const [attempt, setAttempt] = useState(0);
   const [whole, setWhole] = useState(false);
@@ -177,7 +190,7 @@ export function ClipDialog({
   };
   // The other language's address when it is known at once, so that its file goes in the element
   // inside the press: the host's, where it streams (not saved here, and the host answers ranges).
-  const streamed = (each: Locale): string | null =>
+  const streamed = (each: ClipLocale): string | null =>
     !whole && navigator.onLine && !savedLessons().has(lesson, each) && knownRanges() === true
       ? lessonFiles(lesson).video[each]
       : null;
@@ -282,13 +295,13 @@ export function ClipDialog({
           className="lesson-clip-language"
           role="group"
           aria-labelledby="lesson-clip-voice"
-          title={words('lesson.voiceHint')}
+          title={ownLanguage ? words('lesson.voiceHint') : undefined}
         >
           <span id="lesson-clip-voice">
-            <Icon name="globe" /> {words('lesson.voice')}
+            <Icon name="globe" /> {words(ownLanguage ? 'lesson.voice' : 'lesson.notInLanguage')}
           </span>
           <span className="segmented">
-            {LOCALES.map((each) => (
+            {CLIP_LOCALES.map((each) => (
               <button
                 key={each}
                 type="button"
@@ -298,7 +311,8 @@ export function ClipDialog({
                 onClick={() => {
                   // Inside the press: iOS lets a page start sound only there.
                   if (each !== locale) switchRef.current?.(each, streamed(each));
-                  choose(each);
+                  if (ownLanguage) choose(each);
+                  else setOther(each);
                 }}
                 data-testid={`lesson-clip-lang-${each}`}
               >
@@ -343,16 +357,16 @@ function ClipPlayer({
 }: {
   lesson: Lesson;
   clip: ReadyClip;
-  wanted: Locale;
+  wanted: ClipLocale;
   getting: { readonly done: number; readonly total: number } | null;
   poster: string;
   start: boolean;
   switchRef: RefObject<LessonPlayer['switchTo'] | null>;
   /** A language's captions as WebVTT text. */
-  captionText: (locale: Locale) => Promise<string>;
+  captionText: (locale: ClipLocale) => Promise<string>;
   onFail: (failure: ClipFailure, diagnosis: string | null) => void;
 }) {
-  const { locale, words } = useLocale();
+  const { words } = useLocale();
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
@@ -375,8 +389,8 @@ function ClipPlayer({
   // The captions, read as text and given to the video as cues (./vtt.ts), not loaded by <track>
   // from an address: a clip in memory has none, and WebKit may refuse one from a blob: address.
   // Tracks added this way stay with the element when its file changes to another language's.
-  const readCaptions = useEffectEvent((language: Locale) => captionText(language));
-  const reportCaptions = useEffectEvent((language: Locale, error: unknown) =>
+  const readCaptions = useEffectEvent((language: ClipLocale) => captionText(language));
+  const reportCaptions = useEffectEvent((language: ClipLocale, error: unknown) =>
     player.report(`captions ${language}` as ClipPart, thrownFacts(error)),
   );
   const { captionsInPicture } = lesson;
@@ -384,7 +398,7 @@ function ClipPlayer({
     const picture = video.current;
     if (!picture || captionsInPicture) return;
     let alive = true;
-    for (const language of LOCALES) {
+    for (const language of CLIP_LOCALES) {
       void readCaptions(language)
         .then((text) => {
           if (!alive) return;
@@ -416,12 +430,12 @@ function ClipPlayer({
     if (!picture) return;
     const show = () => {
       for (const track of Array.from(picture.textTracks))
-        track.mode = captions && track.language === locale ? 'showing' : 'hidden';
+        track.mode = captions && track.language === wanted ? 'showing' : 'hidden';
     };
     show();
     picture.textTracks.addEventListener('addtrack', show);
     return () => picture.textTracks.removeEventListener('addtrack', show);
-  }, [captions, locale]);
+  }, [captions, wanted]);
 
   const fullScreen = () => {
     const box = frame.current;
@@ -558,7 +572,7 @@ function ClipSave({
   blobs,
 }: {
   lesson: Lesson;
-  locale: Locale;
+  locale: ClipLocale;
   /** The language's files, when the player already has them in memory (fetched whole). */
   blobs: ClipBlobs | null;
 }) {
@@ -570,7 +584,7 @@ function ClipSave({
   const failed = view.failed?.unit === lesson.unit ? view.failed.why : null;
   // The language to offer: the one in use, else the other one.
   const offer = languages.includes(locale)
-    ? LOCALES.find((each) => !languages.includes(each))
+    ? CLIP_LOCALES.find((each) => !languages.includes(each))
     : locale;
   const extra =
     offer === undefined

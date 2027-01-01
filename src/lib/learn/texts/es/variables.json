@@ -1,0 +1,140 @@
+{
+  "variables-1": {
+    "from": "b540f09b",
+    "title": "Recuerda la tarjeta",
+    "story": "El robot empieza sobre una tarjeta. Las casas están lejos, al final de la calle: cuando llega ahí, el robot ya no puede ver la tarjeta. Una variable puede recordar su color.",
+    "goal": "Recuerda el color de la tarjeta, avanza 500 mm y luego ve a la casa de ese color.",
+    "hints": [
+      "Al final de la calle, el sensor solo ve el tapete blanco. Mira la tarjeta al inicio, antes de que el robot se mueva.",
+      "Primero, “fijar card a (color que ve el sensor de color D)”. Al final, pregunta: ¿card = azul?",
+      "fijar card al color que ve D, mover 500 mm, luego si card = azul: girar 90° a la izquierda, mover 300 mm; si no: girar 90° a la derecha, mover 300 mm."
+    ],
+    "label": "Tarjeta azul",
+    "trials": ["Tarjeta verde"]
+  },
+  "variables-2": {
+    "from": "a9675730",
+    "title": "La espiral",
+    "story": "La ronda del guardia crece: cada lado mide 100 mm más que el anterior. Una variable, “side”, guarda cuánto mide el siguiente lado, y el bucle la hace más grande en cada repetición.",
+    "goal": "Recorre la espiral, pasa por las tres banderas y entra a la casa, con “cambiar side en 100”.",
+    "hints": [
+      "Los lados miden 100, 200, 300, 400 y 500 mm, con un giro a la izquierda después de cada uno.",
+      "Empieza con side = 100. En cada repetición: avanza “side” mm, gira a la izquierda y luego suma 100 a side.",
+      "fijar side a 100, luego repetir 5 veces: mover hacia adelante (side) mm, girar 90° a la izquierda, cambiar side en 100."
+    ]
+  },
+  "variables-3": {
+    "from": "0b6e82f5",
+    "title": "Cuenta las tarjetas azules",
+    "story": "En tres lugares de la calle puede haber una tarjeta azul, o nada. Cuenta las tarjetas azules en el camino. Dos o más: el paquete va hacia arriba, a la Casa azul. Menos: hacia abajo, a la Casa verde. Los tapetes de la WRO esconden cosas así, y gana el robot que sabe contar.",
+    "goal": "Cuenta las tarjetas azules y luego ve hacia arriba si hay dos o más; si no, hacia abajo.",
+    "hints": [
+      "Empieza con count = 0. Tres veces: avanza 150 mm hasta el siguiente lugar y, si D ve azul, suma 1 a count.",
+      "Después del bucle, pregunta “count > 1”: eso es dos o más.",
+      "fijar count a 0; repetir 3 veces: mover 150 mm, si D ve azul: cambiar count en 1. Luego si count > 1: girar 90° a la izquierda, mover 300 mm; si no: girar 90° a la derecha, mover 300 mm."
+    ],
+    "label": "Dos tarjetas azules",
+    "trials": ["Una tarjeta azul", "Tres tarjetas azules"]
+  },
+  "variables-4": {
+    "from": "93ab845c",
+    "title": "¿Hasta dónde llega?",
+    "story": "Léelo con cuidado: “side” empieza en 100, y el bucle le suma 100 en cada repetición. El robot avanza siempre recto.",
+    "goal": "Elige dónde se va a detener el robot y luego ejecuta el programa para verlo.",
+    "hints": [
+      "Repetición 1: el robot avanza 100 mm, y luego side pasa a ser 200.",
+      "Repetición 2: 200 mm. Repetición 3: 300 mm. Súmalos.",
+      "100 + 200 + 300 = 600 mm desde el inicio."
+    ],
+    "question": "¿Dónde se va a detener el robot?"
+  },
+  "variables-5": {
+    "from": "19ea8949",
+    "title": "La tercera línea",
+    "story": "La panadería está justo después de la tercera línea negra que cruza la calle, y las líneas no siempre están en los mismos lugares. Aquí medir no sirve: mejor cuenta las líneas. Una variable, “lines”, las cuenta.",
+    "goal": "Detente justo después de la tercera línea, estén donde estén las líneas.",
+    "hints": [
+      "En cada repetición: avanza hasta que el sensor vea una línea, cuéntala y avanza un poco más, para salir de la línea; así, la próxima vez que mire, no ve otra vez la misma.",
+      "Empieza con lines = 0. El bucle se detiene cuando lines = 3.",
+      "fijar lines a 0, luego repetir hasta que lines = 3: mover hacia adelante hasta que D vea la línea, cambiar lines en 1, mover hacia adelante 40 mm."
+    ],
+    "label": "Líneas juntas",
+    "trials": ["Líneas separadas"]
+  },
+  "variables-6": {
+    "from": "991f8ab1",
+    "title": "La cuenta sale mal",
+    "story": "Este programa debería detenerse justo después de la tercera línea, como en “La tercera línea”. Se detiene después de la segunda. Todas las líneas se cuentan: entonces, ¿dónde empieza la cuenta?",
+    "goal": "Corrige el programa para que el robot se detenga justo después de la tercera línea, estén donde estén las líneas.",
+    "hints": [
+      "Antes de que el robot vea alguna línea, ¿cuántas líneas ha contado?",
+      "El bucle termina cuando “lines” es 3. Si empieza en 1, solo necesita dos líneas más.",
+      "Cambia “fijar lines a 1” por “fijar lines a 0”."
+    ],
+    "label": "Líneas juntas",
+    "trials": ["Líneas separadas"]
+  },
+  "variables-7": {
+    "from": "8107d35b",
+    "title": "La primera tarjeta",
+    "story": "Hay dos tarjetas en la calle. La PRIMERA dice a qué casa va el paquete; la segunda es para otro robot. Al final de la calle el robot ya vio las dos, así que tiene que recordar la primera, y solo la primera.",
+    "goal": "Ve a la casa del color de la primera tarjeta, diga lo que diga la segunda.",
+    "hints": [
+      "Avanza 150 mm: el sensor de color D está sobre la primera tarjeta. Recuerda su color ahí, antes de seguir.",
+      "El robot también pasa sobre la segunda tarjeta, pero “first” no cambia si ningún bloque la vuelve a fijar.",
+      "mover 150 mm, fijar first al color que ve D, mover 600 mm, luego si first = azul: girar 90° a la izquierda, mover 300 mm; si no: girar 90° a la derecha, mover 300 mm."
+    ],
+    "label": "Azul, luego verde",
+    "trials": ["Verde, luego azul"]
+  },
+  "variables-8": {
+    "from": "6b018ea8",
+    "title": "La espiral hacia adentro",
+    "story": "Como “La espiral”, pero hacia adentro: cada lado mide 100 mm menos que el anterior, y termina en el nido que está en el centro. Haz que “side” se encoja en cada repetición.",
+    "goal": "Recorre la espiral, pasa por las tres banderas y entra al nido, con “cambiar side en −100”.",
+    "hints": [
+      "Los lados miden 500, 400, 300 y 200 mm, con un giro a la izquierda después de cada uno.",
+      "Empieza con side = 500. En cada repetición: avanza “side” mm, gira a la izquierda y luego resta 100 a side.",
+      "fijar side a 500, luego repetir 4 veces: mover hacia adelante (side) mm, girar 90° a la izquierda, cambiar side en −100."
+    ]
+  },
+  "variables-9": {
+    "from": "e09cd0ff",
+    "title": "De regreso al inicio",
+    "story": "El robot se acerca a la línea roja con pasos pequeños y luego regresa al inicio. La línea está en otro lugar cada vez. Cuenta los pasos de ida con una variable, “steps”, y luego da esa misma cantidad de pasos hacia atrás.",
+    "goal": "Llega paso a paso hasta la línea roja y luego da la misma cantidad de pasos hacia atrás hasta el área de inicio.",
+    "hints": [
+      "De ida: repetir hasta que D vea rojo, dar un paso de 20 mm y sumar 1 a “steps”.",
+      "De regreso, un bloque de repetir puede llevar “steps” en el lugar de su número: entonces se repite esa cantidad de veces.",
+      "fijar steps a 0; repetir hasta que D vea rojo: mover hacia adelante 20 mm, cambiar steps en 1; luego repetir (steps) veces: mover hacia atrás 20 mm."
+    ],
+    "label": "Línea cerca",
+    "trials": ["Línea en el medio", "Línea lejos"]
+  },
+  "variables-10": {
+    "from": "c04090e1",
+    "title": "Extra: Cuenta y luego sube",
+    "story": "Un nivel más difícil, por si la unidad te pareció fácil. En tres lugares de la calle de abajo puede haber una tarjeta azul. Al final de la calle, la calle de la colina sube y pasa por tres casas, a 150 mm una de otra. Las tarjetas azules dicen qué casa recibe el paquete: una tarjeta azul, la primera casa; dos, la segunda; tres, la tercera. Primero cuenta, y luego deja que la cuenta guíe al robot.",
+    "goal": "Cuenta las tarjetas azules y luego sube por la calle de la colina hasta la casa que tiene ese número.",
+    "hints": [
+      "Contar es como en “Cuenta las tarjetas azules”: empieza con count = 0 y, tres veces, avanza 150 mm y, si D ve azul, suma 1 a count.",
+      "Luego gira hacia la colina. Subir una casa es “mover hacia adelante 150 mm”, y un bloque de repetir puede llevar “count” en el lugar de su número, como en “De regreso al inicio”: entonces se repite count veces.",
+      "fijar count a 0; repetir 3 veces: mover 150 mm, si D ve azul: cambiar count en 1. Luego girar 90° a la izquierda, y repetir (count) veces: mover 150 mm."
+    ],
+    "label": "Dos tarjetas azules",
+    "trials": ["Una tarjeta azul", "Tres tarjetas azules"]
+  },
+  "variables-11": {
+    "from": "89048168",
+    "title": "Extra: Iguales o diferentes",
+    "story": "Hay dos tarjetas en la calle, y la regla de hoy habla de las dos: si son del mismo color, el paquete va hacia arriba, a la Casa azul; si son diferentes, hacia abajo, a la Casa verde. El robot ve una tarjeta a la vez, así que tiene que recordar la primera hasta que llega a la segunda.",
+    "goal": "Ve a la Casa azul si las dos tarjetas son del mismo color; si no, a la Casa verde.",
+    "hints": [
+      "En la primera tarjeta (a 150 mm del inicio), recuerda su color en “first”. En la segunda tarjeta (300 mm más adelante), D ve el segundo color.",
+      "Sobre la segunda tarjeta, compara: ¿first = (color del sensor de color D)? El bloque “=” puede llevar una variable de un lado y lo que el sensor ve ahora del otro.",
+      "mover 150 mm, fijar first al color que ve D, mover 300 mm, luego si first = el color que ve D: mover 300 mm, girar 90° a la izquierda, mover 300 mm; si no: mover 300 mm, girar 90° a la derecha, mover 300 mm."
+    ],
+    "label": "Azul, luego azul",
+    "trials": ["Azul, luego verde", "Verde, luego verde", "Verde, luego azul"]
+  }
+}

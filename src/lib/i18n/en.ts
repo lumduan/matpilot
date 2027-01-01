@@ -498,6 +498,7 @@ export const EN = {
   'ai.line': 'Line {n}',
   'ai.lang.auto': 'The language of the question',
   'ai.lang.th': 'Thai',
+  'ai.lang.es': 'Spanish',
   'ai.lang.en': 'English',
   'ai.set.privacy':
     'When a child presses {ask}, this program’s Python (every tab, with the names and words typed into its blocks, such as the robot’s name) and the child’s question go from this computer to the provider chosen here, with your key. Nothing is sent before that. MatPilot keeps no copy anywhere else: earlier questions and answers stay in this browser until you clear them. The provider keeps and uses what it receives under its own {policy} and terms, including who may use it: read them before turning this on for a child.',
@@ -2598,6 +2599,8 @@ export const EN = {
   'learn2d.claw': 'Claw (motor {port})',
   'learn2d.motor': 'Motor {port}',
   'learn2d.light': 'Light',
+  // The hub's light once the program has ended.
+  'learn2d.lightOff': 'off',
   'learn2d.display': 'Display',
   'learn2d.sound': 'Last sound',
   'learn2d.port': 'Port {port} {kind}',
@@ -3085,6 +3088,10 @@ export const EN = {
     '{name} is open-source software released under the MIT License. It runs in your browser, with no accounts, no cookies of its own and no analytics, and sends your work nowhere except to GitHub when you save or load there, and to the AI company an adult chose when you ask the AI helper. The licences of the software it uses are in {notice}.',
   'footer.privacy': 'Privacy: what stays on this device, and what leaves it',
   'footer.problem': 'Something not working? Tell us',
+  // On a page in a language no native speaker has read yet (ADR 0061 D4).
+  'footer.translation':
+    'The words of this language were made with the help of AI. Does something sound odd? {tell}',
+  'footer.tellWords': 'Tell us how to say it better',
   'problem.did': 'What I did:',
   'problem.wanted': 'What I expected:',
   'problem.happened': 'What happened instead:',
@@ -3632,6 +3639,8 @@ export const EN = {
   'lesson.fullScreen': 'Full screen',
   'lesson.voice': 'Voice and captions:',
   'lesson.voiceHint': 'The site’s language: the whole site changes with it.',
+  // In the voice's place on a page in a language the clips are not made in (ADR 0061 D6).
+  'lesson.notInLanguage': 'This video is not in your language yet. You can watch it in:',
   // Why a clip does not play: the internet only when the browser is offline or a fetch failed as
   // a network error (ADR 0030, 2026-12-18 15:38); anything else is this device's.
   'lesson.getting': 'Getting the clip… {percent}%',
@@ -3694,6 +3703,8 @@ export const EN = {
   'docs.searchLoading': 'Reading the Docs…',
   'docs.searchFailed': 'The Docs could not be read. Check the connection, then type again.',
   'docs.searchNone': 'Nothing matches “{query}”. Try another word, such as wait, print or colour.',
+  // Above a Docs page that has no text in the language shown yet (ADR 0061 D3).
+  'docs.inEnglish': 'This page is in English for now.',
   'docs.page.start.title': 'Start here',
   'docs.page.start.about': 'What MatPilot is, and where to go next.',
   'docs.page.getStarted.title': 'Get started',

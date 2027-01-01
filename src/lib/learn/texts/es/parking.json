@@ -1,0 +1,138 @@
+{
+  "parking-1": {
+    "from": "2f899d97",
+    "title": "En reversa hasta la pared",
+    "story": "El robot tiene un sensor nuevo en la parte de atrás, que mira hacia atrás, como el sensor de estacionamiento de un auto: un sensor de distancia, en el puerto F. Dice qué tan lejos está la pared de atrás. Retrocede y detente cuando la pared esté cerca.",
+    "goal": "Retrocede hasta que la pared esté a menos de 100 mm y luego detente en el lugar para estacionar.",
+    "hints": [
+      "“empezar a mover hacia atrás”, luego esperar, luego detenerse.",
+      "Pon “sensor de distancia F está a menos de 100 mm” en “esperar hasta que”.",
+      "empezar a mover hacia atrás, esperar hasta que el sensor de distancia F esté a menos de 100 mm, dejar de mover."
+    ],
+    "label": "Colocado aquí",
+    "trials": ["Colocado más adelante", "Colocado más cerca"]
+  },
+  "parking-2": {
+    "from": "14cea3ac",
+    "title": "Pasitos hacia atrás",
+    "story": "Otra forma de estacionar: pasos pequeños hacia atrás, mirando después de cada uno. Este lugar para estacionar está un poco más lejos de la pared: detente cuando la pared esté a menos de 200 mm.",
+    "goal": "Retrocede en pasos de 20 mm hasta que la pared esté a menos de 200 mm y detente en el lugar para estacionar.",
+    "hints": [
+      "Un bloque “repetir hasta que” mira antes de cada repetición.",
+      "Dentro de él: “mover hacia atrás 20 mm”. Su pregunta: “sensor de distancia F está a menos de 200 mm”.",
+      "repetir hasta que el sensor de distancia F esté a menos de 200 mm: mover hacia atrás 20 mm."
+    ],
+    "label": "Colocado aquí",
+    "trials": ["Colocado más adelante", "Colocado más cerca"]
+  },
+  "parking-3": {
+    "from": "d600b5e3",
+    "title": "Hacia el lado equivocado",
+    "story": "Este programa debería estacionar el robot, pero el robot se aleja de la pared hasta chocar con la otra. El sensor de estacionamiento mira hacia atrás, así que el robot también tiene que ir hacia atrás.",
+    "goal": "Corrige el programa para que el robot retroceda y se detenga en el lugar para estacionar.",
+    "hints": [
+      "¿Hacia dónde mira el sensor de estacionamiento? ¿Hacia dónde va el robot?",
+      "Cambia “empezar a mover hacia adelante”: tiene que ser hacia atrás.",
+      "empezar a mover hacia atrás, esperar hasta que el sensor de distancia F esté a menos de 100 mm, dejar de mover."
+    ]
+  },
+  "parking-4": {
+    "from": "a6c62b73",
+    "title": "¿Dónde se va a estacionar?",
+    "story": "Este programa retrocede hasta que la pared está a menos de 400 mm. El sensor está justo en el borde de atrás del robot, y el centro del robot está unos 120 mm más adelante.",
+    "goal": "Elige dónde se va a detener el robot y luego ejecuta el programa para verlo.",
+    "hints": [
+      "El sensor detiene el robot cuando la pared está a un poco menos de 400 mm.",
+      "Entonces el centro del robot está a unos 400 + 120 mm de la pared.",
+      "A unos 520 mm de la pared: en B."
+    ],
+    "question": "¿Dónde se va a detener el robot?"
+  },
+  "parking-5": {
+    "from": "5d95a73b",
+    "title": "Estaciona, gira y entra",
+    "story": "El garaje está arriba, junto a la pared. Sin importar dónde coloquen el robot, el sensor de estacionamiento encuentra el mismo lugar junto a la pared: desde ahí, el recorrido hasta el garaje es siempre el mismo.",
+    "goal": "Retrocede hasta que la pared esté a menos de 100 mm y luego sube hasta entrar al garaje.",
+    "hints": [
+      "Primero estaciona el robot como en 12-1. Entonces está a unos 220 mm de la pared, de espaldas a ella.",
+      "El garaje está arriba: gira 90° a la izquierda y luego sube 400 mm.",
+      "empezar a mover hacia atrás, esperar hasta que el sensor de distancia F esté a menos de 100 mm, dejar de mover, girar 90° a la izquierda, mover hacia adelante 400 mm."
+    ],
+    "label": "Colocado aquí",
+    "trials": ["Colocado más adelante", "Colocado más cerca"]
+  },
+  "parking-7": {
+    "from": "a0a3c84d",
+    "title": "¿Cerca o lejos?",
+    "story": "A veces colocan el robot cerca de la pared, y a veces lejos de ella. Cerca de la pared, debe alejarse y entrar al jardín; lejos de ella, debe retroceder y estacionarse. El sensor de estacionamiento puede decir en cuál de los dos casos está.",
+    "goal": "Si la pared está a menos de 300 mm, avanza 300 mm hasta el jardín; si no, retrocede y detente en el lugar para estacionar.",
+    "hints": [
+      "Un bloque “si … si no”: su pregunta es “sensor de distancia F está a menos de 300 mm”.",
+      "Si la respuesta es sí: mover hacia adelante 300 mm. Si no: retroceder hasta que la pared esté a menos de 100 mm, como en 12-1.",
+      "si el sensor de distancia F está a menos de 300 mm: mover hacia adelante 300 mm; si no: empezar a mover hacia atrás, esperar hasta que el sensor de distancia F esté a menos de 100 mm, dejar de mover."
+    ],
+    "label": "Colocado lejos de la pared",
+    "trials": ["Colocado cerca de la pared"]
+  },
+  "parking-8": {
+    "from": "93f3fef0",
+    "title": "Pasos demasiado grandes",
+    "story": "Este robot retrocede en pasos y mira después de cada uno, como en 12-2. Pero sus pasos miden 200 mm: entre una mirada y la siguiente, choca con la pared.",
+    "goal": "Haz los pasos lo bastante pequeños para que el robot se detenga en el lugar para estacionar sin tocar la pared.",
+    "hints": [
+      "El robot solo mira entre un paso y otro. ¿Qué tan lejos puede llegar en un paso?",
+      "Cambia el 200 por 20: con pasos de 20 mm, nunca se pasa más de 20 mm de donde debería detenerse.",
+      "repetir hasta que el sensor de distancia F esté a menos de 100 mm: mover hacia atrás 20 mm."
+    ],
+    "label": "Colocado aquí",
+    "trials": ["Colocado más adelante", "Colocado más cerca"]
+  },
+  "parking-6": {
+    "from": "8f6f2e03",
+    "title": "Un sensor de estacionamiento de verdad",
+    "story": "Pon el sensor de distancia en tu robot real, en la parte de atrás, mirando hacia atrás, y comprueba si se estaciona igual sin importar dónde lo coloques.",
+    "goal": "Monta el sensor de estacionamiento en el robot real y luego pruébalo con una pared de verdad.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pide ayuda a una persona adulta con los pasos de la computadora."
+    ],
+    "steps": [
+      "Busca una viga de 9 agujeros, cuatro pines negros y el sensor de distancia.",
+      "Mete dos pines en los dos agujeros de los extremos, por atrás de la viga de la rueda loca, apuntando hacia atrás.",
+      "Pon la viga de 9 agujeros en esos dos pines, atravesada en la parte de atrás del robot.",
+      "Mete dos pines en la viga, en el segundo agujero contando desde cada extremo, apuntando hacia atrás.",
+      "Pon el sensor de distancia en esos dos pines, con sus ojos mirando hacia atrás.",
+      "Conecta su cable al puerto F.",
+      "En la página de 12-1, lleva el programa al robot con En el robot real. Coloca el robot de espaldas a una pared y ejecútalo tres veces desde lugares distintos. ¿Se detiene cada vez a la misma distancia de la pared?"
+    ]
+  },
+  "parking-9": {
+    "from": "4125871e",
+    "title": "Extra: La tarjeta dice qué tan lejos",
+    "story": "El estacionamiento del mercado tiene tres lugares para estacionar junto a la pared: el azul, el más cercano; el rojo, en medio; el verde, el más alejado. Cada mañana, una tarjeta debajo del robot dice cuál está libre, y el robot está colocado en un lugar distinto. Lee la tarjeta y luego retrocede hasta que la pared esté tan cerca como lo necesita ese lugar.",
+    "goal": "Estaciona en el lugar del color de la tarjeta, sea cual sea la tarjeta y sin importar dónde coloquen el robot.",
+    "hints": [
+      "Tres respuestas: pregunta “¿azul?” y, si no, “¿verde?”, como en Tres caminos (10-2). Cada respuesta retrocede hasta que la pared está a menos de una distancia distinta.",
+      "El centro del robot se detiene unos 120 mm más lejos de la pared que la distancia del bloque. El lugar azul necesita 100 mm; el rojo, 250 mm; el verde, 400 mm.",
+      "si D ve azul: retroceder hasta que el sensor de distancia F esté a menos de 100 mm; si no: si D ve verde: retroceder hasta que esté a menos de 400 mm; si no: retroceder hasta que esté a menos de 250 mm. Cada “retroceder”: empezar a mover hacia atrás, esperar hasta que el sensor de distancia F esté a menos de …, dejar de mover."
+    ],
+    "label": "Tarjeta azul",
+    "trials": ["Tarjeta verde, más adelante", "Tarjeta roja"]
+  },
+  "parking-10": {
+    "from": "f98b929b",
+    "title": "Extra: El callejón",
+    "story": "Un callejón angosto, apenas un poco más ancho que el robot, con una pared al fondo, y la pared del fondo está en un lugar distinto cada día. El robot está colocado un poco girado, y nunca en el mismo lugar. Una línea negra que cruza la calle marca el callejón, 150 mm antes de él. Entra en reversa y en línea recta, sin tocar las paredes del callejón, y detente antes de la pared del fondo.",
+    "goal": "Mete todo el robot en reversa en el lugar para estacionar al fondo del callejón, sin tocar nada, sin importar cómo lo coloquen.",
+    "hints": [
+      "Cambian dos cosas: dónde está colocado el robot y dónde está la pared del fondo. Primero alinéate con la línea negra (9-1), y luego el sensor de estacionamiento encuentra la pared del fondo.",
+      "Después de alinearse, el centro del callejón está 150 mm más adelante. Gira para que la parte de atrás del robot, hacia donde mira el sensor de estacionamiento, apunte hacia el callejón.",
+      "alinearse con la línea yendo hacia adelante, mover hacia adelante 150 mm, girar 90° a la izquierda, empezar a mover hacia atrás, esperar hasta que el sensor de distancia F esté a menos de 100 mm, dejar de mover."
+    ],
+    "label": "Colocado recto",
+    "trials": [
+      "Girado a la izquierda, más atrás, callejón corto",
+      "Girado a la derecha, más adelante, callejón largo"
+    ]
+  }
+}

@@ -32,6 +32,7 @@ type Status =
 const LANGUAGE_NAMES: Readonly<Record<AnswerLanguage, WordKey>> = {
   auto: 'ai.lang.auto',
   th: 'ai.lang.th',
+  es: 'ai.lang.es',
   en: 'ai.lang.en',
 };
 

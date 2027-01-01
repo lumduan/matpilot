@@ -7,6 +7,7 @@
 import { DEVICE_TYPES } from '../blocks/pybricks';
 import { differentNames, type ProgramNamesShown } from '../blocks/names-shown';
 import { NO_NAMES, wordsAfter, type ProgramNames } from '../blocks/from-python/vocabulary';
+import type { Locale } from '../i18n/locales';
 import type { AnswerLanguage } from './settings';
 import type { AiMode } from './usage';
 
@@ -37,7 +38,7 @@ export interface RequestInput {
   readonly question: string;
   readonly language: AnswerLanguage;
   /** The language when `language` is `auto` and there is no question: the browser's. */
-  readonly fallbackLanguage: 'th' | 'en';
+  readonly fallbackLanguage: Locale;
 }
 
 /** The answer is asked to stay short; this caps it (thinking models count their thinking too). */
@@ -151,7 +152,7 @@ export function numbered(code: string): string {
 }
 
 function languageLine(input: RequestInput): string {
-  const named = { th: 'Thai', en: 'English' } as const;
+  const named = { en: 'English', th: 'Thai', es: 'Latin American Spanish' } as const;
   if (input.language !== 'auto') return `Answer in ${named[input.language]}.`;
   if (input.question.trim() === '') return `Answer in ${named[input.fallbackLanguage]}.`;
   return "Answer in the language of the child's question.";

@@ -1,0 +1,82 @@
+{
+  "where-am-i": {
+    "from": "252f4054",
+    "title": "¿Dónde estoy?",
+    "about": "Saber dónde estás sin GPS, como un auto en un túnel: lleva la cuenta del camino y corrígela en un punto de referencia.",
+    "video": "¿Dónde estoy?",
+    "realThing": "En un túnel o en un estacionamiento subterráneo, un celular o un auto no puede oír los satélites del GPS. Pero el sistema de navegación de un auto puede seguir contando: cuánto han girado sus ruedas, y hacia dónde dice un giroscopio que ha girado el auto, y así el mapa se sigue moviendo. Solo que toda cuenta se equivoca un poco, y el error crece cuanto más avanza el auto. Un punto de referencia cuyo lugar se conoce, como una baliza en la pared de un túnel o una marca en el piso de un almacén, vuelve a corregir la cuenta.",
+    "program": "Tu robot lleva la cuenta de su camino como un auto, con el navegante de la unidad 17: sus ruedas dicen cuánto, su giroscopio hacia dónde, y su x y su y son el lugar donde cree que está. En un camino largo la cuenta se equivoca cada vez más, así que dejas espacio para el error, o la corriges en una línea negra cuyo lugar conoces.",
+    "need": "Para empezar no hace falta un robot: todos los niveles se ejecutan en 3D en la pantalla. Para hacerlo de verdad, basta con un robot LEGO® SPIKE Prime: el robot con pinza del curso tal como es, con sus dos sensores de color mirando hacia abajo. El segundo motor grande y el segundo sensor de color vienen en el set de expansión SPIKE Prime; con un solo sensor de color, el izquierdo, también funciona. También necesitas cinta negra y un camino recto de unos 1.5 metros de largo en un piso claro o sobre cartulina blanca.",
+    "grownUps": "El proyecto enseña la navegación por estima, que es calcular una posición a partir de la distancia y la dirección, y por qué su error crece con la distancia; luego, cómo corregirlo en puntos de referencia, como hacen los autos, los barcos y los robots. Toma unos 45 minutos. Conviene hacer antes la unidad 17 (Saber dónde estás)."
+  },
+  "tunnel-1": {
+    "from": "1912da37",
+    "title": "Lleva la cuenta",
+    "story": "En un túnel, el GPS de un auto no puede oír los satélites. Por eso el auto lleva la cuenta de su camino: cuánto han girado sus ruedas, y hacia dónde mira según su giroscopio. Tu robot cuenta de la misma manera. En la entrada del túnel todavía sabe dónde está: “saber siempre dónde estoy” dice x 150, y 300. Mientras avanza, “dónde estoy: x (mm)” dice hasta dónde cree que ha llegado a lo ancho del tapete. La salida verde va de x 1300 a x 1480.",
+    "goal": "Atraviesa el túnel y detente en la salida, según dónde cree el robot que está: cuando su x sea mayor que 1380.",
+    "hints": [
+      "“empezar a mover hacia adelante”, luego “esperar hasta que …”, luego “dejar de mover”.",
+      "Pon “dónde estoy: x (mm)” en el bloque de comparación, antes del “>”, y escribe 1380 después. Luego pon eso dentro de “esperar hasta que”.",
+      "empezar a mover hacia adelante; esperar hasta que dónde estoy: x (mm) > 1380; dejar de mover."
+    ]
+  },
+  "tunnel-2": {
+    "from": "f892ea5c",
+    "title": "El error crece",
+    "story": "Un túnel más largo, con una barrera después. El lado de la barrera que mira al robot está en x 2290, y el frente del robot queda unos 90 mm adelante de su centro, así que este programa se detiene en x 2180, unos 20 mm antes de la barrera. Eso está bien para el robot 1. Pero ningún robot real es exacto: por cada metro que cuentan sus ruedas, el robot 2 avanza unos 25 mm menos, y el robot 3, unos 28 mm más. Cuanto más avanza un robot, más se equivoca su cuenta. Mira el robot transparente: está donde el robot cree que está.",
+    "goal": "Detén los tres robots en el área de espera amarilla, sin tocar la barrera.",
+    "hints": [
+      "Ejecútalo y mira el robot 3: cree que está en x 2180, pero está más adelante, y choca con la barrera.",
+      "Después de 2 metros, un robot puede equivocarse por 5 o 6 cm, de más o de menos. Deja espacio para eso: detente antes.",
+      "Cambia 2180 por 2080: así el robot 3 se detiene unos 55 mm antes de la barrera, y el robot 2 sigue estando en el área de espera."
+    ],
+    "label": "Robot 1",
+    "trials": ["Robot 2", "Robot 3"]
+  },
+  "tunnel-3": {
+    "from": "df72a4d8",
+    "title": "Un punto de referencia lo corrige",
+    "story": "El mismo túnel, y ahora el punto de carga es pequeño: 60 mm de largo, antes de la barrera. Dejar espacio no basta: después de 2 metros, el robot 2 se detiene antes de llegar y el robot 3 se pasa. Dentro del túnel, en x 1800, una línea negra cruza la calle: un punto de referencia cuyo lugar conoces. Díselo al robot con “una línea en x = 1800”: cuando sus sensores de color cruzan la línea, el robot corrige su cuenta.",
+    "goal": "Detén los tres robots en el punto de carga azul, en x 2150, sin tocar la barrera.",
+    "hints": [
+      "Pon “una línea en x = 1800 mm” debajo de “saber siempre dónde estoy”. Luego lleva la cuenta del camino, como en P3-1.",
+      "Mira cómo salta el robot transparente cuando los sensores cruzan la línea: es la cuenta, que se corrige.",
+      "saber siempre dónde estoy; una línea en x = 1800 mm; empezar a mover hacia adelante; esperar hasta que dónde estoy: x (mm) > 2150; dejar de mover."
+    ],
+    "label": "Robot 1",
+    "trials": ["Robot 2", "Robot 3"]
+  },
+  "tunnel-4": {
+    "from": "24c3b6bb",
+    "title": "Al estacionamiento",
+    "story": "Sales del túnel y entras en un estacionamiento subterráneo. Este túnel no tiene un punto de referencia, pero el estacionamiento tiene dos líneas en el piso: una que va de abajo hacia arriba, en x 2050, y otra que va de lado a lado, en y 350. El GPS de la entrada también se equivocó un poco, como suele pasar con el GPS: el robot 2 empieza 45 mm más abajo de lo que cree. Estaciónate en el lugar azul (x 2150, y 760).",
+    "goal": "Estaciona los tres robots en el lugar azul, sin tocar las paredes del túnel.",
+    "hints": [
+      "“ir a” lleva el robot a un lugar: primero por el túnel (hasta x 2150, y 200) y luego hacia arriba hasta el lugar azul.",
+      "Una línea en x corrige solo la x, y una línea en y, solo la y. El robot 2 se equivoca en las dos.",
+      "Debajo de “saber siempre dónde estoy”: una línea en x = 2050 y una línea en y = 350; luego “ir a” x: 2150 y: 200, y “ir a” x: 2150 y: 760."
+    ],
+    "label": "Robot 1",
+    "trials": ["Robot 2, más abajo", "Robot 3"]
+  },
+  "tunnel-5": {
+    "from": "2c90eda7",
+    "title": "Encuentra el camino de verdad",
+    "story": "En la pantalla el piso es perfecto, y solo los robots de los niveles se equivocan. Cada robot real se equivoca a su manera. Mide cuánto se equivoca el tuyo después de 1 metro y luego corrígelo con una línea de cinta. El túnel de la pantalla es el doble de largo; 1 metro cabe en una habitación.",
+    "goal": "Ejecuta en el robot real el programa de P3-3, adaptado para 1 metro, con su punto de referencia y sin él, y mira por cuánto se equivoca cada vez al detenerse.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pide ayuda a una persona adulta con los pasos de la computadora."
+    ],
+    "steps": [
+      "Construye el robot con pinza, o revisa el tuyo, con los pasos de la unidad 0.",
+      "Busca un camino recto de unos 1.5 metros de largo en un piso o una mesa de superficie lisa y clara, o pon hojas de cartulina blanca. Pega una nota adhesiva junto al inicio y coloca el robot con las ruedas a la altura de la nota, mirando a lo largo del camino.",
+      "Pega una tira de cinta negra de unos 20 mm de ancho que cruce el camino, 650 mm adelante de las ruedas: es el punto de referencia en x 800. Pon un cuadrado pequeño de papel 1000 mm adelante de las ruedas: es el punto de carga en x 1150.",
+      "Pasa P3-3 en la pantalla. En su página, presiona En el robot real. En la página Bloques, presiona Abrirlo.",
+      "Tu camino es más corto que el de la pantalla, así que cambia dos números: 1800 por 800, donde está la línea, y 2150 por 1150, donde hay que detenerse.",
+      "Conecta el hub y presiona Ejecutar. ¿A qué distancia del cuadrado de papel se detiene el centro del robot, entre sus ruedas?",
+      "Arrastra “una línea en x = 800 mm” fuera del programa, vuelve a poner el robot en su inicio y ejecútalo otra vez. ¿Por cuánto se equivoca ahora al detenerse? Ese es el error propio de tu robot después de 1 metro.",
+      "Vuelve a poner la línea y abre el Monitor: cada línea “@nav fix” es la cinta que corrige la cuenta, y dice por cuántos milímetros."
+    ]
+  }
+}

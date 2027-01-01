@@ -1,0 +1,108 @@
+{
+  "together-1": {
+    "from": "d039e0c9",
+    "title": "Avanza y abre",
+    "story": "El robot sale del depósito con la pinza cerrada, para que no se enganche con nada, y hoy su pinza se mueve despacio: de eso se encargan los dos bloques que ya están ahí. Al avanzar 250 mm, el paquete para la Casa azul queda entre los dedos de la pinza, y la camioneta sale en 6 segundos. Abrir la pinza y después avanzar es demasiado lento. Haz las dos cosas a la vez, como cocinar el arroz mientras cortas las verduras.",
+    "goal": "Lleva el paquete a la Casa azul en 6 segundos o menos: abre la pinza mientras el robot avanza hacia él.",
+    "hints": [
+      "Hoy la pinza tarda un rato en abrirse. ¿Qué más podría hacer el robot mientras se abre?",
+      "Pon “al mismo tiempo” después de los bloques que ya están. Pon “motor E ir a la posición 0” en una parte y “mover hacia adelante 250 mm” en la otra.",
+      "Después de él: cerrar la pinza, girar 90° a la izquierda, mover 300 mm, e ir a la posición 0 para soltar."
+    ]
+  },
+  "together-2": {
+    "from": "3a71021d",
+    "title": "Espera al más lento",
+    "story": "Dos amigos salen juntos, y tú esperas a los dos antes de seguir: esperas al más lento. En este programa el robot avanza durante 1 segundo mientras, al mismo tiempo, espera durante 2 segundos. Luego sigue avanzando. El recorrido se detiene a los 3 segundos.",
+    "goal": "Elige dónde va a estar el robot cuando se detenga el recorrido y luego ejecuta el programa para verlo.",
+    "hints": [
+      "“esperar a todos” continúa abajo solo cuando terminan todas las partes. ¿Qué parte tarda más?",
+      "El robot avanza durante 1 segundo y luego se queda quieto hasta que pasan los 2 segundos de la otra parte. Luego sigue avanzando.",
+      "Avanza 1 segundo, espera 1 segundo y avanza 1 segundo más antes de que el recorrido se detenga a los 3 segundos: 2 segundos de avance en total."
+    ],
+    "question": "¿Dónde va a estar el robot después de 3 segundos?"
+  },
+  "together-3": {
+    "from": "274d71e6",
+    "title": "Parpadea mientras avanzas",
+    "story": "El robot va al parque con la luz parpadeando, como música que suena hasta que llegas. Un parpadeo dentro de “repetir por siempre” nunca termina por sí mismo, así que con “esperar a todos” el programa tampoco terminaría nunca. “hasta que termine el primero” lo termina: cuando acaba el recorrido, se detiene el parpadeo.",
+    "goal": "Ve al parque con la luz parpadeando todo el camino, y haz que el programa termine cuando el robot llegue.",
+    "hints": [
+      "Una parte va al parque. La otra repite por siempre: encender la luz, esperar, apagar la luz, esperar.",
+      "Con “esperar a todos”, el programa espera al parpadeo, que nunca termina. Elige la otra opción en la parte de arriba del bloque.",
+      "al mismo tiempo, hasta que termine el primero: hacer: mover 500 mm, y repetir por siempre: fijar luz del botón en verde, esperar 0.2 segundos, apagar la luz del botón, esperar 0.2 segundos."
+    ]
+  },
+  "together-4": {
+    "from": "ae996857",
+    "title": "Rojo, o dos segundos",
+    "story": "Esperas el autobús, pero no para siempre: después de un rato, te vas a pie. El robot avanza hasta que su sensor de color ve la línea roja, pero se rinde a los 2 segundos. La línea no siempre está en el mismo lugar: en un tapete está cerca; en el otro, demasiado lejos para llegar a tiempo.",
+    "goal": "Detente en la línea roja si el robot llega a ella en 2 segundos o menos; si no, detente después de avanzar 2 segundos.",
+    "hints": [
+      "Dos cosas compiten en una carrera: el sensor de color que ve rojo, y el reloj. Gana la primera que termina.",
+      "“hasta que termine el primero” ya está elegido en la parte de arriba de “al mismo tiempo”: déjalo así. Cuando termina una parte, la otra se detiene.",
+      "al mismo tiempo, hasta que termine el primero: hacer: mover hacia adelante hasta que D vea rojo, y esperar 2 segundos."
+    ],
+    "label": "Línea cerca",
+    "trials": ["Línea lejos"]
+  },
+  "together-5": {
+    "from": "0a077a73",
+    "title": "Dos manos en un motor",
+    "story": "Dos personas manejan una misma bicicleta: gana quien empuja al final. Este programa cierra la pinza sobre el paquete en una parte, y en la otra la abre un momento después. La orden que llega después manda, así que la pinza se abre antes de sujetar algo, y el robot se va sin nada. El bloque también lo avisa.",
+    "goal": "Corrige el programa para que el robot lleve el paquete a la Casa azul y lo suelte ahí.",
+    "hints": [
+      "Ejecútalo y mira la pinza: se cierra, y luego se abre antes de que el robot gire.",
+      "Las dos partes mueven el motor E. La orden de abrir, en la segunda parte, llega después, así que gana.",
+      "Abrir va solo al final: cerrar la pinza, girar 90° a la izquierda, mover 300 mm, abrir la pinza."
+    ]
+  },
+  "together-6": {
+    "from": "8b43ad57",
+    "title": "Espera la señal y avanza",
+    "story": "Un semáforo les dice a los autos cuándo avanzar. Aquí la regla es: el robot sale del depósito solo cuando su pinza lenta está abierta. Luego canta su canción “ready” durante 2 segundos, pero la entrega no tiene que esperar a la canción. Una parte abre la pinza, fija “ready” a 1 y canta; la otra espera hasta que “ready” sea 1 y luego hace la entrega. Una variable es la señal entre las dos. Las dos partes usan el motor E, así que el bloque “al mismo tiempo” lo avisa; aquí eso está bien, porque se turnan: una espera la señal de la otra.",
+    "goal": "Abre la pinza antes de que salga el robot, y lleva el paquete a la Casa azul en 7 segundos o menos.",
+    "hints": [
+      "Abrir la pinza, la canción y la entrega, una cosa después de otra, tardan demasiado. La canción y la entrega pueden pasar al mismo tiempo, cuando la pinza está abierta.",
+      "Una parte: ir a la posición 0, fijar ready a 1, tocar la nota por 2 segundos. La otra: esperar hasta que ready = 1, luego la entrega.",
+      "La entrega: mover 250 mm, cerrar la pinza, girar 90° a la izquierda, mover 300 mm, ir a la posición 0."
+    ]
+  },
+  "together-7": {
+    "from": "e7d2dead",
+    "title": "Extra: Otra vez contra el reloj",
+    "story": "Tres paradas, de la unidad 13, a toda velocidad. Ahora el juez da menos tiempo que antes: solo un robot que suelta cada paquete mientras retrocede es lo bastante rápido.",
+    "goal": "Consigue 100 en Tres paradas en 21.4 segundos o menos, abriendo la pinza mientras el robot retrocede.",
+    "hints": [
+      "Dentro de “deliver”, abrir la pinza y retroceder pasan una cosa después de otra. Pueden pasar a la vez.",
+      "En los dos lados del “si” (debajo de “hacer” y debajo de “si no”), pon el bloque que abre la pinza y “mover hacia atrás 300 mm” en las dos partes de “al mismo tiempo”.",
+      "En “deliver”: girar, mover 300 mm, al mismo tiempo: abrir la pinza, y mover hacia atrás 300 mm; luego girar de regreso."
+    ],
+    "label": "Azul, verde, azul",
+    "trials": ["Verde, azul, verde"]
+  },
+  "together-8": {
+    "from": "d62397b4",
+    "title": "Extra: Abre, parpadea y avanza",
+    "story": "Tres cosas a la vez. El robot sale del depósito con su pinza lenta cerrada, como en 14-1. Su luz debe parpadear todo el camino hasta la Casa azul, como la luz de advertencia de una camioneta, y la camioneta sale en 6 segundos. El parpadeo nunca termina por sí mismo, y la pinza está abierta mucho antes de que el paquete llegue a su casa: ¿cuál de los tres trabajos debería terminar el recorrido? Abrir la pinza y la entrega usan el motor E, así que el bloque “al mismo tiempo” lo avisa; aquí eso está bien, porque se turnan: la pinza está abierta antes de que el robot la cierre sobre el paquete.",
+    "goal": "Abre la pinza, haz parpadear la luz y lleva el paquete a la Casa azul, todo a la vez, y termina el programa en 6 segundos o menos.",
+    "hints": [
+      "El parpadeo nunca termina, así que “hasta que termine el primero” tiene que terminarlo. El trabajo que debería acabar primero es la entrega.",
+      "Con tres partes, abrir la pinza termina primero, y “hasta que termine el primero” detiene todo ahí. Bastan dos partes: abre la pinza al principio de la parte que parpadea, antes de su “repetir por siempre”.",
+      "al mismo tiempo, hasta que termine el primero. Una parte: mover 250 mm, cerrar la pinza, girar 90° a la izquierda, mover 300 mm, motor E ir a la posición 0. La otra: motor E ir a la posición 0, luego repetir por siempre: fijar luz del botón en verde, esperar 0.2 segundos, apagar la luz del botón, esperar 0.2 segundos."
+    ]
+  },
+  "together-9": {
+    "from": "6a705d81",
+    "title": "Extra: Paradas de autobús",
+    "story": "El autobús nocturno se detiene en tres líneas de parada a lo largo de la calle, y algunas líneas se han borrado. La regla de quien lo maneja, como en 14-4: avanza hasta la siguiente línea roja, pero nunca más de 2 segundos; luego sal de la línea y sigue hasta la siguiente parada. Escribe una parada, y deja que un bucle haga las tres.",
+    "goal": "Detente tres veces, cada una en una línea roja o después de avanzar 2 segundos, y termina en la tercera parada en los dos tapetes.",
+    "hints": [
+      "Una parada es la carrera de 14-4: al mismo tiempo, hasta que termine el primero, mover hasta que D vea rojo, y esperar 2 segundos. Luego mover 80 mm, para que el sensor esté fuera de la línea antes de buscar la siguiente.",
+      "Pon la parada dentro de “repetir 3 veces”.",
+      "repetir 3 veces: al mismo tiempo, hasta que termine el primero: hacer: mover hacia adelante hasta que D vea rojo, y esperar 2 segundos; luego mover 80 mm."
+    ],
+    "label": "Están todas las líneas",
+    "trials": ["Falta la línea 2"]
+  }
+}

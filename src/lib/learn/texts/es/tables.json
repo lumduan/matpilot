@@ -1,0 +1,156 @@
+{
+  "tables-1": {
+    "from": "0531704e",
+    "title": "La hoja de puntuación",
+    "story": "Una mesa de competencia: tan grande como las de la WRO, con paredes alrededor y dos minutos para cada recorrido. El juez da el puntaje según dónde termina todo, línea por línea, en una hoja de puntuación: 50 puntos por la caja azul en el Área azul (30 si solo su centro está adentro), 10 por cada barrera que siga en su lugar y 30 por estacionar todo el robot de regreso en el área de inicio.",
+    "goal": "Lleva la caja azul al Área azul, pasando entre las barreras sin moverlas, y luego estaciona el robot por completo en el área de inicio.",
+    "hints": [
+      "Cada línea de la hoja de puntuación cuenta, aunque la prueba no pase: lee tu puntaje después de cada prueba.",
+      "Detente con la caja entre los dedos abiertos, 80 mm delante de las ruedas: la caja está 330 mm delante del centro del robot.",
+      "mover 250 mm, cerrar la pinza, mover 680 mm, abrir la pinza, mover hacia atrás 930 mm."
+    ]
+  },
+  "tables-2": {
+    "from": "dec58408",
+    "title": "Fuera las rojas",
+    "story": "Hay tres piezas arriba de la calle, y antes de cada recorrido el juez sortea cuáles son rojas. Las piezas rojas van al área de reciclaje, a lo largo de la pared de arriba; las amarillas deben quedarse donde están. Una tarjeta en la calle, abajo de cada pieza, tiene su color.",
+    "goal": "Lleva todas las piezas rojas al área de reciclaje, deja la amarilla donde está y estaciona el robot por completo en el área de inicio.",
+    "hints": [
+      "Las piezas están a 400 mm una de otra, y la primera tarjeta está 400 mm adelante. Llena “check” para mirar la tarjeta que está debajo del robot y llevar la pieza hacia arriba solo si es roja.",
+      "En “check”: si D ve rojo, girar a la izquierda, mover 140 mm, cerrar la pinza, mover 250 mm, abrir la pinza, mover hacia atrás 390 mm y girar otra vez a la derecha.",
+      "Programa: repetir 3 veces: mover 400 mm, check. Luego girar 180° y mover 1200 mm de regreso al área de inicio."
+    ],
+    "label": "Roja, amarilla, roja",
+    "trials": ["Amarilla, roja, roja", "Roja, roja, amarilla"]
+  },
+  "tables-3": {
+    "from": "a12f7592",
+    "title": "Primero lee el código",
+    "story": "Antes de cada recorrido, el juez coloca una tarjeta de código: azul, verde o roja. Dice a qué área va el paquete, pero el robot pasa por la tarjeta mucho antes de llegar ahí. Lee la tarjeta en el camino y recuérdala en la variable “code”.",
+    "goal": "Lee la tarjeta de código, lleva el paquete al área del color del código y deja las barreras donde están.",
+    "hints": [
+      "La tarjeta de código está 250 mm adelante, debajo de los sensores de color. Detente sobre ella y usa “fijar code a (color que ve el sensor de color D)”.",
+      "Desde la tarjeta, el paquete está 250 mm más adelante; luego, 600 mm más lo llevan entre las barreras hasta el cruce de las áreas. La azul está arriba, la roja está abajo y la verde está en línea recta, cada una a 300 mm.",
+      "mover 250 mm, fijar code al color que ve D, mover 250 mm, cerrar la pinza, mover 600 mm; si code = azul: girar 90° a la izquierda, mover 300 mm, abrir; si no, si code = verde: mover 300 mm, abrir; si no: girar 90° a la derecha, mover 300 mm, abrir."
+    ],
+    "label": "Código azul",
+    "trials": ["Código verde", "Código rojo"]
+  },
+  "tables-4": {
+    "from": "c0f40839",
+    "title": "Estaciona en la otra",
+    "story": "Esta mesa tiene dos áreas de inicio, una verde y una azul, y el juez sortea en cuál empieza el robot. Tiene que pasar por el punto de control del centro y estacionarse por completo en la otra área de inicio. Los sensores de color pueden ver en qué área está el robot.",
+    "goal": "Pasa por el punto de control y luego estaciona todo el robot en el área de inicio donde no empezaste.",
+    "hints": [
+      "Mira antes de moverte: si D ve verde, el robot está en el área verde, abajo; si no, está en la azul.",
+      "El punto de control está 700 mm más adelante, a la mitad del camino entre las dos áreas; los centros de las áreas están a 643 mm uno de otro.",
+      "si D ve verde: mover 700 mm, girar 90° a la izquierda, mover 643 mm, girar 90° a la izquierda, mover 700 mm; si no: lo mismo con giros a la derecha."
+    ],
+    "label": "Colocado en el área verde",
+    "trials": ["Colocado en el área azul"]
+  },
+  "tables-5": {
+    "from": "26768a93",
+    "title": "Despeja la calle",
+    "story": "Una tormenta tiró tres ramas en la calle. Empuja cada una hasta que ninguna parte de ella toque la calle, pero no tan lejos como para mover una cerca. Luego estaciona el robot de regreso en el área de inicio. Las ramas son demasiado grandes para la pinza: el robot las empuja.",
+    "goal": "Empuja las tres ramas fuera de la calle sin mover las cercas y luego estaciona el robot por completo en el área de inicio.",
+    "hints": [
+      "Las ramas están a 400 mm una de otra, y la primera está 400 mm adelante. Llena “clear” para empujar fuera de la calle la rama que está arriba del robot, y luego volver a bajar.",
+      "Del centro del robot a la rama hay 270 mm. Empuja 280 mm: la rama termina justo arriba de la calle, bastante antes de la cerca.",
+      "clear: girar 90° a la izquierda, mover 280 mm, mover hacia atrás 280 mm, girar 90° a la derecha. Programa: repetir 3 veces: mover 400 mm, clear; luego girar 180° y mover 1200 mm."
+    ]
+  },
+  "tables-6": {
+    "from": "3ac61352",
+    "title": "Agua donde está el fuego",
+    "story": "El robot empieza con agua en la pinza, igual que a veces los robots de la WRO empiezan con una pieza a bordo. En una de las tres habitaciones hay un incendio, y el juez sortea en cuál: una tarjeta roja de alarma de incendio está en el pasillo, frente a su puerta. Encuéntrala y pon el agua dentro de esa habitación. No entres a las otras habitaciones.",
+    "goal": "Lleva el agua a la habitación que tiene la tarjeta roja en su puerta, y no entres a las otras habitaciones.",
+    "hints": [
+      "Primero cierra la pinza para sujetar el agua. Las puertas están a 400 mm una de otra, y la primera está 400 mm adelante.",
+      "Repite hasta que D vea rojo: mover 400 mm. Entonces el robot está en la puerta correcta.",
+      "cerrar la pinza; repetir hasta que D vea rojo: mover 400 mm; girar 90° a la izquierda, mover 400 mm, abrir la pinza."
+    ],
+    "label": "Incendio en la habitación 2",
+    "trials": ["Incendio en la habitación 1", "Incendio en la habitación 3"]
+  },
+  "tables-7": {
+    "from": "32863be4",
+    "title": "La regla sorpresa",
+    "story": "¡Es la mañana de la competencia! Los jueces entregan una regla sorpresa, como en todas las competencias de la WRO: hoy, una tarjeta azul manda su paquete al Área verde, y una tarjeta verde, al Área azul. Este programa estaba preparado para la regla de siempre. Tienes unos minutos para cambiarlo.",
+    "goal": "Cambia el programa para la regla sorpresa: tarjeta azul al Área verde, tarjeta verde al Área azul. Luego estaciona en el área de inicio.",
+    "hints": [
+      "Solo hay que cambiar una cosa, dentro de “deliver”: qué color manda el paquete hacia arriba.",
+      "Arriba está el Área azul. Con la regla de hoy, ¿el paquete de qué tarjeta va hacia arriba?",
+      "En deliver, cambia “D ve azul” por “D ve verde”."
+    ],
+    "label": "Azul, luego verde",
+    "trials": ["Verde, luego azul"]
+  },
+  "tables-8": {
+    "from": "85755be7",
+    "title": "Puntaje completo",
+    "story": "Una mesa completa, como el día de la competencia. Lee la tarjeta de código, lleva el paquete por el paso entre las barreras hasta el área del color del código, empuja la rama caída fuera de la calle lateral y estaciona el robot por completo en el área de inicio: 100 puntos, en dos minutos. Cada trabajo sin hacer te cuesta sus puntos, así que planea todo el recorrido antes de armarlo.",
+    "goal": "Consigue 100: el paquete por completo en el área del código, la rama fuera de la calle lateral, las dos barreras en su lugar y todo el robot de regreso en el área de inicio.",
+    "hints": [
+      "Es Primero lee el código (13-3) con un camino de regreso: entrega, vuelve al cruce y mira otra vez hacia el mismo lado antes del siguiente trabajo.",
+      "Desde el cruce, la rama está 390 mm adelante: empújala avanzando 420 mm y quedará fuera de la calle lateral. Luego retrocede, da media vuelta, y el área de inicio está a 1100 mm.",
+      "mover 250 mm, fijar code al color que ve D, mover 250 mm, cerrar la pinza, mover 600 mm; si code = azul: girar 90° a la izquierda, mover 300 mm, abrir, mover hacia atrás 300 mm, girar 90° a la derecha; si no: lo mismo, girando a la derecha y luego a la izquierda; mover 420 mm, mover hacia atrás 420 mm, girar 180°, mover 1100 mm."
+    ],
+    "label": "Código azul",
+    "trials": ["Código verde"]
+  },
+  "tables-10": {
+    "from": "39e72071",
+    "title": "Trae la herramienta correcta",
+    "story": "En esta mesa, el color de una tarjeta es un número, como en la WRO 2015, donde cada color de cubo decía cuántas pelotas soltar: azul es 1, verde es 2, rojo es 3. La tarjeta del área de inicio dice de qué garaje trae el robot su herramienta. Convierte el color en un número en la variable “n”: así “n” puede decir cuánto avanzar para llegar, y cuánto para regresar.",
+    "goal": "Trae la herramienta del garaje que dice el número de la tarjeta hasta que quede por completo en el área de inicio, y deja las otras herramientas donde están.",
+    "hints": [
+      "Primero convierte la tarjeta en un número: si D ve azul, fijar n a 1; si no, si D ve verde, fijar n a 2; si no, fijar n a 3.",
+      "Las puertas de los garajes están a 300 mm una de otra, la primera 300 mm adelante: “repetir n veces: mover hacia adelante 300 mm” lleva el robot a la puerta correcta, y lo mismo otra vez lo trae de regreso. Pon la variable “n” en el número del bloque de repetir.",
+      "Después de los bloques de si … si no: repetir n veces: mover 300 mm; girar 90° a la izquierda, mover 220 mm, cerrar la pinza, mover hacia atrás 220 mm, girar 90° a la izquierda; repetir n veces: mover 300 mm; abrir la pinza."
+    ],
+    "label": "Tarjeta azul: 1",
+    "trials": ["Tarjeta verde: 2", "Tarjeta roja: 3"]
+  },
+  "tables-9": {
+    "from": "8feaa977",
+    "title": "Una mesa de verdad",
+    "story": "Una mesa de competencia en casa: del tamaño de las de la WRO, con paredes alrededor, piezas que se sacan de una bolsa antes de cada recorrido, dos minutos y una hoja de puntuación. Hazlo con otra persona como juez.",
+    "goal": "Ejecuta Primero lee el código (13-3) en una mesa de verdad, con puntaje y tiempo como en una competencia.",
+    "hints": ["Marca cada paso cuando lo termines.", "Pide a una persona adulta que haga de juez."],
+    "steps": [
+      "Pasa el nivel 13-3, Primero lee el código, en la pantalla.",
+      "Marca la mesa en el piso o en una mesa grande con cinta de papel: 2362 × 1143 mm, como el tapete de la WRO. Ponle paredes alrededor, de al menos 50 mm de alto: tablas, libros o cajas.",
+      "En la página de 13-3, abre Ármalo de verdad y coloca las áreas como dice la lista, con papel de colores. Haz tres tarjetas de código de 100 × 80 mm: azul, verde y roja, y haz el paquete y dos barreras con ladrillos LEGO.",
+      "Antes de cada recorrido, el juez mete las tres tarjetas de código en una bolsa y saca una, igual que los jueces de la WRO sortean las piezas al azar. El robot empieza por completo dentro del área de inicio, y el juez toma el tiempo: dos minutos.",
+      "Cuando el robot se detiene, el juez da el puntaje según dónde está todo, línea por línea: 50 por el paquete en el área correcta, 30 más cuando está por completo adentro, 10 por cada barrera que siga en su lugar.",
+      "Haz tres recorridos y quédate con el mejor, como la WRO, que ordena a los equipos por su mejor recorrido, y por el tiempo cuando los puntajes son iguales. Luego deja que el juez escriba una regla sorpresa en una tarjeta, y cambia el programa para esa regla en unos minutos (13-7)."
+    ]
+  },
+  "tables-11": {
+    "from": "fee2584b",
+    "title": "Extra: Tres paradas",
+    "story": "Una mesa más difícil, por si la unidad te pareció fácil. Tres paquetes esperan en la calle, cada uno sobre una tarjeta, y las tarjetas se sortean antes de cada recorrido. El paquete de una tarjeta azul va hacia arriba, al Área azul; el de una tarjeta verde, hacia abajo, al Área verde. Esta vez no hay nada escrito para ti: arma el trabajo una sola vez, dentro de “definir deliver”, y deja que un bucle lo lleve a cada parada. Luego estaciona.",
+    "goal": "Lleva cada paquete al área del color de su tarjeta, con tu propio bloque “deliver”, y termina por completo dentro del área de inicio.",
+    "hints": [
+      "Las paradas están donde estaban las de 13-7, con una más: la primera a 250 mm del inicio, y luego una cada 400 mm. Cada tarjeta está debajo del robot cuando su paquete está en la pinza.",
+      "“deliver” es el de 13-7, con la regla de siempre: cerrar la pinza, luego si D ve azul: subir y regresar; si no: bajar y regresar. Subir y regresar es girar 90° a la izquierda, mover 300 mm, abrir la pinza, mover hacia atrás 300 mm, girar 90° a la derecha.",
+      "Programa: mover 250 mm, deliver, luego repetir 2 veces: mover 400 mm, deliver. Luego girar 180° y mover 1050 mm para estacionar."
+    ],
+    "label": "Azul, verde, azul",
+    "trials": ["Verde, azul, verde", "Verde, verde, azul"]
+  },
+  "tables-12": {
+    "from": "2d0720e9",
+    "title": "Extra: Contra el reloj",
+    "story": "La WRO ordena por su tiempo a los equipos que tienen el mismo puntaje, así que gana el recorrido correcto más rápido. Este es Tres paradas, resuelto: consigue 100, pero tarda unos 30 segundos. El juez de esta noche da 23. Haz que el robot vaya más rápido sin perder ni un punto.",
+    "goal": "Consigue 100 en Tres paradas en 23 segundos o menos.",
+    "hints": [
+      "El programa está bien: el único problema es su velocidad. ¿Qué bloque de Movimiento hace más rápidos todos los movimientos?",
+      "“fijar velocidad de movimiento a 50 %”, al principio de todo, cambia todos los movimientos que vienen después. Prueba un número más grande y mira el tiempo en la hoja de puntuación.",
+      "Pon primero “fijar velocidad de movimiento a 100 %”. 70% no alcanza del todo."
+    ],
+    "label": "Azul, verde, azul",
+    "trials": ["Verde, azul, verde", "Verde, verde, azul"]
+  }
+}

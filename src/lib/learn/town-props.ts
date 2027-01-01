@@ -49,17 +49,20 @@ function besideZone(
 }
 
 /**
- * What stands on a zone, by the zone's name alone, in English or Thai: a child who names a zone
+ * What stands on a zone, by the zone's name alone, in English, Thai or Spanish: a child who names a zone
  * "flower bed" (แปลงดอกไม้) sees flowers there, whatever else is chosen for it.
  */
 function standsOn(name: string): 'house' | 'flowers' | 'trees' | 'building' | null {
   const has = (...words: readonly string[]) => words.some((word) => name.includes(word));
-  if (has('house', 'บ้าน')) return 'house';
+  if (has('house', 'บ้าน') || /\bcasas?\b/.test(name)) return 'house';
   // Before the park: สวนดอกไม้, a flower garden, has both words.
-  if (has('flower', 'ดอกไม้')) return 'flowers';
+  if (has('flower', 'ดอกไม้', 'jardinera') || /\bflor(es)?\b/.test(name)) return 'flowers';
   // A park, not a car park nor a parking space.
   if ((/\bparks?\b/.test(name) && !/\bcar parks?\b/.test(name)) || has('สวน')) return 'trees';
-  if (/\bblock\b/.test(name) || has('building', 'ตึก', 'อาคาร')) return 'building';
+  if (/\bparques?\b/.test(name)) return 'trees';
+  if (/\b(block|cuadra)\b/.test(name) || has('building', 'ตึก', 'อาคาร', 'edificio')) {
+    return 'building';
+  }
   return null;
 }
 

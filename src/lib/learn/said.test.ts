@@ -8,6 +8,13 @@ const THAI: Namer = {
   version: (index, english) => ['การ์ดสีน้ำเงิน', 'การ์ดสีเขียว'][index] ?? english,
 };
 
+const SPANISH: Namer = {
+  locale: 'es',
+  label: (english) =>
+    ({ 'Yellow house': 'Casa amarilla', 'blue parcel': 'paquete azul' })[english] ?? english,
+  version: (index, english) => ['Tarjeta azul', 'Tarjeta verde'][index] ?? english,
+};
+
 describe('what a run’s check says, in each language (ADR 0029 step 2b)', () => {
   const stopped: Said = {
     key: 'check.robotFrom',
@@ -27,6 +34,14 @@ describe('what a run’s check says, in each language (ADR 0029 step 2b)', () =>
   it('says it in Thai, with the mat’s things and the units in Thai', () => {
     expect(say(stopped, THAI)).toBe('หุ่นหยุดห่างจากบ้านสีเหลือง 12 ซม.');
     expect(say({ key: 'check.touched', values: { at: { ms: 2840 } } }, THAI)).toContain('2.8 วินาที');
+  });
+
+  it('says it in Spanish, with the mat’s things and the units in Spanish (ADR 0061)', () => {
+    expect(say(stopped, SPANISH)).toBe('El robot se detuvo a 12 cm de “Casa amarilla”.');
+    expect(say({ key: 'check.touched', values: { at: { ms: 2840 } } }, SPANISH)).toContain('2.8');
+    expect(say({ ...stopped, who: 'B' }, SPANISH)).toContain('robot B');
+    const onGreen: Said = { ...stopped, version: { index: 1, label: 'Green card' } };
+    expect(say(onGreen, SPANISH)).toMatch(/^Tarjeta verde: /);
   });
 
   it('puts a space between a name that ends in a number and the Thai word after it', () => {

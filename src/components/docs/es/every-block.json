@@ -1,0 +1,1043 @@
+{
+  "categories": {
+    "start": {
+      "from": "15fedbce",
+      "about": "Todo programa tiene un bloque de inicio. Ya está en la página cuando abres Bloques. Un bloque “cuando” empieza una pila propia, que se ejecuta junto con el programa."
+    },
+    "movement": {
+      "from": "1f73b1e6",
+      "about": "El robot se mueve con dos motores de rueda. Elige tu robot arriba de los bloques (Robot), y estos bloques usan sus ruedas y sus puertos."
+    },
+    "motors": {
+      "from": "f2f39d87",
+      "about": "Motores nombrados por su puerto: un brazo, un elevador, una rueda aparte. Toca el puerto para elegirlo. El ⊕ de “girar …”, “empezar a girar” y “detener” agrega un motor, para que varios giren al mismo tiempo."
+    },
+    "light": {
+      "from": "21026edc",
+      "about": "Las luces de 5×5 del hub y la luz de su botón central. Las imágenes se ven en su posición correcta con los puertos A y B arriba."
+    },
+    "sound": {
+      "from": "2219ecde",
+      "about": "El altavoz del hub."
+    },
+    "control": {
+      "from": "588f91bb",
+      "about": "Esperar, repetir y hacer cosas al mismo tiempo."
+    },
+    "conditions": {
+      "from": "db474a13",
+      "about": "Decidir: “si”, “si no”, “según” y las preguntas que puedes hacer. Un bloque de pregunta es verdadero o falso."
+    },
+    "sensors": {
+      "from": "800b181d",
+      "about": "Lo que miden los sensores y el hub, nombrados por su puerto. Las preguntas (verdadero o falso) también están en Condiciones.",
+      "englishBlocks": {
+        "about": {
+          "en Condiciones": "en Conditions"
+        }
+      }
+    },
+    "where-am-i": {
+      "from": "11fb0e35",
+      "about": "El robot lleva la cuenta de dónde está en el tapete todo el tiempo, como el navegante de un barco: cuánto avanzan sus ruedas, en la dirección que dice su giroscopio, y se corrige cada vez que un sensor de color cruza una línea negra cuyo lugar le diste. Dónde cree que está: x e y en mm desde la esquina inferior izquierda del tapete, y hacia dónde mira en grados (0° a la derecha, 90° hacia arriba). Necesita el robot del programa (la página Robots) para saber dónde están sus sensores de color."
+    },
+    "controller": {
+      "from": "147fb690",
+      "about": "Maneja con un control de Xbox. El hub mismo lee el control; el panel Control de Xbox de la página muestra lo que lee. Menu (☰) siempre detiene el programa."
+    },
+    "messages": {
+      "from": "b98d84c9",
+      "about": "Robots que se dicen cosas por la radio del hub. Cada robot envía en su propio canal y oye el del otro; en un nivel de Aprender con dos robots, MatPilot le da a cada robot sus canales."
+    },
+    "operators": {
+      "from": "93e4e377",
+      "about": "Números y texto. Los bloques de comparar (=, y, no) también están en Condiciones.",
+      "englishBlocks": {
+        "about": {
+          "(=, y, no)": "(=, and, not)",
+          "en Condiciones": "en Conditions"
+        }
+      }
+    },
+    "variables": {
+      "from": "88f92645",
+      "about": "Una variable es un nombre para un número o un texto que puede cambiar, como un puntaje. Presiona “Crear variable…” para crear una. Una variable pertenece a su pestaña; una variable compartida se puede usar en todas las pestañas."
+    },
+    "lists": {
+      "from": "fbbda5aa",
+      "about": "Una lista es un solo nombre para muchas cosas, guardadas en orden: la lista de las compras, los giros de una ruta, los lugares que aprendió un brazo. La primera cosa es el elemento 1. Una lista empieza vacía cada vez que empieza el programa, y pertenece a su pestaña. Presiona “Crear lista…” para ponerle nombre a una, o arrastra un bloque: crea “my_list”."
+    },
+    "functions": {
+      "from": "10306343",
+      "about": "Crea tus propios bloques. Guárdalos en una pestaña aparte (el + junto a “main”) para que los programas largos queden ordenados."
+    },
+    "advanced-setup": {
+      "from": "6ab95b8e",
+      "about": "Los bloques de Avanzado dan todas las opciones que tiene Pybricks. Nombran los dispositivos que configuras aquí, una vez, antes de que empiece el programa.",
+      "englishBlocks": {
+        "about": {
+          "bloques de Avanzado": "bloques de Advanced"
+        }
+      }
+    },
+    "advanced-output": {
+      "from": "17cc9cf6",
+      "about": "Motores, luces y sonido, con todas las opciones. Los motores se llaman como en “configurar”."
+    },
+    "advanced-input": {
+      "from": "8316975d",
+      "about": "Sensores y motores, llamados como en “configurar”, con todas las lecturas que tiene Pybricks."
+    },
+    "advanced-flow": {
+      "from": "15a53569",
+      "about": "Otra vez los bloques de Control y Condiciones, con dos más.",
+      "englishBlocks": {
+        "about": {
+          "Control y Condiciones": "Control y Conditions"
+        }
+      }
+    },
+    "advanced-data": {
+      "from": "1769e497",
+      "about": "Otra vez los bloques de Operadores, y texto.",
+      "englishBlocks": {
+        "about": {
+          "bloques de Operadores": "bloques de Operators"
+        }
+      }
+    }
+  },
+  "alike": {
+    "alike-1": {
+      "from": "931c8679",
+      "question": "¿“imprimir” o “escribir”?",
+      "answer": "“imprimir” envía texto o un número a la computadora: aparece en el Monitor de la página, nunca en el hub. “escribir” muestra texto en las luces de 5×5 del hub, letra por letra, sin necesidad de una computadora. Usa “imprimir” para revisar qué hace tu programa; usa “escribir” para mostrar algo en el robot."
+    },
+    "alike-2": {
+      "from": "e5b5e1d3",
+      "question": "¿“imprimir” o “graficar”?",
+      "answer": "Los dos van a la computadora. “imprimir” agrega una línea de texto al Monitor; “graficar” dibuja el valor como una línea en la Gráfica, para que veas cómo cambia con el tiempo."
+    },
+    "alike-3": {
+      "from": "69a7c4ce",
+      "question": "¿“esperar 1 segundos” o “esperar 1000 ms”?",
+      "answer": "Es lo mismo: 1000 milisegundos son 1 segundo. Control tiene el de segundos; Avanzado › Flujo tiene el de milisegundos.",
+      "englishBlocks": {
+        "answer": {
+          "Avanzado › Flujo": "Advanced › Flow"
+        }
+      }
+    },
+    "alike-4": {
+      "from": "128b8b07",
+      "question": "¿“mover hacia adelante” o “empezar a mover”?",
+      "answer": "“mover hacia adelante” recorre una distancia fija, y el bloque siguiente espera a que el robot llegue. “empezar a mover” pone el robot en marcha y pasa enseguida al bloque siguiente; el robot sigue hasta “dejar de mover”."
+    },
+    "alike-5": {
+      "from": "fc19177b",
+      "question": "¿“dejar de mover”, “detener el programa” o “salir del bucle”?",
+      "answer": "“dejar de mover” detiene las ruedas y el programa continúa. “salir del bucle” sale del bucle en el que está y continúa después de él. “detener el programa” termina todo, y todos los motores se detienen."
+    },
+    "alike-6": {
+      "from": "bc51aca3",
+      "question": "¿Seguir la línea con un sensor de color o entre dos?",
+      "answer": "“seguir la línea con D por el borde izquierdo” mantiene un sensor sobre un borde de la línea. “seguir la línea entre D y C” necesita dos sensores de color, uno a cada lado de la línea, separados más o menos una vez y media el ancho de la línea; la mantiene en medio y avanza más recto. Cada uno tiene un bloque con “hasta que” que se detiene en una línea que cruza el camino."
+    },
+    "alike-7": {
+      "from": "f1822c2e",
+      "question": "“al mismo tiempo”: ¿“esperar a todos” o “hasta que termine el primero”?",
+      "answer": "“esperar a todos” espera a que termine cada parte, así que todo tarda lo mismo que la parte más larga: avanza y abre la pinza, y luego continúa. “hasta que termine el primero” continúa en cuanto termina una parte y detiene las demás: una luz que parpadea por siempre mientras el robot avanza deja de parpadear cuando el robot termina de avanzar, y “esperar 2 segundos” en una parte es un límite de tiempo para la otra."
+    },
+    "alike-8": {
+      "from": "c12323c2",
+      "question": "¿“esperar hasta recibir el mensaje” o “último mensaje”?",
+      "answer": "“esperar hasta recibir el mensaje go” detiene el programa hasta que el otro robot envíe “go”. “último mensaje” da lo que el otro robot está enviando ahora, enseguida, sin esperar: úsalo con “si” o para leer un número que envía. Un mensaje se mantiene hasta que el robot envía otro."
+    },
+    "alike-9": {
+      "from": "56709ddd",
+      "question": "¿“repetir por siempre”, “repetir mientras” o “esperar hasta que”?",
+      "answer": "“repetir por siempre” nunca termina (úsalo para un robot que revisa sus sensores una y otra vez). “repetir mientras” repite los bloques de adentro mientras la pregunta sea verdadera. “esperar hasta que” no hace nada hasta que la pregunta sea verdadera, y luego continúa."
+    },
+    "alike-10": {
+      "from": "d8e1f931",
+      "question": "¿“esperar hasta que” o “cuando”?",
+      "answer": "“esperar hasta que … ve rojo” espera una vez, y el programa espera con él: el bloque siguiente se ejecuta cuando el sensor ve rojo. Un bloque “cuando … ve rojo” sigue preguntando mientras el programa hace otras cosas, y ejecuta sus bloques cada vez que el sensor llega al rojo, hasta que el programa termina."
+    },
+    "alike-11": {
+      "from": "26cc6ada",
+      "question": "¿“si … si no, si” o “según”?",
+      "answer": "Los dos eligen uno entre varios casos. “según” lee una cosa una sola vez, como el color que ve el sensor, y hace el caso que coincide; es más corto cuando todas las preguntas son para el mismo sensor. Usa “si … si no, si” cuando cada caso pregunta algo diferente."
+    },
+    "alike-12": {
+      "from": "d18ff64f",
+      "question": "¿“está presionado” o “detecta un toque” (sensor de toque)?",
+      "answer": "“está presionado” es verdadero cuando el botón se presiona con cierta fuerza (3 newtons o más); “detecta un toque” es verdadero con el toque más suave. “fuerza” da la fuerza del empuje en newtons."
+    },
+    "alike-13": {
+      "from": "1530e91d",
+      "question": "¿“botón … está presionado” o “botón … se acaba de presionar” (control de Xbox)?",
+      "answer": "“está presionado” es verdadero todo el tiempo que el botón se mantiene presionado: úsalo para algo que pasa mientras lo tienes presionado. “se acaba de presionar” es verdadero una vez cada vez que el botón baja: úsalo para contar cuántas veces se presiona o para encender y apagar algo."
+    },
+    "alike-14": {
+      "from": "1fd264b4",
+      "question": "¿Dos bloques “motor … girar”, o uno con ⊕?",
+      "answer": "“motor C girar … 1 rotaciones” espera a que el motor C termine, así que un segundo bloque para el motor D empieza solo entonces: los motores giran uno después del otro. Mejor presiona ⊕ en el primer bloque y elige D: “motor C girar ↻ y D ↺ 1 rotaciones” los pone en marcha juntos y espera a los dos. “motor … empezar a girar” y “motor … detener” también tienen ⊕."
+    },
+    "alike-15": {
+      "from": "edf54304",
+      "question": "¿Los bloques sencillos o los de Avanzado?",
+      "answer": "Crean las mismas instrucciones de Python. Los bloques sencillos (Movimiento, Motores, Luz, Sonido, Sensores) nombran un motor o un sensor por su puerto y usan unidades fáciles. Los bloques de Avanzado nombran dispositivos que tú configuras, y ofrecen todas las opciones que tiene Pybricks, como la velocidad en grados por segundo y cómo se detiene un motor. Empieza con los sencillos; los dos tipos se pueden usar en un mismo programa.",
+      "englishBlocks": {
+        "question": {
+          "los de Avanzado": "los de Advanced"
+        },
+        "answer": {
+          "(Movimiento, Motores, Luz, Sonido, Sensores)": "(Movement, Motors, Light, Sound, Sensors)",
+          "bloques de Avanzado": "bloques de Advanced"
+        }
+      }
+    }
+  },
+  "blocks": {
+    "block-mp_program": {
+      "from": "a672e9b0",
+      "what": "El programa ejecuta los bloques que están debajo de él, de arriba abajo. Cuando terminan, o cuando presionas Detener, todos los motores se detienen. Los bloques que no están unidos debajo de él no se ejecutan: se ven descoloridos (con rayas en el tema oscuro), y la página los muestra en “No se ejecutan”.",
+      "when": "Siempre: pon tus bloques debajo de él, en orden, hasta que encajen. Solo la pestaña main tiene uno."
+    },
+    "block-mp_when": {
+      "from": "1c43f5a6",
+      "what": "Cada vez que su pregunta se vuelve verdadera, se ejecutan los bloques que están debajo de él, mientras el programa continúa. Luego espera a que la pregunta sea falsa otra vez, así que un robot que cruza una línea roja los ejecuta una sola vez. Se detiene cuando termina el programa.",
+      "when": "Para algo que puede pasar en cualquier momento: una línea roja, una pared que se acerca, un botón presionado. Haz que el programa siga (con “repetir por siempre” o con bloques que tarden un rato), o terminará antes de que pase algo. Solo la pestaña main tiene estos bloques.",
+      "alike": "“esperar hasta que” espera una vez, y el programa espera con él; “cuando” sigue preguntando a la par del programa y ejecuta sus bloques cada vez. Un programa que lo usa se ejecuta con run_task, así que su Python pone await en cada movimiento."
+    },
+    "block-mp_move": {
+      "from": "0e368328",
+      "what": "Mueve el robot en línea recta, hacia adelante o hacia atrás, y luego lo detiene. El bloque siguiente espera a que el robot llegue. Toca la unidad para elegir rotaciones de las ruedas, milímetros o segundos.",
+      "when": "Para recorrer una distancia fija: la forma habitual de moverse.",
+      "alike": "“empezar a mover” se pone en marcha y pasa enseguida al bloque siguiente."
+    },
+    "block-mp_move_turn": {
+      "from": "8b95f16c",
+      "what": "Gira el robot en el lugar el ángulo que marca el dial, y luego se ejecuta el bloque siguiente.",
+      "when": "Para mirar en otra dirección. Arrastra el robot del dial hacia donde debe mirar."
+    },
+    "block-mp_move_until": {
+      "from": "ad0e8f63",
+      "what": "Avanza en línea recta, hacia adelante o hacia atrás, hasta que el sensor de color de ese puerto está sobre la línea, y luego se detiene. Toca “la línea” si quieres que se detenga en rojo, amarillo, verde, azul o blanco. El bloque siguiente espera a que el robot se haya detenido. Si el sensor no encuentra nada en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor.",
+      "when": "Para encontrar tu lugar en el tapete. Al avanzar y girar se suman pequeños errores; una línea está siempre en el mismo lugar, así que el robot vuelve a saber dónde está cuando se detiene en una.",
+      "alike": "“empezar a mover”, luego “esperar hasta que …” y luego “dejar de mover” hacen lo mismo en tres bloques, pero nunca se rinden cuando no hay una línea."
+    },
+    "block-mp_line_set": {
+      "from": "dc8146b5",
+      "what": "Le dice al robot lo que lee su sensor de color en la línea y en el tapete junto a ella, en %. “mover … hasta que … vea la línea” se detiene cuando la lectura pasa la mitad entre las dos. Sin este bloque: 10% y 90%, una línea negra en un tapete blanco.",
+      "when": "Al inicio del programa, cuando no tienes una línea negra sobre un tapete blanco. Mide los dos números con “reflejo del sensor de color …” en el tapete real."
+    },
+    "block-mp_follow_line": {
+      "from": "525e5e5d",
+      "what": "Sigue un borde de la línea con el sensor de color de ese puerto durante los milímetros que elijas, y luego se detiene. En el borde izquierdo, la línea está a la derecha del sensor, vista en la dirección en que avanza el robot; en el borde derecho, a su izquierda. El robot corrige para volver al borde, con más fuerza cuanto más se aleja de él la lectura del sensor, a 150 mm/s (FOLLOW_SPEED_MM_S en Config). El bloque siguiente espera a que el robot se haya detenido.",
+      "when": "Para avanzar por una línea y llegar en línea recta y al mismo lugar cada vez. Es para líneas rectas y de curvas suaves: en una esquina cerrada, detente con “… hasta que … vea la línea” y gira.",
+      "alike": "“mover … hasta que … vea la línea” avanza recto hasta una línea; este avanza a lo largo de ella."
+    },
+    "block-mp_follow_line_until": {
+      "from": "12c1d7b7",
+      "what": "Sigue un borde de la línea con el primer sensor de color hasta que el segundo ve una línea, como una que cruza el camino, y luego se detiene. Necesita dos sensores de color en puertos diferentes. Si el segundo no encuentra ninguna línea en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor.",
+      "when": "Para seguir una línea hasta otra que la cruza o hasta una esquina, y detenerse ahí. En una esquina cerrada, gira después de este bloque y luego sigue la línea siguiente."
+    },
+    "block-mp_follow_between": {
+      "from": "469f4297",
+      "what": "Sigue la línea durante los milímetros que elijas con dos sensores de color, uno a cada lado de ella, y luego se detiene. El robot corrige para que los dos sensores lean lo mismo, y eso mantiene la línea en medio, entre ellos, a 150 mm/s (FOLLOW_SPEED_MM_S en Config; con cuánta fuerza corrige es BETWEEN_GAIN). Los sensores funcionan mejor separados más o menos una vez y media el ancho de la línea, medido de centro a centro: de 30 a 35 mm para una línea de 20 mm. El puerto izquierdo es el del sensor que está a la izquierda del robot. El bloque siguiente espera a que el robot se haya detenido.",
+      "when": "Para avanzar por una línea más recto que con un solo sensor, cuando el robot tiene dos sensores de color. Empieza con la línea entre los sensores.",
+      "alike": "“seguir la línea con … por el borde …” sigue un borde de la línea con un sensor; este bloque mantiene la línea entre dos sensores y avanza más recto."
+    },
+    "block-mp_follow_between_until": {
+      "from": "6ea6345d",
+      "what": "Sigue la línea con dos sensores de color, uno a cada lado de ella, y la mantiene en medio, hasta que los dos ven una línea a la vez, como una línea que cruza el camino o una bifurcación, y luego se detiene. Si no encuentran ningún cruce en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor.",
+      "when": "Para seguir una línea hasta otra que la cruza o hasta una bifurcación, y detenerse ahí. Luego pásala con “mover … mm” antes de seguir la línea otra vez: si el robot sigue la línea hacia una bifurcación donde las líneas se separan, toma uno de los caminos.",
+      "alike": "“seguir la línea con … por el borde … hasta que … vea la línea” sigue un borde y se detiene cuando su segundo sensor ve una línea; este bloque mantiene la línea entre los dos sensores y se detiene cuando los dos ven una."
+    },
+    "block-mp_line_up": {
+      "from": "5426272b",
+      "what": "Avanza hasta la línea, hacia adelante o hacia atrás, con dos sensores de color, uno a cada lado del robot. Cada rueda se mueve hacia el borde de la línea que está bajo el sensor de su propio lado, más despacio al acercarse y de regreso si se pasa, hasta que los dos sensores están en el borde: el robot termina en ángulo recto con la línea. Después, el robot cuenta su distancia y sus giros desde ahí. Si los sensores no encuentran ninguna línea en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor. El bloque siguiente espera a que el robot se haya alineado.",
+      "when": "Para empezar de nuevo en ángulo recto con una línea que cruza el camino, cuando los avances y los giros han sumado sus pequeños errores. Primero acércate a la línea, más o menos de frente a ella, con “mover … mm” o con la pestaña Ruta de la página Tapetes. Con los sensores a 32 mm uno del otro, termina a unos 2.5° o menos del ángulo recto; con más separación, todavía mejor.",
+      "alike": "“mover … hasta que … vea la línea” se detiene con un sensor en la línea, en el ángulo en que llegó el robot; este bloque usa dos sensores y deja el robot en ángulo recto con la línea."
+    },
+    "block-mp_square_wall": {
+      "from": "d8ee3dd6",
+      "what": "Las dos ruedas empujan hacia la pared durante los segundos que elijas, al 40% de la potencia (WALL_PUSH en Config), para que el robot quede bien apoyado contra ella; luego se detiene. Después, el robot cuenta su distancia y sus giros desde ahí. Empuja durante un tiempo y no recorre todo el camino hasta la pared, así que primero acércate a ella. El bloque siguiente espera a que termine el empuje.",
+      "when": "Para empezar de nuevo desde un lugar conocido cuando los avances y los giros han sumado sus pequeños errores: en ángulo recto con la pared, a una distancia conocida de ella. Pon antes un “mover hacia atrás … mm” que detenga el robot cerca de la pared, o planea el recorrido en la pestaña Ruta de la página Tapetes, que calcula la distancia. Aléjate de la pared antes de girar.",
+      "alike": "“mover hacia atrás 1 segundos” avanza a la velocidad de movimiento y sigue contando desde donde estaba el robot; este bloque empuja con una potencia fija y luego cuenta desde ahí."
+    },
+    "block-mp_move_stalled": {
+      "from": "90e0147b",
+      "what": "Es verdadero cuando el robot tiene la orden de avanzar pero algo lo detiene, como la pared o un objeto pesado: se mueve a menos de 20 grados de sus ruedas por segundo durante 0.2 segundos, con la misma regla que “motor … está atascado”.",
+      "when": "Para retroceder hasta que la pared detenga al robot, sin importar qué tan lejos esté: “empezar a mover hacia atrás”, “esperar hasta que el robot está atascado”, “dejar de mover”. La caja de bloques ofrece los tres juntos. En la página Tapetes necesita la Física en la pestaña Ejecutar.",
+      "alike": "“enderezarse contra la pared” empuja cada rueda durante un tiempo fijo, así que el robot queda bien apoyado aunque llegue torcido a la pared; este bloque encuentra la pared, esté a la distancia que esté. Usa los dos: retrocede hasta que el robot se atasque, y luego enderézalo contra la pared durante medio segundo."
+    },
+    "block-mp_move_start": {
+      "from": "880d2581",
+      "what": "Pone el robot en marcha y pasa enseguida al bloque siguiente. El robot sigue hasta “dejar de mover”.",
+      "when": "Para avanzar hasta que pase algo, por ejemplo, con “esperar hasta que”, hasta que el sensor de color vea negro.",
+      "alike": "“mover hacia adelante” recorre una distancia fija y espera a que termine."
+    },
+    "block-mp_move_start_steering": {
+      "from": "938ab0d4",
+      "what": "Como “empezar a mover”, pero en curva: -100 gira en el lugar a la izquierda, 0 va en línea recta, 100 gira en el lugar a la derecha.",
+      "when": "Para avanzar en curva, o para seguir una línea cambiando la dirección sobre la marcha."
+    },
+    "block-mp_move_stop": {
+      "from": "cc9d3a76",
+      "what": "Detiene las ruedas del robot. El programa continúa.",
+      "when": "Después de “empezar a mover”. La caja de bloques también lo ofrece con “esperar 1 segundos” debajo.",
+      "alike": "“detener el programa” termina todo el programa."
+    },
+    "block-mp_move_speed": {
+      "from": "5c19bb63",
+      "what": "Qué tan rápido avanza y gira el robot de aquí en adelante, en % de su velocidad máxima.",
+      "when": "Más despacio para movimientos exactos, más rápido para tramos rectos y largos."
+    },
+    "block-mp_move_motors": {
+      "from": "c733a187",
+      "what": "En qué puertos están el motor de la rueda izquierda y el de la rueda derecha.",
+      "when": "Solo cuando no hay un robot elegido, o para probar otros puertos. Un robot elegido ya sabe cuáles son."
+    },
+    "block-mp_move_wheels": {
+      "from": "06710337",
+      "what": "El tamaño de las ruedas y la separación entre ellas, para que las distancias y los giros salgan bien.",
+      "when": "Solo cuando no hay un robot elegido, o para probar otros números."
+    },
+    "block-mp_motor_run_for": {
+      "from": "d54c8429",
+      "what": "Gira un motor por rotaciones, grados o segundos, en sentido horario o antihorario. El bloque siguiente espera a que termine. ⊕ agrega un motor con su propio puerto y su propio sentido (⊖ quita el último): todos empiezan al mismo tiempo, cada uno a su propia velocidad, y el bloque siguiente los espera a todos.",
+      "when": "Para brazos y herramientas que se mueven una cantidad fija; con ⊕, para una parte con dos motores, como un elevador o una pinza movidos desde los dos lados (los motores que están frente a frente necesitan sentidos opuestos).",
+      "alike": "Avanzado › Salida “motor girar a … °/s por …” hace lo mismo con una velocidad en °/s y te deja elegir cómo se detiene.",
+      "englishBlocks": {
+        "alike": {
+          "Avanzado › Salida": "Advanced › Output"
+        }
+      }
+    },
+    "block-mp_motor_start": {
+      "from": "2ba39462",
+      "what": "Hace que un motor empiece a girar y pasa enseguida al bloque siguiente. Sigue girando hasta “motor … detener”. ⊕ agrega un motor, con su propio puerto y su propio sentido, que empieza al mismo tiempo.",
+      "when": "Para algo que gira mientras el programa hace otras cosas, como una hélice."
+    },
+    "block-mp_motor_stop_simple": {
+      "from": "c1a0f3bd",
+      "what": "Detiene el motor. ⊕ agrega un motor que se detiene al mismo tiempo.",
+      "when": "Después de “motor … empezar a girar”."
+    },
+    "block-mp_motor_set_speed": {
+      "from": "800cd53a",
+      "what": "Qué tan rápido hacen girar a este motor sus otros bloques, de aquí en adelante, en % de su velocidad máxima.",
+      "when": "Cuando un brazo debe moverse más despacio o más rápido."
+    },
+    "block-mp_motor_position": {
+      "from": "9b58700f",
+      "what": "Dónde está el motor, en grados desde su 0: el lugar del último “fijar posición”. Mientras no fijes una, un motor SPIKE cuenta desde la marca de 0 que tiene el propio motor, no desde donde estaba cuando empezó el programa.",
+      "when": "Para saber dónde está un brazo o cuánto ha rodado una rueda. Primero fija la posición a 0 donde quieras que esté el 0.",
+      "alike": "Avanzado › Entrada “ángulo de motor” lee lo mismo.",
+      "englishBlocks": {
+        "alike": {
+          "Avanzado › Entrada": "Advanced › Input"
+        }
+      }
+    },
+    "block-mp_motor_reset_position": {
+      "from": "2a6c5eab",
+      "what": "Hace que el motor cuente su posición a partir de este número.",
+      "when": "Para empezar a contar desde aquí, por ejemplo con un brazo detenido en su lugar más bajo."
+    },
+    "block-mp_motor_run_to": {
+      "from": "949c8f46",
+      "what": "Gira el motor hasta esta posición, en grados desde donde su posición se fijó a 0, hacia el lado que haga falta, y luego lo mantiene ahí. El bloque siguiente espera a que llegue.",
+      "when": "Para llevar un brazo o una pinza al mismo lugar cada vez: abre la pinza hasta 0 después de soltar, y quedará igual de abierta para el siguiente paquete. Primero fija la posición a 0 donde quieras que esté el 0.",
+      "alike": "“motor … girar” gira una cantidad desde donde esté el motor; este va a un lugar."
+    },
+    "block-mp_motor_run_until_stalled": {
+      "from": "2e55f9ed",
+      "what": "Gira un motor hasta que algo lo detiene, y luego lo mantiene ahí. Un motor se atasca cuando tiene la orden de girar pero gira a menos de 20 grados por segundo durante 0.2 segundos. El bloque siguiente espera hasta entonces. La fuerza es qué tan fuerte puede empujar, de 1 a 100%. Un solo motor a la vez.",
+      "when": "Para una pinza que se cierra sobre un objeto, o un brazo o un elevador que va hasta su tope, esté donde esté. Con menos fuerza, sujeta con más suavidad. En la página Tapetes, con la Física activada, un motor de rueda se atasca contra una pared o un objeto sólido, y el motor de una parte móvil configurada en la página Robots se atasca cuando la parte presiona algo.",
+      "alike": "“motor … girar” gira una cantidad fija; este gira hasta que algo lo detiene."
+    },
+    "block-mp_motor_stalled": {
+      "from": "da84547d",
+      "what": "Es verdadero cuando el motor tiene la orden de girar pero algo lo detiene, con la misma regla que “hasta que se atasque”.",
+      "when": "Para descubrir que algo bloquea un motor puesto en marcha con “motor … empezar a girar”, por ejemplo en “esperar hasta que”, y entonces detenerlo."
+    },
+    "block-mp_light_show_for": {
+      "from": "c461a5bc",
+      "what": "Muestra en las luces de 5×5 una imagen que tú dibujas, espera y luego apaga las luces.",
+      "when": "Para mostrar una imagen por un momento. Toca la imagen para dibujarla."
+    },
+    "block-mp_light_show": {
+      "from": "e2062bf1",
+      "what": "Muestra en las luces de 5×5 una imagen que tú dibujas y la deja encendida.",
+      "when": "Para mostrar una imagen hasta que se muestre otra cosa, o hasta “apagar las luces”."
+    },
+    "block-mp_light_write": {
+      "from": "c9ff701f",
+      "what": "Muestra texto en las luces de 5×5 del hub, letra por letra (medio segundo cada una). El bloque siguiente espera hasta la última letra. Solo letras del inglés, dígitos y signos: otras letras detienen el programa con un error.",
+      "when": "Para mostrar una palabra o un número en el propio robot, como un puntaje. No hace falta una computadora.",
+      "alike": "“imprimir” (Sensores) envía texto al Monitor de la computadora, no al hub.",
+      "englishBlocks": {
+        "alike": {
+          "(Sensores)": "(Sensors)"
+        }
+      }
+    },
+    "block-mp_light_off": {
+      "from": "0a472fce",
+      "what": "Apaga las 25 luces.",
+      "when": "Después de “mostrar imagen”."
+    },
+    "block-mp_light_pixel": {
+      "from": "a5001975",
+      "what": "Enciende una de las 25 luces, con el brillo que elijas. La columna 1 está a la izquierda, la fila 1 arriba. En lugar de un número puede ir una variable o una cuenta. Fuera de 1 a 5 no se enciende nada; 2.7 cuenta como 3.",
+      "when": "Para dibujar con luces sueltas, por ejemplo una línea que crece: “fijar dot a 1”, y luego en “repetir 5 veces” pon “encender luz en columna dot fila 3 al 100 %”, “esperar 0.2 segundos” y “cambiar dot en 1”."
+    },
+    "block-mp_light_button": {
+      "from": "c5db142c",
+      "what": "Le da color a la luz del botón central del hub.",
+      "when": "Para mostrar qué hace el robot, por ejemplo rojo mientras espera.",
+      "alike": "Avanzado › Salida “luz del hub” es el mismo bloque.",
+      "englishBlocks": {
+        "alike": {
+          "Avanzado › Salida": "Advanced › Output"
+        }
+      }
+    },
+    "block-mp_light_button_off": {
+      "from": "a34e3ad3",
+      "what": "Apaga la luz del botón central.",
+      "when": "Después de “fijar luz del botón en”."
+    },
+    "block-mp_sound_note": {
+      "from": "f74bf97d",
+      "what": "Toca una nota musical, y luego se ejecuta el bloque siguiente.",
+      "when": "Para melodías: pon varias notas una debajo de otra."
+    },
+    "block-mp_sound_beep": {
+      "from": "54f69d16",
+      "what": "Un bip corto.",
+      "when": "Para oír que el robot llegó a cierta parte del programa.",
+      "alike": "Avanzado › Salida “hacer un bip de … Hz por … ms” te deja elegir el tono y la duración.",
+      "englishBlocks": {
+        "alike": {
+          "Avanzado › Salida": "Advanced › Output"
+        }
+      }
+    },
+    "block-mp_sound_volume": {
+      "from": "9d92248d",
+      "what": "Qué tan fuerte suenan los sonidos que vienen después.",
+      "when": "Al inicio de un programa, para un salón silencioso."
+    },
+    "block-mp_wait_seconds": {
+      "from": "02725501",
+      "what": "No hace nada por un rato, y luego se ejecuta el bloque siguiente. Los motores que estaban en marcha siguen girando.",
+      "when": "Para dejar que algo pase o para hacer más lento un programa. La búsqueda también lo encuentra con “sleep”.",
+      "alike": "Avanzado › Flujo “esperar 1000 ms” es lo mismo, en milisegundos.",
+      "englishBlocks": {
+        "alike": {
+          "Avanzado › Flujo": "Advanced › Flow"
+        }
+      }
+    },
+    "block-controls_repeat_ext": {
+      "from": "e9632862",
+      "what": "Hace los bloques de adentro cierto número de veces.",
+      "when": "Para cosas que se repiten, como los cuatro lados de un cuadrado."
+    },
+    "block-mp_forever": {
+      "from": "aa85cd5e",
+      "what": "Hace los bloques de adentro una y otra vez hasta que se detiene el programa. No se puede poner nada debajo.",
+      "when": "Para un robot que revisa sus sensores o el control una y otra vez.",
+      "alike": "“repetir mientras” deja de repetir cuando su pregunta se vuelve falsa."
+    },
+    "block-controls_if": {
+      "from": "d3f6e848",
+      "what": "Hace los bloques de adentro solo cuando la pregunta es verdadera. El ⚙ agrega “si no, si” y “si no”.",
+      "when": "Para decidir algo. En Condiciones están las preguntas que puedes hacer.",
+      "englishBlocks": {
+        "when": {
+          "En Condiciones": "En Conditions"
+        }
+      }
+    },
+    "block-controls_if-2": {
+      "from": "f7dfcb02",
+      "what": "Hace los bloques de “hacer” cuando la pregunta es verdadera; si no, los bloques de “si no”.",
+      "when": "Para elegir entre dos cosas, como girar a la izquierda o a la derecha."
+    },
+    "block-mp_wait_until": {
+      "from": "a7f93689",
+      "what": "Espera hasta que la pregunta sea verdadera, y luego se ejecuta el bloque siguiente.",
+      "when": "Para esperar un sensor o un botón, por ejemplo después de “empezar a mover”."
+    },
+    "block-controls_whileUntil": {
+      "from": "4c779ed9",
+      "what": "Hace los bloques de adentro una y otra vez, mientras la pregunta sea verdadera.",
+      "when": "Para seguir haciendo algo hasta que un sensor diga que pares."
+    },
+    "block-mp_at_once": {
+      "from": "1d6a78cd",
+      "what": "Hace al mismo tiempo los bloques de cada parte. “esperar a todos”: el programa continúa abajo cuando terminan todas las partes. “hasta que termine el primero”: cuando termina una parte, las demás se detienen, junto con sus motores. ⊕ agrega una parte (hasta 4), ⊖ quita la última.",
+      "when": "Para ahorrar tiempo, como abrir la pinza mientras el robot avanza, o para ponerle un límite de tiempo a algo. El mismo motor en dos partes funciona, pero la orden que llega después manda: el bloque lo avisa.",
+      "alike": "Un solo “motor … girar” con ⊕ gira varios motores juntos; “al mismo tiempo” ejecuta juntas listas enteras de bloques. Un programa que lo usa se ejecuta con run_task, así que su Python pone await en cada movimiento."
+    },
+    "block-mp_stop_program": {
+      "from": "4937c2fd",
+      "what": "Termina el programa, igual que el botón Detener. Todos los motores se detienen.",
+      "when": "Para terminar un programa desde adentro, por ejemplo cuando se presiona un botón.",
+      "alike": "“dejar de mover” detiene solo las ruedas; “salir del bucle” sale solo del bucle."
+    },
+    "block-controls_if-3": {
+      "from": "b8f24260",
+      "what": "Hace una pregunta tras otra y ejecuta el primer caso cuya pregunta es verdadera, o “si no” cuando ninguna lo es.",
+      "when": "Para más de dos opciones."
+    },
+    "block-mp_switch": {
+      "from": "5db7bcc3",
+      "what": "Lee una cosa una sola vez, como el color que ve el sensor, y luego hace el caso que coincide, u “en otro caso”. ⊕ agrega un caso, ⊖ quita el último.",
+      "when": "Cuando todos los casos preguntan lo mismo, como un caso para cada color.",
+      "alike": "“si … si no, si” hace una pregunta diferente en cada caso."
+    },
+    "block-mp_sensor_color_is": {
+      "from": "deffc555",
+      "what": "Es verdadero cuando el sensor de color ve ese color.",
+      "when": "Con “si” o “esperar hasta que”, para líneas y ladrillos de colores."
+    },
+    "block-mp_sensor_closer": {
+      "from": "bc051221",
+      "what": "Es verdadero cuando algo está más cerca del sensor de distancia que esa medida.",
+      "when": "Para detenerse antes de una pared o encontrar un objeto."
+    },
+    "block-mp_sensor_pressed": {
+      "from": "4a41ba1c",
+      "what": "Es verdadero mientras el botón del sensor de toque está presionado (con una fuerza de 3 newtons o más).",
+      "when": "Para un botón de inicio, o para sentir una pared.",
+      "alike": "Avanzado › Entrada “detecta un toque” es verdadero con el toque más suave.",
+      "englishBlocks": {
+        "alike": {
+          "Avanzado › Entrada": "Advanced › Input"
+        }
+      }
+    },
+    "block-mp_hub_button": {
+      "from": "f90f2973",
+      "what": "Es verdadero mientras ese botón del hub está presionado: izquierdo, derecho o Bluetooth. El botón central no se ofrece: detiene el programa.",
+      "when": "Para empezar algo presionando el hub."
+    },
+    "block-logic_compare": {
+      "from": "bd9fa5c5",
+      "what": "Compara dos números: igual, diferente, menor, mayor.",
+      "when": "Para preguntar por un número, como “reflejo < 40”."
+    },
+    "block-logic_operation": {
+      "from": "1cd89a00",
+      "what": "“y” es verdadero cuando las dos preguntas son verdaderas; “o”, cuando al menos una lo es.",
+      "when": "Para preguntar dos cosas a la vez."
+    },
+    "block-logic_negate": {
+      "from": "1af1f9b8",
+      "what": "Es verdadero cuando la pregunta de adentro es falsa.",
+      "when": "Para darle la vuelta a una pregunta: “no sensor de toque está presionado”."
+    },
+    "block-logic_boolean": {
+      "from": "e62a1ac6",
+      "what": "Siempre verdadero (o siempre falso: tócalo).",
+      "when": "Rara vez: para probar una parte de un programa."
+    },
+    "block-mp_sensor_color": {
+      "from": "360c3ad5",
+      "what": "El color que ve el sensor, como un valor.",
+      "when": "En “según”, o para imprimir lo que ve."
+    },
+    "block-mp_color": {
+      "from": "084bb042",
+      "what": "Un color.",
+      "when": "Para un caso de “según”, o para comparar con lo que ve el sensor."
+    },
+    "block-mp_sensor_reflection": {
+      "from": "5ecd21cf",
+      "what": "Cuánta de la propia luz del sensor regresa: poca en negro, mucha en blanco.",
+      "when": "Para seguir una línea: compárala con un número entre los dos."
+    },
+    "block-mp_sensor_distance": {
+      "from": "35b871b6",
+      "what": "Qué tan lejos está la cosa más cercana frente al sensor, en milímetros; 2000 cuando no hay nada a su alcance.",
+      "when": "Para mantener una distancia, o para imprimirla y verla."
+    },
+    "block-mp_sensor_force": {
+      "from": "a12d8216",
+      "what": "Con cuánta fuerza se presiona el sensor de toque, en newtons.",
+      "when": "Para distinguir un empujón suave de uno fuerte."
+    },
+    "block-mp_hub_tilt": {
+      "from": "467c0202",
+      "what": "Cuánto está inclinado el hub, en grados: adelante-atrás (el frente hacia arriba o hacia abajo) o izquierda-derecha (de lado a lado).",
+      "when": "Para notar una rampa, o para dirigir inclinando el hub.",
+      "englishBlocks": {
+        "what": {
+          "adelante-atrás (el frente": "pitch (el frente",
+          "izquierda-derecha (de lado": "roll (de lado"
+        }
+      }
+    },
+    "block-mp_timer": {
+      "from": "1494ca32",
+      "what": "Los milisegundos desde que empezó el programa o se reinició el cronómetro.",
+      "when": "Para hacer algo durante un tiempo mientras revisas los sensores, o para medir cuánto tarda un recorrido."
+    },
+    "block-mp_timer_reset": {
+      "from": "47c59c29",
+      "what": "Pone el cronómetro otra vez en 0.",
+      "when": "Justo antes de algo que quieras cronometrar."
+    },
+    "block-mp_plot": {
+      "from": "d976fd8e",
+      "what": "Dibuja un valor como una línea en la Gráfica de la computadora, con el nombre que le des.",
+      "when": "Para ver cómo cambia un sensor mientras el robot se mueve.",
+      "alike": "“imprimir”, en cambio, escribe el valor en el Monitor."
+    },
+    "block-mp_print": {
+      "from": "4423948c",
+      "what": "Envía texto o un número a la computadora: aparece en el Monitor de la página. En el hub no se muestra nada. Sin la página conectada, no llega a ningún lado y el programa sigue adelante.",
+      "when": "Para revisar lo que lee un sensor, o hasta dónde ha llegado tu programa.",
+      "alike": "“escribir” (Luz), en cambio, muestra texto en las luces del hub.",
+      "englishBlocks": {
+        "alike": {
+          "(Luz)": "(Light)"
+        }
+      }
+    },
+    "block-mp_nav_start": {
+      "from": "79d24dd6",
+      "what": "Pone en marcha el navegante desde este lugar y hace que el robot se guíe por su giroscopio. Sigue calculando dónde está el robot mientras se ejecuta el programa, junto a él, hasta que el programa termina. Si lo usas otra vez más adelante, dice “ahora estoy aquí”, por ejemplo después de enderezarse contra una pared.",
+      "when": "Primero, antes de que el robot se mueva, con el lugar del tapete donde está el robot."
+    },
+    "block-mp_nav_line": {
+      "from": "ab44351f",
+      "what": "Una línea negra cuyo lugar conoces: “x = 600” sube por el tapete a 600 mm de su borde izquierdo, “y = 300” lo cruza a 300 mm del borde de abajo. Cada vez que un sensor de color llega a ella, el robot corrige su x o su y. Una línea que no espera (a más de 80 mm de donde cree que está la línea) no se toma en cuenta.",
+      "when": "Después de “saber siempre dónde estoy”, uno por cada línea negra del tapete que el robot va a cruzar."
+    },
+    "block-mp_nav_where": {
+      "from": "87afdd4a",
+      "what": "Dónde cree el robot que está: su x o su y en mm, o hacia dónde mira en grados.",
+      "when": "Para decidir según dónde está el robot, o para mostrarlo en el hub."
+    },
+    "block-mp_nav_drive_to": {
+      "from": "01efad5d",
+      "what": "Gira para mirar hacia el lugar y luego avanza recto hasta él, según dónde cree el robot que está. Si una línea lo corrigió en el camino, gira y recorre el resto.",
+      "when": "Para ir a un lugar del tapete en vez de contar milímetros y grados.",
+      "alike": "“mover” recorre una distancia desde donde esté el robot; este va a un lugar."
+    },
+    "block-mp_nav_face": {
+      "from": "09424547",
+      "what": "Gira por el lado más corto hasta que el robot mira en esta dirección: 0° a la derecha del tapete, 90° hacia arriba, 180° a la izquierda, 270° hacia abajo.",
+      "when": "Para mirar hacia un lado del tapete sin importar hacia dónde mira el robot ahora.",
+      "alike": "“girar” gira un ángulo; este gira hasta una dirección."
+    },
+    "block-mp_ctrl_use": {
+      "from": "24dce70e",
+      "what": "Elige el control. El programa se conecta a él antes que nada: la luz del hub parpadea en azul mientras lo busca, y luego se pone verde y hace dos bips. La primera vez, mantén presionado el botón de emparejar del control hasta que su botón Xbox parpadee rápido; después basta con encenderlo con el botón Xbox.",
+      "when": "Al principio de un programa que usa el control. La caja de bloques lo ofrece listo para manejar, con “repetir por siempre” y “manejar con el control”; agrega tú los bloques de motor, para los motores que tengas conectados."
+    },
+    "block-mp_ctrl_drive": {
+      "from": "68c7cea1",
+      "what": "Maneja el robot con las palancas, una vez: “una palanca” avanza y gira con la palanca izquierda, “dos palancas (tanque)” le da una palanca a cada lado, “carreras” usa los gatillos para avanzar.",
+      "when": "Dentro de “repetir por siempre”."
+    },
+    "block-mp_ctrl_motor": {
+      "from": "06574b98",
+      "what": "Gira uno o más motores con una parte del control: un par de botones, una palanca o los gatillos. Toca un motor para agregarlo (↻), otra vez para que gire al revés (↺) y otra vez para quitarlo. Con una palanca o los gatillos, los motores giran más rápido cuanto más empujas. Cada puerto elegido necesita un motor conectado: si no hay nada ahí, el programa se detiene en cuanto empieza.",
+      "when": "Dentro de “repetir por siempre”, para un brazo o una herramienta. Para dos motores que trabajan juntos, elige los dos: así “gatillos RT ↻ y LT ↺” los hace girar hacia un lado con RT y hacia el otro con LT."
+    },
+    "block-mp_ctrl_rumble": {
+      "from": "1e21fa92",
+      "what": "Hace vibrar el control: corto, largo o dos veces.",
+      "when": "Para sentir que algo pasó, como que el robot llegó a una pared."
+    },
+    "block-mp_ctrl_pressed": {
+      "from": "25274444",
+      "what": "Es verdadero todo el tiempo que se mantiene presionado un botón del control.",
+      "when": "Para algo que pasa mientras mantienes presionado el botón.",
+      "alike": "“se acaba de presionar” es verdadero una sola vez por cada presión."
+    },
+    "block-mp_ctrl_clicked": {
+      "from": "9b1a6c88",
+      "what": "Es verdadero una vez cada vez que baja un botón del control.",
+      "when": "Para contar cuántas veces se presiona, o para encender y apagar algo con un solo botón."
+    },
+    "block-mp_ctrl_value": {
+      "from": "33047113",
+      "what": "Una palanca de -100 a 100, o un gatillo de 0 a 100.",
+      "when": "Para usar una palanca o un gatillo para lo que quieras, o para verlo en la Gráfica."
+    },
+    "block-mp_message_send": {
+      "from": "dc1d4590",
+      "what": "Envía una palabra o un número al otro robot. El robot lo sigue enviando hasta que envía otro mensaje, así que el otro robot puede buscarlo más tarde. Una palabra tiene como máximo 24 letras.",
+      "when": "Para decirle al otro robot que es su turno, que un camino está libre o de qué color es una tarjeta."
+    },
+    "block-mp_message_wait": {
+      "from": "ea9a3161",
+      "what": "Espera hasta que el otro robot esté enviando este mensaje, y luego se ejecuta el bloque siguiente.",
+      "when": "Para esperar tu turno. Dos robots que esperan cada uno a que el otro hable primero esperan por siempre: uno tiene que enviar primero.",
+      "alike": "“esperar hasta que” espera cualquier pregunta; este espera un mensaje."
+    },
+    "block-mp_message_last": {
+      "from": "a2884691",
+      "what": "Lo que el otro robot está enviando ahora: una palabra o un número. Antes de que llegue algo, o un segundo después de que el otro robot deja de enviar, es None, que no es igual a ninguna palabra ni a ningún número.",
+      "when": "Para usar un número que envía el otro robot, como el color que vio. Compáralo con =."
+    },
+    "block-math_number": {
+      "from": "22a0e434",
+      "what": "Un número que tú escribes.",
+      "when": "En cualquier lugar donde va un número."
+    },
+    "block-math_arithmetic": {
+      "from": "d5144cbf",
+      "what": "Suma, resta, multiplica o divide dos números.",
+      "when": "Para calcular algo, como la mitad de una distancia."
+    },
+    "block-math_random_int": {
+      "from": "ee3a2ba9",
+      "what": "Un número entero elegido al azar, cada vez que se ejecuta el bloque.",
+      "when": "Para juegos, o para un robot que pasea sin rumbo."
+    },
+    "block-math_round": {
+      "from": "a0265ffa",
+      "what": "El número entero más cercano (redondea hacia arriba o hacia abajo: tócalo).",
+      "when": "Para mostrar un número sin decimales."
+    },
+    "block-math_modulo": {
+      "from": "2c48a285",
+      "what": "Lo que sobra después de dividir.",
+      "when": "Para hacer algo cada dos o cada tres veces."
+    },
+    "block-text_join": {
+      "from": "70802b61",
+      "what": "Une pedazos de texto, y números, en un solo texto.",
+      "when": "Para imprimir o escribir algo como “puntaje 5”."
+    },
+    "block-variables_set": {
+      "from": "d1897999",
+      "what": "Le da un valor a la variable.",
+      "when": "Para empezar a contar, o para recordar una lectura."
+    },
+    "block-math_change": {
+      "from": "22accec6",
+      "what": "Le suma un número a la variable (un número negativo resta).",
+      "when": "Para contar vueltas o puntos."
+    },
+    "block-variables_get": {
+      "from": "4e685774",
+      "what": "El valor que tiene ahora la variable.",
+      "when": "En cualquier lugar donde va un número o un texto."
+    },
+    "block-mp_shared_set": {
+      "from": "ca3a4a34",
+      "what": "Le da un valor a una variable compartida. Todas las pestañas ven el mismo valor.",
+      "when": "Solo cuando varias pestañas necesitan el mismo número; si no, dale una entrada a una función."
+    },
+    "block-mp_shared_change": {
+      "from": "52715bb1",
+      "what": "Le suma un número a una variable compartida.",
+      "when": "Para contar algo en una pestaña y leerlo en otra."
+    },
+    "block-mp_shared_get": {
+      "from": "da7f27f1",
+      "what": "El valor que tiene ahora una variable compartida.",
+      "when": "En cualquier lugar donde va un número o un texto."
+    },
+    "block-mp_list_add": {
+      "from": "ebd9e08d",
+      "what": "Pone un número, un texto o un color al final de la lista.",
+      "when": "Para recordar uno más: el siguiente giro de una ruta, o dónde está ahora un brazo."
+    },
+    "block-mp_list_each": {
+      "from": "ac2a4dc8",
+      "what": "Ejecuta los bloques de adentro una vez por cada cosa de la lista, de la primera a la última. La variable es esa cosa: úsala en los bloques de adentro.",
+      "when": "Para hacer toda la lista: recorrer cada giro, o ir a cada lugar que aprendió el brazo."
+    },
+    "block-mp_list_item": {
+      "from": "50dfa963",
+      "what": "La cosa que está en este lugar. La primera es el elemento 1, la siguiente es el elemento 2. Si no existe ese elemento, el programa lo dice y se detiene, con todos los motores.",
+      "when": "Para usar una sola cosa de la lista, como la tercera parada."
+    },
+    "block-mp_list_count": {
+      "from": "e9e92115",
+      "what": "Cuántas cosas tiene la lista ahora. Una lista vacía tiene 0.",
+      "when": "Para mostrar cuántos lugares se recuerdan, o para repetir hasta que no quede nada."
+    },
+    "block-mp_list_take": {
+      "from": "59ab14b8",
+      "what": "Da la primera cosa, o la última, y la saca de la lista: la lista queda con una menos. Si la lista está vacía, el programa lo dice y se detiene, con todos los motores.",
+      "when": "Primera: una fila, donde quien llegó primero pasa primero. Última: el camino de regreso, donde el último giro se deshace primero."
+    },
+    "block-mp_list_set": {
+      "from": "ca59f8a4",
+      "what": "Pone otra cosa en este lugar. La lista queda igual de larga que antes.",
+      "when": "Para corregir una sola cosa: enseña otra vez el segundo lugar sin perder los demás."
+    },
+    "block-mp_list_clear": {
+      "from": "30b56ce8",
+      "what": "Saca todo de la lista, así que queda vacía.",
+      "when": "Para empezar otra vez, por ejemplo antes de enseñarle al brazo un baile nuevo."
+    },
+    "block-mp_func_define": {
+      "from": "5d67321a",
+      "what": "Un nuevo bloque tuyo, hecho con los bloques que tiene adentro. ⊕ le da una entrada, como la longitud de un lado.",
+      "when": "Para algo que tu programa hace más de una vez, como recorrer un cuadrado."
+    },
+    "block-mp_func_call": {
+      "from": "7aa70835",
+      "what": "Ejecuta tu bloque, con las entradas que le des.",
+      "when": "Donde el programa deba hacerlo. En Funciones están todos los bloques que creaste.",
+      "englishBlocks": {
+        "when": {
+          "En Funciones": "En Functions"
+        }
+      }
+    },
+    "block-mp_func_input": {
+      "from": "2fb4751f",
+      "what": "El valor que recibió una entrada, dentro de su propio bloque “definir”.",
+      "when": "Dentro del bloque que la define, donde se usa el valor de la entrada."
+    },
+    "block-mp_setup": {
+      "from": "c1939fd2",
+      "what": "Contiene tus dispositivos. Se crean una sola vez, antes de que empiece el programa.",
+      "when": "Antes de usar los bloques de Salida y Entrada de Avanzado. Solo la pestaña main tiene uno.",
+      "englishBlocks": {
+        "when": {
+          "bloques de Salida y Entrada de Avanzado": "bloques de Output e Input de Advanced"
+        }
+      }
+    },
+    "block-mp_setup_motor": {
+      "from": "9d27a1ac",
+      "what": "Un motor con un nombre y un puerto, y qué sentido cuenta como hacia adelante.",
+      "when": "Dentro de “configurar”, una vez por cada motor."
+    },
+    "block-mp_setup_color_sensor": {
+      "from": "1d6e648e",
+      "what": "Un sensor de color con un nombre y un puerto.",
+      "when": "Dentro de “configurar”."
+    },
+    "block-mp_setup_ultrasonic_sensor": {
+      "from": "b8424fab",
+      "what": "Un sensor de distancia con un nombre y un puerto.",
+      "when": "Dentro de “configurar”."
+    },
+    "block-mp_setup_force_sensor": {
+      "from": "31e381d1",
+      "what": "Un sensor de toque con un nombre y un puerto.",
+      "when": "Dentro de “configurar”."
+    },
+    "block-mp_motor_run_angle": {
+      "from": "386db3a7",
+      "what": "Gira un motor un ángulo, a una velocidad en grados por segundo. “y luego” elige cómo se detiene: mantener (conserva su lugar), frenar o soltar (queda libre). Sin “esperar”, el bloque siguiente se ejecuta enseguida.",
+      "when": "Para movimientos exactos de un brazo.",
+      "alike": "Motores › “motor A girar” es el sencillo.",
+      "englishBlocks": {
+        "what": {
+          "mantener (conserva su lugar), frenar o soltar (queda libre)": "hold (conserva su lugar), brake o coast (queda libre)"
+        },
+        "alike": {
+          "Motores ›": "Motors ›"
+        }
+      }
+    },
+    "block-mp_motor_run_target": {
+      "from": "d76acf14",
+      "what": "Gira un motor hasta una posición, esté donde esté ahora.",
+      "when": "Para poner un brazo en un lugar conocido, como arriba o abajo."
+    },
+    "block-mp_motor_run_time": {
+      "from": "5ee2d43e",
+      "what": "Gira un motor durante un tiempo.",
+      "when": "Para algo que se mide por tiempo y no por distancia."
+    },
+    "block-mp_motor_run": {
+      "from": "0685fa3c",
+      "what": "Pone en marcha un motor a cierta velocidad; sigue girando hasta que lo detengas.",
+      "when": "Como “motor … empezar a girar”, con la velocidad en °/s."
+    },
+    "block-mp_motor_dc": {
+      "from": "fe4ef6ac",
+      "what": "Le da al motor una parte de la potencia de la batería, sin mantener una velocidad.",
+      "when": "Rara vez: cuando un motor debe empujar con suavidad, o ir lo más rápido que pueda."
+    },
+    "block-mp_motor_stop": {
+      "from": "ab1f3f50",
+      "what": "Detiene un motor: soltar (lo deja girar libre), frenar o mantener (conserva su lugar).",
+      "when": "Después de “motor … girar”.",
+      "englishBlocks": {
+        "what": {
+          "soltar (lo deja girar libre), frenar o mantener (conserva su lugar)": "coast (lo deja girar libre), brake o hold (conserva su lugar)"
+        }
+      }
+    },
+    "block-mp_motor_reset_angle": {
+      "from": "b425aadf",
+      "what": "Hace que el motor cuente su ángulo a partir de este número.",
+      "when": "Como Motores › “fijar posición del motor A”.",
+      "englishBlocks": {
+        "when": {
+          "Motores ›": "Motors ›"
+        }
+      }
+    },
+    "block-mp_hub_light_on": {
+      "from": "08022cbd",
+      "what": "Le da color a la luz del botón central del hub.",
+      "when": "Igual que Luz › “fijar luz del botón en”.",
+      "englishBlocks": {
+        "when": {
+          "Luz ›": "Light ›"
+        }
+      }
+    },
+    "block-mp_hub_light_off": {
+      "from": "2809ebc8",
+      "what": "Apaga la luz del botón central.",
+      "when": "Igual que Luz › “apagar la luz del botón”.",
+      "englishBlocks": {
+        "when": {
+          "Luz ›": "Light ›"
+        }
+      }
+    },
+    "block-mp_hub_display_icon": {
+      "from": "e788d030",
+      "what": "Muestra en las luces de 5×5 una de las imágenes que Pybricks ya trae hechas.",
+      "when": "Para una cara o una flecha rápida. Luz › “mostrar imagen” te deja dibujar la tuya.",
+      "englishBlocks": {
+        "when": {
+          "Luz ›": "Light ›"
+        }
+      }
+    },
+    "block-mp_hub_display_number": {
+      "from": "1570398c",
+      "what": "Muestra un número en las luces de 5×5.",
+      "when": "Para mostrar una cuenta en el hub."
+    },
+    "block-mp_hub_display_text": {
+      "from": "e69bc094",
+      "what": "Muestra texto en las luces de 5×5, letra por letra.",
+      "when": "Igual que Luz › “escribir”.",
+      "englishBlocks": {
+        "when": {
+          "Luz ›": "Light ›"
+        }
+      }
+    },
+    "block-mp_hub_display_off": {
+      "from": "94cedce7",
+      "what": "Apaga las luces de 5×5.",
+      "when": "Igual que Luz › “apagar las luces”.",
+      "englishBlocks": {
+        "when": {
+          "Luz ›": "Light ›"
+        }
+      }
+    },
+    "block-mp_hub_beep": {
+      "from": "38ec916b",
+      "what": "Un bip con el tono y la duración que elijas.",
+      "when": "Para efectos de sonido."
+    },
+    "block-mp_motor_angle": {
+      "from": "9e1eaaa4",
+      "what": "Cuánto ha girado el motor, en grados.",
+      "when": "Igual que Motores › “posición del motor A”.",
+      "englishBlocks": {
+        "when": {
+          "Motores ›": "Motors ›"
+        }
+      }
+    },
+    "block-mp_motor_speed": {
+      "from": "3992aa25",
+      "what": "Qué tan rápido gira el motor ahora, en grados por segundo.",
+      "when": "Para notar que un motor está atascado (su velocidad baja)."
+    },
+    "block-mp_color_sees": {
+      "from": "ea3c5442",
+      "what": "Es verdadero cuando el sensor de color ve ese color.",
+      "when": "Como Sensores › “sensor de color D ve rojo”.",
+      "englishBlocks": {
+        "when": {
+          "Sensores ›": "Sensors ›"
+        }
+      }
+    },
+    "block-mp_color_reflection": {
+      "from": "0d2c61ef",
+      "what": "Cuánta de la propia luz del sensor regresa.",
+      "when": "Como Sensores › “reflejo”.",
+      "englishBlocks": {
+        "when": {
+          "Sensores ›": "Sensors ›"
+        }
+      }
+    },
+    "block-mp_color_ambient": {
+      "from": "7e418237",
+      "what": "Qué tan brillante es la luz que rodea al sensor, con su propia luz apagada.",
+      "when": "Para notar una linterna, o que el cuarto se pone oscuro."
+    },
+    "block-mp_ultrasonic_distance": {
+      "from": "7ce5e67c",
+      "what": "Qué tan lejos está la cosa más cercana, en milímetros.",
+      "when": "Como Sensores › “distancia”.",
+      "englishBlocks": {
+        "when": {
+          "Sensores ›": "Sensors ›"
+        }
+      }
+    },
+    "block-mp_force_pressed": {
+      "from": "5f5ae8e5",
+      "what": "Es verdadero mientras el botón está presionado (3 newtons o más).",
+      "when": "Como Condiciones › “sensor de toque F está presionado”.",
+      "englishBlocks": {
+        "when": {
+          "Condiciones ›": "Conditions ›"
+        }
+      }
+    },
+    "block-mp_force_touched": {
+      "from": "89be9635",
+      "what": "Es verdadero con el toque más suave.",
+      "when": "Para notar un toque demasiado suave para contar como presionado."
+    },
+    "block-mp_force_force": {
+      "from": "fea62012",
+      "what": "Con cuánta fuerza se presiona el botón, en newtons.",
+      "when": "Como Sensores › “fuerza”.",
+      "englishBlocks": {
+        "when": {
+          "Sensores ›": "Sensors ›"
+        }
+      }
+    },
+    "block-mp_wait": {
+      "from": "b902a8c0",
+      "what": "No hace nada durante cierto número de milisegundos (1000 ms son 1 segundo).",
+      "when": "Como Control › “esperar 1 segundos”, para esperas cortas."
+    },
+    "block-controls_flow_statements": {
+      "from": "3905a424",
+      "what": "Sale del bucle en el que está; el programa continúa después del bucle. Su otra opción, “continuar con la siguiente repetición”, salta a la siguiente vuelta.",
+      "when": "Dentro de un bucle, para dejar de repetir antes de tiempo."
+    },
+    "block-text": {
+      "from": "35974616",
+      "what": "Un pedazo de texto que tú escribes.",
+      "when": "Para “imprimir”, “escribir” o “crear texto con”."
+    }
+  }
+}

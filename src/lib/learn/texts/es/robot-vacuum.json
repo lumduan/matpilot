@@ -1,0 +1,82 @@
+{
+  "robot-vacuum": {
+    "from": "3a5126cc",
+    "title": "La aspiradora robot",
+    "about": "Limpia una habitación como una aspiradora robot: al azar, con un plan, y luego con las dos cosas: choca, gira y ve fila por fila.",
+    "video": "La aspiradora robot",
+    "realThing": "Una aspiradora robot no puede ver tu habitación como tú. Una manera de limpiarla es al azar: avanzar hasta que el parachoques toca algo, girar hacia otra dirección y seguir. Otra es planear: algunos robots miden la habitación con un láser o una cámara, hacen un mapa de ella y avanzan por filas. Incluso esos conservan su parachoques, porque un láser mira a una sola altura y puede no ver una cosa baja en el piso.",
+    "program": "Tu robot tiene al frente un sensor de toque como parachoques, y un piso de baldosas para limpiar. Primero encuentra un armario con el toque, luego limpia una habitación al azar y después fila por fila. Al final hay un sofá en el camino: una ronda de filas deja polvo detrás de él, la suerte por sí misma se salta baldosas en otras partes, y las dos juntas lo logran.",
+    "need": "Para empezar no hace falta un robot: todos los niveles se ejecutan en 3D en la pantalla. Para hacerlo de verdad, basta con un robot LEGO® SPIKE Prime: el robot con pinza del curso, con el sensor de toque al frente (un paso más, en P6-5). El segundo motor grande y el segundo sensor de color vienen en el set de expansión SPIKE Prime; este proyecto no usa ningún sensor de color. Para la habitación: libros o cajas, papel para el piso, cinta y un marcador lavable.",
+    "grownUps": "El proyecto enseña el toque como una manera de encontrar cosas, los números al azar, esperar una de dos cosas (“o”) y planear un camino que cubra todo un piso. Compara las dos maneras con un número, las baldosas que se limpian en un tiempo fijo, y termina con un programa que usa las dos. Los niveles de la pantalla toman unos 45 minutos. Conviene hacer antes las unidades 2 (Bucles), 3 (Sensores) y 5 (Tus propios bloques)."
+  },
+  "vacuum-1": {
+    "from": "cb1d0ea4",
+    "title": "Choca y retrocede",
+    "story": "Ahora tu robot tiene un sensor de toque al frente, en el puerto F: un botón que se presiona cuando el robot choca con algo, como el parachoques de una aspiradora robot. Más adelante, en algún lugar, hay un armario, y está en un lugar diferente en cada tapete. Encuéntralo con el toque.",
+    "goal": "Avanza hasta que el sensor de toque esté presionado, detente y retrocede 40 mm.",
+    "hints": [
+      "“mover hacia adelante …” necesita la distancia, y tú no la sabes. “empezar a mover hacia adelante” sigue avanzando hasta que lo detienes.",
+      "Pon “sensor de toque F está presionado” dentro de “esperar hasta que”.",
+      "empezar a mover hacia adelante, esperar hasta que el sensor de toque F esté presionado, dejar de mover, mover hacia atrás 40 mm.",
+      "Un bloque sobra: “mover hacia atrás” reemplaza a “empezar a mover hacia adelante”, así que el robot se detiene por sí mismo antes de retroceder."
+    ],
+    "label": "Armario en el medio",
+    "trials": ["Armario cerca", "Armario lejos"]
+  },
+  "vacuum-2": {
+    "from": "dae57b87",
+    "title": "Al azar",
+    "story": "Una habitación con 81 baldosas con polvo. El robot limpia las baldosas por las que pasa, pero no conoce la habitación. Así que confía en la suerte: choca, retrocede, gira hacia otro lado y sigue. Cuidado con el rincón: si va directo hacia él, las dos esquinas delanteras del contorno del robot tocan las paredes y el botón no toca nada. Aquí los dados caen igual en todas las pruebas, así que el mismo programa siempre limpia las mismas baldosas.",
+    "goal": "Limpia al menos 60 de las 81 baldosas en 2 minutos.",
+    "hints": [
+      "Pon el programa de P6-1 dentro de “repetir por siempre” y agrega un giro al final: uno al azar, de 90 a 270 grados.",
+      "¿Se queda esperando en el rincón para siempre? Ahí el botón no está presionado, pero “el robot está atascado” es verdadero. Usa “… o …” para esperar cualquiera de las dos cosas. Las ruedas de un robot real pueden patinar en vez de detenerse, y entonces solo el botón lo sabe: así que conserva las dos.",
+      "repetir por siempre: empezar a mover hacia adelante, esperar hasta que (el sensor de toque F esté presionado o el robot esté atascado), dejar de mover, mover hacia atrás 40 mm, girar (número entero al azar de 90 a 270)."
+    ]
+  },
+  "vacuum-3": {
+    "from": "332e5db4",
+    "title": "Fila por fila",
+    "story": "La suerte pasa cinco veces por algunas baldosas y se salta otras. Esta vez, planea: sube por una fila de baldosas, pásate a la siguiente y baja de regreso, como quien ara un campo. El choque de P6-2 ahora es un bloque propio, bump: avanza hasta que algo le tapa el camino, se detiene y retrocede.",
+    "goal": "Limpia al menos 75 de las 81 baldosas en 75 segundos.",
+    "hints": [
+      "La fila siguiente está una baldosa a la derecha: girar 90 grados, mover hacia adelante 100 mm y girar 90 grados otra vez. Ahora el robot mira de regreso, hacia abajo.",
+      "Abajo, pásate otra vez a la derecha. Ahora el robot mira hacia abajo, así que la derecha de la habitación está a la izquierda del robot: girar −90 grados, mover hacia adelante 100 mm, girar −90 grados.",
+      "repetir 4 veces: bump, girar 90, mover hacia adelante 100 mm, girar 90, bump, girar −90, mover hacia adelante 100 mm, girar −90. Luego un bump más, para la novena fila.",
+      "Un bloque sobra: con repetir 5 veces no hace falta un último bump, porque la quinta vez empieza con la novena fila. El piso queda limpio antes de que el robot llegue a la pared de la derecha."
+    ]
+  },
+  "vacuum-4": {
+    "from": "b1f4d1a1",
+    "title": "El sofá",
+    "story": "Ahora hay un sofá en la habitación. Las filas siguen funcionando, pero donde el sofá detiene al robot, el robot da la vuelta, y el piso detrás del sofá se queda con polvo. Con la suerte, tarde o temprano el robot llega detrás del sofá, pero se salta baldosas en otras partes. Tienes dos minutos y dos buenas ideas.",
+    "goal": "Limpia al menos 66 de las 75 baldosas en 2 minutos.",
+    "hints": [
+      "Las filas terminan después de unos 50 de los 120 segundos, y luego el robot se queda quieto. ¿Qué podría hacer con el tiempo que queda?",
+      "Después de las filas, agrega “repetir por siempre” con la idea de P6-2 adentro: bump, y luego girar hacia otro lado.",
+      "Las filas, pero en lugar del último bump: repetir por siempre: bump, girar (número entero al azar de 90 a 270)."
+    ]
+  },
+  "vacuum-5": {
+    "from": "7a4dbf0a",
+    "title": "Limpia una habitación real",
+    "story": "Construye en el piso una habitación pequeña con libros o cajas, y suelta ahí el robot real. Un marcador que va detrás del robot dibuja por dónde ha pasado, y así ves qué programa deja los huecos más grandes.",
+    "goal": "Coloca el sensor de toque al frente del robot real, ejecuta el programa de P6-2 y luego el de P6-3 en la misma habitación, y compara sus líneas.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pide ayuda a una persona adulta con los pasos de la computadora."
+    ],
+    "steps": [
+      "Construye el robot con pinza, o revisa el tuyo, con los pasos de la unidad 0.",
+      "Busca dos pines negros y el sensor de toque.",
+      "Mete los dos pines en el lado izquierdo del motor de la pinza, en su parte delantera, uno encima del otro.",
+      "Pon el sensor de toque en esos dos pines, por los dos agujeros de su parte de atrás, con el botón mirando hacia adelante, más allá de las puntas de la pinza.",
+      "Conecta su cable al puerto F.",
+      "En el piso, no en una mesa, haz una habitación de unos 110 × 100 cm con libros o cajas de al menos 10 cm de alto, tan pesados que el robot no pueda empujarlos. Cubre el piso con papel y pégalo con cinta, para que ningún borde trabe una rueda.",
+      "Pega con cinta un marcador lavable en la parte de atrás del robot, con la punta apenas tocando el papel.",
+      "Coloca el robot en el centro de la habitación, mirando hacia una pared. En la página de P6-2, presiona En el robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar. Deja que avance durante dos minutos y luego presiona Detener.",
+      "Pon papel nuevo. Coloca el robot en un rincón, mirando a lo largo del lado más corto de la habitación, con una pared a su izquierda, a unos 9 cm: el programa de P6-3 se pasa de fila hacia la derecha, así que la habitación debe estar de ese lado. Luego haz lo mismo con el programa de P6-3. ¿Cuál deja los huecos más grandes?",
+      "¿Las filas se tuercen después de un rato? Las ruedas reales patinan un poco en cada giro, así que las filas se desvían poco a poco. Y si el robot se queda en un rincón con las ruedas girando, no sabe que está atascado: presiona Detener y luego levántalo y sácalo de ahí."
+    ]
+  }
+}

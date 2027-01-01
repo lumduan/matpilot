@@ -608,10 +608,12 @@ entry in [NOTICE](NOTICE).
     `src/components/files/`; theirs and the Blocks page's are drawn cards, yellow for this computer and
     purple for the team's GitHub (`FilePlaces.tsx`, the maintainer's ask of 2026-12-30: pictures, few
     words, never GitHub's own mark). `scripts/e2e/file_windows.py`.
-  - `src/lib/i18n/`: the site in English and Thai ([ADR 0029](docs/adr/0029-languages.md)): the
+  - `src/lib/i18n/`: the site in English, Thai ([ADR 0029](docs/adr/0029-languages.md)) and Spanish
+    ([ADR 0061](docs/adr/0061-spanish.md)): the
     languages and the automatic choice (`locales.ts`: Thai on a device that keeps Thailand's time or
-    puts Thai first, else English; the language button's choice wins), the words (`en.ts` is the
-    source; `th.ts` must have every key, `words.test.ts` checks the keys and `{slots}`), and the
+    puts Thai first, Spanish where the browser puts it first, else English; the language button's
+    choice wins), the words (`en.ts` is the source; `th.ts` and `es.ts` must have every key,
+    `words.test.ts` checks the keys and `{slots}`), and the
     choice kept in this browser (`store.ts`, through `useLocale`), and a Thai visitor's first
     view (`first-paint.ts`: the root layout's head script hides the built English words until
     the Thai ones are drawn, at most 3 s, or 6 once its scripts run; a part that loads its Thai later holds them back with
@@ -627,6 +629,13 @@ entry in [NOTICE](NOTICE).
     `useLevelTexts`): **when you change a level's words, change its Thai too**; `texts.test.ts`
     fails, naming the level, until you do and set its `from` to the fingerprint it prints. The
     words and rules the Thai keeps to are [docs/translation/thai.md](docs/translation/thai.md).
+    **Spanish goes with Thai everywhere but the Docs' pages:** what this file says of a Thai twin, a
+    `th-…` file or "both tables" holds for its `es` beside it (`texts/es/`, `es-labels.json`,
+    `blocks/texts/es.json` and `es-quotes.json`, `es-english-blocks.ts`, `docs/es/every-block.json`),
+    and its tests name what is missing. Its words and rules are
+    [docs/translation/spanish.md](docs/translation/spanish.md) (Latin America's, tú; no native speaker
+    has read it, so keep to the list), some held by `spanish-rules.test.ts`. The Docs' pages and the
+    clips are English there so far. Ask for a language's table, never "is it Thai?".
     **A sentence made in `src/lib/`** from numbers and names (why a file is no model, a path's
     problems, a run's review) is a `Phrase` (`phrase.ts`: a key and its values), said by the page:
     never a finished English string; tests read it with `english()`. What the simulation's worker

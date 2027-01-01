@@ -1,8 +1,9 @@
 /**
- * The Thai texts quote the blocks in Thai, as the blocks read (ADR 0029, step 3): the Learn levels'
- * words, the Docs' Thai pages, "Every block" and the site's words. A quote (“…”) that is still a
- * block's English fails here, and so does one that starts like a Thai block but does not read as
- * one, so a quote follows its block when the block's words change.
+ * The Thai and the Spanish texts quote the blocks in their own words, as the blocks read (ADR 0029
+ * step 3, ADR 0061): the Learn levels' words, the Docs' pages, "Every block" and the site's words.
+ * A quote (“…”) that is still a block's English fails here, and so does one that starts like a
+ * block of that language but does not read as one, so a quote follows its block when the block's
+ * words change.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,28 +27,34 @@ import {
   type FlyoutItem,
   type ToolboxState,
 } from '../toolbox';
+import ES from './es.json';
+import ES_QUOTES from './es-quotes.json';
 import TH from './th.json';
 import TH_QUOTES from './th-quotes.json';
 
 const ROOT = join(__dirname, '..', '..', '..', '..');
 
-/** Every Thai text that may quote a block, by its file. */
-function thaiTexts(): { file: string; text: string }[] {
+/** Every text in a language that may quote a block, by its file. */
+function textsIn(locale: 'th' | 'es'): { file: string; text: string }[] {
   const dir = (path: string, suffix: string) =>
     readdirSync(join(ROOT, path))
       .filter((name) => name.endsWith(suffix) && !name.endsWith(`.test${suffix}`))
       .map((name) => join(path, name));
   return [
-    ...dir('src/lib/learn/texts/th', '.json'),
-    'src/components/docs/th/every-block.json',
-    ...dir('src/components/docs/th', '.tsx'),
-    'src/lib/i18n/th.ts',
+    ...dir(`src/lib/learn/texts/${locale}`, '.json'),
+    `src/components/docs/${locale}/every-block.json`,
+    ...dir(`src/components/docs/${locale}`, '.tsx'),
+    `src/lib/i18n/${locale}.ts`,
   ].map((file) => ({ file, text: readFileSync(join(ROOT, file), 'utf8') }));
 }
 
 /** The quotes of a text, each on one line. */
 const quotesOf = (text: string) =>
-  [...text.matchAll(/“([^”]*)”/g)].map((match) => match[1]!.replace(/\s+/g, ' ').trim());
+  // In a Docs part a quoted block may be in <Bw en="…">, which names its English itself
+  // (src/components/BlockWords.tsx).
+  [...text.replace(/“\s*<Bw [^>]*>[^<]*<\/Bw>\s*”/g, '').matchAll(/“([^”]*)”/g)].map((match) =>
+    match[1]!.replace(/\s+/g, ' ').trim(),
+  );
 
 /**
  * Quotes that are not blocks: the pages' and the Docs' own names, a mat's things, search words
@@ -139,12 +146,16 @@ type Token = string;
 
 const ANY = '(?:[^“”]+?)';
 
-/** How a picture looks, by its Thai words: a quote may show the picture instead. */
+/** How a picture looks, by its words: a quote may show the picture instead. */
 const LOOKS: Readonly<Record<string, readonly string[]>> = {
   ตามเข็มนาฬิกา: ['↻'],
   ทวนเข็มนาฬิกา: ['↺'],
   เดินหน้า: ['↑'],
   ถอยหลัง: ['↓'],
+  'en sentido horario': ['↻'],
+  'en sentido antihorario': ['↺'],
+  'hacia adelante': ['↑'],
+  'hacia atrás': ['↓'],
 };
 
 /** A block's words as a list of patterns, one per word or place, in order. */
@@ -155,7 +166,9 @@ function tokensOf(block: Blockly.Block): Token[] {
     for (const field of input.fieldRow) {
       if (field instanceof Blockly.FieldLabel) {
         for (const word of field.getText().split(/\s+/).filter(Boolean)) {
-          tokens.push(`(?:…|${escape(word)})`);
+          // A quote may leave out the comma or the colon at a word's end: "keep track of where I am".
+          const [, bare, mark] = /^(.+?)([,:]?)$/.exec(word)!;
+          tokens.push(`(?:…|${escape(bare!)}${mark && `${mark}?`})`);
         }
       } else if (field instanceof Blockly.FieldImage) {
         // A picture: its words are not part of a quote.
@@ -185,25 +198,86 @@ function tokensOf(block: Blockly.Block): Token[] {
   return tokens;
 }
 
+/**
+ * From one word to the next: with a space or without ("90°"), but never in the middle of a word of
+ * Latin letters, or "definir" would read as the block "de …".
+ */
+const NEXT = '\\s*(?<!\\p{Script=Latin}(?=\\p{Script=Latin}))';
+
 /** Each run of a block's words, as a pattern a whole quote must match; a run starts with a word. */
 function runsOf(tokens: readonly Token[]): RegExp[] {
   const out: RegExp[] = [];
   for (let start = 0; start < tokens.length; start += 1) {
     if (tokens[start]!.includes(ANY)) continue;
     for (let end = start + 1; end <= tokens.length; end += 1) {
-      out.push(new RegExp(`^${tokens.slice(start, end).join('\\s*')}$`, 'u'));
+      out.push(new RegExp(`^${tokens.slice(start, end).join(NEXT)}$`, 'u'));
     }
   }
   return out;
 }
 
-let thaiRuns: RegExp[] = [];
+/** The languages whose texts quote the blocks, each with its blocks' words and its quotes' English. */
+const LANGUAGES = [
+  {
+    locale: 'th',
+    name: 'Thai',
+    blocks: TH,
+    quotes: TH_QUOTES as Readonly<Record<string, string>>,
+    /** Quotes that read like a block but are not one: a sign's meaning, the Path tab's moves. */
+    notBlocks: new Set(['เลี้ยวซ้ายตรงนี้', 'เลี้ยวขวาตรงนี้', 'ไปที่เส้น', 'ไม่มีจุดรีเซ็ต']),
+    /** "Define" on a block of the child's own, which is not among the blocks this test loads. */
+    define: 'สร้างบล็อก ',
+    forward: 'เคลื่อนที่',
+    read: ['เคลื่อนที่ เดินหน้า 300 mm', 'เลี้ยว ซ้าย 90°', 'ถ้า เซนเซอร์สี C เห็น สีน้ำเงิน'],
+    unread: 'เคลื่อนที่ไปข้างหน้า 300 mm',
+  },
+  {
+    locale: 'es',
+    name: 'Spanish',
+    blocks: ES,
+    quotes: ES_QUOTES as Readonly<Record<string, string>>,
+    notBlocks: new Set([
+      'una palanca',
+      'detente',
+      'el robot B está cruzando',
+      'Casa …',
+      // A sum with what a block reads, not one block: these have their English in the table too.
+      'reflejo − 50',
+      'reflejo < 40',
+      // A block of Advanced, whose “motor” is the child's own name for it.
+      'motor girar a … °/s por …',
+    ]),
+    define: 'definir ',
+    forward: 'mover',
+    read: [
+      'mover hacia adelante 300 mm',
+      'girar 90° a la izquierda',
+      'si sensor de color C ve azul',
+    ],
+    unread: 'mover al frente 300 mm',
+  },
+] as const;
+
+type Language = (typeof LANGUAGES)[number];
+
+/** What a language's blocks read as, to hold a quote against. */
+interface Read {
+  /** Each run of each block's words. */
+  runs: RegExp[];
+  /** The first word of each block that starts with its own: a quote that starts with one is a block. */
+  leads: Set<string>;
+  /** Every word on its blocks. */
+  words: Set<string>;
+}
+const reads: Partial<Record<Language['locale'], Read>> = {};
 let englishRuns: RegExp[] = [];
 /** The words of the English blocks' own: an English quote of a block starts with one. */
 let englishLeads = new Set<string>();
-/** The first word of each Thai block: a quote that starts with one is a block. */
-let leads = new Set<string>();
 let englishWords = new Set<string>();
+
+/** The word a token is, when it is a block's own word, not a value or a choice. */
+const ownWord = (token: string | undefined) =>
+  /^\(\?:…\|([^|()\\?]+?)(?:[,:]\?)?\)$/.exec(token ?? '')?.[1] ?? '';
 
 beforeAll(async () => {
   registerBlocks();
@@ -240,134 +314,125 @@ beforeAll(async () => {
     );
     return { workspace, blocks };
   };
+  const wordsOf = (tokens: readonly Token[][]) =>
+    new Set(tokens.flat().flatMap((token) => token.match(/[\p{L}][\p{L}-]+/gu) ?? []));
+
   const english = made(ENGLISH_BLOCKS);
   const englishTokens = english.blocks.map(tokensOf);
   englishRuns = englishTokens.flatMap(runsOf);
   // Every word of an English block's own (not a choice or a value): a quote may start at any.
-  englishLeads = new Set(
-    englishTokens
-      .flat()
-      .map((token) => /^\(\?:…\|([^|()\\]+)\)$/.exec(token)?.[1] ?? '')
-      .filter(Boolean),
-  );
-  englishWords = new Set(
-    english.blocks.flatMap((block) =>
-      tokensOf(block).flatMap((token) => token.match(/[A-Za-z][A-Za-z-]+/g) ?? []),
-    ),
-  );
+  englishLeads = new Set(englishTokens.flat().map(ownWord).filter(Boolean));
+  englishWords = wordsOf(englishTokens);
   english.workspace.dispose();
-  const thai = made(await loadBlockLanguage('th'));
-  const tokens = thai.blocks.map(tokensOf);
-  thaiRuns = tokens.flatMap(runsOf);
-  // A block that starts with its own word (not a value or a choice).
-  leads = new Set(
-    tokens.map((each) => /^\(\?:…\|([^|()\\]+)\)$/.exec(each[0] ?? '')?.[1] ?? '').filter(Boolean),
-  );
-  thai.workspace.dispose();
+
+  for (const { locale } of LANGUAGES) {
+    const here = made(await loadBlockLanguage(locale));
+    const tokens = here.blocks.map(tokensOf);
+    reads[locale] = {
+      runs: tokens.flatMap(runsOf),
+      leads: new Set(tokens.map((each) => ownWord(each[0])).filter(Boolean)),
+      words: wordsOf(tokens),
+    };
+    here.workspace.dispose();
+  }
 });
 
 afterAll(() => applyBlockLanguage(ENGLISH_BLOCKS));
 
-/** True when a quote reads as a run of a Thai block's words (or, after a colon, of several). */
-const readsAsBlock = (quote: string): boolean =>
-  thaiRuns.some((run) => run.test(quote)) ||
-  (quote.includes(': ') && quote.split(': ').every((part) => readsAsBlock(part)));
+/** True when a quote reads as a run of a block's words (or, after a colon, of several). */
+const readsAs = (runs: readonly RegExp[], quote: string): boolean =>
+  runs.some((run) => run.test(quote)) ||
+  (quote.includes(': ') && quote.split(': ').every((part) => readsAs(runs, part)));
+
+const startsWithOneOf = (words: ReadonlySet<string>, quote: string) =>
+  [...words].some((word) => quote === word || quote.startsWith(`${word} `));
 
 /**
  * True when an English quote names an English block: it reads as one, or starts with one of an
  * English block's own words. The English texts quote the blocks a little loosely ("move forward 250 mm"
- * for "move ↑ for 250 mm"), so the English that stands for a Thai quote may too.
+ * for "move ↑ for 250 mm"), so the English that stands for a translated quote may too.
  */
 const namesEnglishBlock = (quote: string): boolean =>
-  englishRuns.some((run) => run.test(quote)) ||
-  [...englishLeads].some((word) => quote === word || quote.startsWith(`${word} `)) ||
+  readsAs(englishRuns, quote) ||
+  startsWithOneOf(englishLeads, quote) ||
   (quote.includes(': ') && quote.split(': ').every((part) => namesEnglishBlock(part)));
 
-/** Thai quotes that read like a block but are not one: a sign's meaning, the Path tab's moves. */
-const THAI_NOT_BLOCKS = new Set(['เลี้ยวซ้ายตรงนี้', 'เลี้ยวขวาตรงนี้', 'ไปที่เส้น', 'ไม่มีจุดรีเซ็ต']);
-
-/** True when a quote has Thai in it: one without is the same with English blocks. */
-const hasThai = (quote: string) => /[\u0E00-\u0E7F]/.test(quote);
-
-/** True when a quote is a block's: it reads as one, or starts with a Thai block's first word. */
-const isBlockQuote = (quote: string): boolean =>
-  readsAsBlock(quote) || [...leads].some((word) => quote === word || quote.startsWith(`${word} `));
-
-describe('the Thai texts quote the blocks in Thai (ADR 0029, step 3)', () => {
-  it('has the block words to check against', () => {
-    expect(TH.words['%1 move %2 for %3 %4']).toBe('%1 เคลื่อนที่ %2 %3 %4');
-    expect(thaiRuns.length).toBeGreaterThan(1000);
-    expect(leads.has('เคลื่อนที่')).toBe(true);
-    expect(readsAsBlock('เคลื่อนที่ เดินหน้า 300 mm')).toBe(true);
-    expect(readsAsBlock('เลี้ยว ซ้าย 90°')).toBe(true);
-    expect(readsAsBlock('ถ้า เซนเซอร์สี C เห็น สีน้ำเงิน')).toBe(true);
-    expect(readsAsBlock('เคลื่อนที่ไปข้างหน้า 300 mm')).toBe(false);
-  });
-
+describe.each(LANGUAGES)('the $name texts quote the blocks in $name', (language) => {
+  const { locale, blocks, quotes: table, notBlocks } = language;
+  const files = textsIn(locale).map((each) => [each.file, each.text] as const);
+  const here = () => reads[locale]!;
+  const reading = (quote: string) => readsAs(here().runs, quote);
+  const isNotBlock = (quote: string) => (notBlocks as ReadonlySet<string>).has(quote);
+  /** True when a quote is a block's: it reads as one, or starts with a block's first word. */
+  const isBlockQuote = (quote: string) => reading(quote) || startsWithOneOf(here().leads, quote);
   const names = levelNames();
-
-  it.each(thaiTexts().map((each) => [each.file, each.text] as const))(
-    '%s quotes no block in English',
-    (_, text) => {
-      const english = quotesOf(text).filter((quote) => {
-        if (NOT_BLOCKS.has(quote) || /\{[a-zA-Z]+\}/.test(quote)) return false;
-        const words = quote.match(/[A-Za-z][\w-]*/g) ?? [];
-        return words.some(
-          (word) =>
-            englishWords.has(word) && !names.has(word) && !ALLOWED.has(word) && !COMMON.has(word),
-        );
-      });
-      expect(english).toEqual([]);
-    },
-  );
-
-  it.each(thaiTexts().map((each) => [each.file, each.text] as const))(
-    '%s quotes each Thai block as the block reads',
-    (_, text) => {
-      const wrong = quotesOf(text).filter((quote) => {
-        const lead = [...leads].some((word) => quote === word || quote.startsWith(`${word} `));
-        return lead && !readsAsBlock(quote);
-      });
-      expect(wrong).toEqual([]);
-    },
-  );
-});
-
-/**
- * While the blocks are English (the default since 2026-12-14, src/lib/i18n/block-words.ts), each
- * Thai quote of a block is shown as the English block reads, from ./th-quotes.json
- * (src/lib/i18n/block-quotes.ts).
- */
-describe('each Thai quote of a block has its English (./th-quotes.json)', () => {
-  const table: Readonly<Record<string, string>> = TH_QUOTES;
   // What is said about a program quotes blocks too (../sentences.test.ts checks those quotes).
   const quoted = new Set(
-    [...thaiTexts().map((each) => each.text), ...Object.values(TH.words)].flatMap(quotesOf),
+    [...files.map(([, text]) => text), ...Object.values(blocks.words)].flatMap(quotesOf),
   );
 
-  it.each(thaiTexts().map((each) => [each.file, each.text] as const))(
-    '%s: every quoted Thai block is in the table',
-    (_, text) => {
-      const missing = quotesOf(text).filter(
-        (quote) =>
-          hasThai(quote) &&
-          !THAI_NOT_BLOCKS.has(quote) &&
-          // A block of the level's own, "define lamp", is not among the blocks this test loads.
-          (isBlockQuote(quote) || quote.startsWith('สร้างบล็อก ')) &&
-          table[quote] === undefined,
+  it('has the block words to check against', () => {
+    expect(here().runs.length).toBeGreaterThan(1000);
+    expect(here().leads.has(language.forward)).toBe(true);
+    expect(language.read.filter((quote) => !reading(quote))).toEqual([]);
+    expect(reading(language.unread)).toBe(false);
+  });
+
+  it.each(files)('%s quotes no block in English', (_, text) => {
+    const english = quotesOf(text).filter((quote) => {
+      if (NOT_BLOCKS.has(quote) || /\{[a-zA-Z]+\}/.test(quote)) return false;
+      const words = quote.match(/[A-Za-z][\w-]*/g) ?? [];
+      return words.some(
+        (word) =>
+          englishWords.has(word) &&
+          // "motor" and "no" are Spanish as well.
+          !here().words.has(word) &&
+          !names.has(word) &&
+          !ALLOWED.has(word) &&
+          !COMMON.has(word),
       );
-      expect(missing).toEqual([]);
-    },
-  );
+    });
+    expect(english).toEqual([]);
+  });
 
-  it('gives each Thai block an English that names an English block', () => {
-    const wrong = Object.entries(table)
-      .filter(([thai, english]) => readsAsBlock(thai) && !namesEnglishBlock(english))
-      .map(([thai, english]) => `${thai} → ${english}`);
+  it.each(files)('%s quotes each block as the block reads', (_, text) => {
+    const wrong = quotesOf(text).filter(
+      (quote) => startsWithOneOf(here().leads, quote) && !reading(quote) && !isNotBlock(quote),
+    );
     expect(wrong).toEqual([]);
   });
 
-  it('has no entry that no Thai text quotes', () => {
-    expect(Object.keys(table).filter((thai) => !quoted.has(thai))).toEqual([]);
+  /*
+   * While the blocks are English (the default since 2026-12-14, src/lib/i18n/block-words.ts), each
+   * quote of a block is shown as the English block reads, from ./th-quotes.json or ./es-quotes.json
+   * (src/lib/i18n/block-quotes.ts).
+   */
+  /** True when a quote has a word of the language in it: one without is the same in English. */
+  const hasItsWords = (quote: string) =>
+    locale === 'th'
+      ? /[\u0E00-\u0E7F]/.test(quote)
+      : (quote.match(/\p{L}{2,}/gu) ?? []).some((word) => !names.has(word) && !ALLOWED.has(word));
+
+  it.each(files)('%s: every quoted block has its English in the table', (_, text) => {
+    const missing = quotesOf(text).filter(
+      (quote) =>
+        hasItsWords(quote) &&
+        !isNotBlock(quote) &&
+        // A block of the level's own, "define lamp", is not among the blocks this test loads.
+        (isBlockQuote(quote) || quote.startsWith(language.define)) &&
+        table[quote] === undefined,
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('gives each of its blocks an English that names an English block', () => {
+    const wrong = Object.entries(table)
+      .filter(([quote, english]) => reading(quote) && !namesEnglishBlock(english))
+      .map(([quote, english]) => `${quote} → ${english}`);
+    expect(wrong).toEqual([]);
+  });
+
+  it('has no entry that no text quotes', () => {
+    expect(Object.keys(table).filter((quote) => !quoted.has(quote))).toEqual([]);
   });
 });

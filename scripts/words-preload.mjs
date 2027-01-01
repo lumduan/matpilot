@@ -15,13 +15,13 @@ import { join, sep } from 'node:path';
 
 const OUT_DIR = 'out';
 const CHUNKS = join(OUT_DIR, '_next', 'static', 'chunks');
-const LANGUAGES = ['th'];
+const LANGUAGES = ['th', 'es'];
 
 const files = readdirSync(OUT_DIR, { recursive: true })
   .map(String)
   .filter((file) => /\.(html|txt)$/.test(file));
 for (const language of LANGUAGES) {
-  // What src/lib/i18n/thai.ts holds, and nothing else does.
+  // What src/lib/i18n/thai.ts (or spanish.ts) holds, and nothing else does.
   const mark = `matpilot-words-file:${language}`;
   const holding = readdirSync(CHUNKS).filter(
     (file) => file.endsWith('.js') && readFileSync(join(CHUNKS, file), 'utf8').includes(mark),

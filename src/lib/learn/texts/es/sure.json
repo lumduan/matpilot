@@ -1,0 +1,174 @@
+{
+  "sure-1": {
+    "from": "6a27299a",
+    "title": "Colocado torcido",
+    "story": "Nadie coloca un robot perfectamente recto. Aquí puede apuntar un poco a la izquierda o a la derecha del garaje, que tiene el ancho justo. Primero alinéate con la línea negra, y el robot apuntará justo hacia arriba en el tapete, sin importar cómo lo colocaron.",
+    "goal": "Estaciona todo el robot dentro del garaje, sin importar cómo lo coloquen.",
+    "hints": [
+      "Ejecútalo y mira las tres versiones: un recorrido fijo solo sirve cuando el robot está recto.",
+      "“alinearse con la línea” gira el robot hasta que queda en ángulo recto con la línea, sin importar hacia dónde apuntaba.",
+      "alinearse con la línea yendo hacia adelante, luego mover hacia adelante 250 mm."
+    ],
+    "label": "Colocado recto",
+    "trials": ["Girado un poco a la derecha", "Girado un poco a la izquierda"]
+  },
+  "sure-2": {
+    "from": "3d042972",
+    "title": "De espaldas a la pared",
+    "story": "En una mesa de competencia, el tapete está pegado a las paredes. El robot puede empujar su parte de atrás contra la pared: así queda recto y sabe exactamente dónde está.",
+    "goal": "Endereza el robot contra la pared que está detrás de él y luego entra al garaje.",
+    "hints": [
+      "La pared está detrás del robot: enderézalo yendo hacia atrás.",
+      "Después de enderezarse, la parte de atrás del robot toca la pared. Desde ahí, el garaje está unos 620 mm adelante.",
+      "enderezarse contra la pared yendo hacia atrás por 1 segundo, luego mover hacia adelante 620 mm."
+    ],
+    "label": "Colocado recto",
+    "trials": ["Girado un poco a la derecha", "Girado un poco a la izquierda"]
+  },
+  "sure-3": {
+    "from": "05ec8b71",
+    "title": "Primero encuentra tu lugar",
+    "story": "Esta vez pueden colocar el robot un poco más adelante o más atrás. La línea negra no se mueve: avanza hasta que el sensor de color la encuentre y mide desde ahí.",
+    "goal": "Estaciona todo el robot dentro del garaje angosto, sin importar en qué parte de la calle empiece.",
+    "hints": [
+      "Un recorrido fijo por la calle termina en un lugar distinto cada vez que cambia el inicio.",
+      "“mover hacia adelante hasta que D vea la línea” siempre se detiene en la línea. Gira y avanza desde ahí.",
+      "mover hacia adelante hasta que D vea la línea, girar 90° a la izquierda, mover hacia adelante 360 mm."
+    ],
+    "label": "Colocado aquí",
+    "trials": ["Colocado 3 cm más atrás", "Colocado 4 cm más adelante"]
+  },
+  "sure-4": {
+    "from": "0c9d5687",
+    "title": "Día de competencia",
+    "story": "Todo a la vez: el robot está colocado un poco girado, cerca de la pared. Enderézalo contra la pared, encuentra la línea, gira, avanza a lo largo de ella y estaciónalo en el garaje.",
+    "goal": "Estaciona todo el robot dentro del garaje, sin importar cómo lo coloquen.",
+    "hints": [
+      "Primero ponlo recto contra la pared y luego averigua qué tan lejos está la línea.",
+      "En la línea, gira a la derecha: el garaje está más adelante, a lo largo de la línea.",
+      "enderezarse contra la pared yendo hacia atrás, mover hacia adelante hasta que D vea la línea, girar 90° a la derecha, mover hacia adelante 400 mm."
+    ],
+    "label": "Colocado recto",
+    "trials": ["Girado un poco a la derecha", "Girado un poco a la izquierda"]
+  },
+  "sure-5": {
+    "from": "3f2b8adb",
+    "title": "Deja que la calle te enderece",
+    "story": "El robot está colocado en la calle que va al garaje, pero un poco girado, a la izquierda o a la derecha. En 400 mm, un giro de 8° lo lleva unos 6 cm hacia un lado: se sale de la calle y pasa de largo junto al garaje angosto. Un robot que sigue la calle se endereza mientras avanza.",
+    "goal": "Estaciona todo el robot dentro del garaje angosto al final de la calle, sin importar cómo lo coloquen.",
+    "hints": [
+      "Ejecútalo y mira las tres versiones: un recorrido fijo solo sirve cuando el robot está recto.",
+      "El seguidor de línea mantiene la calle entre los dos sensores, así que el robot regresa a la calle por sí mismo.",
+      "seguir la línea entre D y C hasta que los dos vean una línea que cruza."
+    ],
+    "label": "Colocado recto",
+    "trials": ["Girado 8° a la derecha", "Girado 8° a la izquierda"]
+  },
+  "sure-6": {
+    "from": "45b87587",
+    "title": "La pared y la línea",
+    "story": "Esta vez pueden colocar el robot en cualquier parte junto a la pared de abajo del tapete. Enderezarse contra la pared le dice qué tan arriba está en el tapete, pero no en qué punto a lo ancho. Eso se lo dice una línea que cruza su camino. Dos cosas desde donde medir: así sabe exactamente dónde está.",
+    "goal": "Estaciona todo el robot dentro del garaje, sin importar en qué parte de la pared lo coloquen.",
+    "hints": [
+      "Primero enderézalo contra la pared: así el robot queda recto y a una distancia conocida del borde de abajo del tapete.",
+      "Sube un poco, gira a la derecha y avanza hasta que D vea la línea: ahora también sabe en qué punto a lo ancho está.",
+      "enderezarse contra la pared yendo hacia atrás, mover hacia adelante 100 mm, girar 90° a la derecha, mover hacia adelante hasta que D vea la línea, girar 90° a la izquierda, mover hacia adelante 400 mm."
+    ],
+    "label": "Colocado aquí",
+    "trials": ["Colocado más a la derecha", "Colocado cerca de la esquina, girado"]
+  },
+  "sure-8": {
+    "from": "a814e06a",
+    "title": "A la esquina",
+    "story": "Una pared le dice al robot una cosa: qué tan lejos está de esa pared. Dos paredes le dicen exactamente dónde está. Enderézalo contra la pared de atrás y luego contra la pared de su izquierda, y el garaje quedará a un recorrido fijo, sin importar dónde colocaron el robot.",
+    "goal": "Endereza el robot contra las dos paredes y luego estaciónalo entero dentro del garaje angosto.",
+    "hints": [
+      "Enderézalo yendo hacia atrás contra la pared que tiene detrás: ahora el robot sabe qué tan arriba está. Avanza un poco, gíralo para que su parte de atrás mire hacia la pared de la izquierda y enderézalo también contra ella.",
+      "Después de las dos, el centro del robot está a unos 90 mm de la pared izquierda y unos 220 mm arriba de la pared de abajo, y el robot mira hacia la derecha. El centro del garaje está 510 mm más adelante y 400 mm más arriba.",
+      "enderezarse contra la pared yendo hacia atrás por 2 segundos, mover hacia adelante 130 mm, girar 90° a la derecha, enderezarse contra la pared yendo hacia atrás por 2 segundos, mover hacia adelante 510 mm, girar 90° a la izquierda, mover hacia adelante 400 mm."
+    ],
+    "label": "Colocado recto",
+    "trials": ["Más a la derecha, girado", "Más cerca de la esquina, girado"]
+  },
+  "sure-9": {
+    "from": "6bb1864d",
+    "title": "Alinéate, estés donde estés",
+    "story": "Esta vez el robot está colocado girado, y más atrás o más adelante. “Alinearse con la línea” corrige las dos cosas a la vez: el robot se detiene en la línea, en ángulo recto con ella y siempre a la misma distancia.",
+    "goal": "Alinéate con la línea negra y luego estaciona todo el robot dentro del garaje.",
+    "hints": [
+      "Ejecútalo y mira las tres versiones: un recorrido fijo hasta la línea termina cada vez en un lugar distinto.",
+      "“alinearse con la línea” se detiene con los dos sensores sobre la línea y el robot en ángulo recto con ella. Desde ahí, gira hacia el garaje.",
+      "alinearse con la línea yendo hacia adelante, girar 90° a la izquierda, mover hacia adelante 270 mm."
+    ],
+    "label": "Colocado recto",
+    "trials": ["Girado a la izquierda, más atrás", "Girado a la derecha, más adelante"]
+  },
+  "sure-10": {
+    "from": "b5b259b8",
+    "title": "Contra el reloj",
+    "story": "En una competencia, cada recorrido tiene un límite de tiempo, y este es corto: la panadería cierra en 5 segundos. El robot avanza al 40% de su velocidad máxima, a menos que un bloque lo haga más rápido. Así es demasiado lento para llegar a tiempo.",
+    "goal": "Llega a la panadería en 5 segundos o menos.",
+    "hints": [
+      "Hay que avanzar 1250 mm hasta la panadería. Al 40%, eso tarda más de 6 segundos.",
+      "“fijar velocidad de movimiento a … %” antes del movimiento lo hace más rápido: 100% es la velocidad máxima del robot.",
+      "fijar velocidad de movimiento a 100%, mover hacia adelante 1250 mm."
+    ]
+  },
+  "sure-11": {
+    "from": "f7037755",
+    "title": "Con demasiado cuidado",
+    "story": "Este programa da la vuelta a la cuadra hasta la panadería con mucho cuidado: avanza y gira a solo el 15% de su velocidad máxima. Tiene 10 segundos, y el tiempo se le acaba a la mitad del camino.",
+    "goal": "Haz que el robot sea lo bastante rápido para llegar a la panadería en 10 segundos o menos.",
+    "hints": [
+      "¿Qué bloque hace tan lento al robot? Mira el primero.",
+      "Pon un número mucho más grande en “fijar velocidad de movimiento”. También hace más rápidos los giros.",
+      "Cambia “fijar velocidad de movimiento a 15 %” por “fijar velocidad de movimiento a 100 %”. Deja los mismos movimientos y giros."
+    ]
+  },
+  "sure-7": {
+    "from": "a34befe0",
+    "title": "Seguro de verdad",
+    "story": "El día de la competencia, nadie coloca el robot exactamente recto. Haz la prueba: colócalo girado a propósito y mira en qué ayuda a un robot real alinearse con una línea.",
+    "goal": "Compara un recorrido fijo con uno que primero se alinea, en el robot real.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pide ayuda a una persona adulta con los pasos de la computadora."
+    ],
+    "steps": [
+      "Pasa el nivel 9-1, Colocado torcido, en la pantalla.",
+      "En la página de 9-1, abre Ármalo de verdad: haz la línea negra con cinta negra de 20 mm de ancho y marca el garaje con papel o cinta.",
+      "En la página de 9-1, cambia el programa por un solo movimiento fijo: “mover hacia adelante 470 mm”. Llévalo al robot con En el robot real. Ejecútalo tres veces: una colocado recto, una girado un poco a la izquierda y una girado un poco a la derecha. ¿Dónde termina cada vez?",
+      "De vuelta en la página de 9-1, arma otra vez el programa que primero se alinea: “alinearse con la línea yendo hacia adelante” y luego “mover hacia adelante 250 mm”. Llévalo al robot y ejecútalo tres veces, colocado de las mismas tres formas. ¿Termina siempre en el garaje?",
+      "¿Qué programa llevarías a una competencia, y por qué?"
+    ]
+  },
+  "sure-12": {
+    "from": "0a874f3c",
+    "title": "Extra: Dos paredes y una calle",
+    "story": "El inicio más difícil hasta ahora: el robot está colocado en la esquina, girado, y nunca dos veces en el mismo lugar. La calle que va al garaje empieza en un punto exacto, y un robot que no lo encuentra está perdido. Dos paredes le dicen al robot exactamente dónde está. Desde ahí puede encontrar el comienzo de la calle, seguirla por la curva y detenerse en la línea antes del garaje.",
+    "goal": "Endereza el robot contra las dos paredes, sigue la calle y estaciona todo el robot dentro del garaje.",
+    "hints": [
+      "Empieza como en A la esquina (9-7): endereza el robot contra la pared de atrás, avanza un poco, gira a la derecha y enderézalo contra la pared de la izquierda. Entonces el centro del robot está a unos 90 mm de la pared izquierda y 220 mm arriba, mirando hacia la derecha.",
+      "La calle empieza a 400 mm de la pared izquierda. Avanza hasta ella, gira para que el robot mire calle arriba y deja que el bloque de seguir la línea lo lleve por la curva hasta la línea.",
+      "enderezarse contra la pared yendo hacia atrás por 2 segundos, mover hacia adelante 130 mm, girar 90° a la derecha, enderezarse contra la pared yendo hacia atrás por 2 segundos, mover hacia adelante 310 mm, girar 90° a la izquierda, seguir la línea entre D y C hasta que los dos vean una línea que cruza, mover hacia adelante 200 mm."
+    ],
+    "label": "Colocado recto",
+    "trials": ["Más a la derecha, girado", "Más cerca de la esquina, girado"]
+  },
+  "sure-13": {
+    "from": "bbd39b7f",
+    "title": "Extra: Seguro y rápido",
+    "story": "Es día de competencia, y el tiempo corre. El robot está colocado contra la pared izquierda, un poco girado, y tiene 8 segundos para dar la vuelta a la cuadra hasta la panadería. Un robot que sale torcido no llega a la panadería; uno que va al 40% llega tarde. Tiene que ser seguro y rápido.",
+    "goal": "Da la vuelta a la cuadra y llega a la panadería en 8 segundos o menos, sin importar cómo coloquen el robot.",
+    "hints": [
+      "Dos problemas: el robot está colocado girado, y el 40% es demasiado lento. ¿Qué bloque corrige cada uno?",
+      "Primero enderézalo contra la pared de atrás. Luego fija la velocidad a 100% y da la vuelta a la cuadra: a lo largo, hacia arriba, a lo largo.",
+      "enderezarse contra la pared yendo hacia atrás por 1 segundo, fijar velocidad de movimiento a 100%, mover hacia adelante 600 mm, girar 90° a la izquierda, mover hacia adelante 450 mm, girar 90° a la derecha, mover hacia adelante 300 mm."
+    ],
+    "label": "Colocado recto",
+    "trials": [
+      "Girado a la izquierda, más cerca de la pared",
+      "Girado a la derecha, más lejos de la pared"
+    ]
+  }
+}

@@ -24,6 +24,7 @@ export interface LanguageWords {
 /** What loads a language's words. */
 const LOAD: Readonly<Partial<Record<Locale, () => Promise<LanguageWords>>>> = {
   th: () => import('./thai').then((module) => module.THAI),
+  es: () => import('./spanish').then((module) => module.SPANISH),
 };
 
 const here = new Map<Locale, LanguageWords>();
