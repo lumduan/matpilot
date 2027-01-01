@@ -1,7 +1,21 @@
 import { useWords } from '@/hooks/useLocale';
-import type { CompatibilityReport } from '@/lib/compat';
+import { plainAddress, type CompatibilityReport } from '@/lib/compat';
 import { sayPhrase } from '@/lib/i18n/phrase';
 import { StatusBadge } from './StatusBadge';
+
+/** Why no hub can be connected here: the page's address (ADR 0057), or this browser or device. */
+export function CannotConnect() {
+  const words = useWords();
+  const byAddress = plainAddress();
+  return (
+    <>
+      <p>
+        <strong>{words(byAddress ? 'address.hub.title' : 'compat.cannot')}</strong>
+      </p>
+      <p>{words(byAddress ? 'address.hub' : 'compat.support')}</p>
+    </>
+  );
+}
 
 interface CompatibilityPanelProps {
   readonly report: CompatibilityReport | null;
@@ -42,10 +56,7 @@ export function CompatibilityPanel({ report, checking, onRecheck }: Compatibilit
             </p>
           ) : (
             <div className="notice notice-error" role="alert" data-testid="compat-summary">
-              <p>
-                <strong>{words('compat.cannot')}</strong>
-              </p>
-              <p>{words('compat.support')}</p>
+              <CannotConnect />
             </div>
           )}
         </>

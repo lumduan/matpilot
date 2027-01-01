@@ -16,6 +16,7 @@ import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { useBlockHelp } from './useBlockHelp';
 import { useBlockLanguage } from './useBlockLanguage';
 import { usePageTexts } from './usePageTexts';
+import { usePressCatchesUp } from './usePressCatchesUp';
 
 const STILL_LOADING: readonly PythonProblem[] = [
   { from: 0, to: 0, message: 'The blocks are still loading.' },
@@ -235,6 +236,7 @@ export function useLevelEditor(
   }, [locale, status]);
 
   usePageTexts(editor, status === 'ready');
+  usePressCatchesUp(host, editor, setProgram);
 
   /** Puts a program in the editor: robot B's (ADR 0026), or the level's own (`startOver`). */
   const show = useCallback(

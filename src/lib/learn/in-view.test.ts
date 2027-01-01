@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { bringIntoWindow, ONE_COLUMN, wellInWindow } from './in-view';
+import { bringIntoWindow, ONE_COLUMN, showOpened, wellInWindow } from './in-view';
 
 /** An element this far down a window 844 px high, on a page of one column or not. */
 function placed(top: number, height: number, oneColumn = true) {
@@ -33,10 +33,13 @@ describe('bringIntoWindow', () => {
     expect(view.scrollIntoView).not.toHaveBeenCalled();
   });
 
-  it('moves nothing side by side, nor with nothing to show', () => {
-    const view = placed(-300, 366, false);
+  it('goes to it side by side too, in a window so low that the page scrolls', () => {
+    const view = placed(-99, 166, false);
     bringIntoWindow(view, false);
-    expect(view.scrollIntoView).not.toHaveBeenCalled();
+    expect(view.scrollIntoView).toHaveBeenCalledOnce();
+    const whole = placed(59, 231, false);
+    bringIntoWindow(whole, false);
+    expect(whole.scrollIntoView).not.toHaveBeenCalled();
     expect(() => bringIntoWindow(null, false)).not.toThrow();
   });
 
@@ -62,10 +65,32 @@ describe('bringIntoWindow', () => {
     expect(view.scrollIntoView).not.toHaveBeenCalled();
   });
 
+  it('shows what a press opened below a low window, side by side only', () => {
+    const below = placed(800, 158, false);
+    showOpened(below, false);
+    expect(below.scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+      behavior: 'smooth',
+      block: 'nearest',
+    });
+    const seen = placed(600, 158, false);
+    showOpened(seen, false);
+    expect(seen.scrollIntoView).not.toHaveBeenCalled();
+    const phone = placed(800, 158);
+    showOpened(phone, false);
+    expect(phone.scrollIntoView).not.toHaveBeenCalled();
+    expect(() => showOpened(null, true)).not.toThrow();
+  });
+
   it('is one column where the style sheet has it so', () => {
-    // The level's grid starts at 900 px: change both together.
+    // The level's grid starts at 900 px, or as much more as the reader's text is larger, and at a
+    // height that leaves the robot room: change both together.
     const css = readFileSync('src/app/globals.css', 'utf8');
-    expect(css).toMatch(/@media \(min-width: 900px\) \{[^@]*?\.learn-body \{[^}]*display: grid/);
-    expect(ONE_COLUMN).toBe('(max-width: 899px)');
+    expect(css).toMatch(
+      /@media \(min-width: 60rem\), \(min-width: 56\.25rem\) and \(min-height: 32rem\) \{[^@]*?\.learn-body \{[^}]*display: grid/,
+    );
+    expect(ONE_COLUMN).toBe(
+      '(max-width: 56.24rem), (max-width: 59.99rem) and (max-height: 31.99rem)',
+    );
+    expect(css).toContain(`@media ${ONE_COLUMN} {`);
   });
 });

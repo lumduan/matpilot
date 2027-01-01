@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { ConnectButton } from '@/components/hub/ConnectButton';
+import { SkipToBlocks } from '@/components/SkipToBlocks';
 import { DeviceBar } from '@/components/hub/DeviceBar';
 import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
@@ -14,6 +15,7 @@ import { PlotterCard } from '@/components/hub/PlotterCard';
 import { linkSummary, programSummary } from '@/components/hub/status';
 import { useBlocksEditor } from '@/hooks/useBlocksEditor';
 import { leaveTryNote } from '@/hooks/useTryOnScreen';
+import { useFollowOtherWindow } from '@/hooks/useFollowOtherWindow';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useHubRunner } from '@/hooks/useHubRunner';
 import { useFromLearn, useIncomingBlocks } from '@/hooks/useIncomingBlocks';
@@ -40,6 +42,7 @@ import {
 } from '@/lib/blocks/program-robot';
 import { sameRobot, type RobotProfile } from '@/lib/robots/profile';
 import { useRobots } from '@/hooks/useRobots';
+import { copyText } from '@/lib/hwtest/share';
 import { WhyStopped } from '@/components/WhyStopped';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { hubDebugCopy, plainLineOfDebug, type HubDebugCopy } from '@/lib/debug/copy';
@@ -290,6 +293,8 @@ export function BlocksApp() {
 
   const ready = connection.link.status === 'ready';
   const running = programActive(connection);
+  // MatPilot open in a second window: the newest program is the one shown (ADR 0031, D15).
+  useFollowOtherWindow(editor.followNewest, editor.status === 'ready' && !running && !editing);
   // A program of a video (ADR 0044): opened as it comes, or offered over the child's own blocks.
   const videoOpened = useCallback((said: Said, noRobot: ProgramMeta | null) => {
     setNotice(said);
@@ -592,10 +597,7 @@ export function BlocksApp() {
   };
 
   const copy = () => {
-    void (navigator.clipboard?.writeText(code) ?? Promise.reject(new Error('no clipboard'))).then(
-      () => setCopied('ok'),
-      () => setCopied('failed'),
-    );
+    void copyText(code).then((ok) => setCopied(ok ? 'ok' : 'failed'));
   };
 
   const openInPythonEditor = () => {
@@ -799,6 +801,7 @@ export function BlocksApp() {
 
   return (
     <main className="studio" data-view={view}>
+      {view === 'blocks' && editorReady && <SkipToBlocks />}
       <header className="studio-bar">
         <StudioBrand current="blocks">
           <Link
@@ -1289,7 +1292,7 @@ export function BlocksApp() {
               </>
             }
           />
-          <div className="blocks-area">
+          <div className="blocks-area" data-low={paneCount > 0 ? '' : undefined}>
             <div
               className="blocks-workspace"
               ref={host}

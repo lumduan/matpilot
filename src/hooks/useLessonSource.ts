@@ -17,6 +17,7 @@ import {
   type SourceFailure,
 } from '@/lib/learn/lessons/source';
 import { diagnosisText, thrownFacts } from '@/lib/learn/lessons/diagnose';
+import { plainAddress } from '@/lib/compat/address';
 import { sha256Hex } from '@/lib/offline/save';
 
 /** A clip in one language, found and ready to play. */
@@ -100,7 +101,10 @@ export function useLessonSource(
     const kept = fetched.current.blobs;
     let alive = true;
     const stop = new AbortController();
-    const env = { fetch: (url: string, init?: RequestInit) => fetch(url, init), digest: sha256Hex };
+    const env = {
+      fetch: (url: string, init?: RequestInit) => fetch(url, init),
+      digest: plainAddress() ? null : sha256Hex,
+    };
     // What is being done, and what the host said, for the diagnostics when something throws.
     let step = 'saved copy';
     let answers: boolean | null = null;

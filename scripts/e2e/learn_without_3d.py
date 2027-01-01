@@ -11,6 +11,9 @@ In a browser without WebGL it checks that:
 - it is so in Thai, on a phone, and on the next level.
 In a browser whose 3D takes long to draw it checks that the level goes over to the view from
 above by itself, that its "3D" button brings 3D back, and that this is kept for the visit.
+When the device takes the 3D view's graphics away, as a phone short of memory does, it checks that the
+view is drawn again as they come back, that it is made anew, in 3D, when they do not, and that it is
+drawn from above when a new view gets none either.
 
 Usage: learn_without_3d.py http://127.0.0.1:3399   (CHROME names the browser)
 """
@@ -197,9 +200,62 @@ def slow_3d(page):
     page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": script})
 
 
+def many_colours(picture):
+    return len(picture.resize((160, 80)).getcolors(20000))
+
+
+def graphics_lost(page):
+    fresh(page)
+    page.eval("sessionStorage.setItem('matpilot.view-3d.tab', 'always')")
+    page.go(f"{BASE}/learn/{LEVEL}")
+    page.until(READY, timeout=90)
+    page.wait(2)
+    before = seen(page)
+    lose = f"""(() => {{ const canvas = {VIEW}.querySelector('canvas'); canvas.old = true;
+      window.taken = canvas.getContext('webgl2').getExtension('WEBGL_lose_context'); window.taken.loseContext(); }})()"""
+    old = f"!!{VIEW}.querySelector('canvas').old"
+
+    page.eval(lose)
+    page.wait(0.5)
+    page.eval("window.taken.restoreContext()")
+    page.wait(3.5)
+    back = seen(page)
+    check("graphics taken away and given back: the same view is drawn again", page.eval(old) and differs(before, back) < 500,
+          f"{differs(before, back)} points differ")
+
+    page.eval(lose)
+    page.until(f"!({old}) && {READY}", timeout=60)
+    page.wait(2)
+    anew = seen(page)
+    shot(page, "9-made-anew")
+    check("taken away for good: the view is made anew, in 3D", page.eval(FLAT) is None and differs(before, anew) < 500,
+          f"{differs(before, anew)} points differ")
+
+    page.eval("""(() => { const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) && !this.old ? null : real.call(this, kind, ...rest); }; })()""")
+    page.eval(lose)
+    page.until(f"{FLAT} === 'no-webgl' && {READY}", timeout=60)
+    page.wait(1)
+    shot(page, "10-from-above")
+    check("and a new view that gets none either is drawn from above", many_colours(seen(page)) > 20, many_colours(seen(page)))
+
+    # A new visit: Run pressed at once, before the graphics can be called gone.
+    page.go(f"{BASE}/learn/{LEVEL}")
+    page.until(READY, timeout=90)
+    page.wait(1)
+    page.eval(lose)
+    page.click(dp.by_testid("learn-run"))
+    page.until(f"!({old}) && {READY}", timeout=90)
+    page.wait(2)
+    shot(page, "11-run-pressed-meanwhile")
+    check("Run pressed while they are away: the run is shown in 3D, on a new view",
+          page.eval(FLAT) is None and many_colours(seen(page)) > 20, page.eval(FLAT))
+
+
 def main():
     with_browser(["--disable-gpu", "--disable-software-rasterizer"], without_webgl)
     with_browser(["--use-gl=angle", "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader"], slow_3d)
+    with_browser(["--use-gl=angle", "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader"], graphics_lost)
     print(f"{sum(results)} of {len(results)} checks pass; pictures in {SHOTS}")
     sys.exit(0 if all(results) else 1)
 

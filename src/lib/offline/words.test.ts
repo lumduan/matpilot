@@ -39,7 +39,9 @@ describe('offlineBadge', () => {
 
   it('says Install, then how far saving is, then that it works offline', () => {
     expect(offlineBadge(view())?.label).toBe('Install');
-    expect(offlineBadge(view({ support: 'insecure', copy: null }))?.kind).toBe('install');
+    const insecure = offlineBadge(view({ support: 'insecure', copy: null }));
+    expect(insecure?.kind).toBe('install');
+    expect(insecure?.long).toContain('cannot be installed or kept');
     expect(offlineBadge(view({ copy: copy('saving', 456) }))?.label).toBe('Saving 45%');
     expect(offlineBadge(view({ copy: copy('ready', 1000) }))?.label).toBe('Offline ready');
   });

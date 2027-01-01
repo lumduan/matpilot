@@ -13,6 +13,12 @@ break down here by one browser call that throws while the page is drawn; nothing
 And a page that lost one part on the way does not break down: the file of the thinking helper, of a
 Docs page's Thai and of the AI helper are each dropped, and the rest of the page is there.
 
+And the site renewed while a page stands open (ADR 0024, D12): a press asks for a file of the page that
+is there no longer. The notice of a new version is shown then, in Thai and in English, Later puts it off
+until the next press, and Reload now opens the page anew. Run in a level, whose worker loads its own
+files, shows it too. A file that only got lost on the way, with no
+word from the host that it is gone, shows none.
+
     python3 scripts/e2e/page_stopped.py http://127.0.0.1:3399
 """
 import glob
@@ -139,6 +145,81 @@ def dropped(page, what, locale, path, text, there, then=None):
     page.send("Network.setBlockedURLs", {"urls": []})
 
 
+# The host says of a file of the build that it is gone, as Cloudflare Pages does after a release.
+GONE = """(() => { const real = window.fetch; window.fetch = (address, init) => init?.method === 'HEAD'
+  ? Promise.resolve(new Response(null, { status: 404 })) : real(address, init); })()"""
+
+
+def renewed(page, locale, width, says):
+    """The Mats page, open while the site was renewed: Example needs a file that is gone."""
+    name = f"renewed, {locale} at {width}"
+    notice, example = dp.by_testid("update-notice"), dp.by_testid("mat-example")
+    window(page, width)
+    page.go(BASE + "/robots.txt")
+    page.eval(f"(localStorage.clear(), sessionStorage.clear(), localStorage.setItem('matpilot.locale.v1', '{locale}'))")
+    page.eval("window.empty = false; indexedDB.deleteDatabase('matpilot').onsuccess = () => { window.empty = true; }; 0")
+    page.until("window.empty", 10)
+    page.go(f"{BASE}/mats")
+    page.until(f"!!{example}", 60)
+    page.wait(1)
+    page.send("Network.setBlockedURLs", {"urls": ["*/_next/static/*"]})
+    page.click(example)
+    page.wait(2)
+    check(f"{name}: a file lost on the way shows no notice", page.eval(f"!{notice}"))
+    page.eval(GONE)
+    page.click(example)
+    page.until(f"!!{notice}", 10)
+    text = page.eval(f"{notice}.innerText")
+    check(f"{name}: a file that is gone shows it", says in text, text)
+    shot(page, f"renewed-{locale}-{width}")
+    check(f"{name}: nothing past the edge", page.eval("document.documentElement.scrollWidth <= innerWidth"))
+    page.click(dp.by_testid("update-notice-later"))
+    page.wait(0.3)
+    check(f"{name}: Later puts it off", page.eval(f"!{notice}"))
+    page.click(example)
+    page.until(f"!!{notice}", 10)
+    page.send("Network.setBlockedURLs", {"urls": []})
+    page.eval("window.before = true")
+    page.click(dp.by_testid("update-notice-reload"))
+    page.until(f"!window.before && !!{example}", 60)
+    page.wait(1)
+    page.click(example)
+    page.until("document.querySelectorAll('[data-testid=mat-area]').length > 2", 60)
+    check(f"{name}: Reload now opens the page anew, and the press works", page.eval(f"!{notice}"))
+
+
+# A worker whose own files are not on the server: their names, in its address, are changed. What the page is told to
+# block does not reach a worker's requests, so blocking them here would check nothing.
+NO_WORKER = """(() => { const Real = window.Worker; window.asked = 0;
+  window.Worker = class extends Real { constructor(address, options) {
+    window.asked += 1; super(String(address).replace(/chunks(\\/|%2F)(?!turbopack-worker)/g, 'chunks$1gone-'), options); } }; })()"""
+
+
+def renewed_run(page):
+    """A level, open while the site was renewed: Run's worker cannot load its files."""
+    notice, run = dp.by_testid("update-notice"), dp.by_testid("learn-run")
+    page.go(BASE + "/robots.txt")
+    page.eval("(localStorage.clear(), sessionStorage.clear())")
+    page.go(f"{BASE}/learn/{LEVEL}")
+    page.until(f"!!{run} && !{run}.disabled && !!document.querySelector('[data-testid=learn-level] .blocklyDraggable')", 60)
+    page.wait(1)
+    page.eval(NO_WORKER)
+    page.click(run)
+    page.wait(3)
+    check("renewed, Run: a worker lost on the way shows no notice, and the page says that the simulation did not load",
+          page.eval(f"window.asked > 0 && !{notice} && [...document.querySelectorAll('[role=alert]')].some((e) => e.innerText.startsWith('The simulation did not load.'))"),
+          page.eval("window.asked + document.body.innerText.slice(0, 300)"))
+    shot(page, "renewed-run-lost")
+    page.eval(GONE)
+    page.click(run)
+    try:
+        page.until(f"!!{notice}", 15)
+    except TimeoutError:
+        pass
+    shot(page, "renewed-run")
+    check("renewed, Run: a worker that is gone shows it", page.eval(f"!!{notice}"), page.eval("document.body.innerText.slice(0, 300)"))
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     port = int(os.environ.get("E2E_PORT", "9391"))
@@ -164,6 +245,10 @@ def main():
         dropped(page, "the AI helper", "en", "/blocks", "ai-open-settings",
                 "document.querySelector('[data-testid=ai-missing]') && document.querySelector('.blocklyDraggable')",
                 "document.querySelector('[data-testid=toggle-ai]')")
+        renewed(page, "en", 1280, "A new version of MatPilot is ready.")
+        renewed(page, "th", 390, "MatPilot รุ่นใหม่พร้อมแล้ว")
+        window(page, 1280)
+        renewed_run(page)
     finally:
         dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)

@@ -20,13 +20,17 @@
  */
 import { LOCALES, type Locale } from '../../i18n/locales';
 import { LESSONS_FOLDER } from '../../offline/files';
+import { servedNearby } from '../../compat/address';
 import { CLIP_LIST, lessonFiles, type ClipFile, type Lesson } from './lessons';
 
 /** Where a clip plays from. */
 export type ClipSource = 'saved' | 'stream' | 'whole';
 
-/** Why a clip could not be had: no internet, or something else (a damaged file, the browser). */
-export type ClipFailure = 'offline' | 'device';
+/**
+ * Why a clip could not be had: no internet, not among the files of this copy of MatPilot (a school's
+ * copy without the clips, ADR 0057), or something else (a damaged file, the browser).
+ */
+export type ClipFailure = 'offline' | 'absent' | 'device';
 
 /**
  * Why a clip in a language cannot play: a {@link ClipFailure}, or 'notSaved': without the internet,
@@ -56,11 +60,19 @@ export class ClipError extends Error {
 
 /**
  * Why something went wrong, as the player says it: "needs the internet" only when the browser is
- * offline or a fetch failed as a network error (a `TypeError`); anything else is the device's.
+ * offline or a fetch failed as a network error (a `TypeError`); anything else is the device's. A
+ * file that is not there is the copy's doing only where a copy is (`nearby`): at the site's own
+ * address it is a fault, and "It is on matpilot.org" would send a reader where they are.
  */
-export function failureOf(error: unknown, online: boolean): ClipFailure {
+export function failureOf(
+  error: unknown,
+  online: boolean,
+  nearby: boolean = servedNearby(),
+): ClipFailure {
   if (!online) return 'offline';
-  if (error instanceof ClipError) return error.failure;
+  if (error instanceof ClipError) {
+    return error.failure === 'absent' && !nearby ? 'device' : error.failure;
+  }
   if (error instanceof TypeError) return 'offline';
   return 'device';
 }
@@ -122,14 +134,18 @@ export function canMoveTo(
 /** What fetching and checking need, so the tests can give fakes. */
 export interface FetchEnv {
   readonly fetch: (url: string, init?: RequestInit) => Promise<Response>;
-  /** SHA-256 of the bytes, as 64 lowercase hex digits. */
-  readonly digest: (bytes: ArrayBuffer) => Promise<string>;
+  /**
+   * SHA-256 of the bytes, as 64 lowercase hex digits; `null` where the browser has no way to make
+   * one: at a plain http:// address (ADR 0057). The size alone is checked then.
+   */
+  readonly digest: ((bytes: ArrayBuffer) => Promise<string>) | null;
 }
 
 /**
  * Whether the host answers range requests for this address: a request for its first two bytes,
  * 206 or not. A host that answers 200 would send the whole file, so the request is stopped as
- * soon as its answer's status is known. A network error is thrown.
+ * soon as its answer's status is known. A network error is thrown, and so is a file that is not
+ * there, which says nothing about ranges.
  */
 export async function answersRanges(url: string, env: Pick<FetchEnv, 'fetch'>): Promise<boolean> {
   const stop = new AbortController();
@@ -140,6 +156,7 @@ export async function answersRanges(url: string, env: Pick<FetchEnv, 'fetch'>): 
   });
   const ranged = response.status === 206;
   stop.abort();
+  if (response.status === 404) throw new ClipError('absent', `${url}: 404`);
   return ranged;
 }
 
@@ -205,7 +222,10 @@ export async function fetchClipFile(
   signal?: AbortSignal,
 ): Promise<Blob> {
   const response = await env.fetch(`${LESSONS_FOLDER}${file.name}`, { cache: 'no-store', signal });
-  if (!response.ok) throw new ClipError('device', `${file.name}: ${response.status}`);
+  if (!response.ok) {
+    const why = response.status === 404 ? 'absent' : 'device';
+    throw new ClipError(why, `${file.name}: ${response.status}`);
+  }
   const chunks: Uint8Array[] = [];
   let received = 0;
   const reader = response.body?.getReader();
@@ -232,7 +252,7 @@ export async function fetchClipFile(
       `${file.name}: ${bytes.byteLength} of ${file.bytes} bytes (HTTP ${response.status})`,
     );
   }
-  if ((await env.digest(bytes)) !== file.sha256) {
+  if (env.digest !== null && (await env.digest(bytes)) !== file.sha256) {
     throw new ClipError(
       'device',
       `${file.name}: not the file on the list (HTTP ${response.status})`,

@@ -1095,6 +1095,53 @@ code {
   border: 0;
 }
 
+/* Keys and what each does (Docs › Blocks, "With the keys"). */
+.doc-keys {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.6rem 1rem;
+  align-items: baseline;
+}
+
+.doc-keys dd {
+  margin: 0;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.45em;
+  border: 1px solid var(--neutral-border);
+  border-bottom-width: 3px;
+  border-radius: 0.35rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The first stop of the Tab key on a page with blocks (SkipToBlocks.tsx): unseen until it is there. */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 60;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
 .studio-notices {
   padding: 0 0.75rem;
 }
@@ -1431,11 +1478,13 @@ code {
   min-width: 0;
 }
 
-/* The blocks under the tabs. Each tab is a Blockly workspace; only the open one shows. */
+/* The blocks under the tabs. Each tab is a Blockly workspace; only the open one shows. Undo and redo
+   stay in it: a panel open on a phone leaves it a few pixels, and they stood over the tabs. */
 .blocks-area {
   position: relative;
   flex: 1;
   min-height: 0;
+  overflow: clip;
 }
 
 .blocks-workspace {
@@ -1700,7 +1749,11 @@ code {
 }
 
 /* The output drawer: Monitor and Plotter, side by side when both are open. */
+/* Over the tabs and what is above them where a phone has no room for both: they lay over its title and
+   its buttons. The sheet of the Python (85) stays above it. */
 .studio-drawer {
+  position: relative;
+  z-index: 22;
   display: grid;
   flex: none;
   grid-template-columns: minmax(0, 1fr);
@@ -2046,6 +2099,11 @@ code {
   --tone-ink: #402b00;
 }
 
+.toned-picture {
+  --tone: #f28fb8;
+  --tone-ink: #402b00;
+}
+
 .toned-fresh {
   --tone: #d9482b;
 }
@@ -2130,6 +2188,11 @@ code {
 
 .toned-hub {
   --tone: #1f5fbf;
+}
+
+/* On paper: ink. */
+.toned-print {
+  --tone: #55617a;
 }
 
 .toned,
@@ -2346,6 +2409,14 @@ code {
     top: auto;
     right: 6.5rem;
     bottom: 1.75rem;
+  }
+}
+
+/* Over an open Monitor or Plotter the blocks are low, and Blockly's own buttons reach the top: beside
+   them, not among them. */
+@media (min-width: 900px) {
+  .blocks-area[data-low] .history-buttons {
+    right: 6.5rem;
   }
 }
 
@@ -3652,7 +3723,7 @@ button.why-block:disabled {
   position: absolute;
   left: 0;
   right: 0;
-  height: 1lh;
+  height: 1.5em;
   background: var(--code-mark);
   box-shadow: inset 3px 0 0 var(--code-mark-bar);
   pointer-events: none;
@@ -4268,6 +4339,7 @@ button.why-block:disabled {
  */
 dialog.blocklyDialog {
   width: min(22rem, calc(100vw - 2rem));
+  margin-top: 10vh;
   margin-top: 10dvh;
   padding: 1rem;
   border: 1px solid var(--border);
@@ -10293,6 +10365,213 @@ select:focus-visible ~ .panel-card-ring {
   height: 1.5rem;
 }
 
+/* A sheet for the teacher of each unit (ADR 0058): a card on the screen, a page on paper. */
+.unit-sheets-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.2rem 0.8rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.unit-sheets-index a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--finger, 2.4rem);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.unit-sheets-index a:hover {
+  text-decoration: underline;
+}
+
+.unit-sheets-index .unit-picture {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+}
+
+.unit-sheets-all {
+  margin: 0 0 1.5rem;
+}
+
+.unit-sheet {
+  margin: 0 0 1.5rem;
+  padding: 1.2rem 1.4rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+}
+
+.unit-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.unit-sheet-head > div {
+  flex: 1 1 12rem;
+}
+
+.unit-sheet-head .unit-picture {
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 0.9rem;
+}
+
+.unit-sheet h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  /* A link to it shows the card's top edge too. */
+  scroll-margin-top: 1.6rem;
+}
+
+.unit-sheet h2 span {
+  color: var(--muted);
+}
+
+.unit-sheet-size {
+  margin: 0;
+  color: var(--muted);
+}
+
+.unit-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.unit-sheet dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.6rem;
+  margin: 1.1rem 0 0;
+}
+
+.unit-sheet-row {
+  grid-column: 1 / -1;
+}
+
+/* The two questions, side by side. */
+.unit-sheet-row:nth-child(3),
+.unit-sheet-row:nth-child(4) {
+  grid-column: auto;
+}
+
+.unit-sheet dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.unit-sheet dt .doc-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.unit-sheet dd {
+  margin: 0.15rem 0 0 2rem;
+}
+
+.unit-sheet-levels {
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .unit-sheet {
+    padding: 1rem;
+  }
+
+  .unit-sheet dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .unit-sheet dd {
+    margin-left: 0;
+  }
+}
+
+/* On paper: the sheets and nothing else, each on its own page, in black on white. */
+@page unit-sheet {
+  margin: 14mm;
+}
+
+@media print {
+  body.unit-sheets-shown {
+    color: #000000;
+    background: #ffffff;
+  }
+
+  body.unit-sheets-shown .studio-bar,
+  body.unit-sheets-shown .site-footer,
+  body.unit-sheets-shown .docs-nav,
+  body.unit-sheets-shown .docs-next,
+  body.unit-sheets-shown .docs-main > :not(.unit-sheets),
+  body.unit-sheets-shown .unit-sheets-index,
+  body.unit-sheets-shown .unit-sheets-all,
+  body.unit-sheets-shown .unit-sheet-actions,
+  body.unit-sheets-shown .unit-sheet-left-out {
+    display: none;
+  }
+
+  body.unit-sheets-shown .docs {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body.unit-sheets-shown .unit-sheet {
+    page: unit-sheet;
+    break-after: page;
+    break-inside: avoid;
+    margin: 0;
+    padding: 0;
+    font-size: 13pt;
+    line-height: 1.5;
+    background: none;
+    border: 0;
+  }
+
+  /* Where the sheet comes from, for whoever finds it. */
+  body.unit-sheets-shown .unit-sheet::after {
+    content: 'matpilot.org/learn';
+    display: block;
+    margin-top: 1.6rem;
+    font-size: 11pt;
+  }
+
+  body.unit-sheets-shown .unit-sheet * {
+    color: #000000;
+  }
+
+  body.unit-sheets-shown .unit-sheet a {
+    text-decoration: none;
+  }
+
+  /* The unit's picture in lines: a browser leaves the coloured ground out. */
+  body.unit-sheets-shown .unit-sheet .unit-picture {
+    --unit: #ffffff;
+    --ink: #000000;
+
+    border: 1.5pt solid #000000;
+  }
+
+  body.unit-sheets-shown .unit-sheet dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1.2rem;
+  }
+
+  body.unit-sheets-shown .unit-sheet dd {
+    margin-left: 2rem;
+  }
+}
+
 /* The Docs: their menu beside the page, above it on a phone. */
 .docs {
   display: grid;
@@ -11248,6 +11527,233 @@ select:focus-visible ~ .panel-card-ring {
 .today-foot > .link-button {
   justify-self: start;
   font-size: 0.9rem;
+}
+
+/*
+ * Draw with the robot (ADR 0059): its card on the map, after unit 2, and what its page has in place
+ * of a goal and a verdict (DrawPage.tsx, Drawing.tsx).
+ */
+.draw-row {
+  display: grid;
+  min-width: 0;
+}
+
+.draw-card {
+  --card: #9b6bd3;
+
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 8rem;
+}
+
+.draw-card-picture {
+  flex: none;
+  width: min(42%, 14rem);
+}
+
+.draw-card-picture svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.draw-card-line {
+  stroke-dasharray: 1;
+}
+
+.draw-card-play {
+  background: #9b6bd3;
+  color: #fff;
+}
+
+.draw-shapes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.draw-shapes > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 700;
+}
+
+.draw-shape {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.4rem 0.2rem;
+  border: 2px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* White, as the mat is, in the dark theme too. */
+.draw-shape svg {
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: 0.3rem;
+  border-radius: 0.5rem;
+  background: #fbfbf7;
+}
+
+.draw-shape:is(:hover, [aria-pressed='true']) {
+  border-color: #9b6bd3;
+}
+
+.draw-shape[aria-pressed='true'] {
+  background: rgb(155 107 211 / 18%);
+}
+
+/* The colours among the views' buttons, before the run's own; on a phone, whose views' buttons are
+   further down, right under the robot. */
+.draw-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.draw-tools > .learn-cameras {
+  display: contents;
+}
+
+.draw-tools .learn-playback {
+  order: 2;
+}
+
+.draw-inks {
+  display: flex;
+  order: 1;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.draw-ink {
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+
+.draw-ink[data-ink='rainbow'] {
+  background: conic-gradient(#d63031, #f08022, #f7c928, #2ea44f, #2962d8, #854dba, #d63031);
+}
+
+.draw-ink[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--text);
+}
+
+.learn-result.draw-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  border-left-color: #9b6bd3;
+  background: var(--surface);
+}
+
+.draw-done canvas {
+  flex: none;
+  width: 9.5rem;
+  height: 9.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.draw-done > div {
+  display: grid;
+  flex: 1 1 8rem;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.draw-grown-ups {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.draw-grown-ups h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.draw-grown-ups p {
+  margin: 0 0 0.5rem;
+}
+
+/* The robot on the card draws its star again, once, and rests at its end: four and a half seconds,
+   a little less than a picture moves for on a touch screen (useMovesInView). */
+@media (prefers-reduced-motion: no-preference) {
+  .draw-card:is(:hover, :focus-visible, [data-moving]) .draw-card-line {
+    animation: draw-card-line 0.65s linear backwards;
+  }
+
+  .draw-card:is(:hover, :focus-visible, [data-moving]) .draw-card-robot {
+    animation: draw-card-robot 4.5s linear;
+  }
+}
+
+@keyframes draw-card-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Along each line as it is drawn (0.65 s), then a turn of 144° (0.25 s). */
+@keyframes draw-card-robot {
+  0% {
+    transform: translate(125px, 85px) rotate(0deg);
+  }
+
+  14.4% {
+    transform: translate(275px, 85px) rotate(0deg);
+  }
+
+  20% {
+    transform: translate(275px, 85px) rotate(144deg);
+  }
+
+  34.4% {
+    transform: translate(153.6px, 173.2px) rotate(144deg);
+  }
+
+  40% {
+    transform: translate(153.6px, 173.2px) rotate(288deg);
+  }
+
+  54.4% {
+    transform: translate(200px, 30.5px) rotate(288deg);
+  }
+
+  60% {
+    transform: translate(200px, 30.5px) rotate(432deg);
+  }
+
+  74.4% {
+    transform: translate(246.4px, 173.2px) rotate(432deg);
+  }
+
+  80% {
+    transform: translate(246.4px, 173.2px) rotate(576deg);
+  }
+
+  94.4% {
+    transform: translate(125px, 85px) rotate(576deg);
+  }
+
+  100% {
+    transform: translate(125px, 85px) rotate(720deg);
+  }
 }
 
 /* Under the cards: who is learning, and small tools with a picture and a word each. What the tools
@@ -13141,6 +13647,29 @@ select:focus-visible ~ .panel-card-ring {
   }
 }
 
+/* The program as a picture, under all that is about the link (ADR 0042 D18). */
+.share-picture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+
+.share-words > .share-picture {
+  align-self: stretch;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.share-picture > p {
+  flex: 1 1 9rem;
+  margin: 0;
+}
+
+.share-picture > .share-picture-bad {
+  color: var(--warn-text);
+}
+
 /* Copy link, and Send where the browser has the device's own share sheet. */
 .share-ways {
   display: flex;
@@ -14072,11 +14601,12 @@ select:focus-visible ~ .panel-card-ring {
 /*
  * One under the other (a phone, a narrow window), the stage grows with its buttons, which wrap
  * into several rows there, and the 3D view keeps a height of its own: in a stage of fixed height
- * the buttons left it a strip of about 65 px on a 390 px phone.
+ * the buttons left it a strip of about 65 px on a 390 px phone. On a phone on its side it is no
+ * higher than leaves room for Run under it.
  */
 .learn-stage .mat-view-3d {
   flex: none;
-  height: clamp(13rem, 62vw, 22rem);
+  height: clamp(13rem, min(62vw, 70vh), 22rem);
   border: 1px solid var(--border);
   border-radius: 0.6rem;
 }
@@ -14372,6 +14902,12 @@ select:focus-visible ~ .panel-card-ring {
   overflow: auto;
 }
 
+/* One place to scroll: the lines, under the buttons of the panel. Four of them always show: where the
+   names of a child's own blocks take the rest, the panel scrolls. */
+.learn-python .code-view {
+  min-height: 5rem;
+}
+
 .learn-python .field-hint {
   margin: 0;
 }
@@ -14499,7 +15035,7 @@ select:focus-visible ~ .panel-card-ring {
   font-size: 1rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 60rem), (min-width: 56.25rem) and (min-height: 32rem) {
   .learn-step-values-bar {
     display: none;
   }
@@ -14588,7 +15124,19 @@ g.mp-step-count text {
   min-width: 0;
 }
 
-@media (min-width: 900px) {
+/*
+ * Beside the blocks only in a window wide enough for the level's blocks, the program and the Python in
+ * a row: on a tablet lying down the program had 117 px, or 26. Else under them, as on a phone, and
+ * the two get room to work in: the robot gives some of its own, and in a low window the page scrolls.
+ */
+@media (min-width: 60rem) and (max-width: 79.99rem),
+  (min-width: 56.25rem) and (max-width: 79.99rem) and (min-height: 32rem) {
+  .learn-body .learn-blocks.learn-blocks-python {
+    min-height: 22rem;
+  }
+}
+
+@media (min-width: 80rem) {
   .learn-blocks-python .learn-workspace {
     bottom: 0;
     right: 42%;
@@ -14617,13 +15165,13 @@ g.mp-step-count text {
   z-index: 31;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 79.99rem) {
   .learn-blocks.learn-blocks-python .learn-history {
     bottom: calc(45% + 1.75rem);
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 80rem) {
   .learn-blocks.learn-blocks-python .learn-history {
     flex-direction: column;
     right: calc(42% + 5.25rem);
@@ -14729,7 +15277,7 @@ g.mp-step-count text {
  * `touch-action: none`, and three.js's OrbitControls writes it on the canvas (so !important): both
  * kept a child who swiped there at the top of the page (2026-12-26).
  */
-@media (max-width: 899px) {
+@media (max-width: 56.24rem), (max-width: 59.99rem) and (max-height: 31.99rem) {
   .learn-stage .mat-view-3d,
   .learn-stage .mat-3d-canvas {
     touch-action: pan-y !important;
@@ -14744,7 +15292,7 @@ g.mp-step-count text {
   .learn-stage > .learn-loading {
     display: grid;
     place-items: center;
-    height: clamp(13rem, 62vw, 22rem);
+    height: clamp(13rem, min(62vw, 70vh), 22rem);
     margin: 0;
     border: 1px solid var(--border);
     border-radius: 0.6rem;
@@ -14769,6 +15317,7 @@ g.mp-step-count text {
           .learn-help ~ *
         ),
       .learn-stage > .learn-cameras,
+      .draw-tools > .learn-cameras,
       .learn-stage > .learn-controls > :nth-child(n + 3)
     ) {
     display: none;
@@ -14803,8 +15352,15 @@ g.mp-step-count text {
   font-size: 0.9rem;
 }
 
-/* Side by side when there is room: the brief on the left, the stage over the blocks. */
-@media (min-width: 900px) {
+/*
+ * Side by side when there is room: the brief on the left, the stage over the blocks. Room is
+ * measured by the reader's own text size (ONE_COLUMN in src/lib/learn/in-view.ts is the other half):
+ * with very large text on a laptop the robot had 19 px. A large phone on its side is wide enough and
+ * too low: it had 45 px. Nearly all of those are at most 956 px wide (59.75rem), and a small tablet
+ * lying down has 960 (60rem), so a tablet whose keyboard takes half the window keeps the layout, and
+ * with it what the child is typing.
+ */
+@media (min-width: 60rem), (min-width: 56.25rem) and (min-height: 32rem) {
   /*
    * The window's height, and no more: the brief scrolls on its own. `flex: none`, as .studio and
    * .mats-page have, for `main`'s flex: 1 would otherwise let a long brief make the page taller
@@ -14815,6 +15371,8 @@ g.mp-step-count text {
     flex: none;
     height: 100vh;
     height: 100dvh;
+    /* Lower than this the page scrolls, and the robot keeps its room. */
+    min-height: 30rem;
   }
 
   .learn-body {
@@ -14893,6 +15451,41 @@ g.mp-step-count text {
     grid-template-areas:
       'brief stage'
       'brief stage';
+  }
+}
+
+/*
+ * A low window: a full HD laptop enlarged to 150 % has about 1280 x 600 of the page, and the robot had
+ * 165 px of it; at 125 % on an older screen 82 px. So there the buttons that watch a run show their
+ * picture, and in a narrower one all but Run do, each a single row: the room goes to the robot. The
+ * words stay for a screen reader, and as each button's title. A window 720 px high keeps the words.
+ * A program to judge keeps room to be read: where all of it does not fit, the page scrolls.
+ */
+@media (min-width: 60rem) and (max-height: 43rem),
+  (min-width: 56.25rem) and (min-height: 32rem) and (max-height: 43rem) {
+  .learn-body-judge .learn-blocks {
+    min-height: 10rem;
+  }
+
+  .learn-playback .button-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 60rem) and (max-width: 79rem) and (max-height: 43rem),
+  (min-width: 56.25rem) and (max-width: 79rem) and (min-height: 32rem) and (max-height: 43rem) {
+  .learn-stage :is(.learn-cameras, .learn-controls) .button-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 
@@ -16199,6 +16792,7 @@ a.video-link:focus-visible {
 
 /* The menu of the one learning: over the units below it, never over a dialog. */
 .learner-menu {
+  scroll-margin-block: 0.5rem;
   position: absolute;
   top: calc(100% + 0.35rem);
   left: 0;
@@ -16243,6 +16837,153 @@ a.video-link:focus-visible {
   color: var(--muted);
   cursor: default;
   opacity: 0.65;
+}
+
+/* Two children at one computer (ADR 0060): both faces on the button of the one learning. */
+.learner-chip-pair .learner-face + .learner-face {
+  margin-left: -0.95rem;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.learner-menu .pair-faces {
+  display: flex;
+  flex: none;
+}
+
+.pair-faces .learner-face,
+.pair-somebody {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.pair-somebody {
+  display: grid;
+  place-items: center;
+  margin-left: -0.35rem;
+  border: 2px dashed var(--muted);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.pair-somebody .icon {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.dialog[data-testid='pair-dialog'] {
+  width: min(31rem, calc(100vw - 1.25rem));
+}
+
+.pair-choices {
+  max-height: 60vh;
+}
+
+/*
+ * On a level: who presses and who tells. The two places stay, and the faces move between them: a
+ * face's box is as wide as from one place to the other, so 100 % of it is the way across.
+ */
+.pair {
+  max-width: 24rem;
+}
+
+.learn-body > .pair {
+  width: 100%;
+  align-self: center;
+}
+
+.pair-strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  min-height: 54px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 1.8rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pair-strip:hover {
+  border-color: var(--muted);
+}
+
+.pair-strip:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pair-strip > .icon {
+  justify-self: center;
+  color: var(--muted);
+}
+
+.pair-job {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 46px;
+  padding: 0 0.6rem 0 48px;
+  border-radius: 1.5rem;
+  text-align: start;
+}
+
+.pair-job-press {
+  background: var(--tint-blue-bg);
+  color: var(--tint-blue);
+}
+
+.pair-picture,
+.pair-picture svg {
+  display: block;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+/* A mouse where there is one, a finger on a touch screen. */
+.pair-picture .pair-finger {
+  display: none;
+}
+
+@media (hover: none) {
+  .pair-picture .pair-mouse {
+    display: none;
+  }
+
+  .pair-picture .pair-finger {
+    display: block;
+  }
+}
+
+.pair-face {
+  position: absolute;
+  top: 50%;
+  left: 7px;
+  z-index: 1;
+  width: calc(50% - 4px + 1rem);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.pair-face .learner-face {
+  width: 40px;
+  height: 40px;
+}
+
+.pair-face-tells {
+  z-index: 0;
+  transform: translate(100%, -50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pair-face {
+    transition: transform 0.55s ease-in-out;
+  }
 }
 
 /* A learner's face and name (src/components/learn/LearnerDialog.tsx). */
@@ -16485,16 +17226,17 @@ a.video-link:focus-visible {
 }
 
 /* So is a level where the brief is beside the stage. */
-@media (min-width: 900px) {
+@media (min-width: 60rem), (min-width: 56.25rem) and (min-height: 32rem) {
   .in-app-notice + .learn-level {
     flex: 1 1 0;
     height: auto;
-    min-height: min(100vh, 38rem);
-    min-height: min(100dvh, 38rem);
+    min-height: max(30rem, min(100vh, 38rem));
+    min-height: max(30rem, min(100dvh, 38rem));
   }
 }
 
 body:has(> .in-app-notice) {
+  min-height: 100vh;
   min-height: 100dvh;
 }
 

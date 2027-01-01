@@ -7,6 +7,10 @@ fixed 2026-12-06):
    there, and Up from Movement comes back to the box.
 2. A dialog opens with the focus on its first field to type in (the Save dialog's name), or with
    nothing to type in on its title (MatPilot on this device), never on Close.
+3. A level passed without a mouse (2026-12-31): the first Tab shows "To the blocks", which goes to
+   the blocks the level gives; Enter takes one, the arrows and Enter place it, a number is typed,
+   and Shift+Tab goes back to Run. The keys are the ones Docs > Blocks names, Blockly's own: when
+   Blockly changes one, this fails, and the Docs' words change with it.
 
 Usage: keyboard.py http://127.0.0.1:3399   (CHROME names the browser)
 """
@@ -33,10 +37,55 @@ def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""))
 
 
-def key(page, name, code, vk):
+def key(page, name, code, vk, modifiers=0, text=None):
     for kind in ("keyDown", "keyUp"):
-        page.send("Input.dispatchKeyEvent", {"type": kind, "key": name, "code": code, "windowsVirtualKeyCode": vk})
+        typed = {"text": text} if text and kind == "keyDown" else {}
+        page.send("Input.dispatchKeyEvent", {"type": kind, "key": name, "code": code, "windowsVirtualKeyCode": vk, "modifiers": modifiers, **typed})
     page.wait(0.25)
+
+
+ENTER = ("Enter", "Enter", 13, 0, "\r")
+SHIFT_TAB = ("Tab", "Tab", 9, 8)
+TESTID = "document.activeElement?.dataset?.testid ?? null"
+PLACED = """(() => { const saved = JSON.parse(localStorage.getItem('matpilot.learn.progress.v1') ?? '{}').levels?.['moves-1'];
+  const first = saved?.program?.blocks?.blocks?.[0]?.next?.block;
+  return {type: first?.type ?? null, mm: first?.inputs?.AMOUNT?.shadow?.fields?.NUM ?? null, more: !!first?.next, passed: !!saved?.passed}; })()"""
+
+
+def without_a_mouse(page):
+    """Level 1-1, from the page's first Tab to its stars, by the keys alone."""
+    page.go(f"{BASE}/learn/moves-1")
+    page.until(f"{dp.by_testid('learn-run')} && !{dp.by_testid('learn-run')}.disabled && !!document.querySelector('.learn-workspace .blocklyFlyout .blocklyDraggable')", 60)
+    page.wait(0.5)
+    key(page, "Tab", "Tab", 9)
+    link = page.eval("(() => { const e = document.activeElement; const r = e.getBoundingClientRect(); return {id: e.dataset?.testid ?? null, seen: getComputedStyle(e).clipPath === 'none' && r.width > 60 && r.left >= 0 && r.top >= 0}; })()")
+    check("the first Tab shows the link to the blocks", link == {"id": "skip-to-blocks", "seen": True}, json.dumps(link))
+    key(page, *ENTER)
+    key(page, *ENTER)
+    key(page, "ArrowDown", "ArrowDown", 40)
+    key(page, *ENTER)
+    for _ in range(2):
+        key(page, "ArrowRight", "ArrowRight", 39)
+    key(page, *ENTER)
+    for digit in "450":
+        key(page, digit, f"Digit{digit}", ord(digit), 0, digit)
+    key(page, *ENTER)
+    page.wait(1)
+    placed = page.eval(PLACED)
+    check("Enter takes a block, the arrows and Enter place it, and its number is typed",
+          placed == {"type": "mp_move", "mm": 450, "more": False, "passed": False}, json.dumps(placed))
+    for _ in range(12):
+        key(page, *SHIFT_TAB)
+        if page.eval(TESTID) == "learn-run":
+            break
+    check("Shift+Tab goes back to Run", page.eval(TESTID) == "learn-run", str(page.eval(TESTID)))
+    key(page, *ENTER)
+    try:
+        page.until(PLACED + ".passed", 45)
+    except Exception:  # noqa: BLE001 - said by the check below
+        pass
+    done = page.eval(PLACED)
+    check("the level is passed without a mouse", done["passed"], json.dumps(done))
 
 
 def run(page):
@@ -65,6 +114,25 @@ def run(page):
           titled and titled["inDialog"] and titled["tag"] == "H2" and titled["name"] == "MatPilot on this device", json.dumps(titled))
     key(page, "Escape", "Escape", 27)
     check("Escape closes it", not page.eval("!!document.querySelector('dialog[open]')"))
+    page.eval("document.activeElement?.blur()")
+
+    dp.open_blocks(page, BASE, python=False)
+    key(page, "Tab", "Tab", 9)
+    check("the Blocks page's first Tab is the link too", page.eval(TESTID) == "skip-to-blocks", str(page.eval(TESTID)))
+    key(page, *ENTER)
+    check("it goes to the search box, the categories' first row", page.eval(TESTID) == "block-search", str(page.eval(TESTID)))
+
+    page.click(dp.by_testid("tab-add"))
+    page.until("document.querySelectorAll('[data-testid=block-search]').length === 2", 10)
+    page.wait(0.4)
+    page.eval("document.activeElement?.blur()")
+    page.eval(f"{dp.by_testid('skip-to-blocks')}.focus()")
+    key(page, *ENTER)
+    check("with a second tab of the program open it goes to that one's box",
+          page.eval("document.activeElement?.dataset?.testid === 'block-search' && !document.activeElement.closest('[inert]')"), str(page.eval(TESTID)))
+    page.eval("localStorage.clear()")
+
+    without_a_mouse(page)
 
 
 def main():
@@ -72,7 +140,8 @@ def main():
     port = int(os.environ.get("E2E_PORT", "9366"))
     profile = tempfile.mkdtemp(prefix="keyboard-e2e-")
     browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
-                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "about:blank"],
+                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-gl=angle",
+                                "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         page = dp.open_page(port)

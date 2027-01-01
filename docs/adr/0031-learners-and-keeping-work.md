@@ -8,6 +8,8 @@
   ➡️ Built with this ADR in PR #244 (merged 2026-12-15, 02:17 ICT).
   - ➡️ **Amendment accepted 2026-12-31:** a learner's stars to another device by a QR code and a link
     (D6 to D14, the section at the end).
+  - ➡️ Two learners at one computer at the same time, both with the stars of a level they pass:
+    [ADR 0060](0060-two-at-one-computer.md) (accepted 2027-01-01).
 - Date: 2026-12-15
 - Builds on:
   - [ADR 0022](0022-learn-course.md): the Learn course, its progress kept in the browser and its
@@ -383,6 +385,39 @@ _Asked of the maintainer:_
 
 `scripts/e2e/learn_take_stars.py` plays it with two browsers, there and back, and
 `scripts/engines/layout.py` looks at both windows in Safari's engine.
+
+## Amendment 2026-12-31, evening (**Accepted** 2027-01-01): MatPilot open in two windows
+
+**D15. The newest program is never written over by an older window.** Two windows, or two tabs, of
+MatPilot share one storage, which keeps one program for the Blocks page and one of each mat. That is
+easily come by: a friend's link, a link from a video and "Open on the Blocks page" may each open another
+tab. Until now each window kept what it had, over the other's:
+
+- at the first change in the older window, the newer work was gone;
+- it could go with no change there at all: the site's language changed in the newer window makes every
+  open Blocks page work out its program again, and the older one kept its own over the newer. Both were
+  seen on the site of that day.
+
+_Built:_
+
+- **A window keeps only what was changed in it** (`src/lib/storage/kept-text.ts`).
+- **Coming back to a window shows the newest**, as the robots, the stars and the made levels do already.
+  On the Blocks page a notice says "MatPilot is open in two windows. This is the newest program, from the
+  other one.", and its Undo puts this window's own program back, also after the other one was followed
+  several times. The Path tab's Undo does the same for
+  a mat's moves. A mat's areas need no such way back: each window had them before it changed them.
+- **Not under the child's hands:** while a program runs, or its Python is being edited, the page waits
+  until that has ended. Two windows side by side follow once the other has been quiet for half a second;
+  a mat's areas and lines follow when somebody comes back to the window, for the browser tells one window
+  of changes to its small texts only, not to the store the mats are in.
+- **The Mats page runs the newest program**, since an older window no longer hands over its Python.
+
+_Not taken:_ a program of its own for each window. At closing one of them would have to go, and nobody
+could say which one a new window should open with. Two programs are two files, or two saves in the
+team's repository. _Not built:_ the same for the Program and Monitor page's Python and for a level open
+in two windows; both still keep what was typed last.
+
+`scripts/e2e/two_windows.py` plays it with two windows of one browser.
 
 [tabs]: https://developer.android.com/develop/ui/views/layout/webapps/overview-of-android-custom-tabs
 [wk]: https://webkit.org/tracking-prevention/

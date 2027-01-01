@@ -66,6 +66,8 @@ with the captions and the still as they were: 90 files, 273.7 MB, the release
 two within 0.03 s of each other (the largest difference, u15-team), and fast start (the index, the
 `moov` box, before the data). The English clips come to 136.4 MB, the Thai 136.3 MB; a clip in one
 language with both captions is 5.9 MB (u12-parking) to 11.2 MB (u11-inputs), under Pages' 25 MiB.
+➡️ **Since 2027-01-01 every clip is smaller** ("Smaller files", at the end of the steps): the units' English clips
+are 68.1 MB together, 3.2 to 4.5 MB each.
 ➡️ **Since the night of 2026-12-18 the release is `lessons-2026-12-18c`**: the same files, but
 with new Thai clips whose voice says MatPilot and Pybricks right ("The Thai names"). The sizes
 stand, and the Thai clips again total 136.3 MB.
@@ -712,6 +714,13 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
   - The last time that year, the evening of 2026-12-31: the Mats page's three tools stay in sight, so
     Mats was filmed again there; the others end on the pages as they are. What changed of all six is in
     `page-guides-2026-12-31b`.
+- **Smaller files** (the maintainer's yes, 2027-01-01): a clip costs a family on a small data plan real money, and a
+  slow line real time. All 50 clips were made again from the same films at 1280 × 720 with
+  `-c:v libx264 -preset slow -tune animation -crf 27 -refs 5 -level:v 3.1`, the sound copied bit for bit: 580 MB
+  became 346 MB with the stills and captions, a unit's clip 7.6 MB became 3.8 MB. Every 25th picture was compared with the
+  clip it was made from: SSIM 0.978 or more on average (1 is the same), never under 0.955. Three releases hold them,
+  `lessons-2027-01-01`, `page-guides-2027-01-01` and `install-pybricks-2027-01-01`, with the stills and captions as they were.
+  A new clip is made this small from the start.
 - **A still for each language** (2026-12-30): a page guide's still shows the site, so a Thai child saw
   an English page before pressing play. Each of these clips has two, `guide-<id>.en.jpg` and
   `guide-<id>.th.jpg` (`Lesson.showsSite`). The units' clips and the one about installing keep one:

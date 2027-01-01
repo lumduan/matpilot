@@ -62,6 +62,13 @@ export const DOC_PAGES = [
       'For a class, a club or a family: a meeting in four steps, the course as a plan, and what to do when somebody is stuck.',
   },
   {
+    href: '/docs/teaching/units',
+    key: 'units',
+    title: 'Unit by unit',
+    about:
+      'A sheet for each unit, to print: two minutes without a computer, what to ask, and what is easy to get wrong.',
+  },
+  {
     href: '/docs/grown-ups',
     key: 'grownUps',
     title: 'For grown-ups',

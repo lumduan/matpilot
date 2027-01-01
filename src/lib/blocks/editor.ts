@@ -58,12 +58,14 @@ import {
   type BlockLanguage,
 } from './register';
 import { installBubbleText } from './bubble-text';
+import { installQuickFields } from './quick-fields';
 import { installBlockHelp } from './help/card';
 import { installTouchHelp } from './help/sheet';
 import { installValueDialog } from './value-dialog';
 import { registerSearchCategory } from './search';
 import { watchBlockSounds } from './sound-events';
 import type { BlockCue } from '../sound/block-cues';
+import { sleepsUnlessPlayed } from '../sound/sleep';
 import {
   deleteSharedVariable as deleteShared,
   syncSharedVariables,
@@ -97,6 +99,7 @@ import {
 import { getThemes } from './theme';
 import { hideShutBinScrollbar } from './trash';
 import type { PythonEdit, PythonProblem } from './from-python/tab';
+import type { StackDrawing } from '../share/picture';
 
 /** The Python-to-blocks converter, loaded the first time someone edits Python (ADR 0014). */
 let pythonTools: Promise<typeof import('./from-python/tab')> | null = null;
@@ -203,6 +206,12 @@ export type AddTabResult = { readonly ok: true; readonly tab: EditorTab } | Refu
 export interface EditorHandle {
   /** `true` when the saved program could not be loaded and the starter was used instead. */
   readonly restoredStarter: boolean;
+  /**
+   * The program as the blocks are now, handed over first (`onChange`) if they were just changed.
+   * Blockly tells of a change one drawn frame later, and the Python is made in the next: where a
+   * device draws slowly, a quick press of Run came in between and ran the program from before.
+   */
+  catchUp(): GeneratedProgram | null;
   setDark(dark: boolean): void;
   /**
    * Shows the blocks in another language (ADR 0029): every tab's blocks are made again, the same
@@ -232,10 +241,20 @@ export interface EditorHandle {
    * blocks, or a file from a newer MatPilot).
    */
   open(tabs: readonly ProgramTabState[], meta: ProgramMeta): void;
+  /**
+   * Shows the program another window of MatPilot has kept since (ADR 0031, D15), and says so; the
+   * notice's Undo puts this window's back. The same blocks are left as they are, and only the
+   * name, the GitHub file and the robot follow. Throws as `open` does.
+   */
+  follow(program: SavedProgram, meta: ProgramMeta): void;
   /** Puts back the program from before the last change to the program as a whole. */
   undoProgramChange(): void;
   /** The program now, to save in a file. */
   save(): SavedProgram;
+  /** Whether the open tab has no block at all: there is nothing to make a picture of. */
+  tabIsEmpty(): boolean;
+  /** The open tab's blocks as drawings, for a picture of the program (ADR 0042 D18). */
+  drawBlocks(): Promise<readonly StackDrawing[]>;
   /** Changes the name or GitHub file (after saving). */
   setMeta(meta: ProgramMeta): void;
   /** The open program's meta. */
@@ -437,6 +456,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
   registerBlocks();
   // Room between the lines of a warning's bubble, for Thai (./bubble-text.ts, 2026-12-21).
   installBubbleText();
+  installQuickFields();
   // A block's help card in place of Blockly's tooltip (./help/card.ts, 2026-12-14).
   installBlockHelp();
   // On a touch screen: a tap on a toolbox block, and the block menu (./help/sheet.ts, 2026-12-15).
@@ -452,6 +472,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
   let programTabs: ProgramTab[] = [];
   let active: Tab | null = null;
   let previous: ProgramSnapshot | null = null;
+  /** The program as `follow` last showed it, to see whether anything was changed here since. */
+  let followed: string | null = null;
   const programChange = (said: Said) => options.onProgramChange(say(said), said);
   /** The blocks showSteps marked, to unmark (ADR 0028). */
   let stepped: Blockly.BlockSvg[] = [];
@@ -542,6 +564,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
     selectTab: (id) => selectTab(id),
     lines: blockLines,
   });
+  /** The blocks as `onChange` last had them. */
+  let told: SavedProgram | null = null;
   const update = () => {
     const program = generate();
     current = program;
@@ -566,7 +590,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
       markedBlocks.set(id, tab);
     }
     link.refresh();
-    options.onChange(program, save(), usedPorts());
+    told = save();
+    options.onChange(program, told, usedPorts());
   };
 
   // Regenerate once per frame at most, after real changes (not clicks, scrolls, or selection).
@@ -577,6 +602,25 @@ export function createEditor(options: EditorOptions): EditorHandle {
       frame = 0;
       update();
     });
+  };
+
+  /**
+   * Which blocks are loose, and so have no Python: Blockly's own rule (`disableOrphans`, a listener
+   * of every tab), which it goes by one frame after a block is put in the program or taken out.
+   */
+  const settleLoose = () => {
+    for (const { workspace } of tabs) {
+      for (const top of workspace.getTopBlocks(false)) {
+        const loose = top.outputConnection || top.previousConnection;
+        // In the program, parents first: a block is loose no more once the one above it is not.
+        const settling = loose
+          ? [top]
+          : top.getDescendants(false).filter((each) => each.hasDisabledReason('ORPHANED_BLOCK'));
+        for (const block of settling) {
+          Blockly.Events.disableOrphans(new Blockly.Events.BlockMove(block));
+        }
+      }
+    }
   };
 
   const show = (tab: Tab, visible: boolean) => {
@@ -733,6 +777,11 @@ export function createEditor(options: EditorOptions): EditorHandle {
       grid: { spacing: 24, length: 2, colour: 'rgba(128, 128, 128, 0.25)', snap: false },
     });
     hideShutBinScrollbar(workspace);
+    // Its own sounds are off (`sounds`), yet it makes a sound engine for itself and each flyout.
+    for (const each of Blockly.common.getAllWorkspaces()) {
+      const engine = each instanceof Blockly.WorkspaceSvg && each.getAudioManager()['context'];
+      if (engine) sleepsUnlessPlayed(engine);
+    }
     for (const [category, build] of [
       ['MP_OUTPUT', outputFlyout],
       ['MP_INPUT', inputFlyout],
@@ -868,6 +917,16 @@ export function createEditor(options: EditorOptions): EditorHandle {
 
   return {
     restoredStarter,
+    catchUp() {
+      settleLoose();
+      // A frame on its way: another robot changes the Python and leaves the blocks as they were.
+      if (frame || JSON.stringify(save()) !== JSON.stringify(told)) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        update();
+      }
+      return current;
+    },
     setDark(next) {
       // The theme store tells of every change of choice, which may leave the theme as it was.
       if (next === dark) return;
@@ -936,6 +995,22 @@ export function createEditor(options: EditorOptions): EditorHandle {
     open(next, nextMeta) {
       replace({ tabs: next }, nextMeta);
     },
+    follow(next, nextMeta) {
+      const shown = () => JSON.stringify([save().tabs, meta]);
+      const untouched = followed === shown();
+      if (JSON.stringify(next.tabs) === JSON.stringify(save().tabs)) {
+        applyMeta(nextMeta);
+        if (untouched) followed = shown();
+        return;
+      }
+      const mine = untouched ? previous : null;
+      replace(next, nextMeta);
+      // Followed again with nothing changed here between: Undo still gives this window's own back,
+      // not the other window's program of a moment ago.
+      previous = mine ?? previous;
+      followed = shown();
+      programChange({ key: 'blocks.openTwice' });
+    },
     undoProgramChange() {
       if (!previous) return;
       const back = previous;
@@ -945,6 +1020,25 @@ export function createEditor(options: EditorOptions): EditorHandle {
       schedule();
     },
     save,
+    tabIsEmpty: () => !active || active.workspace.getTopBlocks(false).length === 0,
+    async drawBlocks() {
+      const { drawBlocks } = await import('./picture');
+      const tab = active;
+      if (!tab) return [];
+      return drawBlocks(
+        Blockly.serialization.workspaces.save(tab.workspace),
+        options.host,
+        themes.light,
+        BLOCKLY_MEDIA_PATH,
+        // In the tab's place among the others, so its blocks find the functions they call.
+        (workspace) =>
+          linkTab(
+            workspace,
+            () => programTabs.map((each) => (each.id === tab.id ? { ...each, workspace } : each)),
+            actions,
+          ),
+      );
+    },
     setMeta: applyMeta,
     meta: () => meta,
     selectTab,

@@ -7,7 +7,8 @@ built site, in headless Chromium:
   out with the robot in its garage and the blocks run in 3D by themselves;
 - Back to the blocks is on that page, the program is as it was, and the next press goes straight to
   the run: still one robot and one mat;
-- a changed program runs changed, and the program's own robot is the one on the mat;
+- a changed program runs changed, a number typed just before the press too, and the program's own
+  robot is the one on the mat;
 - the Mats page opened by itself runs nothing;
 - a program with a problem cannot be tried; no hub is needed, so Run may be off while this is on;
 - the button is whole and inside the window at 1366x768, 1024x768 and 390x844, English and Thai;
@@ -126,11 +127,21 @@ def own_robot(page):
     for mm in (150, 350):
         nothing_kept(page, "en")
         page.eval(f"localStorage.setItem('matpilot.robots.v1', {dp.robots_store(dp.ROBOT, dp.WIDE_ROBOT)})")
-        page.eval(f"localStorage.setItem('matpilot.blocks.tabs.v2', {json.dumps(json.dumps(dp.program(move(mm))))})")
+        page.eval(f"localStorage.setItem('matpilot.blocks.tabs.v2', {json.dumps(json.dumps(dp.program(move(345 if mm == 350 else mm))))})")
         meta = {"name": "Trip", "github": None, "robot": dp.WIDE_ROBOT}
         page.eval(f"localStorage.setItem('matpilot.blocks.program.v1', {json.dumps(json.dumps(meta))})")
         ready(page)
-        page.click(T("try-on-screen"))
+        if mm == 350:
+            # 345 on the block, and 350 typed over it as the button is pressed, before anything is drawn.
+            number = "[...document.querySelectorAll('.blocklyBlockCanvas .blocklyEditableField')].find((each) => each.textContent.trim() === '345')"
+            page.click(number)
+            page.until("!!document.querySelector('.blocklyHtmlInput')")
+            python = page.eval(f"""(() => {{ const input = document.querySelector('.blocklyHtmlInput');
+              input.value = '350'; input.dispatchEvent(new InputEvent('input', {{ bubbles: true }}));
+              {T('try-on-screen')}.click(); return localStorage.getItem('matpilot.blocks.python.v1'); }})()""") or ""
+            check("a number typed just before the press is in the program that runs", "350" in python and "345" not in python, python[:300])
+        else:
+            page.click(T("try-on-screen"))
         check(f"{mm} mm: the program's own robot, with no question", ran(page))
         said = page.eval(f"{T('run-panel')}.innerText + ' ' + {T('run-final')}.innerText")
         ends.append(page.eval(FINAL))

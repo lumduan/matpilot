@@ -19,7 +19,7 @@ import {
   readCourseRobot,
   type CourseRobotKind,
 } from '@/lib/learn/course-robot';
-import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
+import { levelTrials, runLimitMs, type Level, type Trial } from '@/lib/learn/level';
 import { isProved, withoutProof, type OwnLevel } from '@/lib/learn/own-level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
 import { readRobotPack, robotPackUrl } from '@/lib/learn/robot-pack';
@@ -32,6 +32,7 @@ import {
   progressFileName,
   progressFileText,
   readProgress,
+  withPass,
   type ParsedProgressFile,
   type Progress,
 } from '@/lib/learn/progress';
@@ -44,7 +45,8 @@ import { solidsOfMat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import { runEachTrial } from '@/lib/learn/trial-runs';
-import { SimStopped, runOnMat, runTeamOnMat } from '@/lib/sim/run';
+import type { Phrase } from '@/lib/i18n/phrase-key';
+import { SimStopped, runOnMat, runTeamOnMat, whyNoRun } from '@/lib/sim/run';
 import type { SimFile, SimResult } from '@/lib/sim/runner';
 import type { TeamResult } from '@/lib/sim/team';
 import { playEffect } from '@/lib/sound/player';
@@ -52,6 +54,7 @@ import { keepText } from '@/lib/storage/keep';
 import { useRunWait } from './useRunWait';
 import { downloadBlob, downloadTextFile } from './downloadFile';
 import { useLearners } from './useLearners';
+import { passedTogether, type StartPrograms } from './usePair';
 import { useLabelTexts, useMatNames } from './useLevelTexts';
 import { loadBoxTable } from './useLdrawBoxes';
 import { drawnModels } from './useModelView3d';
@@ -114,6 +117,17 @@ export function useLearnProgress() {
       return { key: was.key, progress: next };
     });
   }, []);
+  /**
+   * A level passed: by this learner, and by the friend at the same computer (ADR 0060), who gets
+   * the programs too. `starts`: what these start as; a guide and a race have none.
+   */
+  const pass = useCallback(
+    (level: string, stars: number, blocks: number, starts: StartPrograms = {}) => {
+      update((was) => withPass(was, level, stars, blocks));
+      passedTogether({ level, stars, blocks }, starts);
+    },
+    [update],
+  );
   /** Saves the progress as a file, through the browser's download, named for the learner. */
   const saveFile = useCallback(() => {
     downloadTextFile(
@@ -130,7 +144,7 @@ export function useLearnProgress() {
     },
     [update],
   );
-  return { progress, loaded, update, saveFile, loadFile, learner };
+  return { progress, loaded, update, pass, saveFile, loadFile, learner };
 }
 
 export type CourseRobotState =
@@ -312,7 +326,7 @@ export type LevelRunState =
     }
   /** The child pressed Stop while the run was being worked out (review item U8, 2026-12-14). */
   | { readonly kind: 'stopped' }
-  | { readonly kind: 'error'; readonly message: string };
+  | { readonly kind: 'error'; readonly said: Phrase | string };
 
 /**
  * How long Run says "Running…" before it becomes Stop (review item U8): a run that is quick to work
@@ -375,8 +389,9 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   const [drawn, setDrawn] = useState(false);
   const onDrawn = useCallback(() => setDrawn(true), []);
   /** How fast the run plays back: ½, 1 or 2 times as fast as the robot drove. */
-  const [speed, setSpeed] = useState(1);
-  const speedRef = useRef(1);
+  // A drawing takes the robot a while, and there is nothing to look closely for: it starts at 2.
+  const [speed, setSpeed] = useState(level.free ? 2 : 1);
+  const speedRef = useRef(speed);
   useEffect(() => {
     speedRef.current = speed;
   }, [speed]);
@@ -409,6 +424,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       ...(zones.length > 0 ? { flags: { scene: trial.scene, zones, names: names ?? null } } : {}),
       // The dust the robot cleans up as the run plays (project 6).
       ...(trial.scene.tiles ? { floor: trial.scene } : {}),
+      ...(level.free ? { paper: true as const } : {}),
     };
   }, [trial, level, names]);
   // The 3D view's pictures, one for each version of the mat (the page is made anew per level):
@@ -503,7 +519,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
             each,
             controller,
           );
-          const result = await runOnMat(input, undefined, stopper.signal);
+          const result = await runOnMat(input, runLimitMs(level), stopper.signal);
           const verdict = checkRun(level, result, programShape(program), footprint(robot), each);
           return { trial: each, result, verdict };
         });
@@ -514,10 +530,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       } catch (error) {
         // Stopped: Stop has said so already, or a newer run took its place.
         if (error instanceof SimStopped) return;
-        setState({
-          kind: 'error',
-          message: error instanceof Error ? error.message : String(error),
-        });
+        setState({ kind: 'error', said: whyNoRun(error) });
       } finally {
         window.clearTimeout(arm);
         if (working.current === stopper) {
@@ -631,7 +644,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
         each,
         controller,
       );
-      return { result: await runOnMat(input), team: null };
+      return { result: await runOnMat(input, runLimitMs(level)), team: null };
     },
     [level, robot, parts, trials, shownTrial],
   );

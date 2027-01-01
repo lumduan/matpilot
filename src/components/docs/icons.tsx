@@ -257,3 +257,42 @@ export const GlobeIcon = () => (
     <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" />
   </Icon>
 );
+
+/** An idea. */
+export const BulbIcon = () => (
+  <Icon>
+    <path d="M9 17c0-2.2-3-3.4-3-7a6 6 0 0 1 12 0c0 3.6-3 4.8-3 7zM9.5 20.5h5" />
+  </Icon>
+);
+
+/** Two people doing something together. */
+export const PeopleIcon = () => (
+  <Icon>
+    <circle cx="7.5" cy="6" r="2.5" />
+    <circle cx="16.5" cy="6" r="2.5" />
+    <path d="M4 20v-5.5a3.5 3.5 0 0 1 7 0V20M13 20v-5.5a3.5 3.5 0 0 1 7 0V20M11 13.5h2" />
+  </Icon>
+);
+
+/** A question. */
+export const QuestionIcon = () => (
+  <Icon>
+    <path d="M5.5 4h13A2.5 2.5 0 0 1 21 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4h-.5A2.5 2.5 0 0 1 3 13.5v-7A2.5 2.5 0 0 1 5.5 4z" />
+    <path d="M10 8.3a2 2 0 1 1 2.8 1.8c-.6.3-.8.6-.8 1.2M12 13.5h.01" />
+  </Icon>
+);
+
+/** Take care here. */
+export const CarefulIcon = () => (
+  <Icon>
+    <path d="M12 3.5 21.5 20h-19zM12 10v4.5M12 17.3h.01" />
+  </Icon>
+);
+
+/** The time. */
+export const ClockIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3.5 2" />
+  </Icon>
+);

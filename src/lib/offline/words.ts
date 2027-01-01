@@ -51,5 +51,7 @@ export function offlineBadge(view: OfflineView | null): OfflineBadge | null {
   if (copy?.state === 'ready') {
     return badge('ready', phrase('offline.ready'), phrase('offline.readyLong'));
   }
-  return badge('install', phrase('offline.install'), phrase('offline.installLong'));
+  // At a plain http:// address the button only opens the dialog, which says why (ADR 0057).
+  const long = view.support === 'insecure' ? 'offline.insecureLong' : 'offline.installLong';
+  return badge('install', phrase('offline.install'), phrase(long));
 }

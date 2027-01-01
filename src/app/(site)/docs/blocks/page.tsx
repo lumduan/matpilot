@@ -718,7 +718,69 @@ export default function BlocksDocs() {
             A big program is too big for a QR code, and a very big one for a link: the page says so.
             Save it as a file and send that.
           </li>
+          <li>
+            <strong>Save as a picture</strong>, in the same window, makes one picture for a wall, a
+            notebook or the family’s chat: the program’s name, the blocks of the open tab and the QR
+            code. A long program goes on in the next column, where you see the same number again.
+          </li>
         </ul>
+      </section>
+
+      <section className="doc-section" aria-labelledby="keys-title">
+        <h2 id="keys-title">With the keys, without a mouse</h2>
+        <p>
+          The keyboard is enough to build a whole program, here and in the Learn levels. Press{' '}
+          <kbd>Tab</kbd> once when the page is open: <strong>To the blocks</strong> comes up in the
+          corner. <kbd>Enter</kbd> takes you there.
+        </p>
+        <dl className="doc-keys">
+          <dt>
+            <kbd>↑</kbd> <kbd>↓</kbd>
+          </dt>
+          <dd>
+            From block to block. On the Blocks page, from category to category: <kbd>→</kbd> goes
+            into one.
+          </dd>
+          <dt>
+            <kbd>Enter</kbd>
+          </dt>
+          <dd>Take the block. The arrows choose its place, and Enter puts it there.</dd>
+          <dt>
+            <kbd>←</kbd> <kbd>→</kbd>
+          </dt>
+          <dd>
+            To a number or a menu in the block. Enter opens it, and Enter again when it is right.
+          </dd>
+          <dt>
+            <kbd>M</kbd>
+          </dt>
+          <dd>Move a block that is in the program already: arrows, then Enter.</dd>
+          <dt>
+            <kbd>Delete</kbd>
+          </dt>
+          <dd>Take the block away.</dd>
+          <dt>
+            <kbd>T</kbd>
+          </dt>
+          <dd>Back to the blocks you can take.</dd>
+          <dt>
+            <kbd>W</kbd>
+          </dt>
+          <dd>Back to your program.</dd>
+          <dt>
+            <kbd>Esc</kbd>
+          </dt>
+          <dd>Never mind: put down what you were moving, or close a menu.</dd>
+          <dt>
+            <kbd>Ctrl</kbd> <kbd>Z</kbd>
+          </dt>
+          <dd>Undo, and ⌘ Z on a Mac.</dd>
+        </dl>
+        <p>
+          In a level, <kbd>Shift</kbd> <kbd>Tab</kbd> goes back from the blocks to{' '}
+          <strong>Run</strong>. A screen reader says where a block would go, such as “Moving after
+          when the program starts”.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="safe-title">

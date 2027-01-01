@@ -44,9 +44,10 @@ CHECKS = {
     "block_python": 86,
     "blocks_debug": 59,
     "blocks_from_mats": 23,
-    "blocks_history": 27,
+    "blocks_history": 42,
     "blocks_lists": 120,
     "blocks_phone_columns": 54,
+    "blocks_picture": 50,
     "blocks_robot": 171,
     "blocks_share": 96,
     "blocks_upload": 27,
@@ -60,7 +61,7 @@ CHECKS = {
     "hub_stop_twice": 48,
     "in_app_browser": 198,
     "kept_on_leaving": 10,
-    "keyboard": 7,
+    "keyboard": 20,
     "language": 143,
     "learn_ai_answer": 679,
     "learn_ask_ai": 148,
@@ -68,8 +69,10 @@ CHECKS = {
     "learn_certificate": 6,
     "learn_coach": 307,
     "learn_colour_sensors": 80,
+    "learn_draw": 145,
     "learn_find_unit": 22,
     "learn_level_tools": 34,
+    "learn_low_window": 95,
     "learn_near_miss": 86,
     "learn_own_level": 70,
     "learn_share_level": 123,
@@ -82,7 +85,7 @@ CHECKS = {
     "learn_read_aloud": 188,
     "learn_result_first": 242,
     "learn_robot_file": 11,
-    "learn_run_controls": 192,
+    "learn_run_controls": 200,
     "learn_shower": 267,
     "learn_slow_line": 60,
     "learn_start_keep": 180,
@@ -90,9 +93,10 @@ CHECKS = {
     "learn_tables": 73,
     "learn_take_stars": 90,
     "learn_today": 60,
+    "learn_two": 114,
     "learn_visited_flags": 415,
     "learn_watch": 228,
-    "learn_without_3d": 90,
+    "learn_without_3d": 125,
     "light_any_pixel": 93,
     "mats_areas_3d": 60,
     "mats_first": 67,
@@ -101,7 +105,7 @@ CHECKS = {
     "names_say_why": 153,
     "offline": 77,
     "page_guides": 50,
-    "page_stopped": 25,
+    "page_stopped": 45,
     "robots_camera": 148,
     "robots_hub_ports": 183,
     "robots_measure": 92,
@@ -109,14 +113,18 @@ CHECKS = {
     "robots_wrong_way": 53,
     "run_hub_lights": 170,
     "run_wheels": 208,
+    "school_copy": 90,
     "sim_worker": 40,
-    "sounds_and_history": 76,
+    "sounds_and_history": 94,
     "start_cards": 27,
     "thai_addresses": 120,
     "thai_sentences": 52,
     "together": 56,
     "try_on_screen": 56,
+    "two_windows": 110,
+    "unit_sheets": 100,
     "videos": 403,
+    "views_let_go": 60,
     "why_it_stopped": 123,
 }
 
@@ -166,14 +174,15 @@ def serve(out):
 
 def browser_that_stays_here(folder):
     """A command that starts the browser with every name unknown to it, so that no check can reach
-    another site, whatever it presses (as docs_pictures.stay_here, for the checks that ask for it)."""
+    another site, whatever it presses. A check may give the rule itself, for the address it serves
+    (docs_pictures.stay_here): the browser takes the last one."""
     browser = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     if not browser:
         sys.exit("Chromium or Chrome is needed: set CHROME.")
     path = os.path.join(folder, "browser")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("#!/bin/sh\n"
-                     f"exec {shlex.quote(browser)} \"$@\" --host-resolver-rules='MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost'\n")
+                     f"exec {shlex.quote(browser)} --host-resolver-rules='MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost' \"$@\"\n")
     os.chmod(path, 0o755)
     return path
 
@@ -191,8 +200,9 @@ def once(name, out, base, browser, folder):
         "PYTHONUNBUFFERED": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
     }
-    # offline.py serves its own copy of the site, to switch the server off.
-    argument = out if name == "offline" else base
+    # These serve a copy of their own: offline.py to switch its server off, school_copy.py with
+    # the copy's own server.
+    argument = out if name in ("offline", "school_copy") else base
     started = time.monotonic()
     log = os.path.join(folder, "output.txt")
     with open(log, "w", encoding="utf-8") as handle:

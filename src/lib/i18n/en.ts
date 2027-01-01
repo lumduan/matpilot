@@ -184,6 +184,8 @@ export const EN = {
     'Blocks on the ports of “{old}” go to the ports “{name}” has for the same thing: {moves}. Other blocks keep their ports. Undo puts them back.',
   'blocks.move.yes': 'Move',
   'blocks.portsMoved': 'Moved {blocks} to the ports of the robot “{name}”.',
+  'blocks.openTwice':
+    'MatPilot is open in two windows. This is the newest program, from the other one.',
   // The controller pane (ControllerPanel.tsx).
   'blocks.pad.idle': 'Run the program: the controller moves here while it runs.',
   'blocks.pad.searching': 'Looking for the controller (the hub light blinks blue)…',
@@ -570,6 +572,7 @@ export const EN = {
   'nav.pages': 'Pages',
   'nav.home': 'Back to {name}',
   'nav.menu': 'Page: {page}. Other pages',
+  'nav.skipToBlocks': 'To the blocks',
   'lang.label': 'Language',
   'lang.button': 'Language: {name}. Change the language',
   'sound.title': 'Sounds',
@@ -815,7 +818,7 @@ export const EN = {
   'offline.installTitle': 'Install as an app',
   'offline.insecure': 'This address starts with {http}, where browsers do not install apps.',
   'offline.insecureOpen': '{link} to install MatPilot or keep it for use without the internet.',
-  'offline.secureLink': 'Open the secure address',
+  'offline.secureLink': 'Open matpilot.org',
   'offline.installed': 'MatPilot is installed on this device, and opens in its own window.',
   'offline.canInstall':
     'MatPilot opens in its own window, like an app, and keeps a copy on this device for use without the internet.',
@@ -2143,6 +2146,8 @@ export const EN = {
   'mats.fit': 'Fit',
   'matrun.label': 'Run a program',
   'matrun.program': 'Program',
+  'matrun.notLoaded':
+    'The simulation did not load. Check that you are online, then press Run again.',
   'matrun.fromBlocks': 'On the Blocks page: {name}',
   'matrun.fromBlocksNone': 'On the Blocks page (none yet)',
   'matrun.none': 'No program yet',
@@ -3664,6 +3669,25 @@ export const EN = {
   'clips.note':
     'The clips are not part of the copy above: each one is saved on its own, and takes space of its own.',
 
+  // --- A sheet for the teacher of each unit (ADR 0058) --------------------------------------
+  'sheet.units': 'The units',
+  'sheet.open': 'Open the unit',
+  'sheet.print': 'Print',
+  'sheet.printOne': 'Print unit {n}',
+  'sheet.printAll': 'Print all {n} sheets',
+  'sheet.robot': '{level} with the real robot',
+  'sheet.clip': 'lesson clip {time}',
+  'sheet.idea': 'The idea',
+  'sheet.play': 'Two minutes without a computer',
+  'sheet.before': 'Ask before Run',
+  'sheet.wrong': 'Ask when it went wrong',
+  'sheet.slip': 'Easy to get wrong',
+  'sheet.today': 'Where it is used today',
+  'sheet.time': 'Short of time?',
+  'sheet.time.bonus': 'Leave out the bonus levels ({bonus}).',
+  'sheet.time.later': 'Leave out the bonus levels first ({bonus}), then {later}.',
+  'sheet.time.optional': 'No robot yet? Leave out the whole unit, and start with unit 1.',
+
   // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------
   'docs.next': 'Next:',
   'docs.search': 'Search the Docs',
@@ -3694,6 +3718,9 @@ export const EN = {
   'docs.page.teaching.title': 'Teaching',
   'docs.page.teaching.about':
     'For a class, a club or a family: a meeting in four steps, the course as a plan, and what to do when somebody is stuck.',
+  'docs.page.units.title': 'Unit by unit',
+  'docs.page.units.about':
+    'A sheet for each unit, to print: two minutes without a computer, what to ask, and what is easy to get wrong.',
   'docs.page.grownUps.title': 'For grown-ups',
   'docs.page.grownUps.about':
     'Saving on GitHub, the AI helper, using it without the internet, and checking a computer.',
@@ -3759,6 +3786,15 @@ export const EN = {
     'Remove {name}? Their stars and the programs they left in the levels on this computer will be deleted. To keep them, press Back up first.',
   'learners.onlyOne': 'There is always one learner. Add another before removing this one.',
   'learners.full': 'This computer has {n} learners, as many as it keeps.',
+  // Two children at one computer (ADR 0060): on the Learn map, then on a level's page.
+  'pair.two': 'Two of us',
+  'pair.alone': 'Just me',
+  'pair.who': 'Who is with you?',
+  'pair.both': '{a} and {b}',
+  'pair.press': 'Press',
+  'pair.tell': 'Tell',
+  'pair.now': '{presses} presses, {tells} tells.',
+  'pair.change': 'Change over',
   // Back up everything, and Restore (D5).
   'backup.save': 'Back up',
   'backup.restore': 'Restore',
@@ -3823,6 +3859,7 @@ export const EN = {
   'keep.and': ' and ',
   'keep.what.blocks': 'your blocks',
   'keep.what.progress': 'your Learn progress',
+  'keep.what.friend': 'your friend’s stars',
   'keep.what.robots': 'your robots',
   'keep.what.mats': 'your mats',
   'keep.what.paths': 'your path on the mat',
@@ -4392,6 +4429,16 @@ export const EN = {
     'This browser is too old to open a program from a link. Update it, or ask for the program as a file.',
   'share.send': 'Send to a friend',
   'share.sendFailed': 'This device could not send it: copy the link.',
+  // The program as a picture (src/hooks/useProgramPicture.ts, src/lib/share/picture-draw.ts).
+  'share.picture.button': 'Save as a picture',
+  'share.picture.what': 'To print, or to send.',
+  'share.picture.saved': 'Saved in Downloads.',
+  'share.picture.small':
+    'Saved in Downloads. It is a long program: its words are small on A4 paper.',
+  'share.picture.empty': 'This tab has no blocks yet.',
+  'share.picture.tooBig': 'This program is too big for a picture.',
+  'share.picture.failed': 'This browser could not make the picture.',
+  'share.picture.noCode': 'This program is too big for a QR code.',
   // A level someone made, as a link (src/lib/share/level-link.ts, ShareLevelButton.tsx,
   // SharedLevelOffer.tsx).
   'share.level.buttonTitle': 'Share this level: a link and a QR code',
@@ -4461,6 +4508,48 @@ export const EN = {
   'compat.reason.inApp':
     'This page is open inside another app, whose own browser has no Web Bluetooth. Open MatPilot in Chrome to connect a hub.',
   // --- end of Opened inside another app ---
+
+  // --- Draw with the robot (ADR 0059; DrawPage.tsx, Drawing.tsx, DrawCard.tsx) ---
+  'draw.name': 'Draw with the robot',
+  'draw.card': 'Your own pictures: nothing is right or wrong',
+  'draw.play': 'Just for fun',
+  'draw.story': 'The robot leaves a line where it drives. Draw anything you like.',
+  'draw.try': 'Want dots to follow?',
+  'draw.shape.square': 'Square',
+  'draw.shape.triangle': 'Triangle',
+  'draw.shape.star': 'Star',
+  'draw.shape.circle': 'Circle',
+  'draw.shape.flower': 'Flower',
+  'draw.shape.spiral': 'Spiral',
+  'draw.inks': 'The line’s colour',
+  'draw.rainbow': 'Rainbow',
+  'draw.yours': 'Your drawing',
+  'draw.none': 'No line yet: the robot has to drive.',
+  'draw.tooLong': 'This drawing is too long for this device: try fewer repeats.',
+  'draw.save': 'Save the picture',
+  'draw.saveFailed': 'This browser could not make the picture.',
+  'draw.teaches':
+    'Drawing teaches angles: once round a square, a triangle or a circle, the robot’s turns add up to 360°.',
+  'draw.paper':
+    'You can try it on paper: tape a pen to a real robot, close to the middle between its wheels, and stand it on a big sheet.',
+  'draw.logo':
+    'The idea is an old one. Logo, a language for children that Seymour Papert helped to make in 1967, had a turtle to drive, and the first turtles were robots on the floor.',
+  // --- end of Draw with the robot ---
+  // --- MatPilot from a computer in the room, over http:// (ADR 0057; src/lib/compat/address.ts) ---
+  'address.hub.title': 'A hub cannot be connected at this address',
+  'address.hub':
+    'The address starts with http://, and browsers let no page there use Bluetooth or USB. To drive a robot, use Chrome or Edge on the computer that gives MatPilot to this room, or open https://matpilot.org. Here you can still learn, build programs and run them on a mat.',
+  'address.key':
+    'Do not type a key or token here. This address starts with http://, so someone on the same network could take it. Set this up at https://matpilot.org.',
+  'offline.insecureLong': 'MatPilot cannot be installed or kept on this device from this address',
+  'offline.insecureRoom':
+    'Here it works for as long as the computer that gives it to this room is on.',
+  'lesson.saveFailed.absent': 'This clip is not in this copy of MatPilot. It is on matpilot.org.',
+  'lesson.cannotSaveHere': 'From this address, browsers keep no clips on a device.',
+  'share.room': 'Only devices on this room’s network can open this link.',
+  'share.computer':
+    'Only this computer can open this link. To give it to others, open MatPilot at the address they use.',
+  // --- end of MatPilot from a computer in the room ---
 } as const;
 
 /** A key of the words' tables. */

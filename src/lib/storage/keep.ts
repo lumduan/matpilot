@@ -17,6 +17,8 @@ import { askToKeep, type StorageAsker } from './persist';
 export const KEPT_WORK = [
   'blocks',
   'progress',
+  // The stars of a friend at the same computer (src/hooks/usePair.ts).
+  'friend',
   'robots',
   'mats',
   'paths',

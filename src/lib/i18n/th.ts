@@ -160,6 +160,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'บล็อกที่อยู่บนพอร์ตของ “{old}” จะย้ายไปที่พอร์ตที่ “{name}” ใช้ทำสิ่งเดียวกัน: {moves} บล็อกอื่นยังใช้พอร์ตเดิม กดเลิกทำเพื่อย้ายกลับ',
   'blocks.move.yes': 'ย้าย',
   'blocks.portsMoved': 'ย้าย {blocks} ไปที่พอร์ตของหุ่นยนต์ “{name}” แล้ว',
+  'blocks.openTwice': 'คุณเปิด MatPilot ไว้สองหน้าต่าง นี่คือโปรแกรมล่าสุดจากอีกหน้าต่าง',
   'blocks.pad.idle': 'รันโปรแกรม แล้วจอยจะขยับตามที่นี่ขณะโปรแกรมทำงาน',
   'blocks.pad.searching': 'กำลังหาจอย (ไฟของฮับกะพริบสีฟ้า)…',
   'blocks.pad.connected': 'เชื่อมต่อแล้ว (ไฟเขียวและมีเสียงบี๊บ) ลองโยกก้านโยกหรือกดปุ่มดู',
@@ -511,6 +512,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'nav.pages': 'หน้า',
   'nav.home': 'กลับไปหน้าแรกของ {name}',
   'nav.menu': 'หน้า: {page} หน้าอื่น ๆ',
+  'nav.skipToBlocks': 'ไปที่บล็อก',
   'lang.label': 'ภาษา',
   'lang.button': 'ภาษา: {name} เปลี่ยนภาษา',
   'sound.title': 'เสียง',
@@ -738,7 +740,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'offline.installTitle': 'ติดตั้งเป็นแอป',
   'offline.insecure': 'ที่อยู่นี้ขึ้นต้นด้วย {http} ซึ่งเบราว์เซอร์จะไม่ติดตั้งแอปให้',
   'offline.insecureOpen': '{link} เพื่อติดตั้ง MatPilot หรือเก็บไว้ใช้โดยไม่ต้องมีอินเทอร์เน็ต',
-  'offline.secureLink': 'เปิดที่อยู่แบบปลอดภัย',
+  'offline.secureLink': 'เปิด matpilot.org',
   'offline.installed': 'ติดตั้ง MatPilot ในเครื่องนี้แล้ว และจะเปิดในหน้าต่างของตัวเอง',
   'offline.canInstall':
     'MatPilot จะเปิดในหน้าต่างของตัวเองเหมือนแอป และเก็บสำเนาไว้ในเครื่องนี้เพื่อใช้โดยไม่ต้องมีอินเทอร์เน็ต',
@@ -1977,6 +1979,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'mats.fit': 'พอดีจอ',
   'matrun.label': 'รันโปรแกรม',
   'matrun.program': 'โปรแกรม',
+  'matrun.notLoaded': 'โหลดการจำลองไม่ได้ ตรวจว่าต่ออินเทอร์เน็ตอยู่ แล้วกด Run อีกครั้ง',
   'matrun.fromBlocks': 'จากหน้าบล็อก: {name}',
   'matrun.fromBlocksNone': 'จากหน้าบล็อก (ยังไม่มี)',
   'matrun.none': 'ยังไม่มีโปรแกรม',
@@ -3388,6 +3391,25 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'clips.removeAll': 'ลบทั้งหมด',
   'clips.note': 'คลิปไม่ได้อยู่ในสำเนาด้านบน: แต่ละคลิปเก็บแยกกัน และใช้พื้นที่ของตัวเอง',
 
+  // --- A sheet for the teacher of each unit (ADR 0058) --------------------------------------
+  'sheet.units': 'บททั้งหมด',
+  'sheet.open': 'เปิดบทนี้',
+  'sheet.print': 'พิมพ์',
+  'sheet.printOne': 'พิมพ์บทที่ {n}',
+  'sheet.printAll': 'พิมพ์ทั้ง {n} แผ่น',
+  'sheet.robot': '{level} ใช้หุ่นจริง',
+  'sheet.clip': 'คลิปบทเรียน {time} นาที',
+  'sheet.idea': 'แก่นของบทนี้',
+  'sheet.play': 'สองนาทีแบบไม่ใช้คอมพิวเตอร์',
+  'sheet.before': 'ถามก่อนกด Run',
+  'sheet.wrong': 'ถามเมื่อหุ่นทำไม่สำเร็จ',
+  'sheet.slip': 'จุดที่พลาดง่าย',
+  'sheet.today': 'ทุกวันนี้ใช้ที่ไหน',
+  'sheet.time': 'ถ้าเวลาน้อย',
+  'sheet.time.bonus': 'ข้ามด่านโบนัสได้ ({bonus})',
+  'sheet.time.later': 'ข้ามด่านโบนัสก่อน ({bonus}) แล้วค่อยข้าม {later}',
+  'sheet.time.optional': 'ยังไม่มีหุ่นจริง? ข้ามทั้งบทได้เลย แล้วเริ่มที่บทที่ 1',
+
   // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------
   'docs.next': 'ถัดไป:',
   'docs.search': 'ค้นหาในคู่มือ',
@@ -3414,6 +3436,9 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'docs.page.teaching.title': 'การสอน',
   'docs.page.teaching.about':
     'สำหรับห้องเรียน ชมรม หรือที่บ้าน: หนึ่งครั้งในสี่ขั้น แผนของทั้งหลักสูตร และทำอย่างไรเมื่อเด็กติด',
+  'docs.page.units.title': 'ทีละบท',
+  'docs.page.units.about':
+    'บทละหนึ่งแผ่น พิมพ์ได้: กิจกรรมสองนาทีที่ไม่ใช้คอมพิวเตอร์ คำถามที่ควรถาม และจุดที่พลาดง่าย',
   'docs.page.grownUps.title': 'สำหรับผู้ใหญ่',
   'docs.page.grownUps.about':
     'การบันทึกบน GitHub ผู้ช่วย AI การใช้งานโดยไม่มีอินเทอร์เน็ต และการตรวจคอมพิวเตอร์',
@@ -3471,6 +3496,15 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'ลบ {name} ใช่ไหม? ดาวและโปรแกรมที่คนนี้ทำไว้ในด่านต่าง ๆ บนคอมพิวเตอร์เครื่องนี้จะหายไป ถ้าอยากเก็บไว้ ให้กด สำรอง ก่อน',
   'learners.onlyOne': 'ต้องมีผู้เรียนอย่างน้อยหนึ่งคน เพิ่มผู้เรียนอีกคนก่อน แล้วค่อยลบคนนี้',
   'learners.full': 'คอมพิวเตอร์เครื่องนี้มีผู้เรียน {n} คนแล้ว เพิ่มอีกไม่ได้',
+  // Two children at one computer (ADR 0060): on the Learn map, then on a level's page.
+  'pair.two': 'มากันสองคน',
+  'pair.alone': 'คนเดียว',
+  'pair.who': 'มากับใคร?',
+  'pair.both': '{a} กับ {b}',
+  'pair.press': 'กด',
+  'pair.tell': 'บอก',
+  'pair.now': '{presses} เป็นคนกด {tells} เป็นคนบอก',
+  'pair.change': 'สลับกัน',
   // Back up everything, and Restore (D5).
   'backup.save': 'สำรอง',
   'backup.restore': 'กู้คืน',
@@ -3531,6 +3565,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'keep.and': ' และ',
   'keep.what.blocks': 'บล็อกของคุณ',
   'keep.what.progress': 'ความคืบหน้าในหน้าเรียน',
+  'keep.what.friend': 'ดาวของเพื่อน',
   'keep.what.robots': 'หุ่นยนต์ของคุณ',
   'keep.what.mats': 'สนามของคุณ',
   'keep.what.paths': 'เส้นทางบนสนาม',
@@ -4052,6 +4087,14 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'เบราว์เซอร์นี้เก่าเกินไป เปิดโปรแกรมจากลิงก์ไม่ได้ อัปเดตเบราว์เซอร์ หรือขอโปรแกรมเป็นไฟล์แทน',
   'share.send': 'ส่งให้เพื่อน',
   'share.sendFailed': 'เครื่องนี้ส่งให้ไม่ได้ คัดลอกลิงก์แทนได้เลย',
+  'share.picture.button': 'บันทึกเป็นรูป',
+  'share.picture.what': 'ไว้พิมพ์ หรือส่งต่อ',
+  'share.picture.saved': 'บันทึกไว้ในโฟลเดอร์ดาวน์โหลดแล้ว',
+  'share.picture.small': 'บันทึกไว้ในโฟลเดอร์ดาวน์โหลดแล้ว โปรแกรมนี้ยาว ตัวหนังสือจึงเล็กบนกระดาษ A4',
+  'share.picture.empty': 'แท็บนี้ยังไม่มีบล็อก',
+  'share.picture.tooBig': 'โปรแกรมนี้ใหญ่เกินไปสำหรับรูปเดียว',
+  'share.picture.failed': 'เบราว์เซอร์นี้ทำรูปไม่ได้',
+  'share.picture.noCode': 'โปรแกรมนี้ใหญ่เกินไปสำหรับ QR code',
   'share.level.buttonTitle': 'แชร์ด่านนี้ เป็นลิงก์และ QR code',
   'share.level.solveFirst': 'ผ่านด่านของคุณเองให้ได้ก่อน เพื่อนจะได้รู้ว่าด่านนี้ทำได้จริง',
   'share.level.finishFirst': 'ทำด่านนี้ให้เสร็จก่อน',
@@ -4114,4 +4157,43 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'compat.reason.inApp':
     'หน้านี้เปิดอยู่ในแอปอื่น ซึ่งเบราว์เซอร์ในแอปไม่มี Web Bluetooth ถ้าจะเชื่อมต่อฮับ ให้เปิด MatPilot ใน Chrome',
   // --- end of Opened inside another app ---
+
+  // --- Draw with the robot (ADR 0059; DrawPage.tsx, Drawing.tsx, DrawCard.tsx) ---
+  'draw.name': 'วาดรูปด้วยหุ่น',
+  'draw.card': 'รูปของคุณเอง ไม่มีถูก ไม่มีผิด',
+  'draw.play': 'เล่นสนุก ๆ',
+  'draw.story': 'หุ่นขับไปทางไหน เส้นก็ไปทางนั้น อยากวาดอะไรก็วาดได้เลย',
+  'draw.try': 'อยากได้จุดไว้วาดตามไหม',
+  'draw.shape.square': 'สี่เหลี่ยม',
+  'draw.shape.triangle': 'สามเหลี่ยม',
+  'draw.shape.star': 'ดาว',
+  'draw.shape.circle': 'วงกลม',
+  'draw.shape.flower': 'ดอกไม้',
+  'draw.shape.spiral': 'ก้นหอย',
+  'draw.inks': 'สีของเส้น',
+  'draw.rainbow': 'สีรุ้ง',
+  'draw.yours': 'รูปของคุณ',
+  'draw.none': 'ยังไม่มีเส้น หุ่นต้องขับไปก่อน',
+  'draw.tooLong': 'รูปนี้ยาวเกินไปสำหรับเครื่องนี้ ลองให้ทำซ้ำน้อยรอบลง',
+  'draw.save': 'บันทึกรูป',
+  'draw.saveFailed': 'เบราว์เซอร์นี้ทำรูปไม่ได้',
+  'draw.teaches': 'การวาดสอนเรื่องมุม: วาดสี่เหลี่ยม สามเหลี่ยม หรือวงกลมจนครบรอบ มุมที่หุ่นเลี้ยวรวมกันได้ 360° เสมอ',
+  'draw.paper':
+    'ลองวาดบนกระดาษจริงได้ด้วย: ติดปากกากับหุ่นจริงด้วยเทป ให้ใกล้กึ่งกลางระหว่างล้อ แล้ววางหุ่นบนกระดาษแผ่นใหญ่',
+  'draw.logo':
+    'ความคิดนี้มีมานานแล้ว Logo ภาษาสำหรับเด็กที่ Seymour Papert ร่วมสร้างในปี 1967 มีเต่าให้ขับ และเต่าตัวแรก ๆ เป็นหุ่นยนต์บนพื้น',
+  // --- end of Draw with the robot ---
+  // --- MatPilot from a computer in the room, over http:// (ADR 0057; src/lib/compat/address.ts) ---
+  'address.hub.title': 'ที่อยู่นี้เชื่อมต่อฮับไม่ได้',
+  'address.hub':
+    'ที่อยู่นี้ขึ้นต้นด้วย http:// เบราว์เซอร์จึงไม่ให้หน้าเว็บใช้ Bluetooth หรือ USB ถ้าจะสั่งหุ่นจริง ให้ใช้ Chrome หรือ Edge บนคอมพิวเตอร์เครื่องที่แจก MatPilot ให้ห้องนี้ หรือเปิด https://matpilot.org ส่วนที่นี่ยังเรียน ต่อบล็อก และรันบนสนามได้เหมือนเดิม',
+  'address.key':
+    'อย่าพิมพ์คีย์หรือโทเค็นที่นี่ ที่อยู่นี้ขึ้นต้นด้วย http:// คนที่ใช้เครือข่ายเดียวกันอาจขโมยไปได้ ให้ไปตั้งค่าที่ https://matpilot.org',
+  'offline.insecureLong': 'ที่อยู่นี้ติดตั้ง MatPilot หรือเก็บไว้ในเครื่องนี้ไม่ได้',
+  'offline.insecureRoom': 'ที่นี่ใช้ได้ตลอด ตราบใดที่คอมพิวเตอร์เครื่องที่แจก MatPilot ให้ห้องนี้ยังเปิดอยู่',
+  'lesson.saveFailed.absent': 'คลิปนี้ไม่ได้อยู่ใน MatPilot ชุดนี้ ดูได้ที่ matpilot.org',
+  'lesson.cannotSaveHere': 'ที่อยู่นี้ เบราว์เซอร์ไม่เก็บคลิปไว้ในเครื่อง',
+  'share.room': 'เปิดลิงก์นี้ได้เฉพาะเครื่องที่ใช้เครือข่ายของห้องนี้',
+  'share.computer': 'เปิดลิงก์นี้ได้เฉพาะคอมพิวเตอร์เครื่องนี้ ถ้าจะส่งให้คนอื่น ให้เปิด MatPilot ด้วยที่อยู่ที่เครื่องอื่นใช้',
+  // --- end of MatPilot from a computer in the room ---
 };
