@@ -1296,6 +1296,8 @@ Faults that nobody had reported, looked for in one night, and a few new things. 
 - **Draw with the robot** ([ADR 0059](adr/0059-draw-with-the-robot.md)): built; open is a pen on a real robot.
 - **Two children at one computer**, both with the stars of a level they pass, and two faces that show who presses and
   who tells ([ADR 0060](adr/0060-two-at-one-computer.md)): built, waiting to be tried by two children.
+- **The 18 lesson clips were filmed again** on the pages as released that day
+  ([ADR 0030](adr/0030-lesson-videos.md), "The units' clips, filmed again").
 - **A copy for a school** ([ADR 0057](adr/0057-a-copy-for-a-school.md)): built; open are a `/room` page with the address
   as a code, and a Windows zip with Python in it.
 - **Docs › Unit by unit** ([ADR 0058](adr/0058-a-page-for-the-teacher-of-each-unit.md)): one A4 sheet for each of the 18
