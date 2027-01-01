@@ -1395,7 +1395,7 @@ areas are gone: until now that view had the mat's own picture and the solid obje
 **Tests:** `src/lib/mats/areas-picture.test.ts` (the looks are the ones in `globals.css`) and
 `scripts/e2e/mats_areas_3d.py` in a browser.
 
-## Amendment (proposed 2027-01-01): the Robots page shows the real parts
+## Amendment (accepted 2027-01-01): the Robots page shows the real parts
 
 The Blocks page shows the hub, the motor and the sensors as they are; the Robots page, where a child
 says which motor and which sensor a robot has, had line drawings of them. The maintainer asked for "real
