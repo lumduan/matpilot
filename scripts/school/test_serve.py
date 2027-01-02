@@ -475,14 +475,12 @@ class Started(unittest.TestCase):
         self.assertEqual(opened("--only-here"), "http://localhost:%d/\n" % self.port)
         self.assertIsNone(opened("--no-browser"))
 
+    @unittest.skipUnless(os.name == "posix", "try_windows.py asks the real one")
     def test_the_copy_for_windows_names_its_own_start(self):
         """Nobody there has a python3 to type: what it says to do again is its own file."""
         os.mkdir(os.path.join(self.folder, "python"))
         own = os.path.join(self.folder, "python", "python")
-        try:
-            os.symlink(sys.executable, own)
-        except OSError:
-            self.skipTest("this computer makes no links")
+        os.symlink(sys.executable, own)
         asking = "import sys; sys.path.insert(0, sys.argv[1]); import serve; print(serve.AGAIN)"
         for python, start in ((own, ".\\Start-MatPilot.bat"), (sys.executable, "python3 serve.py")):
             said = subprocess.run([python, "-B", "-c", asking, self.folder], capture_output=True, text=True)

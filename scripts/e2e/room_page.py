@@ -84,9 +84,11 @@ def outside(page):
 
 
 def code(page):
-    """What the code says, as a camera would see it: read from the screen."""
+    """What the code says, as a camera would see it: read from the screen, without its round corners."""
+    x, y, side, _ = page.rect(T("room-qr"))
+    edge = side * 0.05
     try:
-        return dp.qr_text(page.shot(clip=page.rect(T("room-qr"))))
+        return dp.qr_text(page.shot(clip=[x + edge, y + edge, side - 2 * edge, side - 2 * edge]))
     except (ValueError, UnicodeDecodeError) as error:
         return f"cannot be read: {error}"
 
@@ -122,7 +124,7 @@ def for_the_room(page, address, typed, name):
         least = 20 if window == "phone" else SIZES[window][0] / 20
         check(f"{name}, {window}: the address is on one line, in letters {least:.0f} px high or more", lines == 1 and letters >= least, f"{letters} px, {lines} lines")
         side = page.rect(T("room-qr"))[3]
-        check(f"{name}, {window}: the code is as large as there is room for", side >= 0.35 * SIZES[window][1], f"{side} px")
+        check(f"{name}, {window}: the code is as large as there is room for", side >= min(0.45 * SIZES[window][1], 0.65 * SIZES[window][0]), f"{side} px")
     size(page, "projector", dark=True)
     page.shot().save(os.path.join(SHOTS, f"{name}-dark.png"))
     size(page, "projector")

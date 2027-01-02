@@ -18874,7 +18874,7 @@ body:has(> .in-app-notice) {
 .room-address {
   margin: 1vmin 0 0;
   font-family: var(--font-mono);
-  font-size: clamp(1.1rem, calc((100vw - 3rem) / var(--letters) / 0.62), 20vmin);
+  font-size: clamp(1.1rem, calc((100vw - 3rem) / var(--letters) / 0.62), 18vmin);
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
