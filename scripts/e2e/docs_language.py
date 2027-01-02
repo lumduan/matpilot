@@ -9,7 +9,7 @@
 - the home page's install steps and Pybricks credit, which the Docs share, are Thai too;
 - the language button turns a Docs page back to English;
 - in Spanish, chosen before: every page with its English's pictures, marks and ids, an address with a
-  heading, the search, and a phone's width;
+  heading, the search, a phone's width, and its row of pages with this page in view;
 - no errors on the pages (a mismatch between the built page and the first render would be one).
 
 Usage: docs_language.py http://127.0.0.1:3399   (CHROME names the browser)
@@ -106,6 +106,16 @@ def shown(page):
     page.until("!document.documentElement.hasAttribute('data-words-wait')", timeout=30)
 
 
+def open_name(page):
+    """How far the open page's name is from the middle of the row of pages' names (in px), and the
+    row's width: the row scrolls sideways on a phone, and a language's words come after the page."""
+    return page.eval("""(() => {
+      const row = document.querySelector('.docs-nav ol'), name = row.querySelector('a[aria-current="page"]');
+      const a = name.getBoundingClientRect(), b = row.getBoundingClientRect();
+      return [Math.round(Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2)), a.left >= b.left && a.right <= b.right];
+    })()""")
+
+
 def spanish(page, english):
     """The same Docs in Spanish (ADR 0061), chosen with the language button: kept in the browser."""
     page.go(f"{BASE}/robots.txt")
@@ -145,6 +155,8 @@ def spanish(page, english):
         page.wait(0.3)
         wide = page.eval("document.documentElement.scrollWidth > innerWidth + 1")
         check(f"phone {path}: nothing scrolls sideways in Spanish", not wide, str(page.eval("document.documentElement.scrollWidth")))
+        if path == "/docs/grown-ups":
+            check("phone: the row of pages shows this page's name in Spanish", open_name(page)[1], open_name(page))
     page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
     page.eval("localStorage.clear()")
 
@@ -233,6 +245,8 @@ def main():
             wide = page.eval("document.documentElement.scrollWidth > innerWidth + 1")
             check(f"phone {path}: nothing scrolls sideways in Thai", not wide,
                   str(page.eval("document.documentElement.scrollWidth")))
+            if path == "/docs/grown-ups":
+                check("phone: the row of pages has this page's name in its middle in Thai", open_name(page)[0] < 8, open_name(page))
         page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
 
         # --- The button turns it back ----------------------------------------------------------
