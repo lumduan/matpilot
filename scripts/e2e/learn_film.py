@@ -35,6 +35,16 @@ SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="matpilot-film-")
 PORT = int(os.environ.get("E2E_PORT", "9467"))
 PROGRESS = "matpilot.learn.progress.v1"
 VIEW = T("mat-3d")
+# The graphics of every canvas that got some, held weakly (as in views_let_go.py).
+COUNT = """(() => {
+  window.views = [];
+  const real = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+    const graphics = real.call(this, kind, ...rest);
+    if (graphics && /webgl/.test(kind) && !this.counted) { this.counted = true; window.views.push(new WeakRef(graphics)); }
+    return graphics;
+  };
+})()"""
 results = []
 
 
@@ -197,6 +207,7 @@ def the_drawing(page):
 
 def stopping(page):
     size(page, 1280, 720)
+    early = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": COUNT})
     opened(page, "draw", FLOWER)
     press_video(page)
     page.until(f"({T('film-share')}?.value ?? 0) > 1", timeout=120)
@@ -213,11 +224,14 @@ def stopping(page):
     check("the page answers while a film is made", gap < 1500, f"{gap} ms")
     page.click(T("film-stop"))
     check("Stop ends it", not page.eval(f"!!{T('film-dialog')}"))
-    check("and its view of the run is gone", page.eval("document.querySelectorAll('.film-view').length") == 0)
     press_video(page)
     page.until(f"({T('film-share')}?.value ?? 0) > 0", timeout=120)
     check("the next press makes another", True)
     page.click(T("film-stop"))
+    page.wait(0.5)
+    made_, drawing = page.eval("[window.views.length, window.views.filter((view) => view.deref() && !view.deref().isContextLost()).length]")
+    check("only the page's own view keeps its graphics", made_ >= 3 and drawing == 1, f"{drawing} of {made_}")
+    page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": early["identifier"]})
 
 
 def long_and_flat(page):

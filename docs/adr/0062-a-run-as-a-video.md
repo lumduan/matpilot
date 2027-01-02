@@ -43,38 +43,52 @@ does not show High with B-frames, and for the file's index before its pictures (
 on computers, and not in Firefox for Android
 ([MDN's data](https://github.com/mdn/browser-compat-data/blob/7aa883731de67358040b80e40d94da42c174e332/api/VideoEncoder.json)).
 It is kept from a page at a plain `http://` address ([the standard](https://www.w3.org/TR/webcodecs/#videoencoder-interface)
-marks it `SecureContext`). MatPilot's floor is Safari 15.4, Chrome 98 and Firefox 114.
+marks it `SecureContext`). WebKit passes on the form of stream asked for whatever the system
+([its source](https://github.com/WebKit/WebKit/blob/cac450a1c606e97a588eadcd43f419ebbdefe45d/Source/WebCore/Modules/webcodecs/WebCodecsVideoEncoder.cpp#L165)),
+so an iPhone should give what the Linux build gave. MatPilot's floor is Safari 15.4, Chrome 98 and Firefox 114.
 
 **3. Each engine has its own ideas about the rest.** Firefox's pictures in the High profile came out of
 order (B-frames), so the film jumped. Its description of an MP4's stream lacks bits the standard wants set,
 and ffmpeg warns of it. And the same red was not the same: Chrome wrote full-range colours, Firefox one
 standard's colours under another's name, WebKit colours with no name at all, 18 of 255 off in ffmpeg.
 
-**4. What the whole of it takes**, on the built site, in Chrome 160 on that server with a small graphics chip:
-a square (10 s of film) 7 s and 1.7 MB; a level of the first unit (6 s) 3 s and 0.6 MB; a flower that took
-the robot over a minute (19 s, four times as fast), drawn from above without 3D, 23 s and 3.6 MB.
+**4. What the whole of it takes**, on the built site, on that server:
 
-<!-- measured: engines, slow, longest -->
+| The run                                                     | The film                  | Made in |
+| ----------------------------------------------------------- | ------------------------- | ------- |
+| A level of the first unit, in 3D on a small graphics chip   | 6 s, 0.6 MB               | 3 s     |
+| A square, the same                                          | 10 s, 1.6 MB              | 7 s     |
+| A square, the processor slowed 8 times, a phone's window    | 10 s, 1.5 MB              | 18 s    |
+| A square, the processor slowed 20 times, the same           | 10 s, 1.6 MB              | 57 s    |
+| A flower of over a minute, from above, without 3D           | 19 s, ×4, 3.6 MB          | 23 s    |
+| The longest run there is, 120 s, in 3D                      | 24 s, ×6, 5.7 MB          | 23 s    |
+| A square in another tab than the one looked at              | 10 s, 1.7 MB              | 8 s     |
+| A square in WebKit 27.2, no graphics chip                   | 10 s, 15 a second, 0.6 MB | 28 s    |
+| A square in Firefox 159, from above (that one had no WebGL) | 10 s, 1.4 MB              | 7 s     |
+
+While a film was made the page answered within 0.1 s, and within 0.7 s with the processor slowed 20 times.
+Each film played in the browser that had made it, and the ones saved from Chrome, Chromium, Firefox and
+WebKit were read by ffmpeg without a complaint.
 
 ## Decisions
 
 **D1. Video, beside Save the picture, on Draw with the robot; and beside Next once a level is passed.** A
 press opens a window where the film can be seen growing, with how much is done and Stop. Then it plays
 there, over and over, with one button, Save the video. Nothing about either page changes before a run is
-over. A run that did not pass has no such button: the way on is the help there. A guide, a race and a level
-with a question about a run have none either.
+over. A run that did not pass has no such button: the way on is the help there. A guide and a race have
+no run on a mat, and the levels that ask about an AI's program have a result of their own: no button either.
 
 **D2. WebCodecs, and an MP4 written by MatPilot itself.** H.264, Constrained Baseline at level 3.1, one
 picture after another with none that waits for a later one; 960 × 720, 30 pictures a second, at most
 2.5 million bits a second. That is the plainest film there is, and what the apps above ask for. MatPilot
-turns each picture into the encoder's own colours (BT.709) and writes them into the file by name, so that red
+turns each picture into the encoder's own colours (BT.709) and writes their name into the file, so that red
 is the same red from every browser; it takes the encoder's stream apart and writes the file's index itself
-(`src/lib/film/`, some 300 lines with tests that read the file back). A library would be many times that, and
+(`mp4.ts`, `h264.ts` and `colours.ts` in `src/lib/film/`, some 300 lines, with tests that read the file back). A library would be many times that, and
 would know sound, other formats and other files, none of them needed.
 
 **D3. `MediaRecorder` is not the second way.** It would serve Safari 15.4 to 16.3 and Firefox for Android.
-Firefox writes only a film an iPhone does not play; and it records in real time: a slow phone would drop
-pictures, and a tab put away would record nothing. A film that will not open is worse than none.
+Firefox writes only WebM, which is not on the iPhone's list; and it records in real time, so that a slow
+phone would drop pictures. A film that will not open is worse than none.
 
 **D4. Where no film can be made the button stays, grey, and a press says why:** this browser cannot make a
 video, or this page's address cannot, and at matpilot.org it can. The browser is asked
@@ -89,7 +103,7 @@ Between two pictures the page may answer a press. A device that would need more 
 in a film's shape that view was one third table and sky.
 
 **D6. Twenty seconds at the most, and the end.** A longer run plays faster, 2, 3, 4, 6 or 8 times, and the film
-says so in a corner (▸▸ ×4): family will watch twenty seconds, and apps make long films worse. Half a second
+says so in a corner (▸▸ ×4): family will watch twenty seconds, and the file stays under 8 MB. Half a second
 before the robot starts, then the run; then, for two seconds, the finished drawing, or the level's sign with
 its stars, on whichever side the robot is not.
 
