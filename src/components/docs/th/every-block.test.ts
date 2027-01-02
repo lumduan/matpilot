@@ -10,8 +10,8 @@ import {
   categoryEnglish,
   fingerprint,
   thaiText,
-  type ThaiEntry,
-  type ThaiField,
+  type EntryText,
+  type TextField,
 } from './every-block-texts';
 
 const THAI = /[฀-๿]/;
@@ -98,10 +98,10 @@ describe('Every block in Thai (ADR 0029, step 4)', () => {
   it.each(pairs.map((pair) => [pair.key, pair] as const))(
     '%s names its blocks and categories in English while the blocks are English',
     (_, pair) => {
-      const entry = pair.thai as ThaiEntry | undefined;
+      const entry = pair.thai as EntryText | undefined;
       // Each name the entry puts in English is in its field, once, and outside a quote.
       for (const [field, names] of Object.entries(entry?.englishBlocks ?? {})) {
-        const text = entry?.[field as ThaiField] ?? '';
+        const text = entry?.[field as TextField] ?? '';
         for (const [thai, english] of Object.entries(names ?? {})) {
           expect(text.split(thai).length - 1, `${field}: ${thai}`).toBe(1);
           expect(`${thai}${english}`, `${field}: ${thai}`).not.toMatch(/[“”]/);
@@ -110,7 +110,7 @@ describe('Every block in Thai (ADR 0029, step 4)', () => {
       }
       // And no field names a category in Thai then: "หมวดเงื่อนไข", "ขั้นสูง › สั่งงาน".
       for (const [field] of pair.fields) {
-        const text = thaiText(entry, field as ThaiField, false) ?? '';
+        const text = thaiText(entry, field as TextField, false) ?? '';
         const named = THAI_CATEGORIES.filter(
           (name) =>
             text.includes(`หมวด${name}`) ||

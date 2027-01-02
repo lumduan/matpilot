@@ -1,12 +1,16 @@
 import { MATPILOT_SOURCE, PYBRICKS } from '@/lib/links';
 import { HeartIcon } from './icons';
 import { ByLocale } from './ByLocale';
+import { PybricksCreditEs } from './es/PybricksCreditEs';
 import { PybricksCreditTh } from './th/PybricksCreditTh';
 
-/** What MatPilot owes Pybricks, in the language shown (ADR 0029): Thai in ./th/. */
+/** What MatPilot owes Pybricks, in the language shown (ADR 0029): Thai in ./th/, Spanish in ./es/. */
 export function PybricksCredit({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
   return (
-    <ByLocale th={<PybricksCreditTh headingLevel={headingLevel} />}>
+    <ByLocale
+      th={<PybricksCreditTh headingLevel={headingLevel} />}
+      es={<PybricksCreditEs headingLevel={headingLevel} />}
+    >
       <PybricksCreditEn headingLevel={headingLevel} />
     </ByLocale>
   );

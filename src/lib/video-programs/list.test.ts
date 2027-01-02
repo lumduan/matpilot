@@ -32,6 +32,7 @@ import {
   type BenchPart,
   type Episode,
 } from './list';
+import ES from './es.json';
 import { VIDEOS_OUT } from './out';
 import TH from './th.json';
 
@@ -89,16 +90,19 @@ describe('the list of the videos’ programs (ADR 0044)', () => {
     expect(new Set(titles).size).toBe(titles.length);
   });
 
-  it('is complete in Thai, and the Thai has nothing left over', () => {
+  it('is complete in Thai and in Spanish, with nothing left over', () => {
     const english = [
       ...SEASONS.map((season) => season.title),
       ...EPISODES.flatMap((episode) => [episode.title, episode.idea, ...episode.programs]),
     ];
     expect(Object.keys(TH).sort()).toEqual([...new Set(english)].sort());
+    expect(Object.keys(ES).sort()).toEqual([...new Set(english)].sort());
     for (const [text, thai] of Object.entries(TH)) expect(thai, text).toMatch(/[ก-๙]/);
+    for (const [text, spanish] of Object.entries(ES)) expect(spanish, text).not.toBe(text);
     expect(listText('th', 'At the same time')).toBe('ทำพร้อมกัน');
     expect(listText('en', 'At the same time')).toBe('At the same time');
-    expect(SERIES.th).not.toBe(SERIES.en);
+    expect(listText('es', 'At the same time')).toBe('Al mismo tiempo');
+    expect(new Set(Object.values(SERIES)).size).toBe(3);
   });
 });
 

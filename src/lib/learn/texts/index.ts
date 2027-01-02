@@ -109,6 +109,7 @@ export type LabelTexts = Readonly<Record<string, string>>;
 /** A language's names of the mats' things, loaded when it is first shown; English needs none. */
 export async function loadLabelTexts(locale: Locale): Promise<LabelTexts | null> {
   if (locale === 'th') return (await import('./th')).TH_LABELS;
+  if (locale === 'es') return (await import('./es')).ES_LABELS;
   return null;
 }
 
@@ -162,6 +163,7 @@ export function levelTextsAsBlocksShown(
 /** The table of a language, loaded when it is first shown; English needs none. */
 export async function loadLevelTexts(locale: Locale): Promise<LevelTexts | null> {
   if (locale === 'th') return (await import('./th')).TH_LEVELS;
+  if (locale === 'es') return (await import('./es')).ES_LEVELS;
   return null;
 }
 
@@ -210,6 +212,7 @@ export const projectFingerprint = (project: ShownProject): string =>
 /** The projects' table of a language, loaded with its levels' table; English needs none. */
 export async function loadProjectTexts(locale: Locale): Promise<ProjectTexts | null> {
   if (locale === 'th') return (await import('./th')).TH_PROJECTS;
+  if (locale === 'es') return (await import('./es')).ES_PROJECTS;
   return null;
 }
 

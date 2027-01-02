@@ -1,6 +1,6 @@
 'use client';
 
-// from: src/components/docs/PybricksInstall.tsx ffae33de0ae6
+// from: src/components/docs/PybricksInstall.tsx 95ee9ea12365
 
 import { TESTED_FIRMWARE_VERSION } from '@/lib/pybricks/baseline';
 import { PYBRICKS } from '@/lib/links';

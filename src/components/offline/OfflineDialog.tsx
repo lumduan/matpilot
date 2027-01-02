@@ -6,13 +6,13 @@ import { Dialog } from '@/components/Dialog';
 import { Say } from '@/components/Say';
 import { useSavedLessons } from '@/hooks/useLessonSource';
 import { useLocale } from '@/hooks/useLocale';
-import { LOCALE_NAMES, type Locale } from '@/lib/i18n/locales';
+import { DATE_LOCALES, LOCALE_NAMES, type Locale } from '@/lib/i18n/locales';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import type { CheckResult, OfflineClient, OfflineView } from '@/lib/offline/client';
 import { sizeText } from '@/lib/offline/files';
 import type { WorkerStatus } from '@/lib/offline/protocol';
 import { percentSaved } from '@/lib/offline/words';
-import { LESSONS } from '@/lib/learn/lessons/lessons';
+import { clipLocaleFor, LESSONS } from '@/lib/learn/lessons/lessons';
 import { savedLessons } from '@/lib/learn/lessons/saved';
 import { SITE_URL } from '@/lib/project';
 
@@ -247,7 +247,8 @@ function ClipsSection() {
   const store = savedLessons();
   const count = view.units.size;
   const saving = view.saving;
-  const toSave = LESSONS.filter((lesson) => !store.has(lesson, locale)).length;
+  const clipLocale = clipLocaleFor(locale);
+  const toSave = LESSONS.filter((lesson) => !store.has(lesson, clipLocale)).length;
   return (
     <section className="offline-section" data-testid="offline-clips" data-count={count}>
       <h3>{words('clips.title')}</h3>
@@ -276,13 +277,13 @@ function ClipsSection() {
             <button
               type="button"
               className="button"
-              onClick={() => void store.saveAll(locale)}
+              onClick={() => void store.saveAll(clipLocale)}
               data-testid="offline-clips-save-all"
             >
               {words('clips.saveAll', {
                 n: toSave,
-                language: LOCALE_NAMES[locale],
-                size: sizeText(store.bytesToSave(locale)),
+                language: LOCALE_NAMES[clipLocale],
+                size: sizeText(store.bytesToSave(clipLocale)),
               })}
             </button>
           )}
@@ -393,7 +394,7 @@ function progressText(words: Words, status: WorkerStatus): string {
 function builtText(iso: string, locale: Locale): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString(locale === 'th' ? 'th-TH' : 'en-GB', {
+  return date.toLocaleString(DATE_LOCALES[locale], {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

@@ -116,6 +116,7 @@ CHECKS = {
     "school_copy": 90,
     "sim_worker": 40,
     "sounds_and_history": 94,
+    "spanish": 150,
     "start_cards": 27,
     "thai_addresses": 120,
     "thai_sentences": 52,

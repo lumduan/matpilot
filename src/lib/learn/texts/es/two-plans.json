@@ -1,0 +1,77 @@
+{
+  "two-plans": {
+    "from": "2fe8482b",
+    "title": "Carrera de dos planes",
+    "about": "Dibuja un plan con cajas, ponlo a competir contra un plan escrito por una IA y haz uno mejor que los dos.",
+    "realThing": "Quienes construyen un puente o un hospital dibujan así su plan: una caja para cada tarea, y lado a lado las tareas que se pueden hacer al mismo tiempo. Las cajas que no pueden retrasarse se llaman la ruta crítica. Una cena se planea de la misma manera. Solo que tiene menos cajas.",
+    "program": "Cada nivel es una carrera. Dibujas tu plan, se muestra el plan de la IA, adivinas quién gana y los dos se ponen en marcha. Luego tomas la parte buena de cada uno y haces uno mejor.",
+    "need": "Ningún robot, y tampoco ninguna IA: MatPilot escribió de antemano los planes de la IA, y no se envía nada a ninguna parte.",
+    "grownUps": "Seis carreras cortas sobre planear: tareas lado a lado, una llamada en vez de mirar una y otra vez, la más lenta, un mismo orden para todos, que no se olvide a nadie, y todo eso junto. La niña o el niño planea primero, y solo después ve el plan de la IA. A veces la IA tiene razón, y ver por qué cuenta tanto como ganar. Unos 30 minutos; no hace falta ninguna unidad antes. Una pregunta para hacer después: ¿qué tomaste del otro plan?"
+  },
+  "race-1": {
+    "from": "1cc03430",
+    "title": "Mientras hierven los huevos",
+    "story": "Una sola persona prepara huevos duros, verduras y pan tostado. Una caja con una mano necesita las manos de quien cocina, y solo hay un par.",
+    "goal": "Ten todo preparado lo antes posible, y antes que la IA.",
+    "hints": [
+      "¿Qué hace quien cocina mientras hierven los huevos?",
+      "Los huevos hierven por su cuenta. ¿Qué tareas se podrían hacer al mismo tiempo?",
+      "Empieza con la tarea que más tarda y que no te necesita. Pon las tareas cortas a su lado, una debajo de otra."
+    ]
+  },
+  "race-2": {
+    "from": "2a5b11e7",
+    "title": "Te va a llamar",
+    "story": "Hay que revolver la sopa durante 15 segundos. Mientras tanto, llegan tres clientes y presionan el botón del mostrador. Nadie sabe cuándo, y algunos presionan muy rápido.",
+    "goal": "Revuelve la sopa y date cuenta de cada cliente, presione cuando presione.",
+    "hints": [
+      "¿Qué pasa cuando alguien presiona mientras revuelves?",
+      "Una mirada se acaba en un momento. ¿Y si Mirar estuviera al lado de Revolver, al mismo tiempo?",
+      "Al lado de Revolver, el ojo se convierte en un timbre: te llama cada vez que alguien presiona. Pon a su lado toda la tarea de revolver."
+    ]
+  },
+  "race-3": {
+    "from": "52fc41c2",
+    "title": "La más lenta decide",
+    "story": "Una fábrica pequeña hace tres tareas al mismo tiempo. La bandeja gira solo cuando las tres están hechas, seis veces en total. Puedes hacer que una sola máquina tarde un segundo menos.",
+    "goal": "Elige la máquina que hace que toda la fábrica termine antes.",
+    "hints": [
+      "Mira trabajar a las tres máquinas. ¿Cuáles tienen que esperar?",
+      "Todas esperan a la misma. ¿Qué cambia si otra se vuelve más rápida?",
+      "Acelera la máquina a la que todas esperan."
+    ]
+  },
+  "race-4": {
+    "from": "676da1ba",
+    "title": "Pasa tú. No, pasa tú.",
+    "story": "Rojo y Azul quieren cruzar el mismo puente angosto desde los dos extremos. El puente tiene dos mitades, y cada uno necesita las dos. Sus cajas dicen qué mitad toma primero cada uno.",
+    "goal": "Haz que los dos crucen, y antes que la IA.",
+    "hints": [
+      "Rojo tiene una mitad y Azul tiene la otra. ¿Qué está esperando cada uno?",
+      "Quien tiene la primera mitad puede tener también la segunda. ¿Y si los dos quisieran primero la misma mitad?",
+      "Acuerda el orden: los dos toman primero la misma mitad. Así, uno de ellos espera antes del puente, no sobre él."
+    ]
+  },
+  "race-5": {
+    "from": "57a96bb2",
+    "title": "¿A quién recoge primero el ascensor?",
+    "story": "Un ascensor está en el piso 1. Hay personas que presionaron el botón en los pisos 5, 2, 4 y 3. Una caja es una parada, tan alta como el camino hasta ella.",
+    "goal": "Haz que las esperas sean cortas y no olvides a nadie, tampoco en un día con mucha gente.",
+    "hints": [
+      "¿Cuántas veces pasa el ascensor por un piso donde alguien está esperando?",
+      "Para en los pisos que están en el camino.",
+      "Sube y para en cada piso del camino. En el día con mucha gente, pregunta quién ha esperado más: esa persona también necesita una caja en el plan."
+    ]
+  },
+  "race-6": {
+    "from": "7511e88b",
+    "title": "Cena a las seis",
+    "story": "Dos brazos preparan pan tostado con un huevo frito encima. Una caja con un plato necesita el plato, y solo hay uno. Primero va el pan tostado, luego el huevo.",
+    "goal": "Ten todo preparado lo antes posible, con el huevo todavía caliente.",
+    "hints": [
+      "Los dos brazos pueden cocinar al mismo tiempo. ¿Qué cosa puede usar solo uno a la vez?",
+      "Toma la parte buena de cada plan: cocinar a la vez, como la IA, y usar el plato uno después del otro, como tú.",
+      "Ahora planea de atrás hacia adelante. ¿Cuándo queda libre el plato para el huevo? Deja que el brazo del huevo espere primero, para que el huevo esté hecho justo entonces."
+    ]
+  }
+}

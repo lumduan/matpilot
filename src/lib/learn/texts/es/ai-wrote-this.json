@@ -1,0 +1,141 @@
+{
+  "ai-wrote-this": {
+    "from": "b99b28ad",
+    "title": "Esto lo escribió una IA. ¿Está bien?",
+    "about": "Alguien le pidió un programa a una IA. Lee su respuesta en los bloques y di si está bien, antes de que el robot la pruebe.",
+    "realThing": "Una IA que escribe ha aprendido de una cantidad enorme de texto, y arma una respuesta que suena bien. Muchas veces está bien. A veces no, y una respuesta equivocada puede sonar tan segura como una correcta. Por eso, quienes trabajan con una IA leen lo que escribió y lo prueban antes de usarlo.",
+    "program": "Cada nivel tiene un pedido, la respuesta de una IA y el programa de esa respuesta en los bloques. Tú lees los bloques y dices Sí o No, y luego el robot muestra quién tenía razón. Si el programa está mal, tú lo arreglas.",
+    "need": "Ningún robot: todos los niveles se ejecutan en 3D en la pantalla. Tampoco ninguna IA: MatPilot escribió las respuestas de antemano, para practicar, y no se envía nada a ninguna parte.",
+    "grownUps": "El proyecto practica un solo hábito: revisar lo que te da una IA antes de usarlo. La niña o el niño juzga primero, y descubrir que la IA se equivocó cuenta como un logro. Los ocho niveles toman unos 40 minutos. Para los dos primeros basta con la unidad 1 (Primeros movimientos). Los demás también usan bucles, el sensor de color, la pinza y mensajes entre dos robots, así que las unidades 2, 3, 7, 12 y 15 ayudan. Una pregunta para hacer después: ¿cómo te diste cuenta?"
+  },
+  "ai-answer-1": {
+    "from": "90c2016a",
+    "title": "A la Casa roja",
+    "story": "El robot está en el depósito y mira hacia el borde de arriba del tapete. La Casa roja está del otro lado del estanque.",
+    "goal": "Di si el programa de la IA está bien, y luego ejecútalo y mira. Si está mal, arréglalo.",
+    "hints": [
+      "Haz de robot: pon un dedo sobre el robot en la imagen y muévelo bloque por bloque. Las líneas tenues del tapete están a 100 mm una de otra, y Medir dice cualquier distancia.",
+      "El movimiento largo es el que hay que arreglar. Mide desde el robot hasta el centro de la Casa roja: ¿qué tan lejos está, a lo ancho del tapete?",
+      "La casa está a 800 mm del borde izquierdo, y el robot empieza a 300 mm de ese borde: 800 − 300 = 500."
+    ],
+    "ai": {
+      "request": "Mete el robot en la Casa roja. No entres en el estanque ni en la jardinera.",
+      "answer": "La Casa roja está a 800 mm, así que el robot sube hasta pasar el estanque, luego avanza 800 mm a la derecha y luego baja hasta entrar en la casa.",
+      "why": "El centro de la Casa roja está a 800 mm del borde izquierdo del tapete. Pero el robot no empieza en el borde: empieza a 300 mm de él, así que solo le quedan 500 mm por avanzar. La distancia que hay que avanzar empieza donde está el robot."
+    }
+  },
+  "ai-answer-2": {
+    "from": "476712c3",
+    "title": "El paquete verde",
+    "story": "El robot está en el depósito y mira hacia el borde derecho del tapete. El paquete verde está del otro lado del estanque.",
+    "goal": "Di si el programa de la IA está bien, y luego ejecútalo y mira. Si está mal, arréglalo.",
+    "hints": [
+      "Haz de robot: pon un dedo sobre el robot en la imagen y muévelo bloque por bloque. Las líneas tenues del tapete están a 100 mm una de otra, y Medir dice cualquier distancia.",
+      "El robot solo puede empujar lo que tiene enfrente. ¿Dónde debe estar para empujar el paquete hacia la Casa verde?",
+      "Debe estar a la derecha del paquete, y el estanque está en el camino. ¿Por qué lado puede rodearlo?"
+    ],
+    "ai": {
+      "request": "Empuja el paquete verde hasta que quede dentro de la Casa verde. No entres en el estanque.",
+      "answer": "El robot avanza 700 mm alejándose de la casa, luego sube, y luego avanza 580 mm de regreso hacia la casa.",
+      "why": "El robot empuja lo que tiene enfrente. Para empujar el paquete a la izquierda, debe estar a la derecha del paquete, y el estanque está en medio. Así que dar la vuelta larga es lo correcto."
+    }
+  },
+  "ai-answer-3": {
+    "from": "77052561",
+    "title": "Una vuelta al estanque",
+    "story": "El robot está en el depósito y mira hacia la bandera 1. Hay tres banderas alrededor de un estanque largo.",
+    "goal": "Di si el programa de la IA está bien, y luego ejecútalo y mira. Si está mal, arréglalo.",
+    "hints": [
+      "Haz de robot: pon un dedo sobre el robot en la imagen y muévelo bloque por bloque. Las líneas tenues del tapete están a 100 mm una de otra, y Medir dice cualquier distancia.",
+      "Haz con el dedo los cuatro bloques que están dentro de “repetir 2 veces”, uno tras otro. ¿Dónde está el robot entonces, y hacia dónde mira?",
+      "Ahora haz los mismos cuatro bloques una vez más, empezando desde ahí."
+    ],
+    "ai": {
+      "request": "Haz que el robot dé una vuelta alrededor del estanque, pase por las tres banderas y vuelva al depósito. No entres en el estanque.",
+      "answer": "Dos avances y dos giros, hechos dos veces: así el robot da la vuelta al estanque y regresa al inicio.",
+      "why": "El estanque tiene cuatro lados, pero solo de dos tipos: largos y cortos. Un lado largo, una esquina, un lado corto y una esquina son la mitad del camino, y “repetir 2 veces” hace los mismos pasos, en el mismo orden, una vez más. Un programa corto puede llegar lejos."
+    }
+  },
+  "ai-answer-4": {
+    "from": "7686657b",
+    "title": "En la línea roja",
+    "story": "El robot está en el depósito y mira a lo largo de la calle. Desde la línea roja, la Casa verde está hacia arriba. La línea y la casa no siempre están en el mismo lugar: este tapete tiene dos versiones.",
+    "goal": "Di si el programa de la IA está bien, y luego ejecútalo y mira. Si está mal, arréglalo.",
+    "hints": [
+      "Haz de robot: pon un dedo sobre el robot en la imagen y muévelo bloque por bloque. Las líneas tenues del tapete están a 100 mm una de otra, y Medir dice cualquier distancia.",
+      "Mira las dos versiones del tapete. ¿Dónde está el robot después de 2 segundos en cada una?",
+      "Deja que el robot busque la línea. Quita “esperar 2 segundos” y pon ahí “esperar hasta que” con “D ve rojo” adentro."
+    ],
+    "label": "Línea cerca",
+    "trials": ["Línea más lejos"],
+    "ai": {
+      "request": "Avanza hasta la línea roja, gira ahí a la izquierda y sube hasta entrar en la Casa verde. No entres en el estanque.",
+      "answer": "Después de 2 segundos, el robot está en la línea roja. Luego gira a la izquierda y sube hasta entrar en la casa.",
+      "why": "Dos segundos son justo lo necesario cuando la línea está cerca. Cuando la línea está más lejos, el robot gira demasiado pronto: el programa espera, pero nunca mira. “esperar hasta que D ve rojo” mira una y otra vez hasta que es verdad, esté donde esté la línea. El pedido no decía que la línea puede cambiar de lugar, así que dile eso también a una IA."
+    }
+  },
+  "ai-answer-5": {
+    "from": "43f06866",
+    "title": "Sopa para tres casas",
+    "story": "El robot lleva sopa a tres casas alrededor de un estanque y se queda en la última. Quien cocina tiene una sola regla: la casa que llama primero recibe la sopa primero.",
+    "goal": "Di si el programa de la IA está bien, y luego ejecútalo y mira. Si está mal, arréglalo.",
+    "hints": [
+      "Haz de robot: pon un dedo sobre el robot en la imagen y muévelo bloque por bloque. Las líneas tenues del tapete están a 100 mm una de otra, y Medir dice cualquier distancia.",
+      "Sigue el camino con el dedo y di cada casa cuando pases por ella. ¿Ese es el orden en que llamaron?",
+      "El robot tiene que dar la vuelta por el otro lado: primero girar a la izquierda y subir 500 mm hasta la Casa roja. Luego a la derecha, 700 mm a lo largo hasta la verde, y otra vez a la derecha, 500 mm hacia abajo hasta la azul."
+    ],
+    "ai": {
+      "request": "La Casa roja llamó primero, luego la verde, luego la azul. Lleva sopa a las tres casas. No entres en el estanque.",
+      "answer": "Una sola vuelta al estanque alcanza para las tres: primero la casa que está justo enfrente, luego las otras dos.",
+      "why": "Las tres casas recibieron su sopa, y nada salió mal en el camino. Pero la Casa roja llamó primero y recibió la sopa al final. La regla de quien cocina no estaba en el pedido, y la IA no preguntó por ella. Cuando le pidas algo a una IA, dile también la regla, no solo la tarea."
+    }
+  },
+  "ai-answer-6": {
+    "from": "353b0bb2",
+    "title": "Un cruce, dos robots",
+    "story": "Dos robots comparten un cruce, y solo uno de ellos cabe en él. El robot A tiene enfrente el paquete verde. El programa del robot B ya está hecho: presiona Robot B, arriba de los bloques, y lee ese también.",
+    "goal": "Di si el programa de la IA está bien, y luego ejecútalo y mira. Si está mal, arréglalo.",
+    "hints": [
+      "Haz de robot: pon un dedo sobre el robot en la imagen y muévelo bloque por bloque. Las líneas tenues del tapete están a 100 mm una de otra, y Medir dice cualquier distancia.",
+      "¿Dónde está el robot A después de su primer bloque? ¿Y qué está esperando el robot B?",
+      "El robot B no avanza hasta que oye “free”. ¿Podría cruzar si el robot A se quedara donde estaba?"
+    ],
+    "ai": {
+      "request": "Robot A: empuja el paquete verde hasta que quede dentro de la Casa verde. Los dos robots no deben tocarse nunca.",
+      "answer": "El robot A empuja el paquete hasta que queda dentro de la casa. Luego retrocede 300 mm y envía el mensaje “free”.",
+      "why": "Después del primer bloque, el paquete está en la casa, pero el robot A está en medio del cruce. El robot B también necesita el cruce, y espera la palabra “free”. Así que el robot A sale otra vez y lo dice. Cuando algo es de todos, se usa por turnos, y luego se devuelve."
+    }
+  },
+  "ai-answer-7": {
+    "from": "83c8b9b5",
+    "title": "Y luego al garaje",
+    "story": "El paquete azul está entre los dedos abiertos del robot. La Casa azul está al final de la calle, y el garaje está más abajo. El motor E mueve la pinza: ↺ la cierra, ↻ la abre.",
+    "goal": "Di si el programa de la IA está bien, y luego ejecútalo y mira. Si está mal, arréglalo.",
+    "hints": [
+      "Haz de robot: pon un dedo sobre el robot en la imagen y muévelo bloque por bloque. Las líneas tenues del tapete están a 100 mm una de otra, y Medir dice cualquier distancia.",
+      "Detén el dedo justo después de que se abre la pinza. ¿Dónde está el paquete? ¿Qué hay a su izquierda y a su derecha?",
+      "Debajo del bloque que abre la pinza, pon “mover hacia atrás 100 mm”. Así no hay nada entre los dedos cuando el robot gira."
+    ],
+    "ai": {
+      "request": "Mete el paquete azul en la Casa azul y luego entra en el garaje. Una regla: el robot nunca sale de la casa con la pinza cerrada.",
+      "answer": "Primero se abre la pinza, y solo entonces gira el robot. Así el paquete se queda en la casa, y el robot entra en el garaje.",
+      "why": "La IA cumplió la regla: la pinza estaba abierta. Pero el paquete seguía entre los dedos abiertos, y se lo llevaron con ellos. Entre soltar y girar tiene que haber un momento en que el robot solo retrocede, hasta que no hay nada entre sus dedos. Una regla se puede cumplir y aun así no bastar: entonces la gente vuelve a pensar y hace una mejor."
+    }
+  },
+  "ai-answer-8": {
+    "from": "d214293d",
+    "title": "La maceta",
+    "story": "El robot está en el depósito y mira hacia el garaje. Hay una maceta grande en el camino, y ese es su lugar: ahí se queda.",
+    "goal": "Di si el programa de la IA está bien, y luego ejecútalo y mira. Si está mal, arréglalo.",
+    "hints": [
+      "Haz de robot: pon un dedo sobre el robot en la imagen y muévelo bloque por bloque. Las líneas tenues del tapete están a 100 mm una de otra, y Medir dice cualquier distancia.",
+      "Recorre con el dedo el avance largo. ¿Con qué se encuentra el robot en el camino?",
+      "Haz que el robot rodee la maceta. Para eso no necesita ir a toda velocidad: girar 90° a la izquierda, mover 200 mm, girar 90° a la derecha, mover 750 mm."
+    ],
+    "ai": {
+      "request": "El robot siempre se detiene en la maceta. Haz que llegue al garaje.",
+      "answer": "Necesita más potencia. Ahora avanza a toda velocidad, sin parar hasta entrar en el garaje.",
+      "why": "El robot llegó al garaje, tal como decía el pedido. Pero la maceta tuvo que hacerse a un lado. La pregunta era “¿Cómo pasa el robot?”. Una mejor es “¿Por qué se detiene ahí?”: hay algo en su camino. Entonces es el robot el que se hace a un lado, y la rodea."
+    }
+  }
+}

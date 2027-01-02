@@ -3,7 +3,7 @@
 import { Icon } from '@/components/Icon';
 import { PageLink } from '@/components/PageLink';
 import { useLocale } from '@/hooks/useLocale';
-import type { Locale } from '@/lib/i18n/locales';
+import { DATE_LOCALES, type Locale } from '@/lib/i18n/locales';
 import { levelProgress, type Progress } from '@/lib/learn/progress';
 import { daysOffered, todayHref, todayId, todayLevel, todayText } from '@/lib/learn/today';
 import { TodayPicture } from './TodayPicture';
@@ -14,7 +14,7 @@ export function dayName(
   locale: Locale,
   how: 'whole' | 'weekday' | 'short' = 'whole',
 ): string {
-  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+  return new Intl.DateTimeFormat(DATE_LOCALES[locale], {
     timeZone: 'UTC',
     weekday: how === 'short' ? 'short' : 'long',
     ...(how === 'whole' ? { day: 'numeric', month: 'long' } : {}),

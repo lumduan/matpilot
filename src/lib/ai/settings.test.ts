@@ -37,6 +37,12 @@ describe('the AI settings', () => {
     });
   });
 
+  it('keep each language an answer may be in', () => {
+    for (const language of ['en', 'th', 'es']) {
+      expect(parseAiSettings(JSON.stringify({ language })).language).toBe(language);
+    }
+  });
+
   it('fall back to the defaults when the stored text is broken', () => {
     expect(parseAiSettings('{not json')).toEqual(DEFAULT_AI_SETTINGS);
     expect(parseAiSettings(JSON.stringify({ provider: 'google', language: 'fr' }))).toEqual(

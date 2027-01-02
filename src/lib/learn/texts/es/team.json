@@ -1,0 +1,104 @@
+{
+  "team-1": {
+    "from": "9518b5af",
+    "title": "Dos trabajos",
+    "story": "Dos personas cocinan en la misma cocina: cada una tiene su propio trabajo, y trabajan al mismo tiempo. El robot A va en línea recta a la Casa verde; el robot B da la vuelta hasta la Casa azul. Presiona Robot A o Robot B, arriba de los bloques, para armar el programa de cada robot; Ejecutar pone en marcha los dos a la vez.",
+    "goal": "El robot A a la Casa verde y el robot B a la Casa azul, sin que los robots se toquen.",
+    "hints": [
+      "El robot A solo avanza en línea recta: 750 mm lo llevan a la Casa verde.",
+      "Presiona Robot B, arriba de los bloques. El robot B avanza 400 mm, gira a la derecha y baja.",
+      "Robot A: mover 750 mm. Robot B: mover 400 mm, girar 90° a la derecha, mover 200 mm."
+    ]
+  },
+  "team-2": {
+    "from": "5a64f85f",
+    "title": "Pasa el relevo",
+    "story": "Una carrera de relevos: quien corre después espera a que le pasen el relevo. El robot A avanza hasta la línea de relevo y envía el mensaje “go”. El robot B espera “go” y luego avanza hasta la llegada. Un mensaje tarda un momento en llegar, y el robot B no sale hasta que lo tiene.",
+    "goal": "El robot A a la línea de relevo, y luego el robot B a la llegada, puesto en marcha por el mensaje del robot A.",
+    "hints": [
+      "Robot A: avanza hasta la línea amarilla, luego “enviar mensaje go”.",
+      "Robot B: primero “esperar hasta recibir el mensaje go”, luego avanza.",
+      "Robot A: “mover hacia adelante 320 mm”, “enviar mensaje go”. Robot B: “esperar hasta recibir el mensaje go”, “mover hacia adelante 300 mm”."
+    ]
+  },
+  "team-3": {
+    "from": "abe5a025",
+    "title": "Los dos esperan",
+    "story": "Dos personas frente a una puerta, y cada una dice “tú primero”: nadie pasa. Cada robot espera el “go” del otro antes de enviar el suyo, así que nada se mueve nunca. Uno de los dos tiene que hablar primero.",
+    "goal": "Corrige los programas para que los dos robots lleguen a sus casas.",
+    "hints": [
+      "Ejecútalo: la página dice qué estuvo haciendo cada robot durante todo el recorrido.",
+      "El robot A no tiene que esperar: quita su “esperar hasta recibir el mensaje”, para que envíe “go” de inmediato.",
+      "Robot A: “enviar mensaje go”, “mover hacia adelante 400 mm”. El robot B se queda como está."
+    ]
+  },
+  "team-4": {
+    "from": "d99fabd3",
+    "title": "Un solo carril",
+    "story": "Un puente de un solo carril: un auto cruza mientras el otro espera. Los robots vienen de los dos extremos de un callejón por donde solo cabe un robot. El robot A cruza primero, sale del callejón hacia su casa y envía “clear”; el robot B espera “clear” y luego cruza. No deben tocarse nunca.",
+    "goal": "Los dos robots cruzan el callejón hasta sus casas, uno después del otro, sin tocarse nunca.",
+    "hints": [
+      "Robot A: cruza el callejón y sal por el otro extremo, gira a la izquierda, sube hasta la Casa verde y luego envía “clear”.",
+      "Robot B: “esperar hasta recibir el mensaje clear”, luego cruzar el callejón en sentido contrario. El robot B mira hacia la izquierda, así que su giro a la izquierda lo lleva hacia abajo, a la Casa azul.",
+      "Robot A: “mover hacia adelante 700 mm”, “girar 90° a la izquierda”, “mover hacia adelante 200 mm”, “enviar mensaje clear”. Robot B: “esperar hasta recibir el mensaje clear”, “mover hacia adelante 725 mm”, “girar 90° a la izquierda”, “mover hacia adelante 200 mm”."
+    ]
+  },
+  "team-5": {
+    "from": "255858fa",
+    "title": "¿Dónde va a estar el robot A?",
+    "story": "El robot B avanza durante 1 segundo y luego envía “go”. El robot A espera “go” y luego avanza durante 3 segundos. Los dos empiezan juntos, y el recorrido se detiene a los 3 segundos.",
+    "goal": "Elige dónde va a estar el robot A cuando se detenga el recorrido y luego ejecuta los programas para verlo.",
+    "hints": [
+      "El robot A no hace nada hasta que llega el mensaje. ¿Cuándo lo envía el robot B?",
+      "El robot B envía “go” después de avanzar 1 segundo. El robot A sale entonces, y avanza hasta que se detiene el recorrido.",
+      "El robot A avanza desde el segundo 1 hasta el segundo 3: 2 segundos de avance."
+    ],
+    "question": "¿Dónde va a estar el robot A cuando se detenga el recorrido?"
+  },
+  "team-6": {
+    "from": "20cbd672",
+    "title": "Reparte el trabajo",
+    "story": "Dos personas que recogen la mesa terminan en la mitad del tiempo. Dos paquetes esperan en la calle: el del robot A va hacia arriba, a la Casa azul; el del robot B, hacia abajo, a la Casa verde. Un solo robot no puede llevar los dos en 8 segundos: dale a cada robot su propio paquete.",
+    "goal": "Cada robot lleva su propio paquete a su casa, al mismo tiempo, en 8 segundos o menos, sin tocar nunca al otro.",
+    "hints": [
+      "Cada robot hace el mismo trabajo, mirando hacia el lado contrario: avanzar hasta su paquete, cerrar la pinza, girar, llevarlo, soltarlo.",
+      "El robot B mira hacia la izquierda, así que su giro a la izquierda lo lleva hacia abajo, a la Casa verde.",
+      "Los dos robots: mover 250 mm, cerrar la pinza, girar 90° a la izquierda, mover 300 mm, abrir la pinza."
+    ]
+  },
+  "team-7": {
+    "from": "37fecc83",
+    "title": "Extra: Dime el color",
+    "story": "Llamas a la tienda para hacer tu pedido, y así saben qué traer antes de que llegues. El robot A está sobre una tarjeta que no puede llevar. El robot B puede alcanzar el paquete, pero no puede ver la tarjeta. El robot A envía el color de la tarjeta como una palabra, “blue” o “green”; el robot B lee “último mensaje” y lleva el paquete a la casa de ese color. El robot A sigue enviando durante un rato, porque si no, el robot B podría perderse el mensaje.",
+    "goal": "El robot B lleva el paquete a la casa del color de la tarjeta, que le dice el mensaje del robot A.",
+    "hints": [
+      "Robot A: “si sensor de color D ve azul”, “enviar mensaje blue”; si no, “enviar mensaje green”. Luego “esperar 3 segundos”, para que el mensaje se siga enviando.",
+      "Robot B: avanzar hasta el paquete y “cerrar la pinza”. Para entonces ya llegó el mensaje del robot A: “si último mensaje = blue”, “girar a la izquierda” y llevarlo hacia arriba; si no, “girar a la derecha” y llevarlo hacia abajo.",
+      "Robot B: “mover hacia adelante 250 mm”, “cerrar la pinza”, “si último mensaje = blue”: “girar 90° a la izquierda”, “mover hacia adelante 250 mm”, “abrir la pinza”; si no, “girar 90° a la derecha”, “mover hacia adelante 250 mm”, “abrir la pinza”."
+    ],
+    "label": "Tarjeta azul",
+    "trials": ["Tarjeta verde"]
+  },
+  "team-8": {
+    "from": "3c8cb897",
+    "title": "Extra: Ida y vuelta",
+    "story": "El puente de un solo carril de 15-4, pero ahora los dos robots regresan al inicio: cruza el robot A, luego el robot B, luego regresa el robot A, y solo entonces el robot B. Cada robot espera el mensaje del otro antes de cruzar. Pero los robots se encuentran en el callejón en el camino de regreso. Un mensaje se sigue enviando hasta que se envía otro, como un letrero que se queda puesto hasta que alguien lo cambia.",
+    "goal": "Corrige los programas para que cada robot visite su casa y regrese a donde empezó, un cruce a la vez, sin tocarse nunca.",
+    "hints": [
+      "Ejecútalo y mira el robot B en el camino de regreso: no espera para nada al robot A. ¿Qué “esperar hasta recibir el mensaje” lo dejó salir?",
+      "El robot A envía “clear” cuando está en su casa, y lo sigue enviando. Cuando el robot B llega a su segundo “esperar hasta recibir el mensaje clear”, “clear” todavía se está enviando, así que sale de inmediato.",
+      "Dale al último mensaje una palabra propia: el último bloque del robot A, “enviar mensaje home”, y la segunda espera del robot B, “esperar hasta recibir el mensaje home”."
+    ]
+  },
+  "team-9": {
+    "from": "29017dc5",
+    "title": "Extra: De mano en mano",
+    "story": "Una carrera de relevos con algo que entregar de verdad: el robot A lleva el paquete al punto de relevo amarillo y lo suelta ahí; el robot B lo recoge y lo lleva hacia abajo, a la Casa verde. El robot B no debe ir por él hasta que el robot A lo haya soltado y haya retrocedido, así que el robot A dice cuándo.",
+    "goal": "El robot A lleva el paquete al punto de relevo y retrocede; luego el robot B lo lleva a la Casa verde. Los robots no se tocan nunca.",
+    "hints": [
+      "Robot A: avanza 250 mm hasta el paquete, cierra la pinza, llévalo 170 mm más hasta el punto amarillo, abre la pinza, retrocede 150 mm y luego envía “yours”.",
+      "Robot B: primero “esperar hasta recibir el mensaje yours”. La pinza sujeta un paquete 80 mm delante de las ruedas: el paquete está en x 700 y el robot B en x 1000, así que avanza 220 mm. Cierra la pinza, gira a la izquierda (el robot B mira hacia la izquierda, así que su izquierda es hacia abajo) y lleva el paquete a la casa.",
+      "Robot A: “mover hacia adelante 250 mm”, “cerrar la pinza”, “mover hacia adelante 170 mm”, “abrir la pinza”, “mover hacia atrás 150 mm”, “enviar mensaje yours”. Robot B: “esperar hasta recibir el mensaje yours”, “mover hacia adelante 220 mm”, “cerrar la pinza”, “girar 90° a la izquierda”, “mover hacia adelante 250 mm”, “abrir la pinza”."
+    ]
+  }
+}

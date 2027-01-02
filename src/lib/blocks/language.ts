@@ -28,6 +28,11 @@ export interface BlockTexts {
   readonly blockly: Readonly<Record<string, string>>;
   /** MatPilot's words, by the English they translate; `{name}` marks a slot. */
   readonly words: Readonly<Record<string, string>>;
+  /**
+   * A dropdown's label where it differs from `words`, by the field's name and the English: Spanish
+   * says "izquierda" of a wheel, "izquierdo" of an edge.
+   */
+  readonly options?: Readonly<Record<string, Readonly<Record<string, string>>>>;
   /** More words to find a block by, by block type, besides the English ones (./words.ts). */
   readonly search: Readonly<Record<string, readonly string[]>>;
   /** Each "Every block" entry's words (../blocks/reference.ts), by its id on the page. */
@@ -129,10 +134,11 @@ function localizeField(field: unknown, texts: BlockTexts): unknown {
     out.alt = translateWith(texts, field.alt);
   }
   if (field.type === 'field_dropdown' && Array.isArray(field.options)) {
+    const own = texts.options?.[String(field.name)];
     out.options = field.options.map((option: unknown) => {
       if (!Array.isArray(option)) return option;
       const [label, value] = option as [unknown, unknown];
-      if (typeof label === 'string') return [translateWith(texts, label), value];
+      if (typeof label === 'string') return [own?.[label] ?? translateWith(texts, label), value];
       if (isObject(label) && typeof label.alt === 'string') {
         return [{ ...label, alt: translateWith(texts, label.alt) }, value];
       }
@@ -214,5 +220,6 @@ export function localizeToolbox<T>(toolbox: T): T {
 /** A language's table, loaded only when that language is shown; null for English. */
 export async function loadBlockTexts(locale: Locale): Promise<BlockTexts | null> {
   if (locale === 'th') return (await import('./texts/th.json')).default as BlockTexts;
+  if (locale === 'es') return (await import('./texts/es.json')).default as BlockTexts;
   return null;
 }

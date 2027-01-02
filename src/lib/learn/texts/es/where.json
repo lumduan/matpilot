@@ -1,0 +1,85 @@
+{
+  "where-1": {
+    "from": "6a5b9e5c",
+    "title": "¿Dónde está la casa?",
+    "story": "En un mapa, cada lugar tiene dos números: uno a lo ancho (la x) y otro a lo alto (la y). En este tapete, la x cuenta los milímetros desde el borde izquierdo, y la y, desde el borde de abajo; las líneas tenues están a 100 mm una de otra. El robot empieza en x 200, y 450: “saber siempre dónde estoy” se lo dice. La puerta de la Casa verde está en x 900, y 700.",
+    "goal": "Ve a la Casa verde usando su x y su y.",
+    "hints": [
+      "Cuenta las líneas tenues: cada una son 100 mm. Desde el robot, la casa está 7 líneas a la derecha y 2½ líneas hacia arriba.",
+      "“ir a” gira el robot para que mire hacia el lugar, y luego avanza hasta ahí.",
+      "Pon “ir a x: 900 mm y: 700 mm” debajo de “saber siempre dónde estoy”."
+    ]
+  },
+  "where-2": {
+    "from": "91473235",
+    "title": "Dos paradas",
+    "story": "Una entrega tiene dos paradas: primero la bandera, en x 600, y 200; luego la Casa azul, en x 1000, y 650. Con “ir a”, cada parada es un solo bloque, esté donde esté el robot cuando la empieza.",
+    "goal": "Pasa por la bandera y luego detente en la Casa azul.",
+    "hints": [
+      "Lee los dos lugares en el tapete: primero la bandera, luego la casa.",
+      "Un “ir a” para cada parada.",
+      "“ir a x: 600 y: 200”, luego “ir a x: 1000 y: 650”."
+    ]
+  },
+  "where-3": {
+    "from": "8275ab21",
+    "title": "Lleva tú la cuenta",
+    "story": "¿Cómo sabe el robot dónde está? Lleva la cuenta, como el navegante de un barco: dónde empezó, y cuánto ha avanzado desde entonces. Esta vez, lleva tú la cuenta por él. La variable x empieza en 200, donde está el robot. Cada vez que el robot avance 100 mm, suma 100 a x. Cuando x llega a 900, el robot está en la Casa amarilla.",
+    "goal": "Avanza 100 mm cada vez, llevando la cuenta en x, hasta que x sea 900.",
+    "hints": [
+      "Dentro de “repetir hasta que x ≥ 900”: avanza 100 mm, luego cambia x en 100.",
+      "x va 200, 300, 400 … : el robot se detiene cuando x es 900.",
+      "Esto es lo que “saber siempre dónde estoy” hace por ti, cada 10 ms, en dos direcciones a la vez."
+    ]
+  },
+  "where-4": {
+    "from": "0970e089",
+    "title": "Tres robots",
+    "story": "Ningún robot real es exacto: sus ruedas son un poquito más grandes o más pequeñas, y sus giros, un poco largos o cortos. Aquí hay tres robots construidos igual, cada uno un poco distinto, como los de verdad. Hay un estanque entre el depósito y el parque, así que el camino lo rodea. Estos movimientos y giros llevan a un robot exacto al parque, pero no a estos tres. Un navegante se guía por el giroscopio, que sabe hacia dónde mira el robot.",
+    "goal": "Lleva los tres robots al parque.",
+    "hints": [
+      "Ejecútalo y mira cada robot: los movimientos y giros terminan en un lugar distinto con cada uno.",
+      "Lleva la cuenta de dónde está el robot, y ve de un lugar a otro: la esquina en x: 1000 y: 450, luego x: 1000 y: 750, luego el parque.",
+      "“saber siempre dónde estoy”, luego “ir a” x: 1000 y: 450; x: 1000 y: 750; x: 400 y: 750."
+    ],
+    "label": "Robot 1",
+    "trials": ["Robot 2", "Robot 3"]
+  },
+  "where-5": {
+    "from": "087a9877",
+    "title": "Colocado un poco fuera de lugar",
+    "story": "El día de la competencia, el robot se coloca a mano, nunca exactamente en su marca. El navegante cree que empieza en x 200, y 450, así que, si lo colocan fuera de su marca, termina con ese mismo error. El navegante de un barco corrige la posición del barco con un faro cuyo lugar está en el mapa. En este tapete, las líneas negras son los faros: dile al robot dónde están, y cada línea que cruce lo corrige.",
+    "goal": "Detente en el lugar del paquete, sin importar cómo coloquen el robot.",
+    "hints": [
+      "Lee en el tapete dónde está cada línea negra: dos van hacia arriba y una va a lo ancho.",
+      "Pon las líneas debajo de “saber siempre dónde estoy”: “una línea en x = 600”, “una línea en x = 1000” y “una línea en y = 650”.",
+      "Mira el robot transparente: salta a donde está el robot en realidad cuando un sensor cruza una línea."
+    ],
+    "label": "En su marca",
+    "trials": ["Un poco adelante y arriba", "Un poco atrás y abajo"]
+  },
+  "where-6": {
+    "from": "3de86dde",
+    "title": "Extra: Búscalo con números",
+    "story": "Un paquete para la Casa verde espera en la calle, en x 700, y 250. “ir a” lleva hasta un lugar el centro del robot, es decir, el punto entre sus ruedas. Pero la pinza sujeta un paquete unos 80 mm delante de las ruedas, y solo cuando el robot llega a él en línea recta, como en la unidad 7. Planea los lugares pensando en la pinza.",
+    "goal": "Lleva el paquete a la Casa verde, con “ir a”.",
+    "hints": [
+      "Directo desde el depósito, el robot llega al paquete en diagonal, lo golpea y lo aleja. Primero ve a un lugar en la calle del paquete, a su izquierda, para que el último tramo sea recto por la calle.",
+      "Detente con el paquete 80 mm adelante: su x es 700, así que ve a x 630 en su calle (un poco más cerca que 80 está bien: la pinza lo empuja hasta su lugar). Luego cierra la pinza y ve a la casa.",
+      "“ir a” x: 400 y: 250, luego x: 630 y: 250; cerrar la pinza; “ir a” x: 870 y: 600; abrir la pinza."
+    ]
+  },
+  "where-7": {
+    "from": "14af26aa",
+    "title": "Extra: Cruza una línea en el camino",
+    "story": "Otra vez colocado un poco fuera de lugar, y esta vez el lugar del paquete está en la calle, en x 800, y 450, justo enfrente del depósito. Si va en línea recta hasta ahí, el robot cruza la línea en x = 600, que corrige la x, pero ninguna línea corrige la y: el robot termina tan arriba o tan abajo como lo colocaron. Una línea a lo ancho, en y = 650, podría corregirla; planea un camino que la cruce.",
+    "goal": "Detente en el lugar del paquete, sin importar cómo coloquen el robot.",
+    "hints": [
+      "Una línea en x corrige solo la x, y una línea en y, solo la y. ¿Qué línea cruza el robot si va recto hasta el lugar del paquete?",
+      "Primero sube y cruza la línea en y = 650, y luego baja hasta el lugar del paquete. Cruza cada línea bien lejos de la otra, para que el robot pueda saber cuál cruzó: sube muy a la izquierda.",
+      "Debajo de “saber siempre dónde estoy”: “una línea en x = 600” y “una línea en y = 650”; luego “ir a” x: 250 y: 750, y “ir a” x: 800 y: 450."
+    ],
+    "label": "En su marca",
+    "trials": ["Un poco adelante y arriba", "Un poco atrás y abajo"]
+  }
+}

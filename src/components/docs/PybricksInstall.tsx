@@ -10,12 +10,16 @@ import {
 } from './icons';
 import { ByLocale } from './ByLocale';
 import { InstallClip } from './InstallClip';
+import { PybricksInstallEs } from './es/PybricksInstallEs';
 import { PybricksInstallTh } from './th/PybricksInstallTh';
 
-/** Putting Pybricks on a hub, in the language shown (ADR 0029): Thai in ./th/. */
+/** Putting Pybricks on a hub, in the language shown (ADR 0029): Thai in ./th/, Spanish in ./es/. */
 export function PybricksInstall({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
   return (
-    <ByLocale th={<PybricksInstallTh headingLevel={headingLevel} />}>
+    <ByLocale
+      th={<PybricksInstallTh headingLevel={headingLevel} />}
+      es={<PybricksInstallEs headingLevel={headingLevel} />}
+    >
       <PybricksInstallEn headingLevel={headingLevel} />
     </ByLocale>
   );

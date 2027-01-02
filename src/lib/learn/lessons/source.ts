@@ -18,10 +18,16 @@
  * Since 2026-12-18 ~19:00 (D5) a clip is one file per language, its voice in it, so the source is
  * found for the language shown; a change of language finds the other language's file.
  */
-import { LOCALES, type Locale } from '../../i18n/locales';
 import { LESSONS_FOLDER } from '../../offline/files';
 import { servedNearby } from '../../compat/address';
-import { CLIP_LIST, lessonFiles, type ClipFile, type Lesson } from './lessons';
+import {
+  CLIP_LIST,
+  CLIP_LOCALES,
+  lessonFiles,
+  type ClipFile,
+  type ClipLocale,
+  type Lesson,
+} from './lessons';
 
 /** Where a clip plays from. */
 export type ClipSource = 'saved' | 'stream' | 'whole';
@@ -82,25 +88,25 @@ export function failureOf(
  * languages' captions (not its still), so the captions can change language too. A clip with its
  * captions in the picture has none.
  */
-export function clipFileNames(lesson: Lesson, locale: Locale): string[] {
+export function clipFileNames(lesson: Lesson, locale: ClipLocale): string[] {
   const files = lessonFiles(lesson);
-  const captions = lesson.captionsInPicture ? [] : LOCALES.map((l) => files.captions[l]);
+  const captions = lesson.captionsInPicture ? [] : CLIP_LOCALES.map((l) => files.captions[l]);
   return [files.video[locale], ...captions].map((path) => path.slice(LESSONS_FOLDER.length)).sort();
 }
 
 /** The list's entries for a clip's files in a language. */
-export function clipEntries(lesson: Lesson, locale: Locale): ClipFile[] {
+export function clipEntries(lesson: Lesson, locale: ClipLocale): ClipFile[] {
   const names = new Set(clipFileNames(lesson, locale));
   return CLIP_LIST.files.filter((file) => names.has(file.name));
 }
 
 /** How many bytes a clip's files in a language come to: what saving it takes. */
-export function clipBytes(lesson: Lesson, locale: Locale): number {
+export function clipBytes(lesson: Lesson, locale: ClipLocale): number {
   return clipBytesOf(lesson, [locale]);
 }
 
 /** How many bytes a clip's files in these languages come to, the shared captions counted once. */
-export function clipBytesOf(lesson: Lesson, locales: readonly Locale[]): number {
+export function clipBytesOf(lesson: Lesson, locales: readonly ClipLocale[]): number {
   const names = new Set(locales.flatMap((locale) => clipFileNames(lesson, locale)));
   return CLIP_LIST.files
     .filter((file) => names.has(file.name))
@@ -108,7 +114,7 @@ export function clipBytesOf(lesson: Lesson, locales: readonly Locale[]): number 
 }
 
 /** The name, on the release, of a clip's file in a language. */
-export function clipVideoName(lesson: Lesson, locale: Locale): string {
+export function clipVideoName(lesson: Lesson, locale: ClipLocale): string {
   return lessonFiles(lesson).video[locale].slice(LESSONS_FOLDER.length);
 }
 
@@ -299,7 +305,7 @@ export async function fetchClip(
 /** The player's address for a clip in a language: the host's, or a `blob:` one of its file. */
 export function clipVideoUrl(
   lesson: Lesson,
-  locale: Locale,
+  locale: ClipLocale,
   blobs: ClipBlobs | null,
   makeUrl: (blob: Blob) => string,
 ): string {
@@ -315,7 +321,7 @@ export function clipVideoUrl(
  */
 export async function captionText(
   lesson: Lesson,
-  locale: Locale,
+  locale: ClipLocale,
   blobs: ClipBlobs | null,
   fetchText: (url: string) => Promise<string>,
 ): Promise<string> {

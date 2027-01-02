@@ -1,21 +1,36 @@
 /**
- * The site's languages (ADR 0029): English, the default and the code's own, and Thai. A language
- * is added by adding it here and giving it a table of words (./words.ts).
+ * The site's languages: English, the default and the code's own, Thai (ADR 0029) and Spanish as
+ * written for Latin America (ADR 0061). A language is added by adding it here and giving it a
+ * table of words (./tables.ts).
  *
  * Framework-agnostic: the browser's settings are passed in, so the rule is tested without one.
  */
 
-export const LOCALES = ['en', 'th'] as const;
+export const LOCALES = ['en', 'th', 'es'] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = 'en';
+export const DEFAULT_LOCALE = 'en' satisfies Locale;
 
 /** Each language in its own words, for the language list. */
-export const LOCALE_NAMES: Readonly<Record<Locale, string>> = { en: 'English', th: 'ไทย' };
+export const LOCALE_NAMES: Readonly<Record<Locale, string>> = {
+  en: 'English',
+  th: 'ไทย',
+  es: 'Español',
+};
 
 /** Each language on the button, short. */
-export const LOCALE_SHORT: Readonly<Record<Locale, string>> = { en: 'EN', th: 'ไทย' };
+export const LOCALE_SHORT: Readonly<Record<Locale, string>> = { en: 'EN', th: 'ไทย', es: 'ES' };
+
+/**
+ * How dates and times are written in each language (`toLocaleString`): the page's language, not the
+ * browser's, which may differ. Spanish as in Latin America (`es-419`), which has no country.
+ */
+export const DATE_LOCALES: Readonly<Record<Locale, string>> = {
+  en: 'en-GB',
+  th: 'th-TH',
+  es: 'es-419',
+};
 
 /** Where a choice made with the language button is kept in this browser. */
 export const LOCALE_STORAGE_KEY = 'matpilot.locale.v1';
@@ -35,7 +50,8 @@ export const isLocale = (value: unknown): value is Locale =>
 /**
  * The language to show (ADR 0029, D3): a choice made with the button wins; else the language of the
  * address the tab was opened at, if it names one (ADR 0048); else Thai when the device keeps
- * Thailand's time or puts Thai first among its languages; else English.
+ * Thailand's time; else the language the device puts first, if the site has it, whatever its
+ * country (`es-MX` and `es-419` are Spanish, ADR 0061 D2); else English.
  */
 export function chooseLocale({
   saved,
@@ -55,7 +71,6 @@ export function chooseLocale({
   if (isLocale(saved)) return saved;
   if (isLocale(opened)) return opened;
   if (timeZone === THAILAND_TIME_ZONE) return 'th';
-  const first = languages?.[0]?.toLowerCase() ?? '';
-  if (first === 'th' || first.startsWith('th-')) return 'th';
-  return DEFAULT_LOCALE;
+  const first = languages?.[0]?.toLowerCase().split('-')[0];
+  return isLocale(first) ? first : DEFAULT_LOCALE;
 }

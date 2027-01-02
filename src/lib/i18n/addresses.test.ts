@@ -13,8 +13,11 @@ import {
 import { DEFAULT_LOCALE, LOCALES } from './locales';
 
 describe('the addresses in Thai (ADR 0048)', () => {
-  it('has addresses of its own for every language but English', () => {
-    expect([DEFAULT_LOCALE, ...ADDRESS_LOCALES]).toEqual([...LOCALES]);
+  it('has addresses of its own for every language but English and, so far, Spanish', () => {
+    // Spanish is shown at the English addresses only until somebody who speaks it has read the
+    // site (ADR 0061 D3).
+    expect([DEFAULT_LOCALE, ...ADDRESS_LOCALES, 'es']).toEqual([...LOCALES]);
+    expect(addressLocale('/es/learn')).toBeNull();
   });
 
   it('reads the language an address is built in', () => {

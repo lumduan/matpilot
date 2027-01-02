@@ -84,7 +84,7 @@ describe('the head script that decides the language before the page is drawn', (
   afterEach(() => vi.unstubAllGlobals());
 
   const devices: Device[] = [];
-  for (const saved of [null, 'en', 'th', 'fr', '', 'TH', new Error('blocked')]) {
+  for (const saved of [null, 'en', 'th', 'es', 'fr', '', 'TH', new Error('blocked')]) {
     for (const timeZone of ['UTC', 'Asia/Bangkok', 'Asia/Vientiane', null, new Error('none')]) {
       for (const languages of [
         ['en-US'],
@@ -92,6 +92,11 @@ describe('the head script that decides the language before the page is drawn', (
         ['th-TH', 'en'],
         ['TH-th'],
         ['en', 'th'],
+        ['es'],
+        ['es-MX', 'en'],
+        ['ES-419'],
+        ['en', 'es'],
+        ['est'],
         [],
         null,
       ]) {
@@ -159,6 +164,12 @@ describe('the head script that decides the language before the page is drawn', (
     expect(boot({ timeZone: 'Asia/Bangkok' }, built).links).toEqual([
       { rel: 'preload', as: 'script', fetchPriority: 'low', href: file },
     ]);
+    // Each language its own file, and never another's.
+    const both = built.replaceAll(wordsFile('es'), '/_next/static/chunks/es.js');
+    expect(boot({ languages: ['es-MX'] }, both).links.map((link) => link.href)).toEqual([
+      '/_next/static/chunks/es.js',
+    ]);
+    expect(boot({ timeZone: 'Asia/Bangkok' }, both).links.map((link) => link.href)).toEqual([file]);
     // Not for English, nor on the dev server, which names no file.
     expect(boot({}, built).links).toEqual([]);
     expect(boot({ timeZone: 'Asia/Bangkok' }).links).toEqual([]);

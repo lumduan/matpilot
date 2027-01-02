@@ -57,15 +57,20 @@ function Shown({ onShown }: { onShown: () => void }) {
  * built in English, so `children` is the English page; in Thai, its Thai page from ./th/ takes its
  * place once loaded, with the same headings (and their ids), pictures and links. A page with no
  * Thai yet stays English, and so does one whose Thai does not come over the line, until it is
- * opened again. A Thai visitor's first view waits for the Thai page (src/lib/i18n/first-paint.ts).
+ * opened again. In Spanish the Docs are English still, and say so (ADR 0061 D3, step 2). A Thai visitor's first view waits for the Thai page (src/lib/i18n/first-paint.ts).
  */
 export function DocsMain({ children }: { children: ReactNode }) {
-  const { locale } = useLocale();
+  const { locale, words } = useLocale();
   const path = docsPath(usePathname());
   const Thai = locale === 'th' ? THAI[path] : undefined;
   const shown = useHoldWordsUntil(Thai !== undefined, path);
   return (
-    <main className="docs-main">
+    <main className="docs-main" lang={locale === 'es' ? 'en' : undefined}>
+      {locale === 'es' && (
+        <p className="docs-in-english" lang="es" data-testid="docs-in-english">
+          {words('docs.inEnglish')}
+        </p>
+      )}
       {Thai ? (
         <Suspense key={path} fallback={children}>
           <AsBuilt value={children}>

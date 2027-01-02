@@ -12,9 +12,12 @@ import { blockText, loadBlockTexts, sentenceText, setPageTexts, type BlockTexts 
 import { ENGLISH_BLOCKS, applyBlockLanguage, loadBlockLanguage } from './register';
 
 let thai: BlockTexts;
+let spanish: BlockTexts;
 beforeAll(async () => {
   await fetchWords('th');
+  await fetchWords('es');
   thai = (await loadBlockTexts('th'))!;
+  spanish = (await loadBlockTexts('es'))!;
 });
 afterEach(() => {
   setPageTexts('th', null);
@@ -94,5 +97,36 @@ describe('what is said about a program, on a Thai page with English blocks', () 
     expect(all.length).toBeGreaterThan(200);
     const said = all.map((english) => sentenceText(english));
     expect(said.filter((each) => quotes(each).some((quote) => THAI.test(quote)))).toEqual([]);
+  });
+});
+
+describe('what is said about a program, on a Spanish page (ADR 0061)', () => {
+  const said = () => generateSaved([{ name: 'main', workspace: LOOSE }], null).loose[0]!.message;
+
+  it('is Spanish, and names the block as it reads: English first, Spanish once translated', async () => {
+    setPageTexts('es', spanish);
+    const first = said();
+    expect(quotes(first)).toContain('when the program starts');
+    applyBlockLanguage(await loadBlockLanguage('es'));
+    setPageTexts('es', spanish);
+    const then = said();
+    expect(quotes(then)).toContain('cuando empieza el programa');
+    // The same sentence, but for what the blocks are called.
+    const around = (text: string) => text.replace(/“[^“”]*”/g, '“”');
+    expect(around(then)).toBe(around(first));
+    setPageTexts('es', null);
+    applyBlockLanguage(ENGLISH_BLOCKS);
+    expect(around(first)).not.toBe(around(said()));
+  });
+
+  it('has every sentence in Spanish, and quotes no block in Spanish while the blocks are English', () => {
+    setPageTexts('es', spanish);
+    const all = sentences();
+    expect(all.filter((english) => !spanish.words[english])).toEqual([]);
+    const own = new Set(Object.values(spanish.words));
+    const left = all
+      .flatMap((english) => quotes(sentenceText(english)))
+      .filter((quote) => own.has(quote) && !(quote in spanish.words));
+    expect(left).toEqual([]);
   });
 });

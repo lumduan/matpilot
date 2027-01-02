@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import type { Locale } from '@/lib/i18n/locales';
 import { ClipElement, type ClipMedia } from '@/lib/learn/lessons/clip-element';
 import {
   diagnosisText,
@@ -9,7 +8,7 @@ import {
   type ClipPart,
   type Diagnosis,
 } from '@/lib/learn/lessons/diagnose';
-import { lessonFiles, type Lesson } from '@/lib/learn/lessons/lessons';
+import { lessonFiles, type ClipLocale, type Lesson } from '@/lib/learn/lessons/lessons';
 import { canMoveTo, failureOf, type ClipFailure } from '@/lib/learn/lessons/source';
 import type { ReadyClip } from './useLessonSource';
 
@@ -48,7 +47,7 @@ export interface LessonPlayer {
    * the time is kept; `url` is the other language's file when it is known at once (the host's,
    * where it streams), else the clip pauses until that language's source is found.
    */
-  readonly switchTo: (locale: Locale, url: string | null) => void;
+  readonly switchTo: (locale: ClipLocale, url: string | null) => void;
   /** A part that failed outside the media element (a language's captions). */
   readonly report: (part: ClipPart, thrown: { name: string; message: string }) => void;
 }
@@ -78,7 +77,7 @@ export function useLessonPlayer(
   video: RefObject<HTMLVideoElement | null>,
   lesson: Lesson,
   clip: ReadyClip,
-  wanted: Locale,
+  wanted: ClipLocale,
   start: boolean,
 ): LessonPlayer {
   const [state, setState] = useState({ playing: false, time: 0, duration: 0, movable: true });
@@ -196,7 +195,7 @@ export function useLessonPlayer(
     setMutedState(value);
   }, []);
   const switchTo = useCallback(
-    (locale: Locale, url: string | null) => control.current?.switchTo(locale, url),
+    (locale: ClipLocale, url: string | null) => control.current?.switchTo(locale, url),
     [],
   );
   return {

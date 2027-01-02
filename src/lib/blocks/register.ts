@@ -72,6 +72,13 @@ export const ENGLISH_BLOCKS: BlockLanguage = { locale: 'en', texts: null, blockl
 
 const loading = new Map<Locale, Promise<BlockLanguage>>();
 
+/** Blockly's own words in a language (its menus), or null for English. */
+function loadBlockly(locale: Locale): Promise<object | null> {
+  if (locale === 'th') return import('blockly/msg/th');
+  if (locale === 'es') return import('blockly/msg/es');
+  return Promise.resolve(null);
+}
+
 /**
  * Loads a language's words for the blocks, bundled with the site and fetched from it only when
  * that language is shown. The same language is the same object each time.
@@ -80,14 +87,13 @@ export function loadBlockLanguage(locale: Locale): Promise<BlockLanguage> {
   if (locale === 'en') return Promise.resolve(ENGLISH_BLOCKS);
   let promise = loading.get(locale);
   if (!promise) {
-    promise = Promise.all([
-      loadBlockTexts(locale),
-      locale === 'th' ? import('blockly/msg/th') : Promise.resolve(null),
-    ]).then(([texts, blockly]) => ({
-      locale,
-      texts,
-      blockly: blockly ? (blockly as unknown as Record<string, string>) : null,
-    }));
+    promise = Promise.all([loadBlockTexts(locale), loadBlockly(locale)]).then(
+      ([texts, blockly]) => ({
+        locale,
+        texts,
+        blockly: blockly ? (blockly as unknown as Record<string, string>) : null,
+      }),
+    );
     // A failed load is tried again next time.
     promise.catch(() => loading.delete(locale));
     loading.set(locale, promise);

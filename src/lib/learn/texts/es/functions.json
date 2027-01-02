@@ -1,0 +1,127 @@
+{
+  "functions-1": {
+    "from": "d9718793",
+    "title": "Llena tu propio bloque",
+    "story": "Hay dos charcos en la calle que va a la Casa roja. Rodear un charco es el mismo trabajo dos veces, así que el programa usa dos veces un bloque propio, “go_round”. Pero “go_round” está vacío.",
+    "goal": "Dentro de “definir go_round”, pon los bloques para rodear un charco.",
+    "hints": [
+      "El programa que está debajo de “cuando empieza el programa” ya está hecho: solo a “go_round” le faltan sus bloques.",
+      "Para rodear un charco: gira a la izquierda, sube, avanza hasta pasar el charco, baja otra vez y queda mirando a lo largo de la calle.",
+      "Dentro de go_round: girar 90° a la izquierda, mover 200 mm, girar 90° a la derecha, mover 300 mm, girar 90° a la derecha, mover 200 mm, girar 90° a la izquierda."
+    ]
+  },
+  "functions-2": {
+    "from": "c05709dd",
+    "title": "Arréglalo una sola vez",
+    "story": "El robot no logra rodear ninguno de los dos charcos. El error está en “go_round”, y el programa lo usa dos veces: corrígelo una vez, y los dos quedan bien.",
+    "goal": "Corrige “go_round” para que el robot rodee los dos charcos hasta la Casa roja.",
+    "hints": [
+      "Ejecútalo y mira el primer charco: ¿a dónde va el robot después del movimiento largo?",
+      "Después de pasar el charco, el robot debe bajar otra vez: eso es un giro a la derecha.",
+      "En go_round, los dos últimos giros van hacia el lado equivocado: haz que sean girar 90° a la derecha y luego girar 90° a la izquierda."
+    ]
+  },
+  "functions-3": {
+    "from": "912b278c",
+    "title": "Tus propios escalones",
+    "story": "Otra vez la escalera de la Casa verde. Esta vez, un escalón es un bloque propio, “step”. Llénalo y luego úsalo en un bucle.",
+    "goal": "Sube pasando por las dos banderas hasta entrar a la Casa verde, con “step” dentro de un bloque “repetir”.",
+    "hints": [
+      "Un escalón: avanza 200 mm, gira a la izquierda, sube 150 mm, gira a la derecha.",
+      "Debajo de “cuando empieza el programa”, un bloque “repetir” con el bloque “step” adentro.",
+      "definir step: mover 200 mm, girar 90° a la izquierda, mover 150 mm, girar 90° a la derecha. Programa: repetir 3 veces: step."
+    ]
+  },
+  "functions-4": {
+    "from": "f3204175",
+    "title": "¿Dónde termina?",
+    "story": "Lee primero “zig” y luego el programa. El robot hace todo lo que hay en “zig” cada vez que se usa.",
+    "goal": "Elige dónde se va a detener el robot y luego ejecuta el programa para verlo.",
+    "hints": [
+      "Un “zig” mueve al robot 200 mm a la derecha y 200 mm hacia arriba, y termina mirando otra vez hacia la derecha.",
+      "El programa usa “zig” dos veces.",
+      "Dos veces: 400 mm a la derecha y 400 mm hacia arriba desde el inicio."
+    ],
+    "question": "¿Dónde se va a detener el robot?"
+  },
+  "functions-5": {
+    "from": "bfd9e6a1",
+    "title": "Toca a todas las puertas",
+    "story": "Tres puertas dan a la calle, a 200 mm una de otra. En cada una, el robot sube hasta la puerta, toca y baja hacia atrás hasta la calle. Tocar a una puerta es el mismo trabajo tres veces: un bloque tuyo, en un bucle.",
+    "goal": "Sube hasta las tres puertas y regresa, con “knock” dentro de un bloque “repetir”.",
+    "hints": [
+      "Cada puerta está 200 mm más adelante por la calle, y 200 mm más arriba que la calle.",
+      "knock: gira a la izquierda, sube 200 mm, baja hacia atrás 200 mm, gira a la derecha: el robot mira otra vez a lo largo de la calle.",
+      "knock: girar 90° a la izquierda, mover hacia adelante 200 mm, mover hacia atrás 200 mm, girar 90° a la derecha. Programa: repetir 3 veces: mover hacia adelante 200 mm, knock."
+    ]
+  },
+  "functions-6": {
+    "from": "18ccabfe",
+    "title": "Un bloque que usa un bloque",
+    "story": "Dos escaleras suben a la Casa verde, con un descanso entre ellas. Cada escalón avanza 120 mm y sube 80 mm. Un escalón es un bloque tuyo, y una escalera completa también: “stairs” usa “step” tres veces. Así el programa es corto: escalera, cruzar el descanso, escalera.",
+    "goal": "Sube las dos escaleras hasta entrar a la Casa verde, con “stairs”, que usa “step”.",
+    "hints": [
+      "Un escalón: avanza 120 mm, gira a la izquierda, sube 80 mm, gira a la derecha.",
+      "“stairs” es “repetir 3 veces: step”. Un bloque tuyo puede usar otro.",
+      "step: mover 120 mm, girar 90° a la izquierda, mover 80 mm, girar 90° a la derecha. stairs: repetir 3 veces: step. Programa: stairs, mover 150 mm, stairs."
+    ]
+  },
+  "functions-7": {
+    "from": "5181ac12",
+    "title": "Predice las esquinas",
+    "story": "Lee primero “corner”: avanza y gira a la izquierda. Luego, el programa: usa “corner” tres veces. ¿Dónde termina el robot?",
+    "goal": "Elige dónde se va a detener el robot y luego ejecuta el programa para verlo.",
+    "hints": [
+      "Un “corner”: avanza 350 mm y luego gira un cuarto de vuelta a la izquierda.",
+      "Tres esquinas: cruza el tapete hacia la derecha, luego sube y luego vuelve hacia la izquierda. El robot gira a la izquierda en cada esquina.",
+      "Termina 350 mm más arriba que el inicio: en A."
+    ],
+    "question": "¿Dónde se va a detener el robot?"
+  },
+  "functions-8": {
+    "from": "97f80363",
+    "title": "Un escalón de más",
+    "story": "La escalera de la Casa verde tiene tres escalones, y “step” sube uno perfectamente. Pero el robot sigue subiendo, pasa la casa y se mete en la fuente. El error no está dentro de “step”.",
+    "goal": "Corrige el programa para que el robot suba la escalera y se detenga en la Casa verde.",
+    "hints": [
+      "Ejecútalo y cuenta los escalones que sube el robot. ¿Cuántos escalones tiene la escalera?",
+      "“step” está bien: avanza un escalón y sube un escalón. El bloque “repetir” dice cuántas veces se ejecuta.",
+      "Cambia “repetir 4 veces” por “repetir 3 veces”."
+    ]
+  },
+  "functions-9": {
+    "from": "0f22998d",
+    "title": "Dos cuadrados, un bloque",
+    "story": "El guardia nocturno recorre dos cuadrados camino al garaje, cada uno con su bandera en la esquina más lejana: el mismo cuadrado, en dos lugares. Arma el cuadrado una sola vez, en “definir square”, y úsalo dos veces.",
+    "goal": "Recorre los dos cuadrados, pasa por sus banderas y luego estaciona el robot en el garaje.",
+    "hints": [
+      "Un cuadrado: cuatro lados de 200 mm, con un giro a la izquierda después de cada uno. Termina donde empezó, mirando hacia el mismo lado.",
+      "Programa: square, luego avanza 450 mm hasta el siguiente cuadrado, square otra vez, y luego sigue hasta el garaje.",
+      "definir square: repetir 4 veces: mover 200 mm, girar 90° a la izquierda. Programa: square, mover 450 mm, square, mover 420 mm."
+    ]
+  },
+  "functions-10": {
+    "from": "9738dc44",
+    "title": "Extra: Puertas en los dos lados",
+    "story": "Una calle más difícil, por si la unidad te pareció fácil. Cinco puertas dan a la calle, a 160 mm una de otra: unas del lado de arriba, otras del lado de abajo, y enfrente de cada puerta, al otro lado de la calle, hay una jardinera. Tocar a una puerta de arriba y tocar a una puerta de abajo son dos trabajos distintos, así que crea dos bloques propios y usa cada uno donde le toca. Las puertas no siguen ningún patrón, así que esta vez un bucle no ayuda.",
+    "goal": "Toca a las cinco puertas sin meterte en ninguna jardinera, con “knock_up” y “knock_down”.",
+    "hints": [
+      "Lee la calle de izquierda a derecha: arriba, abajo, abajo, arriba, abajo. Cada puerta está 160 mm más adelante que la anterior, y la primera está a 160 mm del inicio.",
+      "Pon también dentro de los bloques el avance hasta la siguiente puerta: knock_up avanza 160 mm, gira a la izquierda, sube hasta la puerta, vuelve a bajar y gira otra vez a la derecha. knock_down es igual, pero al revés.",
+      "knock_up: mover 160 mm, girar 90° a la izquierda, mover 200 mm, mover hacia atrás 200 mm, girar 90° a la derecha. knock_down: mover 160 mm, girar 90° a la derecha, mover 200 mm, mover hacia atrás 200 mm, girar 90° a la izquierda. Programa: knock_up, knock_down, knock_down, knock_up, knock_down."
+    ]
+  },
+  "functions-11": {
+    "from": "4bf30fd6",
+    "title": "Extra: Puertas en cualquier lugar",
+    "story": "Tres puertas dan al lado de arriba de la calle, y una línea roja en la calle marca cada una. Las puertas están en otro lugar cada día, así que medir no sirve: el sensor de color tiene que encontrar cada línea. Encontrar una puerta y tocar es un solo trabajo, que se hace tres veces.",
+    "goal": "Toca a las tres puertas, estén donde estén, con “knock” dentro de un bloque “repetir”.",
+    "hints": [
+      "En “knock”, primero encuentra la línea: “mover hacia adelante hasta que D vea rojo”. Desde ahí, la puerta está justo hacia arriba.",
+      "Después de tocar, el sensor sigue viendo la misma línea roja, así que el siguiente “hasta que … vea rojo” se detendría de inmediato. Al final de “knock”, avanza un poco más, para salir de la línea.",
+      "knock: “mover hacia adelante hasta que D vea rojo”, “girar 90° a la izquierda”, “mover hacia adelante 200 mm”, “mover hacia atrás 200 mm”, “girar 90° a la derecha”, “mover hacia adelante 40 mm”. Programa: “repetir 3 veces”: knock."
+    ],
+    "label": "Puertas aquí",
+    "trials": ["Puertas juntas", "Puertas separadas"]
+  }
+}

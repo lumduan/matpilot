@@ -1,0 +1,80 @@
+{
+  "too-hot-too-cold": {
+    "from": "540590e5",
+    "title": "¡Muy caliente! ¡Muy fría!",
+    "about": "La ducha responde tarde. Gira un poco la llave, espera y mira otra vez.",
+    "realThing": "Giras la llave, y la ducha sigue fría. Así que la giras más, y más. Entonces llega toda el agua caliente de golpe: ¡muy caliente! El agua que sientes salió de la llave hace un momento, y lo que giraste desde entonces todavía está en el tubo. Un horno, un calefactor y un barco grande también son así: responden tarde. Quienes los manejan giran un poco, esperan la respuesta y miran otra vez.",
+    "program": "El robot muestra qué tan caliente está la ducha, en un termómetro largo en el piso. Tu programa mira el color y gira la llave. Pero cada giro pasa primero por un tubo: el robot necesita tiempo para recorrerlo. Tú haces que la ducha se quede en el verde, con un tubo corto, con uno largo y con poco tiempo.",
+    "need": "Ningún robot real: todos los niveles se ejecutan en 3D en la pantalla.",
+    "grownUps": "Cinco niveles cortos sobre una idea: cuando la respuesta llega tarde, apurarse empeora las cosas. Un paso pequeño, una espera, una mirada; luego, qué tan grande puede ser el paso, cuánto debe durar la espera, y un paso más grande para un error más grande. No hay nada escondido: el tubo es un grupo de bloques que la niña o el niño puede leer, y el retraso es el tiempo que el robot necesita para avanzar. Unos 30 minutos. Las unidades 3 (sensores de color) y 6 (variables) lo hacen más fácil. Una pregunta para hacer después: ¿en qué otras cosas llega tarde la respuesta?"
+  },
+  "shower-1": {
+    "from": "c61a4402",
+    "title": "Dale tiempo",
+    "story": "El robot muestra qué tan caliente está la ducha: azul es frío, verde es ideal, rojo es demasiado caliente. Mientras el sensor de color D ve azul, el programa gira la llave: “cambiar pipe en 100”. El grupo de bloques “cuando” es el tubo de la pared, y no puedes cambiarlo. El agua necesita tiempo para pasar: el robot tiene que recorrer el camino.",
+    "goal": "Lleva el robot al verde y deja que se quede ahí. Usa un “esperar”.",
+    "hints": [
+      "Presiona Ejecutar y mira el robot en el verde. El programa ve el verde y deja de girar la llave. ¿Por qué sigue avanzando el robot?",
+      "Miró y giró la llave muchas veces antes de que llegara la primera agua. Todos esos giros siguen en el tubo, en camino.",
+      "Después de cada giro, deja que llegue el agua antes de mirar otra vez: un “esperar” al final del bucle. ¿Cuánto tiempo necesita el robot, más o menos, para un cuadro?"
+    ],
+    "label": "Verde cerca",
+    "trials": ["Verde lejos"]
+  },
+  "shower-2": {
+    "from": "70c01353",
+    "title": "¡Muy caliente! ¡Muy fría!",
+    "story": "Ahora el programa puede girar la llave hacia los dos lados: más cuando el agua está fría, menos cuando está demasiado caliente. También espera el agua. Pero el robot va de frío a caliente y de regreso, y nunca se queda en el verde.",
+    "goal": "Haz que el robot se quede en el verde, empiece en frío o en caliente. Conserva el “esperar”.",
+    "hints": [
+      "Cuenta los cuadros de la cuadrícula. ¿Cuántos avanza el robot de una sola vez? ¿Y cuántos cuadros mide el verde?",
+      "Un paso más grande que el verde salta por encima de él, primero desde un lado y luego desde el otro.",
+      "Un giro de 100 es un cuadro. Mira los números de los dos bloques “cambiar”, 300 y −300."
+    ],
+    "label": "Muy frío",
+    "trials": ["Demasiado caliente", "Un poco frío"]
+  },
+  "shower-3": {
+    "from": "22d1414b",
+    "title": "El tubo largo",
+    "story": "Esta ducha está en lo más alto de una casa alta. Su tubo es largo, y el agua llega despacio: la respuesta a cada giro llega mucho más tarde que antes.",
+    "goal": "Haz que el robot se quede en el verde, empiece en frío o en caliente. Usa “esperar”.",
+    "hints": [
+      "¿Qué hace el programa cuando el agua está fría, y qué hace cuando está demasiado caliente? Ármalo como en el nivel anterior y ejecútalo. ¿La espera todavía es lo bastante larga?",
+      "Mira cómo el robot avanza un cuadro y cuenta los segundos: así de tarde llega la respuesta aquí.",
+      "La espera debe durar un poco más que el camino de un cuadro: más de 3 segundos."
+    ],
+    "label": "Muy frío",
+    "trials": ["Demasiado caliente", "Un poco frío"]
+  },
+  "shower-4": {
+    "from": "bb1c06c6",
+    "title": "Error grande, giro grande",
+    "story": "¡El autobús llega pronto! Este tubo es rápido, y el programa está bien, pero da pasos pequeños todo el camino. Ahora azul es muy frío. Blanco, justo antes del verde, es solo un poco frío.",
+    "goal": "Llega al verde más pronto y quédate ahí: tienes 10 segundos en total. Conserva el “esperar”.",
+    "hints": [
+      "Cuando estás lejos del verde, ¿basta con un paso pequeño? Y cuando estás cerca, ¿es seguro un paso grande?",
+      "El programa sabe si el agua está muy fría o un poco fría. Puede girar con un número diferente cada vez.",
+      "Conserva el paso pequeño para el blanco. Haz más grande el paso para el azul, pero no tanto que salte por encima del blanco y del verde."
+    ],
+    "label": "Verde lejos",
+    "trials": ["Verde más cerca", "Verde cerca"]
+  },
+  "shower-5": {
+    "from": "d1bed13a",
+    "title": "Cuéntale a la IA lo del tubo",
+    "story": "Alguien le pidió a una IA un programa para la ducha, y le dijo cuánto tarda en llegar el agua. El otro grupo de bloques es otra vez el tubo.",
+    "goal": "Di si el programa de la IA está bien, y luego ejecútalo y mira. Si está mal, arréglalo.",
+    "hints": [
+      "Haz de robot: pon un dedo sobre el robot en la imagen y muévelo bloque por bloque. Las líneas tenues del tapete están a 100 mm una de otra, y Medir dice cualquier distancia.",
+      "Dos preguntas lo deciden. ¿Cada espera es lo bastante larga para que llegue el agua? ¿Y puede un paso saltar por encima del verde?"
+    ],
+    "label": "Muy frío",
+    "trials": ["Demasiado caliente", "Un poco frío"],
+    "ai": {
+      "request": "Haz que mi ducha quede a la temperatura ideal, empiece fría o caliente. Un giro de 100 necesita casi un segundo para pasar por el tubo.",
+      "answer": "El programa mira, gira la llave un cuadro como máximo y espera 1 segundo antes de mirar otra vez. Hace eso 10 veces.",
+      "why": "Cada espera dura tanto como el camino por el tubo, así que el programa siempre mira la respuesta a su último giro. Y un cuadro no puede saltar por encima del verde. La IA solo pudo hacerlo bien porque alguien le dijo lo del tubo. Una IA solo sabe lo que tú le dices."
+    }
+  }
+}

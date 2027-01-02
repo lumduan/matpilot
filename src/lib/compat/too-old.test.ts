@@ -48,6 +48,9 @@ describe('a browser too old for the site', () => {
     for (const there of [true, false]) {
       expect(note('en', there)).toEqual([expect.stringContaining('too old for MatPilot')]);
       expect(note('th', there)).toEqual([expect.stringContaining('เก่าเกินไปสำหรับ MatPilot')]);
+      expect(note('es', there)).toEqual([
+        expect.stringContaining('demasiado antiguo para MatPilot'),
+      ]);
       expect(note('fr', there)).toEqual(note('en', there));
     }
   });

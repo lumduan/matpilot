@@ -1,8 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { LOCALES, type Locale } from '@/lib/i18n/locales';
-import { lessonFiles, type Lesson } from '@/lib/learn/lessons/lessons';
+import {
+  CLIP_LOCALES,
+  lessonFiles,
+  type ClipLocale,
+  type Lesson,
+} from '@/lib/learn/lessons/lessons';
 import { savedLessons, type SavedView } from '@/lib/learn/lessons/saved';
 import {
   clipEntries,
@@ -22,7 +26,7 @@ import { sha256Hex } from '@/lib/offline/save';
 
 /** A clip in one language, found and ready to play. */
 export interface ReadyClip {
-  readonly locale: Locale;
+  readonly locale: ClipLocale;
   readonly source: ClipSource;
   /** The clip's file in memory (saved, or fetched whole), or null: it streams from the host. */
   readonly video: Blob | null;
@@ -43,7 +47,7 @@ export type SourceState =
       /** The technical line for the screenshot (src/lib/learn/lessons/diagnose.ts), if a fault. */
       readonly diagnosis: string | null;
       /** Offline: the languages this clip is saved in. */
-      readonly saved: readonly Locale[];
+      readonly saved: readonly ClipLocale[];
     };
 
 export interface LessonSource {
@@ -75,7 +79,7 @@ export function knownRanges(): boolean | undefined {
  */
 export function useLessonSource(
   lesson: Lesson,
-  locale: Locale,
+  locale: ClipLocale,
   attempt: number,
   whole: boolean,
 ): LessonSource {
@@ -88,7 +92,7 @@ export function useLessonSource(
     state: SourceState;
     shown: ReadyClip | null;
   } | null>(null);
-  const fetched = useRef<{ base: string; blobs: Map<Locale, ClipBlobs> } | null>(null);
+  const fetched = useRef<{ base: string; blobs: Map<ClipLocale, ClipBlobs> } | null>(null);
   useEffect(() => {
     const setState = (state: SourceState) =>
       setFound((before) => ({
@@ -126,7 +130,7 @@ export function useLessonSource(
           // Without the internet a language not saved cannot play: said at once, not found out.
           if (!store.view.ready) await store.refresh();
           if (!alive) return;
-          const others = LOCALES.filter((each) => each !== locale && store.has(lesson, each));
+          const others = CLIP_LOCALES.filter((each) => each !== locale && store.has(lesson, each));
           setState({
             stage: 'failed',
             failure: others.length > 0 ? 'notSaved' : 'offline',

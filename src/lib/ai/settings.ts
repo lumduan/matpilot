@@ -4,9 +4,10 @@
  * are remembered on this computer. The keys themselves are kept apart from these settings
  * (src/hooks/useAiHelper.ts) and never go into program files, GitHub saves or the journal.
  */
+import { isLocale, type Locale } from '../i18n/locales';
 import { isProviderId, type ProviderId } from './providers';
 
-export type AnswerLanguage = 'auto' | 'th' | 'en';
+export type AnswerLanguage = 'auto' | Locale;
 
 export const ANSWER_LANGUAGES: readonly {
   readonly value: AnswerLanguage;
@@ -14,6 +15,7 @@ export const ANSWER_LANGUAGES: readonly {
 }[] = [
   { value: 'auto', label: 'The language of the question' },
   { value: 'th', label: 'Thai' },
+  { value: 'es', label: 'Spanish' },
   { value: 'en', label: 'English' },
 ];
 
@@ -80,7 +82,7 @@ export function parseAiSettings(raw: string | null): AiSettings {
       provider: isProviderId(data.provider) ? data.provider : DEFAULT_AI_SETTINGS.provider,
       models,
       language:
-        data.language === 'th' || data.language === 'en' || data.language === 'auto'
+        data.language === 'auto' || isLocale(data.language)
           ? data.language
           : DEFAULT_AI_SETTINGS.language,
       dailyLimit:

@@ -1,0 +1,77 @@
+{
+  "events-1": {
+    "from": "2b7e7f71",
+    "title": "Detente en la cinta",
+    "story": "Quienes reparan la calle pusieron una cinta roja que la cruza: ningún robot puede pasar de ahí. Nadie sabe dónde está la cinta hoy, así que el robot hace su recorrido de siempre, y un bloque “cuando” vigila mientras avanza. En cuanto el sensor ve rojo, el robot se detiene, esté haciendo lo que esté haciendo, como cuando suena el timbre y vas a la puerta.",
+    "goal": "Haz el recorrido de siempre y detén el programa en cuanto el sensor vea la cinta roja.",
+    "hints": [
+      "El programa hace el recorrido de siempre. Otra cosa tiene que vigilar si aparece la cinta mientras el robot avanza.",
+      "Un bloque “cuando” va al lado de “cuando empieza el programa”, no debajo de él. Pon adentro “sensor de color D ve rojo”.",
+      "Debajo de “cuando sensor de color D ve rojo”, pon “detener el programa”."
+    ],
+    "label": "Cinta en la calle",
+    "trials": ["Cinta a la vuelta de la esquina"]
+  },
+  "events-2": {
+    "from": "b1d34863",
+    "title": "¡Siguió avanzando!",
+    "story": "¡Este robot se detiene en la cinta, y luego sigue avanzando! “dejar de moverse” detiene las ruedas, pero el programa continúa con su siguiente bloque: el robot gira a la izquierda y sigue avanzando. Para detenerlo todo, el programa mismo tiene que terminar.",
+    "goal": "Corrige el programa para que el robot se quede en la cinta.",
+    "hints": [
+      "Ejecútalo y mira: el robot se detiene en la cinta, y luego gira.",
+      "“dejar de moverse” detiene las ruedas, y el programa continúa con el giro. ¿Qué bloque lo termina todo?",
+      "En el bloque “cuando”, pon “detener el programa” en lugar de “dejar de moverse”."
+    ]
+  },
+  "events-3": {
+    "from": "aac23814",
+    "title": "Cuenta los pasos peatonales",
+    "story": "El robot debe detenerse en el tercer paso peatonal, y los pasos peatonales no siempre están a la misma distancia uno de otro. Un bloque “cuando” puede contarlos: cada vez que el sensor llega a rojo, suma 1 a “crossings”. El programa avanza hasta que “crossings” es 3.",
+    "goal": "Detente en el tercer paso peatonal rojo, estén donde estén los pasos peatonales.",
+    "hints": [
+      "Un grupo de bloques cuenta; el otro mueve el robot. Para contar: “cuando sensor de color D ve rojo”, y debajo de él “cambiar crossings en 1”.",
+      "Para avanzar: “empezar a moverse”, luego “esperar hasta que crossings = 3”, luego “dejar de moverse”.",
+      "Pon “crossings = 3” en “esperar hasta que”: el bloque de comparar, con la variable a su izquierda y 3 a su derecha."
+    ],
+    "label": "Distancias iguales",
+    "trials": ["Distancias distintas"]
+  },
+  "events-4": {
+    "from": "2d37d93d",
+    "title": "¿Ancho o delgado?",
+    "story": "Primero una alfombra roja ancha, luego una línea roja delgada. El programa suma 1 a “crossings” cada vez que el sensor llega a rojo, y se detiene cuando “crossings” es 2. El sensor ve rojo durante mucho tiempo sobre la alfombra ancha: ¿cuántas veces la cuenta el bloque “cuando”?",
+    "goal": "Elige dónde se va a detener el robot y luego ejecuta el programa para verlo.",
+    "hints": [
+      "Cuenta con el robot: cada vez que el sensor llega a rojo es una.",
+      "Sobre la alfombra ancha, el sensor ve rojo durante mucho tiempo, pero el bloque “cuando” la cuenta una sola vez: no vuelve a contar hasta que el rojo desaparece.",
+      "La alfombra ancha es 1, la línea delgada es 2: el robot se detiene en la línea delgada."
+    ],
+    "question": "¿Dónde se va a detener el robot?"
+  },
+  "events-5": {
+    "from": "f502b08a",
+    "title": "Extra: Cuenta, y cuidado con la cinta",
+    "story": "Hoy los pasos peatonales son azules, y el robot se detiene en el tercero, como en 16-3. Pero quizá quienes reparan la calle ya pusieron una cinta roja de lado a lado, antes del tercero: entonces el robot se detiene de inmediato, como en 16-1. Dos bloques “cuando” pueden vigilar al mismo tiempo, uno para cada color.",
+    "goal": "Detente en el tercer paso peatonal azul, o en la cinta roja si aparece antes.",
+    "hints": [
+      "Tres grupos de bloques: el programa avanza hasta que crossings = 3; un “cuando” cuenta los pasos peatonales azules; el otro vigila si aparece la cinta.",
+      "Para contar: “cuando sensor de color D ve azul”, “cambiar crossings en 1”. Para la cinta: “cuando sensor de color D ve rojo”, “detener el programa”.",
+      "El programa: “empezar a moverse”, “esperar hasta que crossings = 3”, “dejar de moverse”. Los dos bloques “cuando” van al lado."
+    ],
+    "label": "Cinta lejos",
+    "trials": ["Cinta en el camino"]
+  },
+  "events-6": {
+    "from": "b8b6e5a5",
+    "title": "Extra: A la vuelta de la esquina",
+    "story": "La entrega de hoy es en la casa que está justo antes del segundo paso peatonal de la calle lateral. El robot avanza por la calle principal hasta su segundo paso peatonal, gira a la izquierda hacia la calle lateral y avanza hasta el segundo paso peatonal de esa calle. Los pasos peatonales no están a la misma distancia uno de otro en todos los tapetes. Las dos calles son el mismo trabajo: deja que un bucle lo haga dos veces, y cuenta otra vez desde 0 en cada calle.",
+    "goal": "Detente en el segundo paso peatonal de la calle principal, gira a la izquierda y detente en el segundo paso peatonal de la calle lateral, en los dos tapetes.",
+    "hints": [
+      "Cuenta como en 16-3: “cuando sensor de color D ve rojo”, “cambiar crossings en 1”. Una calle: “empezar a moverse”, “esperar hasta que crossings = 2”, “dejar de moverse”, “girar a la izquierda”.",
+      "La segunda calle necesita que crossings empiece otra vez desde 0: “fijar crossings a 0” al principio del trabajo.",
+      "“repetir 2 veces”: “fijar crossings a 0”, “empezar a moverse”, “esperar hasta que crossings = 2”, “dejar de moverse”, “girar 90° a la izquierda”. Al lado: “cuando sensor de color D ve rojo”, “cambiar crossings en 1”."
+    ],
+    "label": "Distancias parejas",
+    "trials": ["Distancias disparejas"]
+  }
+}

@@ -11,6 +11,7 @@ import { providerById } from '@/lib/ai/providers';
 import type { AiMode } from '@/lib/ai/usage';
 import type { PythonFile } from '@/lib/blocks/generator';
 import type { ProgramNamesShown } from '@/lib/blocks/names-shown';
+import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales';
 import type { WordKey } from '@/lib/i18n/words';
 import { AiSettingsDialog } from './AiSettingsDialog';
 import { sayIn } from './describe';
@@ -67,7 +68,8 @@ export function AiPanel({
   const provider = providerById(ai.settings.provider);
   const code = files.find((file) => file.name === openFile)?.code ?? '';
   const lineCount = code.replace(/\n$/, '').split('\n').length;
-  const fallbackLanguage = navigator.language.toLowerCase().startsWith('th') ? 'th' : 'en';
+  const browserLanguage = navigator.language.toLowerCase().split('-')[0];
+  const fallbackLanguage = isLocale(browserLanguage) ? browserLanguage : DEFAULT_LOCALE;
 
   const request = useMemo(
     () =>

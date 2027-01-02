@@ -1,6 +1,6 @@
 'use client';
 
-// from: src/components/docs/PybricksCredit.tsx 6034616f2089
+// from: src/components/docs/PybricksCredit.tsx 7e2ddabef751
 
 import { MATPILOT_SOURCE, PYBRICKS } from '@/lib/links';
 import { HeartIcon } from '../icons';
