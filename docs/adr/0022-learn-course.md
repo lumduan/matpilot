@@ -1100,3 +1100,23 @@ window of 1280 × 720, 19: a child who needs large letters did not see the robot
 
 `scripts/e2e/learn_low_window.py` checks it. The one place where the width and height are written, beside
 the style sheet, is `ONE_COLUMN` in `src/lib/learn/in-view.ts`.
+
+## Amendment (proposed 2027-01-02): the last run on the mat
+
+A child changes one number and presses Run again. What did the change do? The run before is gone from the
+screen by then, and must be remembered. Changing one thing and comparing is what the course wants to teach.
+
+- **The run before is laid on the mat in dashes** while the next one plays and after it: where the robot
+  went, its outline where it stopped, and one word there: "last time". It says what was, never what would
+  be right: no help is given away.
+- **Only when there is something to compare** (`src/lib/learn/last-run.ts`): nothing on a first run, nothing
+  when the robot did the same again (within 15 mm and 8° all the way), nothing when it did not drive then.
+  A level that opens looks as it did, and nothing needs to be switched on or off.
+- Each version of a level's mat is compared with its own last run; in a level with two robots, each robot with
+  itself. Draw with the robot has none (its line is the run itself), nor has a program that keeps track of
+  where it is (unit 17: its ghost says where the robot thought it was, and two such things are one too many).
+- Only for the eye: the sensors read the mat without it. Violet dashes with a white edge, as no line on a mat
+  has; drawn from above where there is no 3D (ADR 0054), too.
+- It is kept while the level is open, not between visits.
+
+`scripts/e2e/learn_last_run.py` checks it.

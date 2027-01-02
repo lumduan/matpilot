@@ -3320,6 +3320,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'level.skip': 'ข้ามไปตอนจบ',
   'level.pause': 'หยุดชั่วคราว',
   'level.again': 'ดูอีกครั้ง',
+  'level.lastRun': 'รอบที่แล้ว',
   'level.steps': 'ทีละขั้น',
   'level.stepsLoading': 'กำลังเตรียมทีละขั้น…',
   'level.toStart': 'หุ่นกลับที่เริ่ม',

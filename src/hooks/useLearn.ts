@@ -19,6 +19,8 @@ import {
   readCourseRobot,
   type CourseRobotKind,
 } from '@/lib/learn/course-robot';
+import { lastRunOf } from '@/lib/learn/last-run';
+import { wordPlace } from '@/lib/learn/last-run-picture';
 import { levelTrials, runLimitMs, type Level, type Trial } from '@/lib/learn/level';
 import { isProved, withoutProof, type OwnLevel } from '@/lib/learn/own-level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
@@ -46,6 +48,7 @@ import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import { runEachTrial } from '@/lib/learn/trial-runs';
 import type { Phrase } from '@/lib/i18n/phrase-key';
+import { navTrace } from '@/lib/sim/nav-trace';
 import { SimStopped, runOnMat, runTeamOnMat, whyNoRun } from '@/lib/sim/run';
 import type { SimFile, SimResult } from '@/lib/sim/runner';
 import type { TeamResult } from '@/lib/sim/team';
@@ -323,6 +326,8 @@ export type LevelRunState =
        */
       readonly runs: readonly TrialRun[];
       readonly verdict: Verdict;
+      /** The run before this one, on each version of the mat it came to; none on a first run. */
+      readonly before: readonly TrialRun[];
     }
   /** The child pressed Stop while the run was being worked out (review item U8, 2026-12-14). */
   | { readonly kind: 'stopped' }
@@ -448,6 +453,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     };
   }, [trials, names]);
 
+  /** The last run, for the next one to be laid beside (../lib/learn/last-run.ts). */
+  const lastRuns = useRef<readonly TrialRun[]>([]);
   /** The run being worked out, to stop: its worker ends at once (../lib/sim/run.ts). */
   const working = useRef<AbortController | null>(null);
   /** The run has been worked out for STOP_AFTER_MS: Run is now Stop. */
@@ -525,7 +532,13 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
         });
         const failed = runs.findIndex((each) => !each.verdict.passed);
         setShownTrial(failed >= 0 ? failed : 0);
-        setState({ kind: 'done', runs, verdict: combineRuns(level, runs) });
+        setState({
+          kind: 'done',
+          runs,
+          verdict: combineRuns(level, runs),
+          before: lastRuns.current,
+        });
+        lastRuns.current = runs;
         setPlaying(true);
       } catch (error) {
         // Stopped: Stop has said so already, or a newer run took its place.
@@ -557,6 +570,22 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
 
   const shownRun = state.kind === 'done' ? (state.runs[shownTrial] ?? null) : null;
   const end = shownRun?.team?.timeMs ?? shownRun?.result.timeMs ?? 0;
+  /** Where each robot went the last time, when that is another way than now; `null`: none did. */
+  const last = useMemo(() => {
+    const before = state.kind === 'done' ? state.before[shownTrial] : undefined;
+    // A drawing's line is the run itself; a program that says where it thinks it is has its ghost.
+    if (!shownRun || !before || level.free || navTrace(shownRun.result.events)) return null;
+    const framesOf = (run: TrialRun) =>
+      run.team ? run.team.robots.map((each) => each.result.frames) : [run.result.frames];
+    const now = framesOf(shownRun);
+    const runs = framesOf(before).flatMap((frames, k) => lastRunOf(frames, now[k] ?? []) ?? []);
+    return runs.length > 0 ? runs : null;
+  }, [state, shownTrial, shownRun, level]);
+  const view = useMemo(() => (last ? { ...view3d, last } : view3d), [view3d, last]);
+  const lastWord = useMemo(
+    () => (last && robot ? wordPlace(last, footprint(robot), mat) : null),
+    [last, robot, mat],
+  );
   // When the run shown visited each flag of `view3d.flags`, by the check's own rule (a team's by
   // the robot each goal is about); none before a run.
   const visits = useMemo(
@@ -668,12 +697,14 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       setPlaying(state.kind === 'done');
     },
     mat,
-    view3d,
+    view3d: view,
     /** The run to show: the last one on the version shown, or the robot standing at its start. */
     shown: shownRun?.result ?? still,
     /** In a level with two robots: robot B's run, or robot B standing at its start. */
     partners,
     picture: pictures[shownTrial] ?? null,
+    /** Where the word about the last run goes, when its dashes are on the mat (`view3d.last`). */
+    lastWord,
     /** The flags of `view3d.flags` and when the run shown visited each; `null` before a run. */
     visits,
     time,

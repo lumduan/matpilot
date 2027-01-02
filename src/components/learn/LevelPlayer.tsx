@@ -299,6 +299,9 @@ function hubWords(text: string): string {
   return colour ? colour[1]!.toLowerCase() : text;
 }
 
+/** The word on the mat at the last run's dashes (src/lib/learn/last-run.ts). */
+const LAST_RUN_TAG = 'last-run';
+
 /** Whether two runs ended at the same time and place: the marked run must be the same run. */
 function sameEnd(a: SimResult, b: SimResult): boolean {
   const end = (run: SimResult) => run.frames.at(-1)?.pose;
@@ -696,7 +699,16 @@ export function LevelPlayer({
     return () => showSteps(null);
   }, [stepRobots, showSteps]);
   // The colours' names over the mat, when they are switched on (ADR 0052).
-  const tags = useColourTags((run.trials[run.shownTrial] ?? run.trials[0]!).scene);
+  const colourTags = useColourTags((run.trials[run.shownTrial] ?? run.trials[0]!).scene);
+  // And what the dashes on the mat are: where the robot went the last time.
+  const { lastWord } = run;
+  const tags = useMemo(
+    () =>
+      lastWord
+        ? [...colourTags, { id: LAST_RUN_TAG, text: words('level.lastRun'), ...lastWord }]
+        : colourTags,
+    [colourTags, lastWord, words],
+  );
   // The other robot's blocks are not in the editor: what they say, in the language blocks are in.
   const { blockLocale } = useBlockLanguage();
   const [stepBlocks, setStepBlocks] = useState<readonly SavedBlocks[] | null>(null);

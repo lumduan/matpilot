@@ -3589,6 +3589,8 @@ export const EN = {
   'level.skip': 'Skip to the end',
   'level.pause': 'Pause',
   'level.again': 'Watch again',
+  // On the mat, at the dashes that show where the robot went on the run before.
+  'level.lastRun': 'last time',
   'level.steps': 'Step by step',
   'level.stepsLoading': 'Getting the steps…',
   'level.toStart': 'Robot to start',
