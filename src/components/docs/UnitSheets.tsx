@@ -157,7 +157,7 @@ export function UnitSheets({ texts }: { readonly texts: Readonly<Record<string, 
   const asked = useRef(false);
 
   useEffect(() => {
-    // The Docs search draws the Thai page away from the screen (./ThaiSearch.tsx): not that one.
+    // The Docs search draws the page in the reader's language away from the screen (./OwnSearch.tsx): not that one.
     if (!here.current?.isConnected) return;
     // What the paper leaves out: the bars, the menu and the page's own words (globals.css).
     document.body.classList.add('unit-sheets-shown');

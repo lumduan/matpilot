@@ -125,6 +125,10 @@ export function townProps(
   return props;
 }
 
+/** How the ruler's places begin, before their own names: ./ruler-words.ts says them in each language. */
+export const ZONE_MIDDLE = 'the middle of the ';
+export const THING = 'the ';
+
 /**
  * Where the ruler's ends snap to (ADR 0022): the middle of each zone that is drawn and of each
  * parcel. (The robot's middle is always one too: the 3D view adds it.)
@@ -136,12 +140,12 @@ export function rulerSnaps(scene: Scene): RulerSnap[] {
       .map((zone) => ({
         xMm: zone.xMm + zone.widthMm / 2,
         yMm: zone.yMm + zone.heightMm / 2,
-        label: `the middle of the ${zone.label}`,
+        label: `${ZONE_MIDDLE}${zone.label}`,
       })),
     ...scene.parcels.map((parcel) => ({
       xMm: parcel.xMm,
       yMm: parcel.yMm,
-      label: `the ${parcel.label}`,
+      label: `${THING}${parcel.label}`,
     })),
   ];
 }

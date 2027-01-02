@@ -46,10 +46,10 @@ export default function LearnDocs() {
         </p>
         <p>
           You need no robot: <strong>Start</strong> opens level 1-1, and everything from unit 1 on
-          runs in 3D. Unit 0, <strong>Build your robot</strong>, is marked <strong>Optional</strong>
-          : it is for when you have the real robot, to build it and plug it in first.{' '}
-          <strong>Carry on</strong> goes on from the level you played last: back to it if you have
-          not passed it yet, or on to the next one you have not passed.
+          runs in 3D. Unit 0, <strong>Build your robot</strong>, says{' '}
+          <strong>No robot? Skip it</strong>: it is for when you have the real robot, to build it
+          and plug it in first. <strong>Carry on</strong> goes on from the level you played last:
+          back to it if you have not passed it yet, or on to the next one you have not passed.
         </p>
         <p>
           Under the two big pictures is <strong>Today’s level</strong>: a small new level every day,
@@ -410,8 +410,8 @@ export default function LearnDocs() {
           <Icon name="trophy" /> Competition tables
         </h2>
         <p>
-          The last unit is special: jobs like those of past WRO RoboMission seasons, on a table as
-          big as WRO’s (2362 × 1143 mm) with walls round it, two minutes a run, and a score sheet.
+          This unit is special: jobs like those of past WRO RoboMission seasons, on a table as big
+          as WRO’s (2362 × 1143 mm) with walls round it, two minutes a run, and a score sheet.
         </p>
         <Shot
           name="learn-tables"

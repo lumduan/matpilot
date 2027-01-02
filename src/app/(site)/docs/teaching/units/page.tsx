@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   ...languagePair('/docs/teaching/units'),
   title: `Unit by unit – Docs – ${PROJECT_NAME}`,
   description:
-    'One sheet to print for each unit of a free robot programming course: two minutes without a computer, what to ask the children, and what is easy to get wrong. In English and Thai.',
+    'One sheet to print for each unit of a free robot programming course: two minutes without a computer, what to ask the children, and what is easy to get wrong. In English, Spanish and Thai.',
 };
 
 export default function UnitsDocs() {

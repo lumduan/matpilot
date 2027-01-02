@@ -3580,6 +3580,8 @@ export const EN = {
   'measure.turnLeft': 'To face it, the robot turns left {deg}°.',
   'measure.turnRight': 'To face it, the robot turns right {deg}°.',
   'measure.robotMiddle': 'the robot’s middle',
+  'measure.zoneMiddle': 'the middle of the {name}',
+  'measure.thing': 'the {name}',
   'level.allLevels': 'All levels',
   'level.goal': 'Goal:',
   'level.run': 'Run',
@@ -3703,8 +3705,6 @@ export const EN = {
   'docs.searchLoading': 'Reading the Docs…',
   'docs.searchFailed': 'The Docs could not be read. Check the connection, then type again.',
   'docs.searchNone': 'Nothing matches “{query}”. Try another word, such as wait, print or colour.',
-  // Above a Docs page that has no text in the language shown yet (ADR 0061 D3).
-  'docs.inEnglish': 'This page is in English for now.',
   'docs.page.start.title': 'Start here',
   'docs.page.start.about': 'What MatPilot is, and where to go next.',
   'docs.page.getStarted.title': 'Get started',

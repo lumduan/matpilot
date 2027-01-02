@@ -2717,7 +2717,7 @@ kbd {
 @media (min-width: 48.01rem) {
   .studio-bar {
     position: relative;
-    /* The button in Thai, its place from the edge and 5 px: at 1024 px the Mats page has no more. */
+    /* The language button, its place from the edge and 5 px: at 1024 px the Mats page has no more. */
     padding-right: 4.95rem;
   }
 
@@ -2752,7 +2752,8 @@ kbd {
   align-items: center;
   gap: 0.3rem;
   height: 1.9rem;
-  padding: 0 0.6rem;
+  /* No wider than with the globe it had: 4 px more cost some bars a row on a phone. */
+  padding: 0 0.47rem;
   border: 1px solid var(--border);
   border-radius: 1rem;
   background: var(--surface);
@@ -2792,7 +2793,19 @@ kbd {
   box-shadow: 0 6px 18px rgb(0 0 0 / 15%);
 }
 
+.language-flag {
+  flex: 0 0 auto;
+  width: 1.2rem;
+  height: 0.8rem;
+  /* A line of its own round it: a flag's white is the button's white. */
+  border-radius: 0.15rem;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 22%);
+}
+
 .language-option {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   padding: 0.45rem 0.6rem;
   border: 0;
   border-radius: 0.4rem;
@@ -3432,7 +3445,7 @@ kbd {
   }
 
   .studio-bar .language-button {
-    padding-inline: 0.45rem;
+    padding-inline: 0.32rem;
   }
 }
 
@@ -10715,15 +10728,6 @@ select:focus-visible ~ .panel-card-ring {
 
 .docs-main h1 {
   font-size: 1.9rem;
-}
-
-/* A page with no text in the language shown yet (ADR 0061). */
-.docs-in-english {
-  margin: 0 0 1rem;
-  padding: 0.5rem 0.75rem;
-  color: var(--muted);
-  background: var(--surface);
-  border-inline-start: 3px solid var(--accent);
 }
 
 .docs-next {

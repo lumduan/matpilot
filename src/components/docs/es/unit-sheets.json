@@ -1,0 +1,146 @@
+{
+  "build": {
+    "from": "df1d7d5b",
+    "play": "Tres niñas o niños son un solo robot. El cerebro, con los ojos cerrados, da las órdenes. Los ojos solo dicen lo que ven. Las piernas se mueven solo cuando reciben una orden. ¿Pueden llegar a la puerta?",
+    "before": "¿Qué cable hace girar la rueda izquierda?",
+    "wrong": "Sigue el cable con un dedo: ¿dónde termina?",
+    "slip": "Un cable en un puerto distinto del que dicen los bloques: se mueve la pieza equivocada.",
+    "today": "Una lavadora también tiene adentro una computadora pequeña como esta: un sistema embebido."
+  },
+  "moves": {
+    "from": "1d46ee71",
+    "play": "Una niña o un niño es el robot. Los demás escriben primero todo el camino hasta la puerta: cuántos pasos y hacia dónde girar. Luego el robot lo recorre, y nadie puede ayudar.",
+    "before": "Pon un dedo en el tapete: ¿dónde se va a detener el robot?",
+    "wrong": "¿Cuál fue el primer movimiento que te sorprendió?",
+    "slip": "La izquierda y la derecha: cuando el robot viene hacia ti, su izquierda es tu derecha.",
+    "today": "Las impresoras 3D y las máquinas herramienta reciben una lista de movimientos así. Su lenguaje es el código G (G-code)."
+  },
+  "loops": {
+    "from": "33345962",
+    "play": "Inventa un baile de tres movimientos y báilalo cuatro veces. Luego escríbelo con la menor cantidad de palabras que puedas. ¿Puede otro grupo bailarlo con lo que dice tu papel?",
+    "before": "¿Dónde estará el robot después de la primera vuelta del bucle? ¿Y al final?",
+    "wrong": "¿Cuántas vueltas dio el bucle, y cuántas hacían falta?",
+    "slip": "Una vuelta del bucle de menos. Quienes programan lo llaman error por uno (off-by-one error).",
+    "today": "El stepper, la máquina que imprime los chips de computadora: una imagen, un paso, y otra vez."
+  },
+  "sensors": {
+    "from": "ae5c6042",
+    "play": "Primero, una regla: si el papel tiene un dibujo, te sientas; si no, te paras en un solo pie. Dale vuelta al papel detrás de tu espalda, muéstralo, y cada quien hace lo que dice la regla.",
+    "before": "¿Qué va a hacer el robot con esta tarjeta? ¿Y con otra?",
+    "wrong": "¿Qué vio el sensor justo en ese momento, y qué preguntó el programa?",
+    "slip": "Medir en vez de mirar: sale bien en un tapete y mal en el siguiente.",
+    "today": "La clasificación óptica: en el reciclaje, una máquina mira cada pieza y luego elige."
+  },
+  "lines": {
+    "from": "d2753b6f",
+    "play": "Dibuja en un papel una calle con muchas curvas. Mírala una vez, cierra los ojos y recórrela con un dedo. Luego hazlo otra vez con los ojos abiertos.",
+    "before": "En la primera curva, ¿qué sensor llega primero a la línea?",
+    "wrong": "¿Dónde perdió la calle, y qué vio ahí cada sensor?",
+    "slip": "Confundir el sensor izquierdo con el derecho: el robot gira y se aleja de la calle.",
+    "today": "Los carritos de las fábricas que siguen una línea: AGV, vehículo de guiado automático."
+  },
+  "functions": {
+    "from": "eac80e01",
+    "play": "Inventa un nombre para una tarea de tres movimientos, como aplaudir, girar y sentarse. Enséñala una vez y luego di solo el nombre. Cambia un movimiento: ¿qué significa ahora el nombre?",
+    "before": "¿Dónde está el robot cuando termina tu bloque? ¿Hacia dónde mira?",
+    "wrong": "¿El error está dentro de tu bloque, o donde se usa?",
+    "slip": "El bloque termina en el lugar equivocado, así que la próxima vez que se usa también empieza mal.",
+    "today": "Quienes programan hacen lo mismo: una API es un conjunto de tareas que se llaman por su nombre."
+  },
+  "variables": {
+    "from": "674b97c8",
+    "play": "Pon en un vaso un papel con un 0 escrito. Da una vuelta por el salón. En cada cosa roja, saca el papel, escribe uno más en un papel nuevo y tira el viejo.",
+    "before": "¿Qué número tendrá la variable cuando termine el bucle?",
+    "wrong": "¿Qué número había al principio, y cuándo cambió?",
+    "slip": "Empezar en 1 cuando todavía no se ha contado nada: la cuenta termina uno antes de tiempo.",
+    "today": "El podómetro de un celular: un número, y uno más en cada paso."
+  },
+  "claw": {
+    "from": "ea506036",
+    "play": "Cinco papeles: ve hasta ahí, cierra, lleva, abre, vuelve. Mézclalos y ponlos en orden. Una persona es la pinza, toma un vaso y hace exactamente lo que dicen.",
+    "before": "Haz de pinza con la mano: ¿cuándo se abre?",
+    "wrong": "¿Dónde estaba el paquete la última vez que la pinza lo sujetó?",
+    "slip": "La pinza se abre demasiado pronto, o no se abre.",
+    "today": "Tomar y colocar (pick and place): máquinas que ponen las piezas pequeñas en las placas de circuitos."
+  },
+  "controller": {
+    "from": "a6bb61c3",
+    "play": "Una persona camina como un robot, con los ojos cerrados, y mira solo cuando se lo dicen. Quien maneja señala el camino. Dile que mire una sola vez; luego díselo una y otra vez. ¿Qué cambia?",
+    "before": "¿Cada cuánto va a mirar el programa lo que dice el control?",
+    "wrong": "Cuando quien maneja presionó el botón, ¿el programa estaba mirando?",
+    "slip": "El programa mira una vez, al principio, y nunca más.",
+    "today": "Los ROV, vehículos operados a distancia: se manejan bajo el mar desde un barco."
+  },
+  "sure": {
+    "from": "8a400740",
+    "play": "Cierra los ojos. Alguien te gira un poco, y das cuatro pasos hacia la puerta. Ahora una vez más, pero primero apoya toda la espalda contra la pared.",
+    "before": "¿Y si colocas el robot un poco torcido?",
+    "wrong": "¿Con qué inicio falló, y qué era diferente ahí?",
+    "slip": "Dar todo por bueno después de un solo recorrido que salió bien, con el robot colocado a la perfección.",
+    "today": "Homing, o volver al origen: una impresora 3D primero se mueve hasta sus topes, para saber dónde está."
+  },
+  "mission": {
+    "from": "47b1c885",
+    "play": "Prepararse para salir: escribe cuatro tareas en cuatro papeles. Actúa cada una por separado, y luego las cuatro seguidas. ¿Qué tuviste que cambiar para unirlas?",
+    "before": "¿Qué partes ya probaste por separado?",
+    "wrong": "¿Cuál es la primera parte que no funcionó?",
+    "slip": "Sale bien con dos de tres tarjetas, y se da por terminado.",
+    "today": "Las pruebas unitarias y las pruebas de integración: cada parte por separado, y luego todas juntas."
+  },
+  "inputs": {
+    "from": "3d0119d1",
+    "play": "Di aplaude 2, y luego aplaude 5: una sola orden, otro número. Ahora una orden con dos números: camina 4, salta 1. Intercambia los números y mira qué pasa.",
+    "before": "¿Qué número va en cada lugar, y qué va a cambiar?",
+    "wrong": "¿Dónde usa tu bloque el número que le diste?",
+    "slip": "El número se da, pero nunca se usa: todos los cuadrados salen iguales.",
+    "today": "El diseño paramétrico: cambias un número, y cambia todo el dibujo."
+  },
+  "parking": {
+    "from": "d5b827a5",
+    "play": "Camina despacio de espaldas hacia una pared. Alguien mira la distancia y dice alto cuando la tienes a un brazo de distancia. Luego otra vez, pero esa persona solo puede mirar cada tres pasos.",
+    "before": "¿Qué tan cerca de la pared se va a detener? ¿Y si empieza más lejos?",
+    "wrong": "¿Cuánto se mueve entre una mirada y la siguiente?",
+    "slip": "Un movimiento demasiado grande entre dos miradas: llega a la pared antes de volver a mirar.",
+    "today": "El sensor ultrasónico de estacionamiento de un auto: envía un sonido y mide cuánto tarda el eco."
+  },
+  "tables": {
+    "from": "516724a6",
+    "play": "Cuatro tareas, con puntos: tocar la puerta, 10; una torre de tres vasos, 20; dibujar una casa, 30; poner los zapatos en pares, 40. Planea, y luego un minuto: solo cuentan las tareas terminadas.",
+    "before": "¿Qué tareas vas a hacer, y en qué orden?",
+    "wrong": "¿Qué línea de la hoja de puntuación perdió sus puntos?",
+    "slip": "El programa sirve para un solo sorteo, y el juez vuelve a sortear.",
+    "today": "La planificación de actividades: el equipo de un robot explorador en Marte elige qué hacer y qué puede esperar."
+  },
+  "together": {
+    "from": "29ba6144",
+    "play": "Haz dos tareas a la vez: camina hasta la pared y vuelve, y cuenta en voz alta hasta diez. Sigue cuando termines las dos. Luego otra vez: sigue en cuanto termines una.",
+    "before": "¿Cuál va a terminar primero, y qué hace entonces la otra?",
+    "wrong": "¿Qué estaba haciendo cada parte justo cuando salió mal?",
+    "slip": "Dos partes mueven el mismo motor: gana la última que habla.",
+    "today": "La multitarea: una computadora pone música mientras escribes."
+  },
+  "team": {
+    "from": "162f110c",
+    "play": "Dos personas tienen que pasar por un hueco entre dos sillas. La segunda pasa solo cuando la primera dice libre. Luego otra vez: cada una espera a que la otra hable primero.",
+    "before": "¿Quién habla primero, y cuál es la palabra?",
+    "wrong": "¿Qué estaba esperando cada robot?",
+    "slip": "Los dos se esperan uno al otro, y nadie empieza. Eso se llama interbloqueo (deadlock).",
+    "today": "En algunos tramos con una sola vía, un tren solo puede pasar si quien lo conduce lleva la única ficha."
+  },
+  "events": {
+    "from": "5e1162ee",
+    "play": "Todo el grupo dibuja. Cada vez que su docente levanta la mano, todos dicen el número que sigue, una sola vez, y siguen dibujando. Con un aplauso, todos dejan el lápiz.",
+    "before": "¿Cuándo podría pasar? ¿Qué estará haciendo el robot justo en ese momento?",
+    "wrong": "¿El robot se dio cuenta? ¿Y qué hizo después?",
+    "slip": "Las ruedas se detienen, pero el programa continúa con su siguiente bloque.",
+    "today": "Los manejadores de eventos: lo que hace una app cuando se presiona un botón."
+  },
+  "where": {
+    "from": "07ec7af6",
+    "play": "Con los ojos cerrados y alguien a tu lado: da seis pasos desde la puerta y dos hacia un lado, y di dónde estás. Otra vez, pero en el camino toca una silla cuyo lugar conoces.",
+    "before": "¿Cuáles serán la x y la y del robot después de este bloque?",
+    "wrong": "¿Dónde creía el robot que estaba, y dónde estaba?",
+    "slip": "Confiar en el inicio: si lo colocan un poco fuera de lugar, el robot llega un poco fuera de lugar.",
+    "today": "La navegación por estima: cómo sabe un auto dónde está en un túnel, sin satélites."
+  }
+}

@@ -20,7 +20,7 @@ export const LOCALE_NAMES: Readonly<Record<Locale, string>> = {
 };
 
 /** Each language on the button, short. */
-export const LOCALE_SHORT: Readonly<Record<Locale, string>> = { en: 'EN', th: 'ไทย', es: 'ES' };
+export const LOCALE_SHORT: Readonly<Record<Locale, string>> = { en: 'EN', th: 'TH', es: 'ES' };
 
 /**
  * How dates and times are written in each language (`toLocaleString`): the page's language, not the

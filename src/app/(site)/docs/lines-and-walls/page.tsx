@@ -440,8 +440,8 @@ export default function LinesAndWallsDocs() {
           </li>
           <li>48 mm apart: Line up ends within about 1°, but following weaves.</li>
           <li>
-            80 mm apart: Line up ends within about 0.6°, but the line no longer fits between the
-            sensors: follow one edge instead.
+            80 mm apart: Line up ends within about 0.6°, but the gap between the sensors is too wide
+            for the line: follow one edge instead.
           </li>
         </ul>
         <p className="doc-tip">

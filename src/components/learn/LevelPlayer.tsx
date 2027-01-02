@@ -62,6 +62,7 @@ import {
 import { findCard } from '@/lib/learn/cards';
 import { coachHelps } from '@/lib/learn/coach/scope';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
+import { measureWords } from '@/lib/learn/ruler-words';
 import { teamGenerate, type TeamRobot } from '@/lib/learn/team';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
@@ -176,39 +177,6 @@ export const KIND_WORDS: Record<Level['kind'], WordKey> = {
   judge: 'judge.kind',
   race: 'level.kind.race',
 };
-
-/**
- * What the ruler says under the mat. Its length and way are written on the mat, at the line's end;
- * here they are in words, with the names of the places its ends snapped to, in the language shown.
- */
-function measureWords(
-  measured: Measured | null,
-  words: Words,
-  name: (label: string) => string,
-): string {
-  if (!measured) return words('measure.start');
-  if (!measured.to || measured.mm === null) {
-    return measured.from.label
-      ? words('measure.fromThen', { from: name(measured.from.label) })
-      : words('measure.then');
-  }
-  const names = [
-    measured.from.label && words('measure.from', { name: name(measured.from.label) }),
-    measured.to.label && words('measure.to', { name: name(measured.to.label) }),
-  ].filter(Boolean);
-  const line = words('measure.line', {
-    mm: measured.mm,
-    names: names.length > 0 ? ` ${names.join(' ')}` : '',
-    angle: measured.angleDeg ?? 0,
-  });
-  if (measured.turnDeg === null) return line;
-  const turn = measured.turnDeg;
-  const face =
-    Math.abs(turn) < 1
-      ? words('measure.straight')
-      : words(turn > 0 ? 'measure.turnLeft' : 'measure.turnRight', { deg: Math.abs(turn) });
-  return `${line} ${face}`;
-}
 
 /** A part of the program in the blocks' words (./RunTimeline.tsx names them the same way). */
 function partWords(part: string | null, words: Words): string {
@@ -2033,11 +2001,7 @@ export function LevelPlayer({
           )}
           {ruler && (
             <p className="learn-measure" data-testid="learn-measure" aria-live="polite">
-              {measureWords(measured, words, (label) =>
-                label === 'the robot’s middle'
-                  ? words('measure.robotMiddle')
-                  : (labelTexts?.[label] ?? label),
-              )}
+              {measureWords(measured, words, (label) => labelTexts?.[label] ?? label)}
             </p>
           )}
           {stepping && stepSays && (

@@ -789,12 +789,12 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Para conectar con un cable USB hace falta Web Serial: Chrome o Edge en una computadora. Usa Bluetooth en su lugar.',
   'hub.error.usbBlocked.title': 'El navegador bloqueó la solicitud de USB',
   'hub.error.usbBlocked':
-    'La solicitud debe empezar con un clic en una página abierta por HTTPS o localhost, y los puertos serie no deben estar bloqueados para este sitio en los ajustes del navegador.',
+    'La solicitud debe empezar con un clic en una página abierta por HTTPS o localhost, y los puertos seriales no deben estar bloqueados para este sitio en los ajustes del navegador.',
   'hub.error.portPicker.title': 'No se pudo abrir la lista de puertos',
   'hub.error.portPicker': 'El navegador rechazó la solicitud de USB.',
   'hub.error.usbOpen.title': 'No se pudo abrir el puerto USB',
   'hub.error.usbOpen':
-    'Quizá otro programa u otra pestaña del navegador está usando el hub (Pybricks Code, por ejemplo): ciérralo e inténtalo de nuevo. En Linux, tu usuario debe tener permiso para usar los puertos serie (el grupo dialout).',
+    'Quizá otro programa u otra pestaña del navegador está usando el hub (Pybricks Code, por ejemplo): ciérralo e inténtalo de nuevo. En Linux, tu usuario debe tener permiso para usar los puertos seriales (el grupo dialout).',
   'hub.error.usbSilent.title': 'El hub no respondió por USB',
   'hub.error.usbSilent':
     'Para conectar con un cable, el hub necesita Pybricks v4.1.1 o más nuevo; un Pybricks más viejo, y el firmware de la app de LEGO®, solo cargan la batería por USB. Actualiza Pybricks, o conecta por Bluetooth.',
@@ -2094,7 +2094,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'path.problem.lineUpFar':
     'Los dos sensores no llegan a la línea en {mm} mm: el robot se detiene ahí.',
   'path.problem.lineUpRocks':
-    'El robot no se queda quieto en el borde de la línea en 6 s: los sensores van y vienen sobre él. Llega a la línea menos inclinado, o baja LINE_UP_GAIN.',
+    'El robot no se queda quieto en el borde de la línea en 6 s: los sensores van y vienen sobre él. Llega a la línea menos girado, o baja LINE_UP_GAIN.',
   'path.problem.betweenTwo':
     'Seguir la línea entre dos sensores necesita dos sensores de color que miren hacia abajo: agrégalos en la página Robots.',
   'path.problem.betweenSame':
@@ -2111,7 +2111,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'path.problem.pushShort':
     'Un empuje de {s} s no llega a la pared, que está a {mm} mm: empuja por más tiempo.',
   'path.problem.offSquare':
-    'Llega a la pared {wall} con {deg}° de inclinación. Puede resbalar a lo largo de ella: primero gira para quedar de frente a la pared.',
+    'Llega a la pared {wall} girado {deg}°. Puede resbalar a lo largo de ella: primero gira para quedar de frente a la pared.',
   'path.problem.turnsInto':
     'Aquí el robot choca con la pared {wall} al girar: aléjate de ella antes de girar.',
   'path.problem.drivesInto': 'Aquí el robot choca con la pared {wall}: la pared lo detiene.',
@@ -3698,6 +3698,8 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'measure.turnLeft': 'Para mirar hacia ahí, el robot gira {deg}° a la izquierda.',
   'measure.turnRight': 'Para mirar hacia ahí, el robot gira {deg}° a la derecha.',
   'measure.robotMiddle': 'el centro del robot',
+  'measure.zoneMiddle': 'el centro de “{name}”',
+  'measure.thing': '“{name}”',
 
   'level.allLevels': 'Todos los niveles',
   'level.goal': 'Meta:',
@@ -3818,8 +3820,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'docs.searchLoading': 'Leyendo la Guía…',
   'docs.searchFailed': 'No se pudo leer la Guía. Revisa la conexión y vuelve a escribir.',
   'docs.searchNone':
-    'Nada coincide con “{query}”. Por ahora, la Guía está en inglés: prueba con una palabra como wait, print o colour.',
-  'docs.inEnglish': 'Por ahora, esta página está en inglés.',
+    'Nada coincide con “{query}”. Prueba con otra palabra, como motor, sensor o wait.',
   'docs.page.start.title': 'Empieza aquí',
   'docs.page.start.about': 'Qué es MatPilot y a dónde ir después.',
   'docs.page.getStarted.title': 'Primeros pasos',
@@ -3844,7 +3845,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Vuelve a encontrar el lugar del robot en el tapete: una línea, dos sensores, la pared, qué tan confiable es.',
   'docs.page.teaching.title': 'Enseñar',
   'docs.page.teaching.about':
-    'Para una clase, un club o una familia: una reunión en cuatro pasos, el curso como plan y qué hacer cuando alguien se atasca.',
+    'Para una clase, un club o una familia: una sesión en cuatro pasos, el curso como plan y qué hacer cuando alguien se atasca.',
   'docs.page.units.title': 'Unidad por unidad',
   'docs.page.units.about':
     'Una hoja de cada unidad, para imprimir: dos minutos sin computadora, qué preguntar y dónde es fácil equivocarse.',
@@ -4028,7 +4029,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'debug.held':
     'En pausa: todos los motores se detienen y se quedan quietos hasta que presiones Siguiente o Continuar.',
   'debug.moved':
-    'El robot se estaba moviendo, así que se detuvo por esta pausa. El bloque que lo puso en movimiento no lo vuelve a arrancar: para ver el robot seguir en movimiento, presiona Continuar antes de ese bloque.',
+    'El robot se estaba moviendo, así que se detuvo por esta pausa. El bloque que lo puso en movimiento no lo vuelve a arrancar: para ver cómo el robot sigue en movimiento, presiona Continuar antes de ese bloque.',
   'debug.slower':
     'Con la depuración todo va un poco más lento: el hub le avisa a la página de cada bloque. Los movimientos no se hacen más lentos; un bucle rápido, como el de seguir una línea, sí.',
   'debug.hubButton':
@@ -4602,7 +4603,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'stars.mine': 'Mis estrellas en MatPilot',
   'stars.point': 'Apunta la cámara del otro dispositivo al código.',
   'stars.goes':
-    'Tu cara y las estrellas del curso van con el código. Tus programas y los niveles que hiciste se quedan en este dispositivo.',
+    'Tu cara y las estrellas del curso van con el código. Tus programas y los niveles que creaste se quedan en este dispositivo.',
   'stars.anybody': 'Cualquier persona con el enlace puede verlas.',
   'stars.send': 'Enviar el enlace',
   'stars.title': 'Estrellas de otro dispositivo',

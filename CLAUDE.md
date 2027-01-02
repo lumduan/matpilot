@@ -629,13 +629,13 @@ entry in [NOTICE](NOTICE).
     `useLevelTexts`): **when you change a level's words, change its Thai too**; `texts.test.ts`
     fails, naming the level, until you do and set its `from` to the fingerprint it prints. The
     words and rules the Thai keeps to are [docs/translation/thai.md](docs/translation/thai.md).
-    **Spanish goes with Thai everywhere but the Docs' pages:** what this file says of a Thai twin, a
+    **Spanish goes with Thai everywhere but the clips:** what this file says of a Thai twin, a
     `th-…` file or "both tables" holds for its `es` beside it (`texts/es/`, `es-labels.json`,
-    `blocks/texts/es.json` and `es-quotes.json`, `es-english-blocks.ts`, `docs/es/every-block.json`),
+    `blocks/texts/es.json` and `es-quotes.json`, `es-english-blocks.ts`, the Docs in `docs/es/`),
     and its tests name what is missing. Its words and rules are
     [docs/translation/spanish.md](docs/translation/spanish.md) (Latin America's, tú; no native speaker
-    has read it, so keep to the list), some held by `spanish-rules.test.ts`. The Docs' pages and the
-    clips are English there so far. Ask for a language's table, never "is it Thai?".
+    has read it, so keep to the list), some held by `spanish-rules.test.ts`. The clips are
+    English there so far. Ask for a language's table, never "is it Thai?".
     **A sentence made in `src/lib/`** from numbers and names (why a file is no model, a path's
     problems, a run's review) is a `Phrase` (`phrase.ts`: a key and its values), said by the page:
     never a finished English string; tests read it with `english()`. What the simulation's worker
@@ -653,15 +653,16 @@ entry in [NOTICE](NOTICE).
     `src/lib/blocks/texts/th-quotes.json`** (`quotes.test.ts` names any that lacks it), and a
     Thai sentence naming a category outside a quote needs its English-blocks wording in
     `th-english-blocks.ts`.
-    **Thai addresses** ([ADR 0048](docs/adr/0048-thai-addresses.md)): the pages in `addresses.ts`
-    have a second address under `/th`, the same page built in Thai (`src/app/th/`,
-    `src/components/BuiltIn.tsx`; its title and description are in its `page.tsx`: **change them with
-    the English ones**). A tab opened at one stays in Thai (`LOCALE_TAB_KEY`), unless the reader chose
-    English. On those pages a link to a page of the site is `PageLink`, never `next/link`, and a
+    **Thai and Spanish addresses** ([ADR 0048](docs/adr/0048-thai-addresses.md),
+    [ADR 0061](docs/adr/0061-spanish.md)): the pages in `addresses.ts` have an address more in each,
+    under `/th` and `/es`, the same page built in that language (`src/app/th/`, `src/app/es/`,
+    `src/components/BuiltIn.tsx`, `BuiltInSpanish.tsx`; its title and description are in its
+    `page.tsx`: **change them with the English ones**). A tab opened at one stays in its language
+    (`LOCALE_TAB_KEY`), unless the reader chose another. On those pages a link to a page of the site is `PageLink`, never `next/link`, and a
     page's metadata takes `languagePair(path)` (`src/app/share.ts`). Code that asks which page it is
     on reads `withoutLocale(usePathname())`. A new page a grown-up may look for: a line on the list
-    and a file in `src/app/th/`. `verify-export.mjs` check 13 and `scripts/e2e/thai_addresses.py` hold
-    it to this. An address in a video's description never changes.
+    and a file in `src/app/th/` and in `src/app/es/`. `verify-export.mjs` check 13,
+    `scripts/e2e/thai_addresses.py` and `spanish_addresses.py` hold it to this. An address in a video's description never changes.
   - `src/lib/share/`: sharing by a link and a QR code
     ([ADR 0042](docs/adr/0042-share-a-program-by-link.md)): what is packed and its limits (`pack.ts`,
     `part.ts`), a program (`link.ts`, its words in `words.ts`), a level someone made (`level-link.ts`,
@@ -778,16 +779,16 @@ entry in [NOTICE](NOTICE).
   block or change its words or Python, change its entry too (`reference.test.ts` fails until it
   matches). The Docs search (`src/lib/docs/`, `useDocsSearch`) reads the Docs pages from the site
   itself, so a new page needs only its place in `src/components/docs/pages.ts` (and its
-  `docs.page.<key>` words in both tables). **The Docs are in Thai too** (ADR 0029 step 4): each
-  page's Thai twin is in `src/components/docs/th/`, shown in its place when Thai is chosen
-  (`DocsMain`), and names the English it was translated from with a fingerprint. When you change a
+  `docs.page.<key>` words in both tables). **The Docs are in Thai and Spanish too** (ADR 0029
+  step 4, ADR 0061): each page's twins are in `src/components/docs/th/` and `es/`, shown in its place
+  in that language (`DocsMain`), and name the English they were translated from with a fingerprint. When you change a
   Docs page's English, or a shared part's (`BlocksBasics`, `PybricksInstall`, `PybricksInstallEv3`,
-  `PybricksCredit`, `PlaceDiagrams`), change its Thai too: `th/th.test.ts` fails, naming the file,
+  `PybricksCredit`, `PlaceDiagrams`), change both twins too: `twins.test.ts` fails, naming the file,
   until you do and set its `// from:` fingerprint, and checks the ids, pictures, marks and links stay
-  the English's. Every block's Thai is `th/every-block.json` (`every-block.test.ts` names a changed
+  the English's. Every block's words are `th/every-block.json` and `es/every-block.json` (`every-block.test.ts` names a changed
   entry, and keeps every quoted block word).
   **A new unit needs its sheet for the teacher** ([ADR 0058](docs/adr/0058-a-page-for-the-teacher-of-each-unit.md)): its
-  words in `src/components/docs/unit-sheets.json` and `th/unit-sheets.json`, and the level its mistake comes from in
+  words in `src/components/docs/unit-sheets.json` and in that of `th/` and `es/`, and the level its mistake comes from in
   `src/lib/learn/unit-sheets.ts`; `unit-sheets.test.ts` fails, saying what to do, until it has one, and when a level a
   sheet was written from changes. `scripts/e2e/unit_sheets.py` prints it.
   **When a change alters a page the Docs show, retake the pictures** with

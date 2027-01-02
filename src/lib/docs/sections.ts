@@ -8,7 +8,7 @@ const HEADINGS = new Set(['H1', 'H2', 'H3']);
 
 /**
  * The sections of a Docs page; `doc` is the page parsed, for example by DOMParser, or an element
- * the page was drawn in (the Docs in Thai: src/components/docs/ThaiSearch.tsx).
+ * the page was drawn in (the Docs in Thai or Spanish: src/components/docs/OwnSearch.tsx).
  */
 export function sectionsOfPage(doc: ParentNode, page: string, pageTitle: string): DocSection[] {
   const main = doc.querySelector('.docs-main');

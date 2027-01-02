@@ -48,6 +48,13 @@ A button at the right end of every page's top bar (the same bar in the app) show
 in this browser (`localStorage`, `matpilot.locale.v1`) and wins over the automatic choice from
 then on.
 
+> **Amendment 2027-01-02, a flag and letters** (the maintainer's ask: easier to understand and better to look at). The
+> button shows the language's flag and its letters ("EN", "TH", "ES") in the place of a globe, and each name in the list
+> has its flag before it (`src/components/LanguageFlag.tsx`, drawn here: Windows has no flags in its emoji font). A flag
+> is a country's, and a language is spoken in many, so it never stands alone. English has the United Kingdom's; Spanish
+> has Mexico's, as its words are written for Latin America ([ADR 0061](0061-spanish.md) D1). The button stays as wide as
+> it was: 4 px more cost some bars a row on a phone.
+
 ### D3 The automatic choice: in the browser (to be confirmed)
 
 Asked for: Thai when the visitor is in Thailand, by location. A static site cannot know where a
@@ -235,13 +242,13 @@ problems were on this list; they are Thai since 2026-12-28 at the latest. How: t
   `DocsMain`, which swaps the English page for its Thai twin in `src/components/docs/th/<page>.tsx`
   when Thai is shown (loaded only then). A twin keeps the English's heading ids, pictures, marks and
   links. Its first line, `// from: <English file> <fingerprint>`, records the English it was
-  translated from: `th/th.test.ts` fails, naming the file, when that English changes, and checks
+  translated from: `th/th.test.ts` (➡️ `twins.test.ts` since 2027-01-02, for Spanish too) fails, naming the file, when that English changes, and checks
   the ids, pictures, marks and links. `ByLocale` switches the Docs' parts the home page shares.
   Every block's prose is `th/every-block.json`, one entry per category, look-alike and block, each
   with the fingerprint of its English (`th/every-block.test.ts` also keeps every “…” quote of the
   English).
 - **The Docs' search in Thai**, without a server: the served pages are English, so in Thai
-  `useDocsSearch` draws each Thai twin in a detached element (`src/components/docs/ThaiSearch.tsx`)
+  `useDocsSearch` draws each Thai twin in a detached element (`src/components/docs/ThaiSearch.tsx`; ➡️ `OwnSearch.tsx` since 2027-01-02)
   and reads its sections. `src/lib/docs/search.ts` matches a Thai word anywhere inside a word, as
   Thai has no spaces between words, and keeps Thai's vowel and tone marks inside their words.
 - [docs/translation/thai.md](../translation/thai.md): the words the Thai uses everywhere, the
