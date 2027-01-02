@@ -14728,6 +14728,14 @@ select:focus-visible ~ .panel-card-ring {
   padding-left: 1.4rem;
 }
 
+.learn-guide-skip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  color: var(--muted);
+}
+
 .learn-steps label {
   display: inline-flex;
   gap: 0.5rem;

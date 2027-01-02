@@ -3485,6 +3485,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'level.kind.predict': 'Predice',
   'level.kind.challenge': 'Reto',
   'level.kind.guide': 'Con el robot real',
+  'level.noRobot': '¿Sin robot? Sigue:',
 
   'thumb.guide': 'robot real',
   'thumb.fix': 'corrige el error',

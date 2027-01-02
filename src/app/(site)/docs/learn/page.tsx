@@ -36,7 +36,8 @@ export default function LearnDocs() {
             <Icon name="medal" /> Certificate
           </strong>{' '}
           with your face and name on it (the name stays in this browser), to print or to save as a
-          picture. Nothing is locked: open any level you like.
+          picture. No robot? The levels for the real robot can be left out, and the certificate is
+          yours all the same. Nothing is locked: open any level you like.
         </p>
         <p>
           Each unit has a little picture of its own, with its number. Beside the levels stands a

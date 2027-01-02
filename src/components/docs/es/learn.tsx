@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/learn/page.tsx 6124a945812d
+// from: src/app/(site)/docs/learn/page.tsx f5d997af1ee2
 
 import Link from 'next/link';
 import { ButtonPicture } from '@/components/ButtonPicture';
@@ -38,7 +38,8 @@ export default function LearnDocsEs() {
             <Icon name="medal" /> Certificado
           </strong>{' '}
           con tu cara y tu nombre (el nombre se queda en este navegador), para imprimirlo o
-          guardarlo como imagen. Nada está bloqueado: abre el nivel que quieras.
+          guardarlo como imagen. ¿No tienes robot? Puedes dejar fuera los niveles para el robot real
+          y el certificado es tuyo igual. Nada está bloqueado: abre el nivel que quieras.
         </p>
         <p>
           Cada unidad tiene un dibujo pequeño propio, con su número. Junto a los niveles hay una

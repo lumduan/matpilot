@@ -8,7 +8,15 @@ import type { Level } from '@/lib/learn/level';
 import { makerHref } from '@/lib/learn/own-level';
 import { canRemix, remixOf } from '@/lib/learn/own-remix';
 import { MAX_OWN_LEVELS } from '@/lib/learn/own-store';
-import { nextInPlace, placeNumber, placeOf, projectHref, type Place } from '@/lib/learn/cards';
+import {
+  nextInPlace,
+  nextWithoutRobot,
+  placeNumber,
+  placeOf,
+  projectHref,
+  type LevelCard,
+  type Place,
+} from '@/lib/learn/cards';
 import { LevelPlayer, type PlaceLink } from './LevelPlayer';
 import { RacePlayer } from './RacePlayer';
 import { ProjectVideoBox } from './VideoLink';
@@ -27,20 +35,22 @@ export function LevelPage({ level }: { level: Level }) {
   const levelTexts = useLevelTexts();
   const projectTexts = useProjectTexts();
   const place = placeOf(level)!;
-  const next = nextInPlace(level);
-  const nextLink = next && {
-    href: `/learn/${next.id}`,
-    label: words('level.next', {
-      n: placeNumber(next) ?? '',
-      title: shownTitle(next, levelTexts),
-    }),
-  };
+  const linkTo = (next: LevelCard | null): PlaceLink | null =>
+    next && {
+      href: `/learn/${next.id}`,
+      label: words('level.next', {
+        n: placeNumber(next) ?? '',
+        title: shownTitle(next, levelTexts),
+      }),
+    };
   const where = lineOf(place, words, projectTexts);
   const at = {
     line: where.line,
     number: placeNumber(level),
     picture: `/learn-thumbs/${level.id}.webp`,
-    next: nextLink ?? where.last,
+    next: linkTo(nextInPlace(level)) ?? where.last,
+    // A guide is for the real robot: a child who has none goes on without it (ADR 0031, D17).
+    ...(level.kind === 'guide' && { skip: linkTo(nextWithoutRobot(level)) ?? where.last }),
     back: where.back,
   };
   // A race has a player of its own: no robot, no blocks (ADR 0040).

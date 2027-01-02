@@ -4,6 +4,8 @@ import { colourIs, followBetweenUntil, moveUntil } from './blocks';
 import { keptProgram, swapColourPorts } from './old-ports';
 import { programWorkspace } from './program';
 import {
+  certificateLevels,
+  certificateResult,
   MAX_REASON_LENGTH,
   NO_PROGRESS,
   PROGRESS_FILE_NAME,
@@ -185,6 +187,22 @@ describe('where Start and Carry on go (ADR 0031, D1)', () => {
     expect(nextToDo(pass(NO_PROGRESS, 'build-1', 'build-2'), ids, optional)).toBe('moves-1');
   });
 
+  it('holds nobody at a level for the real robot inside a unit', () => {
+    const robot = new Set(['moves-3']);
+    // It comes up in its turn, once.
+    const before = pass(NO_PROGRESS, 'moves-1', 'moves-2');
+    expect(nextToDo(before, ids, optional, robot)).toBe('moves-3');
+    // Opened and left: on to the next unit, not back to it at every visit.
+    const seen = withPlayed(before, 'moves-3');
+    expect(nextToDo(seen, ids, optional, robot)).toBe('loops-1');
+    expect(nextToDo(seen, ids, optional)).toBe('moves-3');
+    // All the others passed: it is what is left.
+    expect(nextToDo(pass(seen, 'loops-1'), ids, optional, robot)).toBe('moves-3');
+    expect(
+      projectNextToDo(withPlayed(before, 'moves-3'), ['moves-1', 'moves-3', 'loops-1'], robot).next,
+    ).toBe('loops-1');
+  });
+
   it('has nowhere to go when every level is passed, unit 0 aside', () => {
     const all = pass(NO_PROGRESS, 'moves-1', 'moves-2', 'moves-3', 'loops-1');
     expect(nextToDo(all, ids, optional)).toBeNull();
@@ -363,5 +381,38 @@ describe('why the program works, in the learner’s own words (ADR 0039)', () =>
     expect(levelProgress(merged, 'moves-5').reason).toBe('y');
     const read = parseProgressFile(progressFileText(merged, '2026-12-24T00:00:00Z'));
     expect(read.ok && levelProgress(read.progress, 'moves-3').reason).toBe('It turns left first.');
+  });
+});
+
+describe('a certificate without the real robot', () => {
+  const unit = [
+    { id: 'moves-1', kind: 'build' },
+    { id: 'moves-2', kind: 'challenge' },
+    { id: 'moves-3', kind: 'guide' },
+  ];
+  const passed = (...ids: string[]) =>
+    ids.reduce((all, id) => withPass(all, id, 3, 2), NO_PROGRESS);
+
+  it('takes every level on the screen, and none of the real robot', () => {
+    expect(certificateResult(passed('moves-1'), unit).done).toBe(false);
+    expect(certificateResult(passed('moves-1', 'moves-3'), unit).done).toBe(false);
+    const screen = certificateResult(passed('moves-1', 'moves-2'), unit);
+    expect(screen).toMatchObject({ done: true, levels: 2, stars: 6, most: 6 });
+  });
+
+  it('shows the real run too, once it is done', () => {
+    const all = passed('moves-1', 'moves-2', 'moves-3');
+    expect(certificateResult(all, unit)).toMatchObject({ done: true, levels: 3, most: 9 });
+    expect(certificateLevels(all, unit)).toHaveLength(3);
+  });
+
+  it('takes them all in the unit that builds the robot', () => {
+    const build = [
+      { id: 'build-1', kind: 'guide' },
+      { id: 'build-2', kind: 'guide' },
+    ];
+    expect(certificateResult(NO_PROGRESS, build).done).toBe(false);
+    expect(certificateResult(passed('build-1'), build).done).toBe(false);
+    expect(certificateResult(passed('build-1', 'build-2'), build).done).toBe(true);
   });
 });

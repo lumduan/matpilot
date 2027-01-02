@@ -408,6 +408,8 @@ export interface LevelPlace {
   readonly picture?: string;
   /** Where to go after a pass. */
   readonly next: PlaceLink;
+  /** On a level for the real robot: where a child who has none goes on. */
+  readonly skip?: PlaceLink;
   /** The top bar's link back. */
   readonly back: PlaceLink;
   /** A made level its maker has not solved yet: every pass earns three stars. */
@@ -1837,6 +1839,18 @@ export function LevelPlayer({
                 </li>
               ))}
             </ol>
+          )}
+          {guide && !guideDone && place.skip && (
+            <p className="learn-guide-skip" data-testid="learn-guide-skip">
+              {words('level.noRobot')}{' '}
+              <Link
+                href={place.skip.href}
+                className="button button-small"
+                data-testid="learn-skip-robot"
+              >
+                <PlaceLabel link={place.skip} />
+              </Link>
+            </p>
           )}
           {guideDone && (
             <div

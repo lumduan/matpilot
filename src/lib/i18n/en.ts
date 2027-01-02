@@ -3382,6 +3382,7 @@ export const EN = {
   'level.kind.predict': 'Predict',
   'level.kind.challenge': 'Challenge',
   'level.kind.guide': 'With the real robot',
+  'level.noRobot': 'No robot? Go on:',
   'thumb.guide': 'real robot',
   'thumb.fix': 'fix the bug',
   'thumb.predict': 'predict',

@@ -419,5 +419,23 @@ in two windows; both still keep what was typed last.
 
 `scripts/e2e/two_windows.py` plays it with two windows of one browser.
 
+## Amendment 2027-01-02, evening (proposed): no robot, no stop
+
+**D17. A level for the real robot holds nobody up.** Ten units and seven projects each have a guide for
+the real robot among their levels. The course is made for children who may never have one, and three
+things stopped them there, seen with fresh eyes on the site of that day:
+
+- **Level 1-9 had no way on** but ticking steps that were not done. Every guide now has a button to the
+  next level from the start, beside "No robot? Go on:"; in unit 0 it leads to level 1-1.
+- **Carry on led back to it** at every visit, since the level last played was not passed (D1). A guide
+  comes up once, in its turn; once opened it is left for the next level, and comes again when nothing else
+  is left.
+- **The unit's certificate waited for it.** A certificate now takes every level on the screen. The real
+  run is on it, with its stars, once it is done. Unit 0, which has no others, takes them all.
+
+The counts stay true: "8 of 9" stays "8 of 9", and the map's stars do not change.
+
+`scripts/e2e/learn_no_robot.py` goes through it.
+
 [tabs]: https://developer.android.com/develop/ui/views/layout/webapps/overview-of-android-custom-tabs
 [wk]: https://webkit.org/tracking-prevention/

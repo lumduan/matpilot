@@ -3122,6 +3122,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'level.kind.predict': 'ทายผล',
   'level.kind.challenge': 'ท้าทาย',
   'level.kind.guide': 'กับหุ่นจริง',
+  'level.noRobot': 'ไม่มีหุ่น ไปต่อได้เลย',
   'thumb.guide': 'หุ่นจริง',
   'thumb.fix': 'แก้บั๊ก',
   'thumb.predict': 'ทายผล',
