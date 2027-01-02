@@ -86,8 +86,9 @@ export default function GrownUpsDocs() {
         <h2 id="github-title">Saving a team’s work on GitHub</h2>
         <p>
           Save and Load keep a program, a robot, a mat or a Learn level you made in a file on this
-          computer, or in one GitHub repository the whole team shares. On the GitHub tab of Save,
-          set the repository once: its name, a folder, your name for each save, and a token.
+          computer, or in one GitHub repository the whole team shares. In the Save window, press
+          Save to GitHub and set the repository once: its name, a folder, your name for each save,
+          and a token.
         </p>
         <ul className="doc-notes">
           <li>

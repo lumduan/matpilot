@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import ES_SHEETS from '@/components/docs/es/unit-sheets.json';
 import { fingerprint } from '@/components/docs/th/every-block-texts';
 import TH_SHEETS from '@/components/docs/th/unit-sheets.json';
 import EN_SHEETS from '@/components/docs/unit-sheets.json';
 import { EN } from '@/lib/i18n/en';
+import { ES } from '@/lib/i18n/es';
 import { TH } from '@/lib/i18n/th';
 import { UNITS as CARDS } from './cards';
 import { UNITS, levelNumber } from './course';
@@ -12,14 +14,16 @@ import { UNIT_SHEETS, isBonus, sheetFacts, type SlipIn } from './unit-sheets';
 /**
  * The sheets for the teacher of each unit (ADR 0058) are true for the levels as they are. What a
  * new unit needs: its facts in ./unit-sheets.ts, its words in src/components/docs/unit-sheets.json,
- * and their Thai in src/components/docs/th/unit-sheets.json.
+ * and their Thai and Spanish in the unit-sheets.json of src/components/docs/th/ and es/.
  */
 const FIELDS = ['play', 'before', 'wrong', 'slip', 'today'] as const;
 const THAI = /[฀-๿]/;
 
 type Sheet = Readonly<Record<(typeof FIELDS)[number], string>>;
 const english: Readonly<Record<string, Sheet>> = EN_SHEETS;
-const thai: Readonly<Record<string, Sheet & { readonly from: string }>> = TH_SHEETS;
+type Translated = Readonly<Record<string, Sheet & { readonly from: string }>>;
+const thai: Translated = TH_SHEETS;
+const spanish: Translated = ES_SHEETS;
 
 const ids = UNITS.map((unit) => unit.id);
 
@@ -47,19 +51,21 @@ const HAS: Readonly<Record<SlipIn, (level: Level) => boolean>> = {
 };
 
 describe('the sheets for the teacher of each unit (ADR 0058)', () => {
-  it('has a sheet for every unit, in both languages', () => {
+  it('has a sheet for every unit, in every language', () => {
     const missing = (sheets: object) => ids.filter((id) => !(id in sheets));
     const say = (file: string) =>
       `a new unit needs its sheet for the teacher: add it to ${file} (ADR 0058)`;
     expect(missing(UNIT_SHEETS), say('src/lib/learn/unit-sheets.ts')).toEqual([]);
     expect(missing(english), say('src/components/docs/unit-sheets.json')).toEqual([]);
     expect(missing(thai), say('src/components/docs/th/unit-sheets.json')).toEqual([]);
-    for (const sheets of [UNIT_SHEETS, english, thai]) {
+    expect(missing(spanish), say('src/components/docs/es/unit-sheets.json')).toEqual([]);
+    for (const sheets of [UNIT_SHEETS, english, thai, spanish]) {
       expect(Object.keys(sheets).filter((id) => !ids.includes(id))).toEqual([]);
     }
     for (const id of ids) {
       expect(EN, id).toHaveProperty([`askAi.idea.${id}`]);
       expect(TH, id).toHaveProperty([`askAi.idea.${id}`]);
+      expect(ES, id).toHaveProperty([`askAi.idea.${id}`]);
     }
   });
 
@@ -80,7 +86,7 @@ describe('the sheets for the teacher of each unit (ADR 0058)', () => {
     }
     expect(
       changed,
-      'these levels changed: read the unit’s sheet again, in both languages, then set `read` in ./unit-sheets.ts to this',
+      'these levels changed: read the unit’s sheet again, in every language, then set `read` in ./unit-sheets.ts to this',
     ).toEqual({});
   });
 
@@ -117,7 +123,7 @@ describe('the sheets for the teacher of each unit (ADR 0058)', () => {
   });
 
   it.each(ids)('%s: asks, and does not tell', (id) => {
-    for (const sheet of [english[id], thai[id]]) {
+    for (const sheet of [english[id], thai[id], spanish[id]]) {
       expect(sheet).toBeDefined();
       for (const field of FIELDS) expect(sheet![field].trim(), `${id} ${field}`).not.toBe('');
       expect(sheet!.before, 'a question').toMatch(/\?$/);
@@ -128,18 +134,22 @@ describe('the sheets for the teacher of each unit (ADR 0058)', () => {
     for (const field of FIELDS) {
       expect(english[id]![field], field).not.toMatch(THAI);
       expect(thai[id]![field], field).toMatch(THAI);
+      expect(spanish[id]![field], field).not.toBe(english[id]![field]);
     }
   });
 
-  it('was translated from the English as it is now', () => {
+  it.each([
+    ['Thai', thai],
+    ['Spanish', spanish],
+  ])('was translated into %s from the English as it is now', (language, own) => {
     const changed = Object.fromEntries(
       Object.entries(english)
         .map(([id, sheet]) => [id, fingerprint(FIELDS.map((field) => sheet[field]))] as const)
-        .filter(([id, from]) => thai[id]?.from !== from),
+        .filter(([id, from]) => own[id]?.from !== from),
     );
     expect(
       changed,
-      'this English changed: bring its Thai up to date, then set its `from` to this',
+      `this English changed: bring its ${language} up to date, then set its \`from\` to this`,
     ).toEqual({});
   });
 });

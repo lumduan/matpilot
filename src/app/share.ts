@@ -35,7 +35,7 @@ export function shareCard(
   words: { readonly title?: string; readonly description?: string } = {},
   picture: SharePicture = SITE_PICTURE,
   /** The card's language, as Open Graph writes one, when it is not English. */
-  locale?: 'th_TH',
+  locale?: 'th_TH' | 'es_LA',
 ): Pick<Metadata, 'openGraph' | 'twitter'> {
   return {
     openGraph: {
@@ -62,7 +62,7 @@ export const projectPicture = (project: { id: string; title: string }): SharePic
 
 /**
  * A page's address in each language, for search engines (ADR 0048): the same list on the English
- * page and on its Thai twin, with English for every other language. They read the pairs here and
+ * page and on its Thai and Spanish twins, with English for every other language. They read the pairs here and
  * in the sitemap; scripts/verify-export.mjs, check 13, holds the two together. It takes the place
  * of the root layout's `alternates`, so it names the page's own address again.
  */

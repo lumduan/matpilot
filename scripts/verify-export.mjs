@@ -53,11 +53,12 @@
 //      (src/app/share.ts). Facebook takes every link with one og:url for one page: with the home
 //      page's address on every page, a post with a project's link showed the home page's card, or
 //  13. the pages' languages are wrong (docs/adr/0048-thai-addresses.md): a page under /th/ must be
-//      built in Thai, its words, title and description too, and say so in <html lang>, and every
-//      other page in English; a page with a Thai address (src/lib/i18n/addresses.ts) and that
-//      address must both be there and name the same pair, themselves included, in the page and in
-//      out/sitemap.xml, and no other page may name one. A search engine passes over a pair that
-//      only one of the two names.
+//      built in Thai and one under /es/ in Spanish (docs/adr/0061-spanish.md), its words, title and
+//      description too, and say so in <html lang>, and every other page in English; a page with
+//      addresses in them (src/lib/i18n/addresses.ts) and those must all be there and name the same
+//      addresses, themselves included, in the page and in
+//      out/sitemap.xml, and no other page may name one. A search engine passes over an address
+//      that only one of them names.
 //
 // The CSP is also sent as an HTTP header by the preview image (docker/security-headers.conf;
 // src/lib/csp.test.ts keeps it equal to src/lib/csp.ts). This script cannot see the Web Workers'
@@ -82,6 +83,7 @@ import {
 import {
   addressIn,
   addressLocale,
+  ADDRESS_LOCALES,
   inEveryLanguage,
   withoutLocale,
 } from '../src/lib/i18n/addresses.ts';
@@ -371,7 +373,8 @@ function languagesOf(path) {
   const page = withoutLocale(path);
   if (!inEveryLanguage(page)) return {};
   const english = fullAddress(page);
-  return { en: english, th: fullAddress(addressIn('th', page)), 'x-default': english };
+  const own = ADDRESS_LOCALES.map((locale) => [locale, fullAddress(addressIn(locale, page))]);
+  return { en: english, ...Object.fromEntries(own), 'x-default': english };
 }
 
 /** The pairs of `<link rel="alternate" hreflang="…" href="…">` (and the sitemap's) in a text. */
@@ -392,6 +395,22 @@ function thaiShare(text) {
   return thai + latin === 0 ? 0 : thai / (thai + latin);
 }
 
+/** Words that a Spanish text cannot do without and an English one does not have, by their share. */
+function spanishShare(text) {
+  const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const spanish = new Set(
+    'de la el que en y los las un una con por para se del es no al lo su tu más o como cada'.split(
+      ' ',
+    ),
+  );
+  const english = new Set(
+    'the of and to a in is it you that for on with your this are or'.split(' '),
+  );
+  const count = (set) => words.filter((word) => set.has(word)).length;
+  const [es, en] = [count(spanish), count(english)];
+  return es + en === 0 ? 0 : es / (es + en);
+}
+
 /** Check 13: a page's language, and its address in the others (ADR 0048). */
 function languageProblems(file, html) {
   const path = pagePath(file);
@@ -410,20 +429,30 @@ function languageProblems(file, html) {
   for (const address of Object.values(expected)) {
     const other = address.slice(SITE_URL.length) || '/index';
     if (!existsSync(join(OUT_DIR, `${other}.html`))) {
-      found.push(`names ${address}, which is not in ${OUT_DIR}/: does src/app/th/ have its page?`);
+      found.push(
+        `names ${address}, which is not in ${OUT_DIR}/: does src/app/th/ (or es/) have its page?`,
+      );
     }
   }
+  // What a reader without scripts, a search engine or a chat app reads.
+  const words = html
+    .replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ' ')
+    .replace(/<head>[\s\S]*?<\/head>|<[^>]+>/g, ' ');
+  const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '';
+  const about = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '';
+  if (locale === 'es') {
+    if (spanishShare(words) < 0.85) {
+      found.push(
+        `is not in Spanish: ${Math.round(100 * spanishShare(words))} % of its small words are`,
+      );
+    }
+    if (spanishShare(about) < 0.85) found.push(`has no Spanish description: "${about}"`);
+  }
   if (locale === 'th') {
-    // What a reader without scripts, a search engine or a chat app reads.
-    const words = html
-      .replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ' ')
-      .replace(/<head>[\s\S]*?<\/head>|<[^>]+>/g, ' ');
     // LEGO, SPIKE Prime, Pybricks and the blocks' own words stay English in a Thai page.
     if (thaiShare(words) < 0.6) {
       found.push(`is not in Thai: ${Math.round(100 * thaiShare(words))} % of its letters are`);
     }
-    const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '';
-    const about = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '';
     if (thaiShare(title) === 0) found.push(`has no Thai title: "${title}"`);
     if (thaiShare(about) === 0) found.push(`has no Thai description: "${about}"`);
   }

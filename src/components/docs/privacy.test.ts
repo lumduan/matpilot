@@ -13,6 +13,7 @@ describe('the Privacy page (/docs/privacy)', () => {
   it.each([
     ['English', 'src/app/(site)/docs/privacy/page.tsx'],
     ['Thai', 'src/components/docs/th/privacy.tsx'],
+    ['Spanish', 'src/components/docs/es/privacy.tsx'],
   ])('names everyone the site may send something to, in %s', (_, path) => {
     const page = readFileSync(path, 'utf8');
     const connect = CSP_DIRECTIVES.find((directive) => directive.startsWith('connect-src'))!;

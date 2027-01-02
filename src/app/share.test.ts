@@ -36,14 +36,15 @@ describe('the card of a shared link', () => {
     expect(shareCard({}, undefined, 'th_TH').openGraph).toHaveProperty('locale', 'th_TH');
   });
 
-  it('gives a page and its Thai twin the same list of addresses, each its own', () => {
+  it('gives a page and its twins the same list of addresses, each its own', () => {
     expect(languagePair('/learn').alternates).toEqual({
       canonical: './',
-      languages: { en: '/learn', th: '/th/learn', 'x-default': '/learn' },
+      languages: { en: '/learn', th: '/th/learn', es: '/es/learn', 'x-default': '/learn' },
     });
     expect(languagePair('/').alternates?.languages).toEqual({
       en: '/',
       th: '/th',
+      es: '/es',
       'x-default': '/',
     });
   });

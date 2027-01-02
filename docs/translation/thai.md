@@ -15,7 +15,7 @@ Where the words live:
 
 When a level's English changes, `src/lib/learn/texts/texts.test.ts` fails, naming the level.
 Translate what changed, then set its `from` to the fingerprint the test prints. The Docs work the
-same way: `src/components/docs/th/th.test.ts` names a page whose English changed (its `// from:`
+same way: `src/components/docs/twins.test.ts` names a page whose English changed (its `// from:`
 line), and `every-block.test.ts` names each Every block entry.
 
 ## Rules

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   ...languagePair('/docs/teaching'),
   title: `Teaching – Docs – ${PROJECT_NAME}`,
   description:
-    'For teachers, parents and club leaders: a robot programming meeting in four steps, the whole course as a plan, and what to do when somebody is stuck. Free, in English and Thai.',
+    'For teachers, parents and club leaders: a robot programming meeting in four steps, the whole course as a plan, and what to do when somebody is stuck. Free, in English, Spanish and Thai.',
 };
 
 export default function TeachingDocs() {

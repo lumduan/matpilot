@@ -213,11 +213,12 @@ def main():
         check("the Blocks page keeps the choice", "cuando empieza el programa" in page.eval(BLOCKS), page.eval(BLOCKS)[:80])
         shot(page, "blocks")
 
-        # --- What is not in Spanish yet says so --------------------------------------------------
+        # --- The Docs, and what is not in Spanish yet ----------------------------------------------
         visit(page, "/docs/get-started")
-        check("a Docs page is in English, says so in Spanish, and is marked as English",
-              "inglés" in text(page, T("docs-in-english")) and page.eval("document.querySelector('.docs-main').lang") == "en",
-              text(page, T("docs-in-english")))
+        check("a Docs page is in Spanish, and is marked so",
+              text(page, "document.querySelector('.docs-main h1')") == "Primeros pasos"
+              and page.eval("document.querySelector('.docs-main').lang") == "" and page.eval("document.documentElement.lang") == "es",
+              text(page, "document.querySelector('.docs-main h1')"))
         visit(page, "/learn")
         page.eval(f"{T('learn-lesson-moves')}.scrollIntoView({{ block: 'center' }})")
         page.wait(0.4)

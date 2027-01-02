@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/teaching/page.tsx dc38e722e05d
+// from: src/app/(site)/docs/teaching/page.tsx 792e13a3f735
 
 import { PageLink as Link } from '@/components/PageLink';
 import { PAIR_PROGRAMMING } from '@/lib/links';

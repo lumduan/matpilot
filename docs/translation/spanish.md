@@ -12,7 +12,12 @@ It was written without a native speaker, so the rules here are strict and are ch
 - **WRO**'s own Spanish rules for RoboMission 2026, as WRO Nicaragua gives them out.
 
 Where the words live: `src/lib/i18n/es.ts`; `src/lib/learn/texts/es/<unit>.json` and `es-labels.json`;
-`src/lib/blocks/texts/es.json` and `es-quotes.json`; "Every block" in `src/components/docs/es/every-block.json`.
+`src/lib/blocks/texts/es.json` and `es-quotes.json`; the Docs in `src/components/docs/es/`, a file for each page, with
+"Every block" in `every-block.json` and the sheets for teachers in `unit-sheets.json`; and the title and description of
+each page with a Spanish address in `src/app/es/`.
+
+When a page of the Docs changes in English, `src/components/docs/twins.test.ts` fails, naming the file, until its Spanish
+follows and its `// from:` line has the new fingerprint.
 
 ## Rules
 

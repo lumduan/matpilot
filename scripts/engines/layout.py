@@ -86,13 +86,26 @@ LOOK = """(root) => {
   }
   return parts;
 }"""
-# The i-th button, when pressing it is safe and can open something: its name, or nothing.
+# The i-th button, when pressing it is safe and can open something: its name, or nothing, and it is kept
+# for the press: a part that loads in between moves the others along, and another button would be
+# pressed. Never a language's (LanguageMenu) nor light's or dark's (ThemeMenu): they open nothing, and
+# the last one pressed is how every page after it looks; nor one in a dialog that opened late: a lesson
+# clip's own language buttons change the site's. One engine was looked at in English and light,
+# the other in Thai and dark, and the longer words were told as Safari's fault (2027-01-02).
 BUTTON = """(i) => {
   const b = document.querySelectorAll('button')[i];
   if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true' || !b.offsetParent) return '';
-  if (b.closest('.injectionDiv') || /run$/.test(b.dataset.testid ?? '')) return '';
+  if (b.closest('.injectionDiv, .language-menu-panel, .theme-menu-panel, dialog')) return '';
+  if (/run$/.test(b.dataset.testid ?? '')) return '';
+  window.toPress = b;
   return b.dataset.testid ?? b.textContent.trim().slice(0, 30);
 }"""
+# What every page opens with, in both engines, whatever was pressed on the page before.
+STARTS = """try {
+  localStorage.setItem('matpilot.locale.v1', 'th');
+  localStorage.setItem('matpilot.theme.v1', 'light');
+  localStorage.setItem('matpilot.blockWords.v1', 'translated');
+} catch { /* a frame with no storage of its own */ }"""
 DIALOG = "!!document.querySelector('dialog[open]')"
 READY = "document.readyState === 'complete' && !document.documentElement.hasAttribute('data-words-wait')"
 
@@ -123,15 +136,13 @@ class Walk:
         self.engine, (self.size, width, height) = engine, size
         self.found, self.errors, self.short, self.shut = {}, [], [], []
         context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
+        context.add_init_script(STARTS)
         self.page = context.new_page()
         self.page.on("pageerror", self.an_error)
         self.loading, self.loaded = set(), 0.0
         self.page.on("request", lambda request: self.loading.add(request))
         self.page.on("requestfinished", self.a_load_ends)
         self.page.on("requestfailed", self.a_load_ends)
-        self.page.goto(f"{BASE}/404")
-        self.page.evaluate("localStorage.setItem('matpilot.locale.v1', 'th')")
-        self.page.evaluate("localStorage.setItem('matpilot.blockWords.v1', 'translated')")
         if again is None:
             for path, first in PAGES:
                 self.walk(path, first)
@@ -154,11 +165,11 @@ class Walk:
         self.loading.discard(request)
         self.loaded = time.monotonic()
 
-    def press(self, i, seconds=0.8):
-        """Presses the i-th button and gives a dialog the time to open: its code may be fetched only now."""
+    def press(self, seconds=0.8):
+        """Presses the button BUTTON kept and gives a dialog the time to open: its code may be fetched only now."""
         self.loading.clear()
         here = self.page.url
-        self.page.evaluate("(i) => document.querySelectorAll('button')[i].click()", i)
+        self.page.evaluate("window.toPress.click()")
         start = time.monotonic()
         while not until(self.page, DIALOG, 0.2):
             now = time.monotonic()
@@ -199,7 +210,7 @@ class Walk:
             button = page.evaluate(BUTTON, i)
             if not button or f"{name}: {button}" in self.found:
                 continue
-            opened = self.press(i)
+            opened = self.press()
             if page.url.split("#")[0].split("?")[0].rstrip("/") != (BASE + path).rstrip("/"):
                 self.open(path, first)
             elif opened:
@@ -216,7 +227,7 @@ class Walk:
         self.open(path, first)
         for i in range(self.page.evaluate("document.querySelectorAll('button').length")):
             if self.page.evaluate(BUTTON, i) == button:
-                if self.press(i, 10):
+                if self.press(10):
                     self.page.wait_for_timeout(200)
                     self.keep(name, "dialog[open]")
                 else:

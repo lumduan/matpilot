@@ -62,9 +62,9 @@ export function PybricksInstallEs({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
           <ListIcon />
           <div>
             <strong>Instala.</strong> Debajo de Quick update, presiona{' '}
-            <strong>Check for hubs</strong>, elige tu hub en la lista del navegador y presiona
-            Connect; luego presiona Install. No desconectes el cable hasta que el instalador diga
-            que terminó.
+            <strong>Check for hubs</strong>, elige tu hub en la lista del navegador y presiona el
+            botón para conectar (en inglés, Connect); luego presiona Install. No desconectes el
+            cable hasta que el instalador diga que terminó.
           </div>
         </li>
       </ol>
@@ -104,8 +104,8 @@ export function PybricksInstallEs({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
           <ListIcon />
           <div>
             <strong>Elige el hub.</strong> Presiona Install. En la lista del navegador, elige “LEGO
-            Technic Large Hub in DFU Mode” y presiona Connect. Espera hasta que el instalador diga
-            que terminó.
+            Technic Large Hub in DFU Mode” y presiona el botón para conectar (en inglés, Connect).
+            Espera hasta que el instalador diga que terminó.
           </div>
         </li>
       </ol>

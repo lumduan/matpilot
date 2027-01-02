@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/lines-and-walls/page.tsx 67a2a8d958fc
+// from: src/app/(site)/docs/lines-and-walls/page.tsx c1a7c2897a29
 
 import Link from 'next/link';
 import { entryId, referenceEntries } from '@/lib/blocks/reference';
@@ -393,7 +393,7 @@ export default function LinesAndWallsDocsTh() {
           <li>ห่างกัน 32 มม.: เดินตามเส้นได้ดีที่สุด และการจัดตรงเส้นจบคลาดจากตั้งฉากไม่เกินประมาณ 2.5°</li>
           <li>ห่างกัน 48 มม.: การจัดตรงเส้นจบคลาดไม่เกินประมาณ 1° แต่ตอนเดินตามเส้นหุ่นจะส่ายไปมา</li>
           <li>
-            ห่างกัน 80 มม.: การจัดตรงเส้นจบคลาดไม่เกินประมาณ 0.6° แต่เส้นจะไม่พอดีระหว่างเซนเซอร์แล้ว:
+            ห่างกัน 80 มม.: การจัดตรงเส้นจบคลาดไม่เกินประมาณ 0.6° แต่ช่องระหว่างเซนเซอร์กว้างเกินไปสำหรับเส้นแล้ว:
             ให้เดินตามขอบเส้นข้างเดียวแทน
           </li>
         </ul>

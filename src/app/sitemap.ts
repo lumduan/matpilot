@@ -31,7 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...PROJECTS.map(projectHref),
     ...ALL_LEVELS.map((level) => `/learn/${level.id}`),
   ];
-  // A page with a Thai address (ADR 0048) is listed at each, with the same list of both: what
+  // A page with an address in every language (ADR 0048) is listed at each, with the same list of all: what
   // languagePair (./share.ts) says in the pages themselves.
   return paths.flatMap((path) => {
     if (!inEveryLanguage(path)) return [{ url: siteUrl(path) }];
