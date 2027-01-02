@@ -69,11 +69,13 @@ export default function DocsHome() {
         caption="The Blocks page, where you build programs."
       />
       <p>
-        MatPilot speaks English and Thai: the language button at the right end of the top bar
-        changes it, and this browser keeps your choice. On a computer set to Thailand&apos;s time it
-        starts in Thai by itself. The whole site is in Thai, and the blocks start in English, as
-        they always were: <strong>Translate into Thai</strong>, beside the blocks, shows their words
-        in Thai too. A program is the same program in either language.
+        MatPilot speaks English, Spanish and Thai: the language button at the right end of the top
+        bar changes it, and this browser keeps your choice. In a browser set to Spanish it starts in
+        Spanish by itself, and on a computer set to Thailand&apos;s time in Thai. The whole site is
+        in Thai; in Spanish, only this guide and the videos are in English still. The blocks start
+        in English, as they always were: <strong>Translate into Thai</strong>, or{' '}
+        <strong lang="es">En español</strong>, beside the blocks, shows their words in that language
+        too. A program is the same program in every language.
       </p>
       <p>
         The round button beside the loudspeaker in the top bar makes MatPilot light or dark. Auto,

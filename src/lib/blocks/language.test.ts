@@ -33,9 +33,30 @@ import {
   type FlyoutItem,
   type ToolboxState,
 } from './toolbox';
+import ES from './texts/es.json';
 import TH from './texts/th.json';
 
 const THAI = /[฀-๿]/;
+
+/** The languages the blocks are in beside English, each with what the tests below look for. */
+const LANGUAGES = [
+  {
+    locale: 'th',
+    name: 'Thai',
+    table: TH,
+    forward: 'เคลื่อนที่ เดินหน้า 300 mm',
+    otherwise: 'ไม่อย่างนั้น',
+    motor: 'มอเตอร์ C',
+  },
+  {
+    locale: 'es',
+    name: 'Spanish',
+    table: ES,
+    forward: 'mover hacia adelante 300 mm',
+    otherwise: 'si no',
+    motor: 'El motor C',
+  },
+] as const;
 
 const STATE: ToolboxState = {
   devices: [
@@ -204,17 +225,42 @@ const ALLOWED = new Set([
 const englishIn = (text: string) =>
   (text.match(/[A-Za-z][A-Za-z-]+/g) ?? []).filter((word) => !ALLOWED.has(word));
 
-let thai: BlockLanguage;
+const loaded: Partial<Record<(typeof LANGUAGES)[number]['locale'], BlockLanguage>> = {};
 
 beforeAll(async () => {
   registerBlocks();
-  thai = await loadBlockLanguage('th');
+  for (const { locale } of LANGUAGES) loaded[locale] = await loadBlockLanguage(locale);
 });
 
 afterAll(() => applyBlockLanguage(ENGLISH_BLOCKS));
 
-describe('the blocks’ words in Thai (ADR 0029, step 3)', () => {
-  it('has the Thai of every English text of the JSON blocks and the toolbox', () => {
+/** The same in Spanish as in English: names, and words the two languages share. */
+const SAME_IN_SPANISH = new Set([
+  ...ALLOWED,
+  'magenta',
+  'motor',
+  'Control',
+  'Variables',
+  'Hub',
+  'no',
+  'error',
+]);
+
+/** What a block shows in Spanish that its English shows too. */
+function stillEnglish(english: readonly string[], spanish: readonly string[]): string[] {
+  return spanish.filter(
+    (text) =>
+      english.includes(text) &&
+      (text.match(/[A-Za-z][A-Za-z-]+/g) ?? []).some((word) => !SAME_IN_SPANISH.has(word)),
+  );
+}
+
+describe.each(LANGUAGES)('the blocks’ words in $name (ADR 0029 step 3, ADR 0061)', (each) => {
+  const { locale, table } = each;
+  const words: Readonly<Record<string, string>> = table.words;
+  const language = () => loaded[locale]!;
+
+  it('has every English text of the JSON blocks and the toolbox', () => {
     const english = new Set<string>();
     for (const json of ALL_JSON_BLOCK_DEFINITIONS) {
       for (const text of blockJsonTexts(json)) english.add(text);
@@ -229,31 +275,22 @@ describe('the blocks’ words in Thai (ADR 0029, step 3)', () => {
       walk(each.contents);
     };
     walk(TOOLBOX.contents);
-    const words: Record<string, string> = TH.words;
     const missing = [...english].filter((text) => englishIn(text).length > 0 && !words[text]);
     expect(missing).toEqual([]);
   });
 
-  it('keeps every slot of the English in the Thai: %1 in messages, {name} in texts', () => {
+  it('keeps every slot of the English: %1 in messages, {name} in texts', () => {
     const slots = (text: string) =>
       [...text.matchAll(/%\d+|%%|\{[a-zA-Z]+\}/g)].map((match) => match[0]).sort();
-    for (const [english, translated] of Object.entries(TH.words)) {
+    for (const [english, translated] of Object.entries(words)) {
       expect(slots(translated), english).toEqual(slots(english));
       expect(translated, english).not.toBe('');
     }
   });
 
-  it('writes a number word without spaces round it, as Thai does (docs/translation/thai.md)', () => {
-    // The maintainer, 2026-12-21: "ใน สอง ช่อง" read oddly. A digit has spaces (ใน 3 ช่อง); a
-    // word has none (ในสองช่อง).
-    const spaced = /(^| )(หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ)( |$)/;
-    const words: Record<string, string> = TH.words;
-    expect(Object.values(words).filter((thai) => spaced.test(thai))).toEqual([]);
-  });
-
   it('translates only texts the code uses, and every text blockText is asked for', () => {
     // Every key must be a text of a block definition or be written in the blocks' code; every
-    // literal the code passes to blockText must have its Thai.
+    // literal the code passes to blockText must be translated.
     const root = join(__dirname);
     const sources = [
       ...readdirSync(root).map((name) => join(root, name)),
@@ -282,7 +319,7 @@ describe('the blocks’ words in Thai (ADR 0029, step 3)', () => {
           'u',
         ),
     );
-    const unused = Object.keys(TH.words).filter((english) => {
+    const unused = Object.keys(words).filter((english) => {
       if (definitions.has(english)) return false;
       // A text with {slots} is written with them; a plain one appears as it is.
       if (sources.includes(english)) return false;
@@ -292,25 +329,37 @@ describe('the blocks’ words in Thai (ADR 0029, step 3)', () => {
     const asked = [...sources.matchAll(/blockText\(\s*'((?:[^'\\\n]|\\.)*)'/g)].map(
       (match) => match[1]!,
     );
-    const words: Record<string, string> = TH.words;
     expect(asked.filter((english) => englishIn(english).length > 0 && !words[english])).toEqual([]);
   });
 
-  it('shows every toolbox block in Thai, but for names, port letters and units', () => {
-    applyBlockLanguage(thai);
-    try {
+  it('shows every toolbox block in it, but for names, port letters and units', () => {
+    const shown = (shownIn: BlockLanguage) => {
+      applyBlockLanguage(shownIn);
       const tabs = programWith(everyBlock());
-      const left: string[] = [];
-      for (const block of tabs[0]!.workspace.getAllBlocks(false)) {
-        for (const text of shownTexts(block)) {
-          if (englishIn(text).length > 0) left.push(`${block.type}: ${text}`);
-        }
-        const tooltip = Blockly.Tooltip.getTooltipOfObject(block);
-        if (block.type.startsWith('mp_') && tooltip && !THAI.test(tooltip)) {
-          left.push(`${block.type} (tooltip): ${tooltip}`);
-        }
-      }
+      const blocks = tabs[0]!.workspace.getAllBlocks(false).map((block) => ({
+        type: block.type,
+        texts: shownTexts(block),
+        tooltip: Blockly.Tooltip.getTooltipOfObject(block),
+      }));
       disposeAll(tabs);
+      return blocks;
+    };
+    try {
+      const english = shown(ENGLISH_BLOCKS);
+      const left: string[] = [];
+      shown(language()).forEach(({ type, texts, tooltip }, index) => {
+        const before = english[index]!;
+        expect(type).toBe(before.type);
+        // Thai has letters of its own; a Spanish word is known only by not being the English one.
+        const still =
+          locale === 'th'
+            ? texts.filter((text) => englishIn(text).length > 0)
+            : stillEnglish(before.texts, texts);
+        for (const text of still) left.push(`${type}: ${text}`);
+        if (type.startsWith('mp_') && tooltip && tooltip === before.tooltip) {
+          left.push(`${type} (tooltip): ${tooltip}`);
+        }
+      });
       expect([...new Set(left)]).toEqual([]);
     } finally {
       applyBlockLanguage(ENGLISH_BLOCKS);
@@ -318,32 +367,32 @@ describe('the blocks’ words in Thai (ADR 0029, step 3)', () => {
   });
 
   it('saves and runs the same program in either language', () => {
-    const made = (language: BlockLanguage) => {
-      applyBlockLanguage(language);
+    const made = (shownIn: BlockLanguage) => {
+      applyBlockLanguage(shownIn);
       const tabs = programWith(sampleProgram());
       const state = Blockly.serialization.workspaces.save(tabs[0]!.workspace);
       const python = generateTabs(tabs).files.map((file) => file.code);
       return { tabs, state, python };
     };
     try {
-      const inThai = made(thai);
-      // A program saved in Thai, opened in English.
+      const translated = made(language());
+      // A program saved in this language, opened in English.
       applyBlockLanguage(ENGLISH_BLOCKS);
-      const saved = inThai.state as { blocks: { blocks: object[] }; variables: object[] };
+      const saved = translated.state as { blocks: { blocks: object[] }; variables: object[] };
       const opened = programWith(saved.blocks.blocks, saved.variables);
       const reopened = Blockly.serialization.workspaces.save(opened[0]!.workspace);
       const inEnglish = made(ENGLISH_BLOCKS);
-      expect(reopened).toEqual(inThai.state);
+      expect(reopened).toEqual(translated.state);
       // Made afresh in English: the same, but for the new blocks' ids.
       const withoutIds = (state: object) =>
         JSON.parse(
           JSON.stringify(state, (key, value: unknown) => (key === 'id' ? undefined : value)),
         );
-      expect(withoutIds(inEnglish.state)).toEqual(withoutIds(inThai.state));
-      expect(inEnglish.python).toEqual(inThai.python);
-      expect(generateTabs(opened).files.map((file) => file.code)).toEqual(inThai.python);
-      expect(inThai.python.join('\n')).not.toMatch(THAI);
-      disposeAll([...inThai.tabs, ...opened, ...inEnglish.tabs]);
+      expect(withoutIds(inEnglish.state)).toEqual(withoutIds(translated.state));
+      expect(inEnglish.python).toEqual(translated.python);
+      expect(generateTabs(opened).files.map((file) => file.code)).toEqual(translated.python);
+      expect(translated.python.join('\n')).not.toMatch(THAI);
+      disposeAll([...translated.tabs, ...opened, ...inEnglish.tabs]);
     } finally {
       applyBlockLanguage(ENGLISH_BLOCKS);
     }
@@ -353,15 +402,20 @@ describe('the blocks’ words in Thai (ADR 0029, step 3)', () => {
     applyBlockLanguage(ENGLISH_BLOCKS);
     const tabs = programWith(sampleProgram());
     const workspace = tabs[0]!.workspace;
-    const ids = () => workspace.getAllBlocks(true).map((block) => block.id);
+    // Sorted: a language may put a block's gaps in another order, and the blocks in them with it.
+    const ids = () =>
+      workspace
+        .getAllBlocks(false)
+        .map((block) => block.id)
+        .sort();
     const before = { ids: ids(), python: generateTabs(tabs).files.map((file) => file.code) };
     const move = () => workspace.getBlocksByType('mp_move', false)[0]!.toString();
     try {
       expect(move()).toBe('move forward for 300 mm');
-      applyBlockLanguage(thai);
+      applyBlockLanguage(language());
       remakeBlocks(workspace);
       expect(ids()).toEqual(before.ids);
-      expect(move()).toBe('เคลื่อนที่ เดินหน้า 300 mm');
+      expect(move()).toBe(each.forward);
       expect(generateTabs(tabs).files.map((file) => file.code)).toEqual(before.python);
       applyBlockLanguage(ENGLISH_BLOCKS);
       remakeBlocks(workspace);
@@ -373,20 +427,57 @@ describe('the blocks’ words in Thai (ADR 0029, step 3)', () => {
     }
   });
 
-  it('says Blockly’s own blocks in Thai, and gives a new variable the same name in both', () => {
+  it('says Blockly’s own blocks in it, and gives a new variable the same name in both', () => {
     try {
-      applyBlockLanguage(thai);
-      expect(blockLocale()).toBe('th');
+      applyBlockLanguage(language());
+      expect(blockLocale()).toBe(locale);
       expect(blockTexts()).not.toBeNull();
-      expect(Blockly.Msg['CONTROLS_IF_MSG_ELSE']).toBe('ไม่อย่างนั้น');
+      expect(Blockly.Msg['CONTROLS_IF_MSG_ELSE']).toBe(each.otherwise);
       expect(Blockly.Msg['VARIABLES_DEFAULT_NAME']).toBe('item');
-      expect(blockText('Motor {port}', { port: 'C' })).toBe('มอเตอร์ C');
-      expect(blockWords({ kind: 'block', type: 'mp_wait_seconds', inputs: {} })).toMatch(THAI);
+      expect(blockText('Motor {port}', { port: 'C' })).toBe(each.motor);
+      const wait = () => blockWords({ kind: 'block', type: 'mp_wait_seconds', inputs: {} });
+      expect(wait()).not.toContain('wait');
       applyBlockLanguage(ENGLISH_BLOCKS);
       expect(Blockly.Msg['CONTROLS_IF_MSG_ELSE']).toBe('else');
       expect(blockText('Motor {port}', { port: 'C' })).toBe('Motor C');
     } finally {
       applyBlockLanguage(ENGLISH_BLOCKS);
+    }
+  });
+});
+
+describe('the blocks’ words in Thai', () => {
+  it('writes a number word without spaces round it, as Thai does (docs/translation/thai.md)', () => {
+    // The maintainer, 2026-12-21: "ใน สอง ช่อง" read oddly. A digit has spaces (ใน 3 ช่อง); a
+    // word has none (ในสองช่อง).
+    const spaced = /(^| )(หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ)( |$)/;
+    const words: Record<string, string> = TH.words;
+    expect(Object.values(words).filter((thai) => spaced.test(thai))).toEqual([]);
+  });
+});
+
+describe('the blocks’ words in Spanish (ADR 0061)', () => {
+  const texts = (type: string, state: object = {}) => {
+    applyBlockLanguage(loaded.es!);
+    const workspace = new Blockly.Workspace();
+    try {
+      const made = Blockly.serialization.blocks.append({ type, ...state }, workspace);
+      return made.toString();
+    } finally {
+      workspace.dispose();
+      applyBlockLanguage(ENGLISH_BLOCKS);
+    }
+  };
+
+  it('says left and right as each block needs them: a choice may have words of its own', () => {
+    const turn = (angle: number) =>
+      texts('mp_move_turn', {
+        inputs: { ANGLE: { shadow: { type: 'mp_turn_angle', fields: { ANGLE: angle } } } },
+      });
+    expect(turn(-90)).toBe('girar 90° a la izquierda');
+    expect(turn(90)).toBe('girar 90° a la derecha');
+    for (const table of Object.values(ES.options)) {
+      for (const english of Object.keys(table)) expect(Object.keys(ES.words)).toContain(english);
     }
   });
 });

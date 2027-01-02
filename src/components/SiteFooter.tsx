@@ -1,10 +1,18 @@
+'use client';
+
 import { PageLink as Link } from '@/components/PageLink';
 import { Say } from '@/components/Say';
-import { NOTICE_FILE } from '@/lib/links';
+import { useLocale } from '@/hooks/useLocale';
+import { MATPILOT_SOURCE, NOTICE_FILE } from '@/lib/links';
 import { PROJECT_NAME } from '@/lib/project';
 
-/** The site's footer, in the language shown (ADR 0029 step 2d): the trademarks, the licence, privacy. */
+/**
+ * The site's footer, in the language shown (ADR 0029 step 2d): the trademarks, the licence, privacy.
+ * In Spanish, which no native speaker has read yet, also how its words were made and where to send
+ * a better one (ADR 0061 D4).
+ */
 export function SiteFooter() {
+  const { locale } = useLocale();
   return (
     <footer className="site-footer">
       <p>
@@ -26,6 +34,20 @@ export function SiteFooter() {
           <Say k="footer.problem" />
         </Link>
       </p>
+      {locale === 'es' && (
+        <p data-testid="footer-translation">
+          <Say
+            k="footer.translation"
+            slots={{
+              tell: (
+                <a href={`${MATPILOT_SOURCE}/issues/new`} target="_blank" rel="noopener noreferrer">
+                  <Say k="footer.tellWords" />
+                </a>
+              ),
+            }}
+          />
+        </p>
+      )}
     </footer>
   );
 }

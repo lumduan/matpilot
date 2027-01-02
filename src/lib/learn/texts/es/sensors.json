@@ -1,0 +1,148 @@
+{
+  "sensors-1": {
+    "from": "9727fc45",
+    "title": "Detente en la línea roja",
+    "story": "Una línea roja cruza la calle, y no siempre está en el mismo lugar. No adivines qué tan lejos está: el sensor de color puede encontrarla.",
+    "goal": "Detente justo antes de la línea roja, esté donde esté.",
+    "hints": [
+      "Presiona Ejecutar y luego mira las dos versiones del tapete: la línea cambia de lugar.",
+      "El bloque “mover … hasta que … vea …” avanza hasta que un sensor ve un color.",
+      "Usa “mover hacia adelante hasta que D vea rojo”."
+    ],
+    "label": "Línea roja aquí",
+    "trials": ["Línea roja más lejos"]
+  },
+  "sensors-2": {
+    "from": "18f7f528",
+    "title": "¿Azul o verde?",
+    "story": "En el cruce hay una tarjeta. Una tarjeta azul significa que el paquete va a la Casa azul, calle arriba. Cualquier otra tarjeta: a la Casa verde, calle abajo.",
+    "goal": "Avanza hasta quedar sobre la tarjeta y luego ve a la casa de su color.",
+    "hints": [
+      "Primero avanza 250 mm, para que el sensor de color quede sobre la tarjeta.",
+      "Pon “¿D ve azul?” en el bloque “si”. Debajo de “hacer”: el camino a la Casa azul. Debajo de “si no”: el camino a la Casa verde.",
+      "“mover hacia adelante 250 mm”, luego “si D ve azul”: “girar 90° a la izquierda”, “mover hacia adelante 300 mm”; “si no”: “girar 90° a la derecha”, “mover hacia adelante 300 mm”."
+    ],
+    "label": "Tarjeta azul",
+    "trials": ["Tarjeta verde"]
+  },
+  "sensors-3": {
+    "from": "ebb48478",
+    "title": "Pasitos",
+    "story": "El robot se acerca a una línea amarilla con pasos pequeños, y mira en cada paso. Un bucle “repetir hasta que” se repite hasta que la respuesta a su pregunta es sí.",
+    "goal": "Avanza en pasos de 20 mm hasta que el sensor de color vea amarillo.",
+    "hints": [
+      "El bucle primero hace su pregunta y luego hace los bloques de adentro, una y otra vez.",
+      "Dentro del bucle: un paso pequeño. La pregunta: ¿D ve amarillo?",
+      "“repetir hasta que D ve amarillo”: “mover hacia adelante 20 mm”."
+    ],
+    "label": "Línea cerca",
+    "trials": ["Línea lejos"]
+  },
+  "sensors-4": {
+    "from": "eb8b340c",
+    "title": "La pregunta equivocada",
+    "story": "Este programa debería llevar los paquetes azules hacia arriba, a la Casa azul, y los demás hacia abajo, a la Casa verde. Siempre va hacia abajo. ¿Qué pregunta hace?",
+    "goal": "Corrige la pregunta para que cada tarjeta mande al robot a la casa correcta.",
+    "hints": [
+      "Ejecútalo en las dos versiones: con la tarjeta verde hace lo correcto; con la tarjeta azul, no.",
+      "Lee la pregunta en el bloque “si”. ¿Por qué color pregunta?",
+      "Cambia “¿D ve rojo?” por “¿D ve azul?”."
+    ],
+    "label": "Tarjeta azul",
+    "trials": ["Tarjeta verde"]
+  },
+  "sensors-5": {
+    "from": "854c1a7c",
+    "title": "En la tarjeta, ¿hacia dónde?",
+    "story": "Hoy la tarjeta es amarilla. Lee el programa: ¿qué hace el robot cuando la tarjeta no es azul?",
+    "goal": "Elige dónde se va a detener el robot y luego ejecuta el programa para verlo.",
+    "hints": [
+      "El robot se detiene con su sensor sobre la tarjeta amarilla.",
+      "¿La tarjeta es azul? Si no, el robot hace los bloques que están debajo de “si no”.",
+      "Debajo de “si no”, gira a la derecha y avanza 300 mm: hacia abajo en el tapete."
+    ],
+    "question": "¿Dónde se va a detener el robot?"
+  },
+  "sensors-6": {
+    "from": "f00431fc",
+    "title": "La segunda línea roja",
+    "story": "Dos líneas rojas cruzan la calle, y el robot debe detenerse en la segunda. Cuidado: cuando el robot se detiene en la primera línea, su sensor todavía ve rojo, así que un segundo “hasta que … vea rojo” se detiene de inmediato.",
+    "goal": "Detente justo antes de la segunda línea roja, estén donde estén las líneas.",
+    "hints": [
+      "Encuentra la primera línea con “mover hacia adelante hasta que D vea rojo”.",
+      "Luego avanza un poco más, para salir de la línea, antes de buscar la segunda.",
+      "“mover hacia adelante hasta que D vea rojo”, “mover hacia adelante 40 mm”, “mover hacia adelante hasta que D vea rojo”."
+    ],
+    "label": "Líneas aquí",
+    "trials": ["Líneas en otro lugar"]
+  },
+  "sensors-7": {
+    "from": "12fb245d",
+    "title": "Sigue las señales",
+    "story": "En esta calle, una señal azul en el suelo significa “gira a la izquierda aquí”, y una línea roja significa “detente”. Algunos días hay una señal, otros días hay dos. Un programa de movimientos fijos solo sirve para uno de esos casos: el robot tiene que mirar en cada paso, y decidir.",
+    "goal": "Gira a la izquierda en cada señal azul y detente en la línea roja, sin importar cuántas señales haya.",
+    "hints": [
+      "Un paso pequeño a la vez, y mira antes de cada paso: “repetir hasta que D ve rojo”.",
+      "Dentro del bucle: si D ve azul, gira a la izquierda y avanza un poco más, para salir de la señal; si no, da un paso pequeño.",
+      "“repetir hasta que D ve rojo”: “si D ve azul”: “girar 90° a la izquierda”, “mover hacia adelante 60 mm”; “si no”: “mover hacia adelante 20 mm”."
+    ],
+    "label": "Una señal",
+    "trials": ["Dos señales"]
+  },
+  "sensors-9": {
+    "from": "4b6211c9",
+    "title": "El sensor de la derecha",
+    "story": "El robot tiene dos sensores de color: D a su izquierda y C a su derecha. Hay una tarjeta roja pequeña en la calle, a la derecha del robot, así que solo C pasa por encima de ella. Detente en la tarjeta, esté donde esté.",
+    "goal": "Detente en la tarjeta roja, con el sensor que pasa por encima de ella.",
+    "hints": [
+      "“mover hacia adelante hasta que D vea rojo” nunca se detiene aquí: D está a la izquierda del robot, y la tarjeta está a su derecha, así que D nunca pasa por encima de ella.",
+      "En el bloque “mover … hasta que … vea …” puedes elegir el sensor: toca D y elige C.",
+      "Usa “mover hacia adelante hasta que C vea rojo”."
+    ],
+    "label": "Tarjeta cerca",
+    "trials": ["Tarjeta lejos"]
+  },
+  "sensors-8": {
+    "from": "f5204007",
+    "title": "Colores de verdad",
+    "story": "En la pantalla, el sensor de color siempre ve el mismo rojo. Un sensor real ve papel, luz y sombra. Prueba el nivel 3-1 en el piso, con una línea roja de verdad.",
+    "goal": "Ejecuta el programa de 3-1 en el robot real, con una línea roja hecha de papel o de cinta.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pide ayuda a una persona adulta con los pasos de la computadora."
+    ],
+    "steps": [
+      "Pasa el nivel 3-1, Detente en la línea roja, en la pantalla.",
+      "En la página de 3-1, abre Ármalo de verdad. Haz la línea roja con papel rojo o cinta roja, de 30 mm de ancho y 400 mm de largo, donde se indica.",
+      "En la página de 3-1, presiona Robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
+      "¿El robot se detiene justo antes de la línea? Aleja la línea y ejecútalo otra vez: el mismo programa la encuentra.",
+      "Prueba en un cuarto más oscuro, o con la línea en la sombra. ¿Todavía se detiene? Si no, el sensor ve el color de otra manera ahí."
+    ]
+  },
+  "sensors-10": {
+    "from": "24ca7595",
+    "title": "Extra: Tres colores",
+    "story": "Un nivel más difícil, por si la unidad te pareció fácil. Ahora la tarjeta del cruce puede ser azul, verde o amarilla. Azul: la Casa azul, calle arriba. Verde: la Casa verde, calle abajo. Amarilla: la Casa amarilla, siguiendo recto. Un “si … si no …” elige entre dos caminos. Para tres caminos, pon otro dentro de su “si no”.",
+    "goal": "Avanza hasta quedar sobre la tarjeta y luego ve a la casa de su color, sea cual sea de los tres.",
+    "hints": [
+      "Empieza como en 3-2: “mover hacia adelante 250 mm”, para que el sensor de color quede sobre la tarjeta.",
+      "Si D ve azul: arriba, a la Casa azul. Si no: otro “si”. Si D ve verde: abajo, a la Casa verde; si no, sigue recto hasta la Casa amarilla.",
+      "“mover hacia adelante 250 mm”, luego “si D ve azul”: “girar 90° a la izquierda”, “mover hacia adelante 300 mm”; “si no”: (“si D ve verde”: “girar 90° a la derecha”, “mover hacia adelante 300 mm”; “si no”: “mover hacia adelante 400 mm”)."
+    ],
+    "label": "Tarjeta azul",
+    "trials": ["Tarjeta verde", "Tarjeta amarilla"]
+  },
+  "sensors-11": {
+    "from": "0d154588",
+    "title": "Extra: Izquierda o derecha",
+    "story": "Un nivel más difícil. En esta calle, una señal azul en el suelo significa “gira a la izquierda aquí”, una señal verde significa “gira a la derecha aquí” y una línea roja significa “detente”. Las señales están en otro lugar cada día, y hay dos o tres. Mira en cada paso, y decide: esta vez, una pregunta no basta.",
+    "goal": "Gira a la izquierda en cada señal azul y a la derecha en cada señal verde, y detente en la línea roja.",
+    "hints": [
+      "Empieza con el plan de 3-7: “repetir hasta que D ve rojo”, un paso pequeño a la vez, y mirar antes de cada paso.",
+      "Dentro del bucle: si D ve azul, gira a la izquierda; si no, otro “si”: si D ve verde, gira a la derecha; si no, da un paso pequeño. Después de cada giro, avanza un poco más, para salir de la señal.",
+      "“repetir hasta que D ve rojo”: “si D ve azul”: “girar 90° a la izquierda”, “mover hacia adelante 60 mm”; “si no”: (“si D ve verde”: “girar 90° a la derecha”, “mover hacia adelante 60 mm”; “si no”: “mover hacia adelante 20 mm”)."
+    ],
+    "label": "Izquierda, luego derecha",
+    "trials": ["Derecha, luego izquierda", "Izquierda, derecha, derecha"]
+  }
+}

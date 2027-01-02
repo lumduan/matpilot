@@ -3195,6 +3195,75 @@ kbd {
   }
 }
 
+/* Spanish words are longer, the pages' names too, and a row of buttons is a row less of the mat or the
+   blocks on a 1366 x 768 laptop. So a bar lets go of a word a little sooner there than in English, the
+   ones with the plainest pictures first; each stays for a screen reader and as the button's title
+   (scripts/e2e/spanish.py measures the bars against the English ones). */
+@media (48rem < width <= 87rem) {
+  :root:lang(es) main:not(.studio) > .studio-bar .button-file .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (48rem < width <= 75rem) {
+  :root:lang(es) .studio > .studio-bar :is(.toned-load, .toned-save, .toned-share) .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (48rem < width <= 70rem) {
+  :root:lang(es) .studio-bar :is(.offline-button-label, .page-guide .button-text) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* The level maker's Save, Share and way back, a little sooner as well. */
+@media (48rem < width <= 88rem) {
+  :root:lang(es) .maker-bar :is(.maker-save-word, .share-level-word, .maker-back-word) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  :root:lang(es) .maker-back-mark {
+    display: inline;
+  }
+}
+
+/* At 1280 px: the Blocks page's first row, and a level's row under the robot, 20 px too long. */
+@media (48rem < width <= 84rem) {
+  :root:lang(es) .studio > .studio-bar :is(.offline-button-label, .page-guide .button-text) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  :root:lang(es) .learn-stage > .learn-controls > .button {
+    padding-inline: 0.55rem;
+  }
+}
+
 /* Phones and narrow windows: the Python panel becomes a sheet over the blocks, panes stack. */
 @media (max-width: 48rem) {
   /* Two rows: home and hub; then the view switch, Start over and Run. */
@@ -3330,6 +3399,22 @@ kbd {
   .pane + .pane {
     border-left: 0;
     border-top: 1px solid var(--border);
+  }
+}
+
+/* The Spanish names a little closer together, so that a phone's first row holds what the English one does. */
+@media (max-width: 48rem) {
+  :root:lang(es) .studio-brand {
+    gap: 0.3rem;
+  }
+
+  :root:lang(es) .studio-bar .page-guide .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 
@@ -10630,6 +10715,15 @@ select:focus-visible ~ .panel-card-ring {
 
 .docs-main h1 {
   font-size: 1.9rem;
+}
+
+/* A page with no text in the language shown yet (ADR 0061). */
+.docs-in-english {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--muted);
+  background: var(--surface);
+  border-inline-start: 3px solid var(--accent);
 }
 
 .docs-next {

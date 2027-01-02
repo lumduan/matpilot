@@ -290,7 +290,7 @@ function stepRows(stepping: Stepping, robot: number, words: Words): StepValueRow
   if (moment.light) {
     rows.push({
       label: words('learn2d.light'),
-      value: ended ? 'off' : hubWords(moment.light),
+      value: ended ? words('learn2d.lightOff') : hubWords(moment.light),
       // One picture shows both; with nothing on the lights, it is here.
       picture: moment.display ? null : face,
     });

@@ -198,6 +198,9 @@ export const BLOCK_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
 export function normalise(text: string): string {
   return text
     .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC')
     .replace(/colour/g, 'color')
     .replace(/grey/g, 'gray')
     .replace(/centre/g, 'center')

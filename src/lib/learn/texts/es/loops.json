@@ -1,0 +1,130 @@
+{
+  "loops-1": {
+    "from": "21523be9",
+    "title": "Vuelta a la cuadra",
+    "story": "El guardia nocturno da la vuelta a la cuadra, pasa por las tres banderas y regresa al depósito. Los cuatro lados son iguales: un bucle puede hacerlos.",
+    "goal": "Pasa por las tres banderas y regresa al depósito, con un bloque “repetir”.",
+    "hints": [
+      "Un lado es: avanzar hasta la siguiente bandera y luego girar a la izquierda.",
+      "Pon los bloques “mover” y “girar” dentro del bloque “repetir”. El robot los hace cuatro veces.",
+      "“repetir 4 veces”: “mover hacia adelante 350 mm”, “girar 90° a la izquierda”."
+    ]
+  },
+  "loops-2": {
+    "from": "6c0c96a9",
+    "title": "Sube la escalera",
+    "story": "La Casa verde está en lo alto de una escalera. Todos los escalones son iguales: avanzar, subir y quedar otra vez mirando al frente.",
+    "goal": "Sube los escalones, pasa por las dos banderas y entra a la Casa verde, con un bloque “repetir”.",
+    "hints": [
+      "Primero arma un solo escalón: avanza, gira a la izquierda, sube, gira a la derecha. Ejecútalo y revisa.",
+      "Luego pon el escalón dentro de un bloque “repetir”. Cuenta los escalones: escalón 1, escalón 2 y un escalón más para subir a la casa.",
+      "“repetir 3 veces”: “mover hacia adelante 200 mm”, “girar 90° a la izquierda”, “mover hacia adelante 150 mm”, “girar 90° a la derecha”."
+    ]
+  },
+  "loops-3": {
+    "from": "ba5a7bf0",
+    "title": "Vuelta al parque",
+    "story": "Este bucle debería llevar al robot alrededor del parque, pasando por las tres banderas, y de regreso al depósito, pero se detiene en el lado opuesto. Encuentra el error.",
+    "goal": "Corrige el bucle para que el robot pase por las tres banderas y regrese al depósito, sin pasar por encima del parque.",
+    "hints": [
+      "Ejecútalo y cuenta los lados que recorre el robot.",
+      "Para dar la vuelta completa hacen falta tantos lados como tiene el parque.",
+      "Cambia “repetir 3 veces” por “repetir 4 veces”."
+    ]
+  },
+  "loops-4": {
+    "from": "6e021045",
+    "title": "¿Dónde termina el bucle?",
+    "story": "Sigue el bucle en tu mente, una repetición tras otra. ¿Dónde se detiene el robot?",
+    "goal": "Elige dónde se va a detener el robot y luego ejecuta el programa para verlo.",
+    "hints": [
+      "En cada repetición, el robot avanza 200 mm y luego gira a la derecha.",
+      "La repetición 1 termina mirando hacia abajo; la 2, mirando hacia la izquierda. ¿Dónde está después de la 3?",
+      "Tres lados de un cuadrado: derecha, abajo, izquierda."
+    ],
+    "question": "¿Dónde se va a detener el robot?"
+  },
+  "loops-5": {
+    "from": "fd3bb45d",
+    "title": "Dos cuadras, un plan",
+    "story": "Esta noche el guardia da la vuelta a la Cuadra roja, luego da la vuelta a la Cuadra azul y al final se estaciona en el garaje. Dar la vuelta a una cuadra y seguir adelante es el mismo trabajo dos veces.",
+    "goal": "Da la vuelta a las dos cuadras, pasa por sus banderas y estaciona el robot en el garaje, con la menor cantidad de bloques que puedas.",
+    "hints": [
+      "Dar la vuelta a una cuadra es un bucle: “repetir 4 veces”, “mover hacia adelante 300 mm” y “girar a la izquierda”.",
+      "Dar la vuelta a una cuadra y luego avanzar 400 mm: eso se hace dos veces. Un bloque “repetir” puede ir dentro de otro.",
+      "“repetir 2 veces”: (“repetir 4 veces”: “mover hacia adelante 300 mm”, “girar 90° a la izquierda”), luego “mover hacia adelante 400 mm”."
+    ]
+  },
+  "loops-6": {
+    "from": "30fba8a2",
+    "title": "Vuelta al hexágono",
+    "story": "El parque nuevo es un hexágono: seis lados iguales, seis giros iguales. Dale la vuelta pasando por las dos banderas y regresa al inicio. ¿De cuánto debe ser cada giro, si los seis giros juntos hacen una vuelta completa, 360°?",
+    "goal": "Recorre los seis lados, pasa por las dos banderas y regresa al inicio, con un bloque “repetir”.",
+    "hints": [
+      "Cada lado mide 200 mm, y después de cada uno hay un giro a la izquierda.",
+      "Seis giros hacen una vuelta completa de 360°: cada giro es 360 ÷ 6.",
+      "“repetir 6 veces”: “mover hacia adelante 200 mm”, “girar 60° a la izquierda”."
+    ]
+  },
+  "loops-7": {
+    "from": "e5a38877",
+    "title": "Dibuja una estrella",
+    "story": "Cuatro banderas y el inicio forman una estrella en el tapete. Una estrella son cinco líneas rectas y cinco giros cerrados, todos iguales: un bucle. Al recorrer una estrella, el robot gira dos vueltas completas, 720° en total.",
+    "goal": "Recorre la estrella: pasa por las cuatro banderas y regresa al inicio.",
+    "hints": [
+      "Cada lado de la estrella mide 300 mm. Usa Medir de una bandera a la siguiente para comprobarlo.",
+      "Cinco giros hacen 720°, así que cada giro es 720 ÷ 5 = 144°, a la izquierda.",
+      "“repetir 5 veces”: “mover hacia adelante 300 mm”, “girar 144° a la izquierda”."
+    ]
+  },
+  "loops-8": {
+    "from": "5723e592",
+    "title": "Arregla la estrella",
+    "story": "Este bucle debería recorrer la estrella de 2-7, pero el robot hace una figura de cinco lados y no pasa por tres de las cuatro banderas. Cinco giros de 72° hacen 360°: una vuelta. ¿Qué necesita una estrella?",
+    "goal": "Corrige el giro para que el robot recorra la estrella: que pase por las cuatro banderas y regrese al inicio.",
+    "hints": [
+      "Ejecútalo y mira: después de cinco giros de 72°, el robot dio una sola vuelta completa.",
+      "Al recorrer una estrella, el robot gira dos vueltas completas: 720°. Se reparten entre cinco giros.",
+      "Cambia “girar 72° a la izquierda” por “girar 144° a la izquierda”."
+    ]
+  },
+  "loops-9": {
+    "from": "51ad9b02",
+    "title": "Un cuadrado de verdad",
+    "story": "En la pantalla, cuatro lados y cuatro giros llevan al robot exactamente a donde empezó. En un piso real las ruedas patinan un poco y cada giro queda un poco desviado, y los cuatro errores pequeños se suman. Mira cuánto.",
+    "goal": "Recorre el cuadrado de 2-1 con el robot real y mira dónde termina.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pide ayuda a una persona adulta con los pasos de la computadora."
+    ],
+    "steps": [
+      "Pasa el nivel 2-1, Vuelta a la cuadra, en la pantalla.",
+      "Busca un piso plano y despejado. El robot recorre un cuadrado de 350 mm de lado, girando a la izquierda, así que deja espacio a su izquierda. Marca dónde empieza: un pedazo de cinta adhesiva delante de cada rueda.",
+      "En la página de 2-1, presiona Robot real. En la página Bloques, presiona Abrirlo, conecta el hub y presiona Ejecutar.",
+      "¿Dónde termina? Mide qué tan lejos están las ruedas de la cinta, y fíjate: ¿el robot apunta hacia el mismo lado que al principio?",
+      "En la página de 2-1, cambia el bucle para que se repita 8 veces (dos vueltas), presiona otra vez Robot real y ejecútalo. ¿Queda más lejos? Luego prueba en otro piso, como una alfombra."
+    ]
+  },
+  "loops-10": {
+    "from": "3be7d662",
+    "title": "Extra: Cuatro jardineras",
+    "story": "Un nivel más difícil, por si la unidad te pareció fácil. En la plaza hay cuatro jardineras, acomodadas en forma de cuadrado. El robot de jardinería da la vuelta a cada una, pasa por la bandera de su esquina más lejana y regresa al centro. Dar la vuelta a una jardinera es un bucle. Dar la vuelta a las cuatro es un bucle de ese bucle.",
+    "goal": "Da la vuelta a las cuatro jardineras, pasa por las cuatro banderas y regresa al inicio, con la menor cantidad de bloques que puedas.",
+    "hints": [
+      "Vuelta a una jardinera: “repetir 4 veces”: “mover hacia adelante 250 mm”, “girar 90° a la izquierda”. Ejecútalo: el robot queda otra vez en el centro, mirando hacia el mismo lado que al empezar.",
+      "Luego gira 90° a la izquierda, para que el siguiente cuadrado rodee la siguiente jardinera. Pon ese bucle y el giro dentro de otro bloque “repetir”.",
+      "“repetir 4 veces”: (“repetir 4 veces”: “mover hacia adelante 250 mm”, “girar 90° a la izquierda”), luego “girar 90° a la izquierda”."
+    ]
+  },
+  "loops-11": {
+    "from": "fa14b6e2",
+    "title": "Extra: Eslalon",
+    "story": "Un nivel más difícil. ¡Obra en la calle! Hay barreras, una que sale desde abajo, la siguiente desde arriba, y así, y el robot zigzaguea entre ellas hasta la llegada: sube en diagonal, baja en diagonal, una y otra vez. El nivel 1-10 también tenía un zigzag. Este es más largo, y un bucle puede recorrerlo.",
+    "goal": "Zigzaguea entre las barreras hasta la llegada sin tocar ninguna, con un bloque “repetir”.",
+    "hints": [
+      "Cada diagonal avanza 150 mm y sube o baja 150 mm: mide 212 mm. Subir una diagonal y bajar otra es una repetición del bucle.",
+      "Primero gira 45° a la izquierda, fuera del bucle. Dentro: “mover hacia adelante 212 mm”, “girar 90° a la derecha”, “mover hacia adelante 212 mm”, “girar 90° a la izquierda”.",
+      "“girar 45° a la izquierda”, luego “repetir 3 veces”: “mover hacia adelante 212 mm”, “girar 90° a la derecha”, “mover hacia adelante 212 mm”, “girar 90° a la izquierda”."
+    ]
+  }
+}

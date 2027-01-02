@@ -13,7 +13,7 @@
  *
  * The element says what it holds in `data-locale` and `data-source`.
  */
-import type { Locale } from '../../i18n/locales';
+import type { ClipLocale } from './lessons';
 import { canMoveTo } from './source';
 
 /** The parts of a video element the player uses (a fake in the tests). */
@@ -47,9 +47,9 @@ export interface ClipFileUrl {
 const AT_START = 0.05;
 
 export class ClipElement {
-  #holds: { locale: Locale; source: string; made: string | null } | null = null;
+  #holds: { locale: ClipLocale; source: string; made: string | null } | null = null;
   /** A language asked for by a press, still being found: where to go on, and whether to play. */
-  #going: { locale: Locale; at: number; play: boolean } | null = null;
+  #going: { locale: ClipLocale; at: number; play: boolean } | null = null;
   /** The moment to go to once the new file says its length. */
   #seekTo: number | null = null;
   /** The name of the error of the last play() the browser refused, or null. */
@@ -63,7 +63,7 @@ export class ClipElement {
   }
 
   /** What the element holds: the language and the source of its file, or null before the first. */
-  get holds(): { readonly locale: Locale; readonly source: string } | null {
+  get holds(): { readonly locale: ClipLocale; readonly source: string } | null {
     return this.#holds && { locale: this.#holds.locale, source: this.#holds.source };
   }
 
@@ -78,7 +78,7 @@ export class ClipElement {
    * playing if it was. A clip the element already holds is left as it is; `file` is asked for
    * only when it goes in. True when it went in.
    */
-  ready(locale: Locale, source: string, file: () => ClipFileUrl, start: boolean): boolean {
+  ready(locale: ClipLocale, source: string, file: () => ClipFileUrl, start: boolean): boolean {
     const now = this.#holds;
     if (now && now.locale === locale && now.source === source) return false;
     const asked = this.#going?.locale === locale ? this.#going : null;
@@ -95,7 +95,7 @@ export class ClipElement {
    * plays on from the same moment if the clip was playing; else (null) the clip pauses where it is
    * until {@link ready} gives that language's file.
    */
-  switchTo(locale: Locale, url: string | null): void {
+  switchTo(locale: ClipLocale, url: string | null): void {
     if (this.#holds?.locale === locale) return;
     const at = this.media.currentTime;
     const play = this.playing;
@@ -143,7 +143,7 @@ export class ClipElement {
     this.#holds = null;
   }
 
-  #load(locale: Locale, source: string, file: ClipFileUrl, at: number, play: boolean): void {
+  #load(locale: ClipLocale, source: string, file: ClipFileUrl, at: number, play: boolean): void {
     const before = this.#holds;
     this.#holds = { locale, source, made: file.made };
     this.#seekTo = at > AT_START ? at : null;

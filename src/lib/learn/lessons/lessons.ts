@@ -17,7 +17,7 @@
  * voices over music made for MatPilot.
  */
 import { LESSONS_FOLDER } from '../../offline/files';
-import { LOCALES, type Locale } from '../../i18n/locales';
+import { DEFAULT_LOCALE, type Locale } from '../../i18n/locales';
 import CLIPS from './clips.json';
 
 /** One file of the release, as ./clips.json lists it. */
@@ -127,6 +127,22 @@ export const ALL_CLIPS: readonly Lesson[] = [
   ...Object.values(PAGE_GUIDES),
 ];
 
+/**
+ * The languages the clips are made in: fewer than the site's. A page in another language shows the
+ * English clips and says so (ADR 0061 D6).
+ */
+export const CLIP_LOCALES = ['en', 'th'] as const satisfies readonly Locale[];
+
+export type ClipLocale = (typeof CLIP_LOCALES)[number];
+
+/** Whether the clips are made in a language of the site. */
+export const hasClips = (locale: Locale): locale is ClipLocale =>
+  (CLIP_LOCALES as readonly Locale[]).includes(locale);
+
+/** The language a clip plays in on a page in `locale`: its own, or English. */
+export const clipLocaleFor = (locale: Locale): ClipLocale =>
+  hasClips(locale) ? locale : DEFAULT_LOCALE;
+
 /** A unit's clip, if it has one. */
 export function lessonFor(unit: string): Lesson | undefined {
   return LESSONS.find((lesson) => lesson.unit === unit);
@@ -139,20 +155,20 @@ export function lessonKey(unitNumber: number, unit: string): string {
 
 export interface LessonFiles {
   /** The clip with its narration and music in each language: one file per language. */
-  readonly video: Readonly<Record<Locale, string>>;
+  readonly video: Readonly<Record<ClipLocale, string>>;
   /** Its still, shown before it plays: one for each language where the clip shows a page of the site. */
-  readonly poster: Readonly<Record<Locale, string>>;
+  readonly poster: Readonly<Record<ClipLocale, string>>;
   /** Its small picture on the map, in git and in the offline copy. */
   readonly thumb: string;
   /** Its captions, in each language. */
-  readonly captions: Readonly<Record<Locale, string>>;
+  readonly captions: Readonly<Record<ClipLocale, string>>;
 }
 
 /** The addresses of a clip's files on this site. */
 export function lessonFiles(lesson: Lesson): LessonFiles {
-  const all = (address: (locale: Locale) => string) =>
-    Object.fromEntries(LOCALES.map((locale) => [locale, address(locale)])) as Record<
-      Locale,
+  const all = (address: (locale: ClipLocale) => string) =>
+    Object.fromEntries(CLIP_LOCALES.map((locale) => [locale, address(locale)])) as Record<
+      ClipLocale,
       string
     >;
   const each = (extension: string) =>

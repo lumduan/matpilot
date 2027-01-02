@@ -117,6 +117,12 @@ export default function HomePage() {
           </h2>
           <ByLocale
             th={<Shot name="blocks-page" alt="หน้าบล็อก: บล็อกอยู่ทางซ้าย Python ของมันอยู่ทางขวา" />}
+            es={
+              <Shot
+                name="blocks-page"
+                alt="La página Bloques: los bloques a la izquierda, su Python a la derecha."
+              />
+            }
           >
             <Shot
               name="blocks-page"

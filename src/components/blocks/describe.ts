@@ -1,6 +1,6 @@
 import { GitHubError } from '@/lib/github/client';
 import type { FileKind } from '@/lib/github/files';
-import type { Locale } from '@/lib/i18n/locales';
+import { DATE_LOCALES, type Locale } from '@/lib/i18n/locales';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import { say, type Said } from '@/lib/learn/said';
 
@@ -14,12 +14,6 @@ export const sayRefusal = (
   locale: Locale,
   refusal: { readonly message: string; readonly said?: Said | null },
 ): string => (refusal.said ? sayIn(locale, refusal.said) : refusal.message);
-
-/**
- * How dates and times are written in each language shown, as BackupPanel writes them: not the
- * browser's own language, which may differ from the page's. The time zone stays the browser's.
- */
-const DATE_LOCALES: Readonly<Record<Locale, string>> = { en: 'en-GB', th: 'th-TH' };
 
 /** A message for the user from anything a GitHub call threw, in the language shown. */
 export function describeGitHubError(error: unknown, locale: Locale = 'en'): string {

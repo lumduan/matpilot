@@ -26,13 +26,13 @@ import { blockText } from '../language';
 /** A turn as the block shows it: "right 90°", in the blocks' language (../language.ts). */
 export function describeTurn(angle: number): string {
   if (angle === 0) return blockText('no turn');
-  return `${blockText(angle > 0 ? 'right' : 'left')} ${Math.abs(angle)}°`;
+  return blockText(angle > 0 ? 'right {n}°' : 'left {n}°', { n: Math.abs(angle) });
 }
 
 /** Steering as the block shows it: "left 30", in the blocks' language. */
 export function describeSteering(steering: number): string {
   if (steering === 0) return blockText('straight');
-  return `${blockText(steering > 0 ? 'right' : 'left')} ${Math.abs(steering)}`;
+  return blockText(steering > 0 ? 'right {n}' : 'left {n}', { n: Math.abs(steering) });
 }
 
 /** Degrees clockwise from straight up, -180 to 180. */

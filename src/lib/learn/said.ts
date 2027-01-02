@@ -65,6 +65,7 @@ export const plainNamer = (locale: Locale): Namer =>
 const SUBJECT: Record<Locale, { readonly the: RegExp; readonly named: (who: string) => string }> = {
   en: { the: /^The robot\b/, named: (who) => `Robot ${who}` },
   th: { the: /^หุ่น(ยนต์)?/, named: (who) => `หุ่น ${who} ` },
+  es: { the: /^El robot\b/, named: (who) => `El robot ${who}` },
 };
 
 function value(value: SaidValue, namer: Namer): string | number {

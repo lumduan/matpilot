@@ -1,0 +1,80 @@
+{
+  "robots-that-talk": {
+    "from": "85d10214",
+    "title": "Robots que conversan",
+    "about": "Ponerse de acuerdo sobre quién pasa primero en un cruce, como los autos y los robots que se dicen dónde están: espera un mensaje, di dónde estás y obedece una sola regla.",
+    "video": "Robots que conversan",
+    "realThing": "Los autos y los robots están empezando a hablarse por radio. Un auto puede enviar dónde está, qué tan rápido va y hacia dónde, muchas veces por segundo, y así otro auto puede oír que viene por una esquina antes de que nadie pueda verlo. Los robots que comparten un piso pueden turnarse en un cruce de la misma manera: uno dice que va a pasar, los demás esperan hasta que dice que ya salió, y todos obedecen la misma regla sobre quién pasa primero.",
+    "program": "Dos robots se encuentran en un cruce con un edificio en cada esquina, así que ninguno puede ver al otro. El robot B, en la pantalla, es un autobús con su programa ya hecho; el robot A es el tuyo. Tu robot espera el “clear” del autobús, dice también “crossing” y “clear”, obedece la regla de que quien dice “crossing” primero pasa primero, y resuelve el empate, cuando los dos lo dicen en el mismo momento.",
+    "need": "Para empezar no hace falta un robot: todos los niveles se ejecutan en 3D en la pantalla. Para hacerlo de verdad, basta con un robot LEGO® SPIKE Prime: el robot con pinza del curso tal como es, con sus sensores de color mirando hacia abajo. El segundo motor grande y el segundo sensor de color vienen en el set de expansión SPIKE Prime; con un solo sensor de color, el izquierdo, también funciona. El robot B solo está en la pantalla; de verdad, tú haces de robot B con dos tarjetas de papel, una roja y una verde, que deslizas debajo del sensor de color del robot. Cinta o libros para las calles ayudan, pero no hacen falta.",
+    "grownUps": "El proyecto enseña los mensajes entre dos programas que se ejecutan al mismo tiempo: esperar un mensaje en vez de adivinar un tiempo, decir dónde estás para que el otro robot pueda esperar, una sola regla que los dos robots obedecen para decidir quién pasa primero, y qué pasa cuando los dos deciden en el mismo momento, porque un mensaje tarda en llegar. Toma unos 45 minutos. Conviene hacer antes la unidad 15 (Dos robots, un equipo)."
+  },
+  "crossing-1": {
+    "from": "b1f57acf",
+    "title": "Espera el “clear”",
+    "story": "El robot A, el tuyo, espera en la línea de parada de un cruce. El robot B es un autobús en la otra calle, y su programa ya está hecho: en una parada de autobús, una tarjeta amarilla, dice “bus stop” y espera 2.5 segundos a los pasajeros; luego dice “crossing”, cruza y dice “clear” cuando ya salió. Los edificios no dejan que los robots se vean, así que escucha en vez de mirar. Adivinar, como “esperar 2.5 segundos”, funciona en una versión del tapete y no en la otra.",
+    "goal": "Espera hasta que el robot B diga “clear” y luego ve a la Casa verde, sin tocar nunca al robot B.",
+    "hints": [
+      "El programa del robot B ya está hecho: presiona Robot B, arriba de los bloques, para leerlo. Haz el del robot A.",
+      "Primero “esperar hasta recibir el mensaje clear”: el robot A se queda en su línea de parada hasta que el autobús dice que ya salió del cruce. Luego cruza hasta la Casa verde.",
+      "esperar hasta recibir el mensaje clear; mover 870 mm."
+    ],
+    "label": "Autobús en camino",
+    "trials": ["Autobús en su parada"]
+  },
+  "crossing-2": {
+    "from": "db2dd0c7",
+    "title": "Di dónde estás",
+    "story": "Ahora el autobús está en su parada y el robot A llega primero. En 2.5 segundos el autobús arranca, y no puede ver al robot A detrás del edificio. El robot B obedece una regla: si el otro robot está diciendo “crossing”, espera hasta que ese robot diga “clear”. Así que dile dónde estás. Un robot sigue enviando su mensaje hasta que envía otro.",
+    "goal": "Envía “crossing” antes de avanzar y “clear” cuando ya pasaste, para que el autobús espere: los dos robots en casa, sin tocarse nunca.",
+    "hints": [
+      "Si no dice nada, el robot A todavía está en el cruce cuando el autobús arranca.",
+      "Primero envía “crossing”. Luego avanza todo el camino hasta la Casa verde y envía “clear” ahí, para que el autobús pueda pasar.",
+      "enviar mensaje crossing; mover 1116 mm; enviar mensaje clear."
+    ]
+  },
+  "crossing-3": {
+    "from": "170224b6",
+    "title": "Quien lo dice primero",
+    "story": "Ahora los dos robots obedecen la misma regla, como quienes manejan en un cruce. En su línea de parada, un robot escucha: si el otro robot está diciendo “crossing”, espera hasta que diga “clear”. Luego dice “crossing” él también, cruza y dice “clear” en cuanto sale. En una versión del tapete el autobús ya está en camino; en la otra se detiene antes en su parada, y el robot A llega primero. Esperar al autobús todas las veces es seguro, pero lento: los dos robots deben estar en casa en 8 segundos o menos.",
+    "goal": "Obedece la regla en tu línea de parada y di “clear” en cuanto salgas: los dos robots en casa en 8 segundos o menos, sin tocarse nunca.",
+    "hints": [
+      "Primero avanza hasta tu línea de parada, “mover hacia adelante hasta que D vea rojo”: ahí es donde decide el robot A.",
+      "Si “último mensaje” es “crossing”, “esperar hasta recibir el mensaje clear”. Luego “enviar mensaje crossing”, “mover hacia adelante 420 mm”, que saca al robot A del camino del autobús, “enviar mensaje clear” y avanzar 450 mm más hasta la Casa verde.",
+      "mover hacia adelante hasta que D vea rojo; si último mensaje = “crossing”: esperar hasta recibir el mensaje clear; enviar mensaje crossing; mover 420 mm; enviar mensaje clear; mover 450 mm."
+    ],
+    "label": "Autobús en camino",
+    "trials": ["Autobús en su parada"]
+  },
+  "crossing-4": {
+    "from": "cad6bdea",
+    "title": "Los dos a la vez",
+    "story": "Ahora los dos robots pueden llegar a sus líneas de parada en el mismo momento. Cada uno escucha, no oye nada, dice “crossing” y avanza: un mensaje tarda un momento en llegar, así que ninguno oye al otro a tiempo. Los robots acuerdan una regla para el empate: el autobús, el robot B, pasa primero. Su programa es el mismo que en P5-3. Cambia el del robot A para que deje pasar al autobús cuando hay empate, y siga pasando las otras dos versiones en 8 segundos o menos.",
+    "goal": "Resuelve el empate: los dos robots en casa en 8 segundos o menos en las tres versiones, sin tocarse nunca.",
+    "hints": [
+      "Ejecuta el programa de P5-3 en “Los dos a la vez”: cada robot escuchó en el segundo 0, no oyó nada, dijo “crossing” y avanzó. Cada uno oyó al otro un momento después, cuando ya estaba en camino.",
+      "Di “crossing” en tu línea de parada, luego espera 0.2 segundos, más de lo que tarda en llegar un mensaje, y escucha otra vez: si el robot B también está diciendo “crossing”, espera hasta que diga “clear”.",
+      "mover hacia adelante hasta que D vea rojo; enviar mensaje crossing; esperar 0.2 segundos; si último mensaje = “crossing”: esperar hasta recibir el mensaje clear; mover 420 mm; enviar mensaje clear; mover 450 mm."
+    ],
+    "label": "Los dos a la vez",
+    "trials": ["Autobús en camino", "Autobús en su parada"]
+  },
+  "crossing-5": {
+    "from": "74daa425",
+    "title": "Un cruce de verdad",
+    "story": "En la pantalla, el robot B habla por radio. Con un solo robot, tú haces de robot B: una tarjeta roja debajo del sensor de color D del robot dice “el robot B está cruzando”, y una tarjeta verde que deslizas encima dice “clear”. Tu robot está atento a las tarjetas, como el robot de P5-1 estaba atento al “clear”.",
+    "goal": "Haz un cruce en el piso y ejecuta un programa que se detiene en la tarjeta roja y espera hasta que deslizas la verde debajo de su sensor.",
+    "hints": [
+      "Marca cada paso cuando lo termines.",
+      "Pide ayuda a una persona adulta con los pasos de la computadora."
+    ],
+    "steps": [
+      "Construye el robot con pinza, o revisa el tuyo, con los pasos de la unidad 0.",
+      "Recorta en papel una tarjeta roja y una tarjeta verde, cada una de unos 10 × 15 cm. En un piso claro, elige un cruce: dos tiras de cinta o dos filas de libros para las calles ayudan, pero no hacen falta.",
+      "Pon la tarjeta roja, acostada en el piso, de lado a lado en la calle del robot, justo antes del cruce: es la línea de parada, y significa “el robot B está cruzando”. Coloca el robot 30 cm antes de ella, mirando hacia ella, con un metro de piso después de la tarjeta.",
+      "En la página de P5-1, elige el robot A y presiona Robot real. En la página Bloques, presiona Abrirlo. Pon “mover hacia adelante hasta que D vea rojo” arriba de todo y, en lugar de “esperar hasta recibir el mensaje clear”, pon “esperar hasta que” con “sensor de color D ve verde” adentro. Conecta el hub y presiona Ejecutar. ¿El robot se detiene con el sensor D sobre la tarjeta roja, y espera?",
+      "Cuenta hasta tres y luego desliza desde un lado la tarjeta verde encima de la roja, debajo del sensor D: el robot B ha dicho “clear”. ¿El robot avanza? No acerques los dedos a sus ruedas.",
+      "Ejecútalo otra vez y desliza la tarjeta verde más pronto o más tarde. Por más que esperes, el robot también espera: eso es escuchar, no adivinar un tiempo."
+    ]
+  }
+}

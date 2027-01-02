@@ -130,15 +130,43 @@ describe('what a page loads before anything is pressed (the 2026-12-14 review, P
     '%s loads the site’s words in English only (src/lib/i18n/tables.ts)',
     (_name, file) => {
       const i18n = join(SRC, 'lib', 'i18n');
-      const thai = new Set([
+      const others = new Set([
         join(i18n, 'thai.ts'),
         join(i18n, 'th.ts'),
         join(i18n, 'th-english-blocks.ts'),
         join(SRC, 'lib', 'blocks', 'texts', 'th-quotes.json'),
+        join(i18n, 'spanish.ts'),
+        join(i18n, 'es.ts'),
+        join(i18n, 'es-english-blocks.ts'),
+        join(SRC, 'lib', 'blocks', 'texts', 'es-quotes.json'),
       ]);
-      expect(reached(file, (module) => thai.has(module))).toEqual([]);
+      expect(reached(file, (module) => others.has(module))).toEqual([]);
     },
   );
+
+  it('a language loads its own words and no other language’s', () => {
+    const i18n = join(SRC, 'lib', 'i18n');
+    const texts = join(SRC, 'lib', 'learn', 'texts');
+    const docs = join(SRC, 'components', 'docs');
+    const parts = (locale: string, other: string) =>
+      [
+        join(i18n, locale === 'th' ? 'thai.ts' : 'spanish.ts'),
+        join(texts, `${locale}.ts`),
+        join(docs, locale, 'every-block-texts.ts'),
+      ].flatMap((entry) =>
+        reached(
+          entry,
+          (module) =>
+            [
+              join(i18n, `${other}.ts`),
+              join(texts, `${other}.ts`),
+              join(docs, other, 'every-block.json'),
+            ].includes(module) || module.startsWith(join(texts, other, '/')),
+        ),
+      );
+    expect(parts('es', 'th')).toEqual([]);
+    expect(parts('th', 'es')).toEqual([]);
+  });
 
   it.each(['(studio)/blocks/page.tsx', '(site)/page.tsx', '(studio)/learn/page.tsx'])(
     '%s does not load the videos’ list (ADR 0044): only which episodes are out',

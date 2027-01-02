@@ -7,6 +7,7 @@ import { useLearnerName } from '@/hooks/useLearn';
 import { useLearners } from '@/hooks/useLearners';
 import { useLevelTexts } from '@/hooks/useLevelTexts';
 import { useLocale, useWords } from '@/hooks/useLocale';
+import { DATE_LOCALES } from '@/lib/i18n/locales';
 import { shownTitle } from '@/lib/learn/texts';
 import type { LevelCard } from '@/lib/learn/cards';
 import { faceOf } from '@/lib/learn/learners';
@@ -53,7 +54,7 @@ export function Certificate({
     return () => document.body.classList.remove('certificate-shown');
   }, []);
   // Thai dates read in the Thai way, with the Buddhist year (12 ธันวาคม 2569).
-  const date = new Date().toLocaleDateString(locale === 'th' ? 'th-TH' : 'en-GB', {
+  const date = new Date().toLocaleDateString(DATE_LOCALES[locale], {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

@@ -148,6 +148,58 @@ const WORDS: Readonly<Record<Locale, SignWords>> = {
       [/(\d)½/g, '$1 ครึ่ง'],
     ],
   },
+  es: {
+    signs: {
+      '+': 'más',
+      '−': 'menos',
+      '×': 'por',
+      '÷': 'dividido entre',
+      '=': 'igual a',
+      '<': 'menor que',
+      '>': 'mayor que',
+      '≤': 'como máximo',
+      '≥': 'como mínimo',
+      '±': 'más o menos',
+      '½': 'un medio',
+      '¼': 'un cuarto',
+      '¾': 'tres cuartos',
+      '↻': 'en sentido horario',
+      '↺': 'en sentido antihorario',
+      '→': 'luego',
+      '←': 'izquierda',
+      '↑': 'arriba',
+      '↓': 'abajo',
+      '▲': 'arriba',
+      '▼': 'abajo',
+      '◀': 'izquierda',
+      '▶': 'derecha',
+      '⊕': 'más',
+      '✓': 'correcto',
+      '✗': 'cruz',
+      '★': 'estrella',
+      '&': 'y',
+      '@': 'arroba',
+    },
+    units: {
+      'mm/s': ['milímetro por segundo', 'milímetros por segundo'],
+      '°/s': ['grado por segundo', 'grados por segundo'],
+      mm: ['milímetro', 'milímetros'],
+      cm: ['centímetro', 'centímetros'],
+      ms: ['milisegundo', 'milisegundos'],
+      m: ['metro', 'metros'],
+      s: ['segundo', 'segundos'],
+      '°': ['grado', 'grados'],
+      '%': ['por ciento', 'por ciento'],
+    },
+    dash: 'guion',
+    to: 'a',
+    names: [
+      [/matpilot\.org/gi, 'Mat Pilot punto org'],
+      [/matpilot/gi, 'Mat Pilot'],
+      [/½×/g, 'media velocidad'],
+      [/(\d)½/g, '$1 y medio'],
+    ],
+  },
 };
 
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
@@ -173,7 +225,7 @@ const UNITS: Readonly<Record<Locale, { readonly after: RegExp; readonly alone: R
       ),
     };
   };
-  return { en: made('en'), th: made('th') };
+  return { en: made('en'), th: made('th'), es: made('es') };
 })();
 
 /** A text's words in `language`, for the voice: on one line, with only words, digits and pauses. */
@@ -242,13 +294,16 @@ const QUOTE = /“[^“”]*”/g;
  *
  * The Thai is full of Latin names (ports, variables, a child's own blocks: “if …” ทำ lamp), so on
  * a Thai page any Thai letter makes the text Thai. On an English page the more letters decide.
+ * Spanish and English share their letters, so a text without Thai is in the page's own language: a
+ * Spanish page's is read by the Spanish voice, its English block names too.
  */
 export function languageOf(text: string, shown: Locale): Locale {
   for (const part of [text.replace(QUOTE, ' '), text]) {
     const thai = part.match(THAI)?.length ?? 0;
     const latin = part.match(LATIN)?.length ?? 0;
     if (thai + latin === 0) continue;
-    return thai > latin || (shown === 'th' && thai > 0) ? 'th' : 'en';
+    if (thai > latin || (shown === 'th' && thai > 0)) return 'th';
+    return shown === 'es' ? 'es' : 'en';
   }
   return shown;
 }

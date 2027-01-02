@@ -1,11 +1,11 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LOCALES } from '../../i18n/locales';
 import { keepsOffline, LESSONS_FOLDER } from '../../offline/files';
 import { UNITS } from '../course';
 import {
   ALL_CLIPS,
+  CLIP_LOCALES,
   CLIP_LIST,
   clock,
   INSTALL_CLIP,
@@ -105,13 +105,13 @@ describe('the lesson clips (ADR 0030)', () => {
     });
     for (const lesson of LESSONS) {
       const files = lessonFiles(lesson);
-      for (const locale of LOCALES) {
+      for (const locale of CLIP_LOCALES) {
         expect(files.video[locale].startsWith(LESSONS_FOLDER)).toBe(true);
         expect(files.captions[locale].startsWith(LESSONS_FOLDER)).toBe(true);
         // The clips stay out of the offline copy; the map's picture is in it.
         expect(keepsOffline(files.video[locale])).toBe(false);
       }
-      for (const locale of LOCALES) expect(keepsOffline(files.poster[locale])).toBe(false);
+      for (const locale of CLIP_LOCALES) expect(keepsOffline(files.poster[locale])).toBe(false);
       expect(keepsOffline(files.thumb)).toBe(true);
     }
   });
