@@ -268,6 +268,7 @@ export interface AskHandle {
 export function AskYourOwnAi({
   level,
   number,
+  made = false,
   goal,
   run,
   passed,
@@ -278,8 +279,10 @@ export function AskYourOwnAi({
   ref,
 }: {
   readonly level: Level;
-  /** "4-2", "P1-2"; `null` for a made level. */
+  /** "4-2", "P1-2"; `null` for a level with none. */
   readonly number: string | null;
+  /** A level somebody made: the text says so to the AI. */
+  readonly made?: boolean;
   /** The goal in the language shown. */
   readonly goal: string;
   readonly run: ReturnType<typeof useLevelRun>;
@@ -379,6 +382,7 @@ export function AskYourOwnAi({
           asked={asked}
           level={level}
           number={number}
+          made={made}
           goal={goal}
           shown={shown}
           label={label}
@@ -445,6 +449,7 @@ function LevelAskDialog({
   asked,
   level,
   number,
+  made = false,
   goal,
   shown,
   label,
@@ -457,6 +462,7 @@ function LevelAskDialog({
   readonly asked: Asked;
   readonly level: Level;
   readonly number: string | null;
+  readonly made?: boolean;
   readonly goal: string;
   readonly shown: ReturnType<typeof shownLevel>;
   readonly label: (english: string) => string;
@@ -492,6 +498,7 @@ function LevelAskDialog({
             shown,
             goal,
             number,
+            made,
             idea: id && ideaOf(id, words),
             label,
             programs,

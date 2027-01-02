@@ -125,7 +125,7 @@ function checkBlocks(tops: readonly unknown[]): void {
     if (blocks > LOAD_LIMITS.blocks) {
       throw new RefusedProgram(`more than ${LOAD_LIMITS.blocks} blocks in a tab`);
     }
-    if (isObject(state.next)) todo.push([state.next.block, depth]);
+    if (isObject(state.next)) todo.push([state.next.block, depth], [state.next.shadow, depth]);
     if (isObject(state.inputs)) {
       for (const input of Object.values(state.inputs)) {
         if (!isObject(input)) continue;

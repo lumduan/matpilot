@@ -85,8 +85,10 @@ export interface LevelAsk {
   /** The level's words in the language shown. */
   readonly shown: Pick<ShownLevel, 'title' | 'story' | 'question' | 'step'>;
   readonly goal: string;
-  /** "4-2", "P1-2"; `null` for a made level. */
+  /** "4-2", "P1-2"; `null` for a level with none: a made level, today's. */
   readonly number: string | null;
+  /** A level somebody made (ADR 0023), whose words are not MatPilot's. */
+  readonly made?: boolean;
   /** The one sentence that names the idea of its unit or project (`ideaOf`); `null` for neither. */
   readonly idea: string | null;
   /** A thing on the mat, from its English name. */
@@ -297,7 +299,7 @@ export function levelAskText(ask: LevelAsk): string {
           ? words('askAi.p.level', { n: ask.number, title: shown.title })
           : words('askAi.p.ownLevel', { title: shown.title }),
         // A made level's words are anybody's (a link, a file), and go to an AI as the learner's own.
-        ...(ask.number ? [] : [words('askAi.p.madeBySomebody')]),
+        ...(ask.made ? [words('askAi.p.madeBySomebody')] : []),
         ...(shown.story.trim() ? [cut(shown.story.trim(), 600)] : []),
         words('askAi.p.goal', { goal: ask.goal }),
         ...(shown.question ? [words('askAi.p.question', { question: shown.question })] : []),

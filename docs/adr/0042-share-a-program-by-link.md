@@ -105,7 +105,8 @@ dismissed, so a reload does not open it again. While the question stands, a relo
 
 - **A link: 3,900 characters** and the address. One message takes 5,000 on LINE and 4,096 on WhatsApp
   by their messaging interfaces' documentation, and 2,000 on Discord; the limits of the apps
-  themselves were not confirmed. A stack of 1,000 different moves takes 3,207. Longer: "This program
+  themselves were not confirmed. A stack of 1,000 different moves takes 3,207 (➡️ more
+  than a link may hold since 2027-01-02: D4, about 740 moves). Longer: "This program
   is too big for a link: save it as a file", with Save one press away.
 - **A code: version 25,** 117 squares on a side, 1,273 characters. The standard goes to version 40
   (2,953 characters), but such a code is hard to read from across a room. The Learn solutions with

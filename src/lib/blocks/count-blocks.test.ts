@@ -23,6 +23,12 @@ describe('the blocks of a saved program', () => {
     expect(countBlocks([{ workspace: {} }, tab()], 100)).toBe(0);
   });
 
+  it('are counted under a shadow too, which Blockly makes as it makes a block', () => {
+    let stack: object = { type: 'mp_sound_beep' };
+    for (let n = 0; n < 99; n += 1) stack = { type: 'mp_sound_beep', next: { shadow: stack } };
+    expect(countBlocks([tab(stack)], 1000)).toBe(100);
+  });
+
   it('stop being counted past the limit, and no state of a file breaks the counting', () => {
     const many = tab(...Array.from({ length: 9000 }, () => ({ type: 'mp_beep' })));
     expect(countBlocks([many], 10)).toBe(11);

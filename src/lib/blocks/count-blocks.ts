@@ -24,7 +24,7 @@ export function countBlocks(tabs: readonly { readonly workspace: object }[], mos
     if (isObject(block.extraState))
       for (const parts of [block.extraState.elseIfCount, block.extraState.itemCount])
         if (typeof parts === 'number' && parts > 0) count += parts;
-    if (isObject(block.next)) todo.push(block.next.block);
+    if (isObject(block.next)) todo.push(block.next.block, block.next.shadow);
     if (isObject(block.inputs))
       for (const input of Object.values(block.inputs))
         if (isObject(input)) todo.push(input.block, input.shadow);

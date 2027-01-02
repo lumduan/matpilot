@@ -20,7 +20,8 @@ export const SHARE_LIMITS = {
   /**
    * The packed text, in characters: with an address in front, the link stays under 4,000, so
    * it fits in one message (LINE's messages for programs take 5,000, WhatsApp's 4,096; Discord's
-   * take 2,000, and say so). Measured: a stack of 1,000 moves, each another distance, takes 3,207.
+   * take 2,000, and say so). Measured: a stack of 1,000 moves, each another distance, takes 3,207,
+   * which is more blocks than a link may hold since 2027-01-02.
    */
   packed: 3900,
   /** The file it unpacks to, in characters: as much as Learn hands over (from-learn.ts). */

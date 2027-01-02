@@ -287,13 +287,14 @@ describe('the words of a level somebody made', () => {
     const level = ALL_LEVELS.find((each) => each.id === 'moves-1')!;
     for (const locale of LOCALES) {
       const words = wordsFor(locale);
-      const ask = (number: string | null) =>
+      const ask = (number: string | null, made: boolean) =>
         levelAskText({
           words,
           level,
           shown: { title: 'T', story: 'S', question: null, step: (_, text) => text },
           goal: 'G',
           number,
+          made,
           idea: null,
           label: (english) => english,
           kind: 'idea',
@@ -302,10 +303,12 @@ describe('the words of a level somebody made', () => {
           thought: '',
         });
       const line = words('askAi.p.madeBySomebody');
-      expect(ask(null)).toContain(line);
+      expect(ask(null, true)).toContain(line);
       // Before the words themselves.
-      expect(ask(null).indexOf(line)).toBeLessThan(ask(null).indexOf('\nS\n'));
-      expect(ask('1-1')).not.toContain(line);
+      expect(ask(null, true).indexOf(line)).toBeLessThan(ask(null, true).indexOf('\nS\n'));
+      expect(ask('1-1', false)).not.toContain(line);
+      // Today's level has no number, and is MatPilot's own.
+      expect(ask(null, false)).not.toContain(line);
     }
   });
 });
@@ -325,6 +328,7 @@ describe('a made level with as much to say as one may have (own-level.ts, OWN_LI
     },
     goal: long(OWN_LIMITS.goal),
     number: null,
+    made: true,
     idea: null,
     label: (english: string) => english,
     thought: 'x'.repeat(MAX_THOUGHT_LENGTH),
