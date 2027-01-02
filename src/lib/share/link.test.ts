@@ -327,6 +327,32 @@ describe('a link made to do harm', () => {
     expect(out).toBeLessThan(2_200_000);
   });
 
+  it('with the same small block thousands of times, it is refused before a block is made', async () => {
+    // A few hundred characters that froze the page for half a minute (a review of 2027-01-02).
+    const stack = (blocks: number) =>
+      Array.from({ length: blocks }, () => ({ type: 'mp_beep' }) as State).reduceRight(
+        (next, block) => ({ ...block, next: { block: next } }),
+      );
+    const program = (tabs: number, blocks: number) =>
+      part(
+        JSON.stringify({
+          ...TINY,
+          tabs: Array.from({ length: tabs }, (_, k) => ({
+            name: k === 0 ? 'main' : `tab ${k}`,
+            workspace: { blocks: { languageVersion: 0, blocks: [stack(blocks)] } },
+          })),
+        }),
+      );
+    const bomb = program(5, 400);
+    expect(bomb.length).toBeLessThan(1000);
+    expect(await unpackProgram(bomb)).toMatchObject({
+      ok: false,
+      said: { key: 'share.tooBigOpen' },
+    });
+    expect(await unpackProgram(program(1, SHARE_LIMITS.blocks))).toMatchObject({ ok: true });
+    expect(await unpackProgram(program(1, SHARE_LIMITS.blocks + 1))).toMatchObject({ ok: false });
+  });
+
   it('that the words table would make huge, it is refused before it is made', async () => {
     const longest = WORDS_1.reduce(
       (best, word, i) => (word.length > WORDS_1[Number(best)]!.length ? String(i) : best),

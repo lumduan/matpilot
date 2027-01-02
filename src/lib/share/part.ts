@@ -25,6 +25,13 @@ export const SHARE_LIMITS = {
   packed: 3900,
   /** The file it unpacks to, in characters: as much as Learn hands over (from-learn.ts). */
   text: 500_000,
+  /**
+   * The blocks of a program in all its tabs, with their values (../blocks/count-blocks.ts): as many as
+   * a level someone made may have. The same blocks again and again pack so well that a link of a few
+   * hundred characters held thousands, which froze the page that opened them, and again at each visit
+   * (a review of 2027-01-02). A child's program has a few hundred at most.
+   */
+  blocks: 1500,
 } as const;
 
 /**

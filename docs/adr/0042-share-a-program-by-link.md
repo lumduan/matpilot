@@ -86,7 +86,10 @@ into the program's name, its blocks or its robot's name goes along: the Docs say
 (`parseProgramFile`, then `upgrade.ts`), so it has the same refusals and limits, and nothing more is
 trusted. Before that: at most 3,900 characters packed and 500,000 unpacked. Unpacking goes 256 bytes
 at a time and stops at the limit, so a link made to unpack into something huge is dropped soon after it. A
-link that is cut, changed, too big or newer is refused in one sentence.
+link that is cut, changed, too big or newer is refused in one sentence. ➡️ Since 2027-01-02 a program
+in a link has at most 1,500 blocks in all its tabs, with their values, as a made level has, and one in
+a file 5,000: the same block again and again packs so well that a short link could hold more than a
+page can draw.
 
 **D5. Opening never runs anything, and never replaces work without asking.**
 

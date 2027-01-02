@@ -31,6 +31,7 @@ import {
   type GitHubLink,
   type ProgramMeta,
 } from '@/lib/blocks/program-meta';
+import { FILE_BLOCKS, countBlocks } from '@/lib/blocks/count-blocks';
 import { newProgramRobot, type PortMove, type PortUse } from '@/lib/blocks/program-robot';
 import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
@@ -465,6 +466,8 @@ export function useBlocksEditor(
       if (!handle) return refuse({ key: 'blocks.stillLoading' });
       const parsed = parseProgramFile(text, fileName);
       if (!parsed.ok) return parsed;
+      if (countBlocks(parsed.tabs, FILE_BLOCKS) > FILE_BLOCKS)
+        return refuse({ key: 'files.tooLargeProgram' });
       // A program opened keeps exactly the robot it was saved with, none included (ADR 0016,
       // amendment of 2026-12-18, decision 4). Until then a file without a robot took the robot
       // chosen here, which hid that it had none: the page now says so, offers the robots, and
