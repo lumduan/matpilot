@@ -35,7 +35,7 @@ import { putOnShelf } from '@/lib/blocks/last-programs';
 import { newProgramRobot, type PortMove, type PortUse } from '@/lib/blocks/program-robot';
 import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
-import { forgetText, keepText } from '@/lib/storage/keep';
+import { forgetText, keepText, setWithRoom } from '@/lib/storage/keep';
 import { KeptText } from '@/lib/storage/kept-text';
 import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { downloadTextFile } from './downloadFile';
@@ -372,11 +372,10 @@ export function useBlocksEditor(
     const handle = editor.current;
     if (!handle || (kept.program.news() === null && kept.meta.news() === null)) return;
     const newest = readSavedProgram(kept);
-    const before = [handle.save(), handle.meta()] as const;
     try {
+      // Nothing for the shelf: what was here is the same program a moment older, and the window where
+      // another one was opened has put it there.
       handle.follow(newest ?? handle.save(), readSavedMeta(kept));
-      if (programsTabs(JSON.stringify(newest)) !== programsTabs(JSON.stringify(before[0])))
-        shelve(...before);
     } catch (error) {
       // Blocks this page does not know, from a newer MatPilot in the other window: these stay, and
       // are not kept over the newer ones until something is changed here.
@@ -448,7 +447,7 @@ export function useBlocksEditor(
       robotId: meta.robot?.id ?? null,
     };
     try {
-      window.localStorage.setItem(HANDOFF_KEY, JSON.stringify(handoff));
+      setWithRoom(HANDOFF_KEY, JSON.stringify(handoff));
     } catch {
       // The Mats page then says it has no program.
     }

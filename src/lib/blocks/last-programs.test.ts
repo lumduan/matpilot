@@ -176,6 +176,34 @@ describe('the last programs on this computer', () => {
     });
   });
 
+  it('keeps the older ones beside a program too long for it', () => {
+    const long = program(9, {
+      tabs: [{ name: 'main', workspace: moves(...Array.from({ length: 300 }, () => 9)) }],
+    });
+    const text = lastText([long, program(1), program(2)], lastText([long]).length - 1);
+    expect(readLast(text).map((each) => each.name)).toEqual(['Drive 1', 'Drive 2']);
+  });
+
+  it('never stops the page, not with a stack too deep to be written as text', () => {
+    let next: object = { type: 'mp_sound_beep' };
+    for (let n = 0; n < 50_000; n += 1) next = { type: 'mp_sound_beep', next: { block: next } };
+    const deep = [
+      {
+        name: 'main',
+        workspace: {
+          blocks: { languageVersion: 0, blocks: [{ type: 'mp_program', next: { block: next } }] },
+        },
+      },
+    ];
+    expect(() => JSON.stringify(deep, (_, value: unknown) => value)).toThrow(RangeError);
+    const some = shelf();
+    putOnShelf(program(1), some.storage);
+    expect(() => putOnShelf(program(2, { tabs: deep }), some.storage)).not.toThrow();
+    expect(lastBeside(storedLast(some.storage), deep).map((each) => each.name)).toEqual([
+      'Drive 1',
+    ]);
+  });
+
   it('is emptied', () => {
     const some = shelf();
     putOnShelf(program(1), some.storage);

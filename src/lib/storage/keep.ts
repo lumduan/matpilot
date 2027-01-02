@@ -114,6 +114,24 @@ function makeRoom(storage: Partial<Pick<Storage, 'getItem' | 'removeItem'>>): bo
 }
 
 /**
+ * Keeps `text` under `key` as `setItem` does, for what has words of its own when it cannot be kept
+ * (a made level, blocks handed to another page): where the storage is full, the older copies in it make
+ * room first. Throws as `setItem` does.
+ */
+export function setWithRoom(
+  key: string,
+  text: string,
+  storage: () => Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = () => window.localStorage,
+): void {
+  try {
+    storage().setItem(key, text);
+  } catch (error) {
+    if (!makeRoom(storage())) throw error;
+    storage().setItem(key, text);
+  }
+}
+
+/**
  * Keeps `text` under `key` in this browser's local storage, and tells the watch whether it was
  * kept. Reaching `localStorage` itself can throw (storage turned off), so it is reached inside.
  * Where the storage is full, the older copies in it make room first.

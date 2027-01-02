@@ -12,7 +12,7 @@ import {
   type PathDraft,
 } from '@/lib/mats/path-edit';
 import type { PathItem } from '@/lib/mats/path';
-import { keepText } from '@/lib/storage/keep';
+import { keepText, setWithRoom } from '@/lib/storage/keep';
 import { KeptText } from '@/lib/storage/kept-text';
 import { useFollowOtherWindow } from './useFollowOtherWindow';
 
@@ -44,7 +44,7 @@ export function forgetMatPath(matId: string): void {
     const paths = stored();
     if (!(matId in paths)) return;
     delete paths[matId];
-    window.localStorage.setItem(PATHS_KEY, pathsData(paths));
+    setWithRoom(PATHS_KEY, pathsData(paths));
   } catch {
     // Storage is blocked: nothing was kept.
   }

@@ -431,12 +431,14 @@ saved a file.
 
 - **What is replaced goes on a shelf** in this browser (`src/lib/blocks/last-programs.ts`), and so does the
   program as it was when somebody came back to the page, for the day a good program is spoilt and the page
-  closed. Only somebody's own work: never the starter program nor an empty page, and each program once.
+  closed. Never the starter program nor an empty page, and each program once; one from a video or a level
+  counts as soon as it has been opened. A second window that follows the first puts nothing there: each
+  small change would push somebody's program off.
 - **The Load window shows it**, under the two cards: a card each, with the program seen from far away (its
   blocks as bars in their colours, `tiny-picture.ts`), its name and its time. A press opens it as a file is
   opened, with Undo. With nothing on the shelf the window is as it was; the page itself does not change.
 - **At most twelve**, four of them from visits, and at most 400,000 letters. The shelf gives its room away when
-  the browser's storage is full: `keepText` empties it before it says that something was not kept.
+  the browser's storage is full: `keepText` and `setWithRoom` empty it before anything is said not to have been kept.
 - **Clear** takes them all away, for a shared computer. The privacy page names them. They are not in the
   backup: the backup holds what the pages show, and the shelf goes by itself.
 - It belongs to the computer, not to a learner, as the Blocks page does.

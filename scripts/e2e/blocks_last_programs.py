@@ -8,6 +8,9 @@ in English, and at 390 × 844 in Thai and in Spanish with the dark theme:
   window, with its name, its time and its blocks as coloured bars, and a press brings it back;
 - a program opened from a file puts the one before it there; the one on the page is not listed;
 - Clear asks first, and takes them all away from the browser's storage;
+- two windows side by side: each small change in one is followed by the other, and nobody's program
+  goes off the shelf for it;
+- a stack of 3,000 blocks opens, and puts nothing off the shelf;
 - nothing scrolls sideways, and a card is big enough for a finger.
 
 Screenshots go to E2E_SHOTS, or a new temporary folder: look at them, the bars must look like the
@@ -21,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 
 from why_it_stopped import BASE, T, check, dp, move, num, results
 
@@ -124,6 +128,76 @@ def whole(page, width, height, locale, dark):
     check(f"{where}: and leaves the page's program", page.eval(ON_PAGE) == "Square" and page.eval(BLOCKS) > 3)
 
 
+def window(port):
+    """A page in a window of its own: a tab of the same window is hidden, and follows nothing."""
+    about = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=20).read())
+    browser = dp.websocket.create_connection(about["webSocketDebuggerUrl"], timeout=60, suppress_origin=True)
+    try:
+        browser.send(json.dumps({"id": 1, "method": "Target.createTarget",
+                                 "params": {"url": "about:blank", "newWindow": True, "width": 1280, "height": 720}}))
+        made = json.loads(browser.recv())
+        while made.get("id") != 1:
+            made = json.loads(browser.recv())
+    finally:
+        browser.close()
+    return dp.Page(f"ws://127.0.0.1:{port}/devtools/page/{made['result']['targetId']}")
+
+
+def others():
+    """Five children's programs, on the shelf since the morning."""
+    return [{"at": f"2027-01-02T0{k}:00:00.000Z", "name": f"Child {k}", "tabs": [{"name": "main", "workspace": {"blocks": {
+        "languageVersion": 0, "blocks": [{"type": "mp_program", "id": "b-start", "x": 40, "y": 40, "next": dp.statements(move(300 + k, "b-a"))}]}}}]}
+        for k in range(1, 6)]
+
+
+NAMES = f"JSON.parse(localStorage.getItem('{SHELF}') ?? '[]').map((e) => e.name)"
+
+
+def start_with(page, workspace, name):
+    page.go(f"{BASE}/robots.txt")
+    page.eval("localStorage.clear()")
+    for key, value in {"matpilot.locale.v1": "en", SHELF: json.dumps(others()),
+                       "matpilot.blocks.tabs.v2": json.dumps({"tabs": [{"name": "main", "workspace": workspace}], "active": "main"}),
+                       "matpilot.blocks.program.v1": json.dumps({"name": name, "github": None, "robot": None})}.items():
+        page.eval(f"localStorage.setItem({json.dumps(key)}, {json.dumps(value)})")
+
+
+def side_by_side(port):
+    first = window(port)
+    start_with(first, {"blocks": {"languageVersion": 0, "blocks": [
+        {"type": "mp_program", "id": "b-start", "x": 40, "y": 40, "next": dp.statements(move(100, "b-a"))}]}}, "Nok's drive")
+    blocks_page(first)
+    second = window(port)
+    blocks_page(second)
+    seen = [first.eval("document.visibilityState"), second.eval("document.visibilityState")]
+    check("two windows are both seen", seen == ["visible", "visible"], seen)
+    before = second.eval(NAMES)
+    for number in range(101, 107):
+        at = first.eval("""(() => { const field = [...document.querySelectorAll('.blocklyBlockCanvas .blocklyEditableField')]
+            .find((e) => /^\\d{3}$/.test(e.textContent.trim()) && !e.closest('.blocklyFlyout'));
+          const r = field.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()""")
+        for kind in ("mousePressed", "mouseReleased"):
+            first.send("Input.dispatchMouseEvent", {"type": kind, "x": at[0], "y": at[1], "button": "left", "clickCount": 1})
+        first.until("!!document.querySelector('.blocklyHtmlInput')", timeout=10)
+        first.eval("document.querySelector('.blocklyHtmlInput').select()")
+        first.send("Input.insertText", {"text": str(number)})
+        for kind in ("keyDown", "keyUp"):
+            first.send("Input.dispatchKeyEvent", {"type": kind, "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
+        second.until(f"[...document.querySelectorAll('.blocklyBlockCanvas .blocklyEditableField')].some((e) => e.textContent.trim() === '{number}')", timeout=15)
+    after = second.eval(NAMES)
+    check("the second window follows six changes, and the shelf stays as it was", after == before and "Child 5" in after, (before, after))
+
+
+def long_stack(page):
+    page.send("Emulation.setDeviceMetricsOverride", {"width": 1280, "height": 720, "deviceScaleFactor": 1, "mobile": False})
+    stop = [{"type": "mp_move_stop", "id": f"b-{k}"} for k in range(3000)]
+    start_with(page, {"blocks": {"languageVersion": 0, "blocks": [{"type": "mp_program", "id": "b-start", "x": 40, "y": 40, "next": dp.statements(*stop)}]}}, "Long")
+    blocks_page(page)
+    check("a stack of 3,000 blocks opens", True)
+    names = page.eval(NAMES)
+    check("and puts nobody's program off the shelf", [name for name in names if name != "Long"] == [f"Child {k}" for k in range(1, 6)], names)
+
+
 def main():
     os.makedirs(SHOTS, exist_ok=True)
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
@@ -140,6 +214,11 @@ def main():
             except Exception as error:  # one size that breaks must not hide the others
                 picture(page, f"broken-{size[0]}-{size[2]}")
                 check(f"{size[0]} {size[2]} runs through", False, f"{type(error).__name__}: {error}")
+        for part in (lambda: side_by_side(port), lambda: long_stack(page)):
+            try:
+                part()
+            except Exception as error:
+                check("the two windows and the long stack run through", False, f"{type(error).__name__}: {error}")
         errors = page.errors()
         check("no console errors", not errors, "; ".join(errors[:5]))
     finally:

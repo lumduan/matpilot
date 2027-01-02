@@ -4,7 +4,7 @@
  * the page was left. Now what was there is put on a shelf in this browser, and the Load window
  * shows it: a child who comes back to a computer that somebody else used finds their program.
  *
- * Only somebody's work goes on the shelf, never the starter program or an empty page. It holds the
+ * Only a program with something in it goes on the shelf, never the starter program or an empty page. It holds the
  * last few, each once; it gives its room away when the browser's storage is full (../storage/keep.ts),
  * since what the page shows now comes before what it showed once.
  */
@@ -52,8 +52,14 @@ const blocksText = (tabs: readonly ProgramTabState[]) =>
     return (key === 'id' || key === 'x' || key === 'y') && isBlock(this) ? undefined : value;
   });
 
-const sameBlocks = (a: Pick<LastProgram, 'tabs'>, b: Pick<LastProgram, 'tabs'>) =>
-  blocksText(a.tabs) === blocksText(b.tabs);
+/** A stack of thousands of blocks is too deep to be written as text so: it is then like no other. */
+function sameBlocks(a: Pick<LastProgram, 'tabs'>, b: Pick<LastProgram, 'tabs'>): boolean {
+  try {
+    return blocksText(a.tabs) === blocksText(b.tabs);
+  } catch {
+    return false;
+  }
+}
 
 /** The shelf as it is kept; anything unexpected in it is left out. */
 export function readLast(text: string | null): LastProgram[] {
@@ -87,7 +93,8 @@ export function readLast(text: string | null): LastProgram[] {
     .slice(0, MAX_LAST);
 }
 
-/** The shelf as text, for storage: the newest first, as many as the letters allow. */
+/** The shelf as text, for storage: the newest first, as many as the letters allow; one too long for
+ * it takes no other's place. */
 export function lastText(list: readonly LastProgram[], most = MAX_LETTERS): string {
   const parts: string[] = [];
   let letters = 2;
@@ -98,7 +105,7 @@ export function lastText(list: readonly LastProgram[], most = MAX_LETTERS): stri
       ...(robot ? { robot: robotData(robot) } : {}),
       ...(visit ? { visit } : {}),
     });
-    if (letters + part.length + 1 > most) break;
+    if (letters + part.length + 1 > most) continue;
     parts.push(part);
     letters += part.length + 1;
   }
@@ -138,15 +145,13 @@ export function storedLast(storage: () => Shelf = browserShelf): LastProgram[] {
 /**
  * Puts a program on the shelf of this browser. Where there is no room for all, the oldest go; where
  * there is none at all, nothing is kept, and nothing is said: the page shows the program it has,
- * and its own notice says when that one is not kept.
+ * and its own notice says when that one is not kept. It never throws: the page opens without it.
  */
 export function putOnShelf(program: LastProgram, storage: () => Shelf = browserShelf): void {
-  const list = withProgram(storedLast(storage), program);
   for (let most = MAX_LETTERS; most >= MAX_LETTERS / 16; most /= 2) {
-    const text = lastText(list, most);
-    if (text === '[]') return;
     try {
-      storage().setItem(LAST_PROGRAMS_KEY, text);
+      const text = lastText(withProgram(storedLast(storage), program), most);
+      if (text !== '[]') storage().setItem(LAST_PROGRAMS_KEY, text);
       return;
     } catch {
       // Full, or turned off: fewer of them, then none.

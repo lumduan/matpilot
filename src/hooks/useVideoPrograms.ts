@@ -14,6 +14,7 @@ import {
   videoProgramUrl,
   type FromVideo,
 } from '@/lib/video-programs/hand-over';
+import { setWithRoom } from '@/lib/storage/keep';
 
 // --- The Videos page ---------------------------------------------------------------------------
 
@@ -65,7 +66,7 @@ export function useOpenVideoProgram(): {
           return failed('fetch');
         }
         try {
-          window.localStorage.setItem(FROM_VIDEO_KEY, data);
+          setWithRoom(FROM_VIDEO_KEY, data);
         } catch {
           return failed('keep');
         }

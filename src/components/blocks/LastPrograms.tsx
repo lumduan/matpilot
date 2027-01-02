@@ -59,8 +59,12 @@ export function LastPrograms({
         <button
           type="button"
           className="button button-small"
-          onClick={() => {
-            if (window.confirm(words('files.lastClearConfirm'))) clear();
+          onClick={(event) => {
+            if (!window.confirm(words('files.lastClearConfirm'))) return;
+            // The button goes with the programs: the keyboard goes on from the window's first one.
+            const first = event.currentTarget.closest('dialog')?.querySelector('button');
+            clear();
+            first?.focus();
           }}
           data-testid="last-programs-clear"
         >

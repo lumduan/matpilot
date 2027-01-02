@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { KeepWatch, forgetText, keepText } from './keep';
+import { KeepWatch, forgetText, keepText, setWithRoom } from './keep';
 import { askToKeep } from './persist';
 
 const storage = (kept = false, granted = true) => ({
@@ -41,6 +41,21 @@ describe('a full storage', () => {
     expect(keepText('matpilot.learn.progress.v1', 'stars', 'progress', keep, local)).toBe(true);
     expect([...kept]).toEqual([['matpilot.learn.progress.v1', 'stars']]);
     expect(keep.shown).toEqual([]);
+  });
+
+  it('lets go of them for what has words of its own too, and throws when that is not enough', () => {
+    const { kept, storage: local } = crowded();
+    setWithRoom('matpilot.learn.own.v1', 'a level', local);
+    expect([...kept]).toEqual([['matpilot.learn.own.v1', 'a level']]);
+    expect(() => setWithRoom('k', 'v', crowded(true).storage)).toThrow('full');
+    const full = () => ({
+      getItem: () => null,
+      removeItem: () => undefined,
+      setItem: () => {
+        throw new DOMException('full');
+      },
+    });
+    expect(() => setWithRoom('k', 'v', full)).toThrow('full');
   });
 
   it('says so when even that is not enough', () => {
