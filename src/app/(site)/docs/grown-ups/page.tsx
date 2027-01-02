@@ -240,19 +240,32 @@ export default function GrownUpsDocs() {
             <a href={SCHOOL_COPY} target="_blank" rel="noopener noreferrer">
               the copy for a school
             </a>
-            , one zip file, and unpack it on one computer. That computer also needs{' '}
+            , one zip file, and unpack it on one computer. For Windows 10 or 11 take{' '}
+            <strong>matpilot-school-windows.zip</strong>: nothing has to be installed. The other
+            one, <strong>matpilot-school.zip</strong>, is for any computer with{' '}
             <a href={PYTHON_DOWNLOADS} target="_blank" rel="noopener noreferrer">
               Python
             </a>
             , which is free.
           </li>
           <li>
-            In the room, start <code>serve.py</code> from the unpacked folder. It shows the address
-            for the others in large digits.
+            In the room, start it from the unpacked folder: double-click{' '}
+            <strong>Start-MatPilot</strong> on Windows, or start <code>serve.py</code> with Python.
+            It opens a page for the big screen, with the address for the others and its QR code.
           </li>
-          <li>On every other device, type that address in the browser.</li>
+          <li>On every other device, type that address in the browser, or scan the code.</li>
         </ol>
         <ul className="doc-notes">
+          <li>
+            The first time, Windows may warn about a file from the internet, and its firewall asks
+            about Python. The zip’s README says what to press, and what to do if the others cannot
+            open the address.
+          </li>
+          <li>
+            Every device has internet? Then no copy is needed:{' '}
+            <Link href="/room">the page for the big screen</Link> shows matpilot.org and its QR
+            code.
+          </li>
           <li>
             Three things do not work on the others, because browsers allow them only at{' '}
             <code>https://</code> addresses: connecting a robot, installing {PROJECT_NAME}, and

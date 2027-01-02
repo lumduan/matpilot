@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addressReach, plainAddress, servedNearby } from './address';
+import { addressReach, plainAddress, servedNearby, typedAddress } from './address';
 
 describe('who can open an address', () => {
   it('is anybody where it is https', () => {
@@ -47,5 +47,22 @@ describe('an address where browsers take Bluetooth and the rest away', () => {
     expect(plainAddress({ isSecureContext: false })).toBe(true);
     expect(plainAddress({ isSecureContext: true })).toBe(false);
     expect(plainAddress({})).toBe(false);
+  });
+});
+
+describe('an address as a class types it (/room)', () => {
+  it('has http:// in front where nobody else would put it right', () => {
+    expect(typedAddress('http://192.168.1.23:8000')).toEqual({
+      scheme: 'http://',
+      rest: '192.168.1.23:8000',
+    });
+    expect(typedAddress('http://teacher-pc.local')).toEqual({
+      scheme: 'http://',
+      rest: 'teacher-pc.local',
+    });
+  });
+
+  it('is the name alone at the site’s own address', () => {
+    expect(typedAddress('https://matpilot.org')).toEqual({ scheme: '', rest: 'matpilot.org' });
   });
 });

@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/grown-ups/page.tsx b072d426b2af
+// from: src/app/(site)/docs/grown-ups/page.tsx 81182f3dcdbb
 
 import { PageLink as Link } from '@/components/PageLink';
 import { MATPILOT_SOURCE, PYTHON_DOWNLOADS, SCHOOL_COPY } from '@/lib/links';
@@ -213,18 +213,30 @@ export default function GrownUpsDocsTh() {
             <a href={SCHOOL_COPY} target="_blank" rel="noopener noreferrer">
               ชุดสำหรับโรงเรียน
             </a>{' '}
-            ซึ่งเป็นไฟล์ zip ไฟล์เดียว มาแตกไฟล์ในคอมพิวเตอร์เครื่องหนึ่ง เครื่องนั้นต้องมี{' '}
+            ซึ่งเป็นไฟล์ zip ไฟล์เดียว มาแตกไฟล์ในคอมพิวเตอร์เครื่องหนึ่ง ถ้าเป็น Windows 10 หรือ 11 ให้เลือก{' '}
+            <strong>matpilot-school-windows.zip</strong> ไม่ต้องติดตั้งอะไร ส่วนอีกไฟล์คือ{' '}
+            <strong>matpilot-school.zip</strong> สำหรับคอมพิวเตอร์ใดก็ได้ที่มี{' '}
             <a href={PYTHON_DOWNLOADS} target="_blank" rel="noopener noreferrer">
               Python
             </a>{' '}
-            ด้วย ใช้ฟรี
+            ซึ่งใช้ฟรี
           </li>
           <li>
-            ในห้องเรียน เปิด <code>serve.py</code> จากโฟลเดอร์ที่แตกไฟล์ไว้ จะเห็นที่อยู่สำหรับเครื่องอื่นเป็นตัวเลขตัวโต
+            ในห้องเรียน เปิดจากโฟลเดอร์ที่แตกไฟล์ไว้ ถ้าเป็น Windows ให้ดับเบิลคลิก{' '}
+            <strong>Start-MatPilot</strong> ถ้าใช้ Python ให้เปิด <code>serve.py</code>{' '}
+            แล้วจะมีหน้าสำหรับจอใหญ่เปิดขึ้นมา มีที่อยู่สำหรับเครื่องอื่นและ QR code
           </li>
-          <li>ที่เครื่องอื่นทุกเครื่อง พิมพ์ที่อยู่นั้นในเบราว์เซอร์</li>
+          <li>ที่เครื่องอื่นทุกเครื่อง พิมพ์ที่อยู่นั้นในเบราว์เซอร์ หรือสแกน QR code</li>
         </ol>
         <ul className="doc-notes">
+          <li>
+            ครั้งแรก Windows อาจเตือนเรื่องไฟล์ที่มาจากอินเทอร์เน็ต และไฟร์วอลล์จะถามเรื่อง Python ไฟล์ README ใน
+            zip บอกไว้ว่าต้องกดอะไร และต้องทำอย่างไรถ้าเครื่องอื่นเปิดที่อยู่ไม่ได้
+          </li>
+          <li>
+            ทุกเครื่องมีอินเทอร์เน็ตอยู่แล้ว? ไม่ต้องใช้ชุดนี้ <Link href="/room">หน้าสำหรับจอใหญ่</Link> แสดง
+            matpilot.org และ QR code ให้ทั้งห้องเปิด
+          </li>
           <li>
             มีสามอย่างที่เครื่องอื่นทำไม่ได้ เพราะเบราว์เซอร์ให้ทำเฉพาะที่อยู่แบบ <code>https://</code> คือ
             เชื่อมต่อหุ่นจริง ติดตั้ง {PROJECT_NAME} และเก็บสำเนาไว้ในเครื่อง ถ้าจะใช้หุ่นจริง

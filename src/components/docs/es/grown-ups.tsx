@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/grown-ups/page.tsx b072d426b2af
+// from: src/app/(site)/docs/grown-ups/page.tsx 81182f3dcdbb
 
 import { PageLink as Link } from '@/components/PageLink';
 import { MATPILOT_SOURCE, PYTHON_DOWNLOADS, SCHOOL_COPY } from '@/lib/links';
@@ -261,20 +261,35 @@ export default function GrownUpsDocsEs() {
             <a href={SCHOOL_COPY} target="_blank" rel="noopener noreferrer">
               la copia para una escuela
             </a>
-            , un solo archivo zip, y descomprímelo en una computadora. Esa computadora también
-            necesita{' '}
+            , un solo archivo zip, y descomprímelo en una computadora. Para Windows 10 u 11 elige{' '}
+            <strong>matpilot-school-windows.zip</strong>: no hay que instalar nada. El otro,{' '}
+            <strong>matpilot-school.zip</strong>, es para cualquier computadora con{' '}
             <a href={PYTHON_DOWNLOADS} target="_blank" rel="noopener noreferrer">
               Python
             </a>
             , que es gratis.
           </li>
           <li>
-            En el salón, inicia <code>serve.py</code> desde la carpeta descomprimida. Muestra con
-            números grandes la dirección para las demás.
+            En el salón, inícialo desde la carpeta descomprimida: haz doble clic en{' '}
+            <strong>Start-MatPilot</strong> en Windows, o inicia <code>serve.py</code> con Python.
+            Abre una página para la pantalla grande, con la dirección para las demás y su código QR.
           </li>
-          <li>En cada uno de los demás dispositivos, escribe esa dirección en el navegador.</li>
+          <li>
+            En cada uno de los demás dispositivos, escribe esa dirección en el navegador o escanea
+            el código.
+          </li>
         </ol>
         <ul className="doc-notes">
+          <li>
+            La primera vez, Windows puede advertir sobre un archivo de internet, y su firewall
+            pregunta por Python. El README del zip dice qué presionar y qué hacer si los demás no
+            pueden abrir la dirección.
+          </li>
+          <li>
+            ¿Todos los dispositivos tienen internet? Entonces no hace falta la copia:{' '}
+            <Link href="/room">la página para la pantalla grande</Link> muestra matpilot.org y su
+            código QR.
+          </li>
           <li>
             Tres cosas no funcionan en los demás dispositivos, porque los navegadores solo las
             permiten en direcciones <code>https://</code>: conectar un robot, instalar MatPilot y

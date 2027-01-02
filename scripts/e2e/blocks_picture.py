@@ -16,11 +16,17 @@ picture-draw.ts, src/lib/blocks/picture.ts), on the built site, in headless Chro
 - on a phone it goes to the share sheet as a file: closed, nothing is said; refused, it is saved
   instead; in an app that saves no file the page does not say that it was saved;
 - no page errors, and no request to another origin;
+- at an address that only this computer or this room can open (ADR 0057) the picture has no code, and
+  the page says why;
 - a program that says ⊕ is a picture on another site: the picture is made without asking for it.
+
+The browser finds the site at https://matpilot.org, though it is served here (docs_pictures.PageAt): a
+picture has a code only where everybody can open its link.
 
 Usage: blocks_picture.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
 """
 import base64
+import functools
 import io
 import json
 import os
@@ -33,10 +39,12 @@ from PIL import Image, ImageChops
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blocks_share as share  # noqa: E402
-from blocks_share import (BASE, ROBOT, SQUARE, T, WS_BLOCKS, blocks_of, blocks_page, check, close_dialog, dp,  # noqa: E402
+from blocks_share import (ROBOT, SQUARE, T, WS_BLOCKS, blocks_of, blocks_page, check, close_dialog, dp,  # noqa: E402
                           link_of, move, num, open_dialog, program, results, size, text, turn)
 
 SHOTS = share.SHOTS
+SERVED = share.BASE
+BASE = share.BASE = "https://matpilot.org"
 BLOCK_WORDS = "matpilot.blockWords.v1"
 KEEP = """window.__pictures = [];
 const make = URL.createObjectURL;
@@ -327,6 +335,27 @@ def in_an_app(page):
           "Saved" not in said and page.rect(T("refused-file")) is not None, said)
 
 
+def for_this_computer(page):
+    """At http://127.0.0.1, whose link opens nowhere else: a picture goes home, so it has no code."""
+    page.send("Page.addScriptToEvaluateOnNewDocument", {"source": KEEP})
+    size(page, 1280, 720)
+    share.BASE = SERVED
+    try:
+        blocks_page(page, SQUARE, robot=ROBOT)
+        open_dialog(page)
+        check("where only this computer can open the link, the window says so before",
+              "Without the QR code" in text(page, "share-picture-said") and page.rect(T("share-qr")) is not None,
+              text(page, "share-picture-said"))
+        image, said = picture(page, "only-here")
+        share.shot(page, "only-here-window")
+        check("the picture has the blocks and no code, and the page says both",
+              image is not None and has(image, (180, 83, 9)) > 50_000 and code_in(image) is None
+              and said == "Saved in Downloads. Without the QR code: it would open only here.", said)
+        close_dialog(page)
+    finally:
+        share.BASE = BASE
+
+
 def from_elsewhere(page):
     """A program can name another site as the address of a picture on a block (⊕ on "define"). On the
     page the site's rules (CSP) stop it; what draws the picture must not even ask. In a tab of its
@@ -364,7 +393,8 @@ def main():
     profile = tempfile.mkdtemp(prefix="matpilot-picture-profile-")
     browser = share.start(chrome, port, profile)
     try:
-        page = dp.open_page(port)
+        at_home = functools.partial(dp.PageAt, address=BASE, base=SERVED)
+        page = dp.open_page(port, at_home)
         page.send("Page.addScriptToEvaluateOnNewDocument", {"source": KEEP})
         for step in (on_a_computer, parts_and_tabs, long_ones, on_a_phone, in_an_app):
             step(page)
@@ -375,7 +405,8 @@ def main():
         check("no request to another origin", urls and not others, repr(others))
         # A Blocks page left open would keep its own program over the next one's.
         page.go("about:blank")
-        from_elsewhere(dp.open_page(port))
+        from_elsewhere(dp.open_page(port, at_home))
+        for_this_computer(dp.open_page(port))
     finally:
         dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
