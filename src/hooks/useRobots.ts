@@ -13,6 +13,7 @@ import {
 } from '@/lib/robots/profile';
 import type { Said } from '@/lib/learn/said';
 import { EXAMPLE_ROBOT_URL, exampleRobot } from '@/lib/robots/example';
+import { putBackAt } from '@/lib/put-back';
 import { keepText } from '@/lib/storage/keep';
 import { downloadTextFile } from './downloadFile';
 import { loadBoxTable } from './useLdrawBoxes';
@@ -144,7 +145,8 @@ export interface RobotLibrary {
   readonly setOpen: (id: string) => void;
   /** Adds the robot, or replaces the one with its id. */
   readonly save: (robot: RobotProfile) => void;
-  readonly remove: (id: string) => void;
+  /** Deletes the robot; gives what puts it back. */
+  readonly remove: (id: string) => () => void;
   /** Saves the robot as a `.matpilot-robot.json` file; gives the file's name. */
   readonly exportFile: (robot: RobotProfile) => string | null;
   /** Adds the robot in a file and opens it; a robot already here is opened, not added twice. */
@@ -196,6 +198,10 @@ export function useRobots(): RobotLibrary {
       openId:
         now.openId === id ? (robots[Math.min(index, robots.length - 1)]?.id ?? null) : now.openId,
     });
+    const robot = now.robots[index];
+    return () => {
+      if (robot) write({ robots: putBackAt(getSnapshot().robots, robot, index), openId: id });
+    };
   }, []);
   const exportFile = useCallback((robot: RobotProfile) => {
     const fileName = robotFileName(robot.name);

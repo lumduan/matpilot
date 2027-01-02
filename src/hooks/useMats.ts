@@ -23,6 +23,7 @@ import {
 } from '@/lib/mats/picture';
 import { deleteMat, listMats, matFiles, saveMat } from '@/lib/mats/store';
 import type { RobotProfile } from '@/lib/robots/profile';
+import { putBackAt } from '@/lib/put-back';
 import { keepWatch } from '@/lib/storage/keep';
 import { SaveSoon } from '@/lib/storage/save-soon';
 import { downloadTextFile } from './downloadFile';
@@ -79,7 +80,8 @@ export interface MatsStore {
   readonly create: (draft: MatDraft, choice: MatChoice) => Promise<Mat>;
   /** Saves the mat's description (areas, where the robot stands, its name). */
   readonly update: (mat: Mat) => void;
-  readonly remove: (id: string) => Promise<void>;
+  /** Deletes the mat; gives what puts it back, its picture and its file too. */
+  readonly remove: (id: string) => Promise<() => Promise<void>>;
   readonly exportFile: (mat: Mat) => Promise<string | null>;
   /** The mat file's text (description and source file), for saving to GitHub. */
   readonly fileText: (mat: Mat) => Promise<string>;
@@ -107,6 +109,8 @@ const writeOpen = (id: string | null) => {
     // The choice is only remembered while storage works.
   }
 };
+
+const copied = async (blob: Blob) => new Blob([await blob.arrayBuffer()], { type: blob.type });
 
 export const isPdf = (file: Blob, name = '') =>
   file.type === 'application/pdf' || /\.pdf$/i.test(name);
@@ -333,6 +337,12 @@ export function useMats(): MatsStore {
     async (id: string) => {
       changes.current += 1;
       soon.forget(id);
+      // Their bytes, not the database's own blobs: those need not outlive their record.
+      const files = await matFiles(id)
+        .then(async (kept) =>
+          kept ? { source: await copied(kept.source), picture: await copied(kept.picture) } : null,
+        )
+        .catch(() => null);
       await deleteMat(id);
       const index = mats.findIndex((mat) => mat.id === id);
       const next = mats.filter((mat) => mat.id !== id);
@@ -340,8 +350,21 @@ export function useMats(): MatsStore {
       setMats(next);
       setOpenId(nextId);
       writeOpen(nextId);
+      return async () => {
+        const mat = mats[index];
+        if (!mat) return;
+        if (!files) throw new MatError({ key: 'mats.error.missing' });
+        await store(mat, files.source, files.picture);
+        setMats((list) =>
+          putBackAt(
+            list.filter((each) => each.id !== id),
+            mat,
+            index,
+          ).slice(),
+        );
+      };
     },
-    [mats, soon],
+    [mats, soon, store],
   );
 
   const fileText = useCallback(async (mat: Mat) => {

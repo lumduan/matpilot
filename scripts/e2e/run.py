@@ -124,6 +124,7 @@ CHECKS = {
     "together": 56,
     "try_on_screen": 56,
     "two_windows": 110,
+    "undo_delete": 60,
     "unit_sheets": 150,
     "videos": 403,
     "views_let_go": 60,

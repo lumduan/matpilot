@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { GoneNotice } from '@/components/GoneNotice';
 import { Icon } from '@/components/Icon';
 import { useLearners } from '@/hooks/useLearners';
 import { useWords } from '@/hooks/useLocale';
@@ -48,6 +49,8 @@ export function LearnersPicker({
    * The dialog open: a new learner, or the one learning's face and name, or their stars; or who
    * the friend beside them is, one of the learners here or a new one.
    */
+  /** Who was just removed, and what puts them back. */
+  const [gone, setGone] = useState<{ name: string; putBack: () => void } | null>(null);
   const [asking, setAsking] = useState<'add' | 'change' | 'take' | 'friend' | 'newFriend' | null>(
     null,
   );
@@ -99,7 +102,9 @@ export function LearnersPicker({
   const remove = () => {
     if (only) return;
     if (!window.confirm(words('learners.removeConfirm', { name: label(current, index) }))) return;
-    learners.remove(current.id);
+    const name = label(current, index);
+    const putBack = learners.remove(current.id);
+    if (putBack) setGone({ name, putBack });
   };
   const everyone = learners.list.map((learner, k) => ({ learner, k }));
   // The one learning is always among those shown; a friend beside them is on their button.
@@ -237,6 +242,16 @@ export function LearnersPicker({
       >
         <Icon name="plus" />
       </button>
+      {gone && !full && (
+        <GoneNotice
+          text={words('learners.removed', { name: gone.name })}
+          onUndo={() => {
+            gone.putBack();
+            setGone(null);
+          }}
+          testId="learner-gone"
+        />
+      )}
       {asking === 'take' && (
         <TakeStarsDialog
           face={faceOf(current)}

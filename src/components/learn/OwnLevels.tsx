@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
+import { GoneNotice } from '@/components/GoneNotice';
 import { Icon } from '@/components/Icon';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useLocale } from '@/hooks/useLocale';
@@ -32,6 +33,17 @@ export function OwnLevels({ progress }: { progress: Progress }) {
   const namer = plainNamer(locale);
   const [dialog, setDialog] = useState<'load' | 'github' | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string; id?: string } | null>(null);
+
+  // What was deleted is shown until the map is left. (React mounts a part twice while it is being
+  // written: only one that stays away has left.)
+  const { forgetGone } = store;
+  const leaving = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    window.clearTimeout(leaving.current);
+    return () => {
+      leaving.current = window.setTimeout(forgetGone, 0);
+    };
+  }, [forgetGone]);
 
   const make = () => {
     if (!newLevel.make()) setNotice({ ok: false, text: words('own.notKeptNew') });
@@ -69,6 +81,20 @@ export function OwnLevels({ progress }: { progress: Progress }) {
         </button>
       </div>
       {store.full && <p className="field-hint">{words('own.fullHint', { n: MAX_OWN_LEVELS })}</p>}
+      {store.gone && !store.full && (
+        <GoneNotice
+          text={words('own.deleted', { title: store.gone.title })}
+          onUndo={() => {
+            const title = store.gone?.title ?? '';
+            setNotice(
+              store.putBack()
+                ? { ok: true, text: words('undo.back', { name: title }) }
+                : { ok: false, text: words('own.notKept') },
+            );
+          }}
+          testId="learn-own-gone"
+        />
+      )}
       {notice && (
         <p
           className={`notice ${notice.ok ? 'notice-ok' : 'notice-error'}`}

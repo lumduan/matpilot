@@ -14,6 +14,7 @@ import {
   withoutOwnLevel,
   type Placed,
 } from '@/lib/learn/own-store';
+import { putBackAt } from '@/lib/put-back';
 import { downloadTextFile } from './downloadFile';
 import { checkLoadedProof } from './useLearn';
 
@@ -73,6 +74,16 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
+/** The level deleted last, until the map's page is left: the map shows it with Undo beside it. */
+let gone: { readonly level: OwnLevel; readonly index: number } | null = null;
+const getGone = () => gone;
+const noneGone = () => null;
+
+function setGone(next: typeof gone): void {
+  gone = next;
+  for (const listener of listeners) listener();
+}
+
 /** Keeps the list; false when this browser would not keep it (storage full or turned off). */
 function write(levels: readonly OwnLevel[]): boolean {
   try {
@@ -125,7 +136,14 @@ export interface OwnLevelsStore {
   readonly get: (id: string) => OwnLevel | null;
   /** Keeps a new or changed level; false when this browser would not keep it. */
   readonly save: (level: OwnLevel) => boolean;
+  /** Deletes the level; `gone` is then what was deleted. */
   readonly remove: (id: string) => void;
+  /** The level deleted last, to be put back. */
+  readonly gone: OwnLevel | null;
+  /** Puts it back where it was; false when this browser would not keep it. */
+  readonly putBack: () => boolean;
+  /** It is not to be shown any more. */
+  readonly forgetGone: () => void;
   /** A new level's id, not taken here. */
   readonly newId: () => string;
   readonly full: boolean;
@@ -149,8 +167,18 @@ export function useOwnLevels(): OwnLevelsStore {
     [],
   );
   const remove = useCallback((id: string) => {
-    write(withoutOwnLevel(getSnapshot().levels, id));
+    const { levels: now } = getSnapshot();
+    const index = now.findIndex((level) => level.id === id);
+    if (index >= 0 && write(withoutOwnLevel(now, id))) setGone({ level: now[index]!, index });
   }, []);
+  const removed = useSyncExternalStore(subscribe, getGone, noneGone);
+  const putBack = useCallback(() => {
+    if (!gone) return false;
+    if (!write(putBackAt(getSnapshot().levels, gone.level, gone.index))) return false;
+    setGone(null);
+    return true;
+  }, []);
+  const forgetGone = useCallback(() => setGone(null), []);
   const newId = useCallback(() => freeId(), []);
   const fileText = useCallback(
     (level: OwnLevel) => levelFileText(level, new Date().toISOString()),
@@ -174,6 +202,9 @@ export function useOwnLevels(): OwnLevelsStore {
     get,
     save,
     remove,
+    gone: removed?.level ?? null,
+    putBack,
+    forgetGone,
     newId,
     full: levels.length >= MAX_OWN_LEVELS,
     exportFile,
