@@ -419,5 +419,25 @@ in two windows; both still keep what was typed last.
 
 `scripts/e2e/two_windows.py` plays it with two windows of one browser.
 
+## Amendment 2027-01-02 (proposed): Undo after Delete
+
+**D16. What was just deleted can be put back.** A robot with its measures, a mat with its areas, lines
+and path, a level somebody made and a learner with their stars are each hours of a child's work, and each
+went for good at the press after a question. A question does not stop a wrong press for long: pressing
+Yes becomes one movement with pressing Delete, and the wrong robot of a list may be the open one.
+
+- **The notice that says what was deleted has Undo beside it** (`src/components/GoneNotice.tsx`), on the
+  Robots and Mats pages, at Your levels on the Learn map and under the learners' faces. Undo puts it back
+  in its place of the list, as it was, and opens it.
+- **The question stays:** it says what goes, and for a learner what to do first to keep it.
+- **Only until the page is left,** or something else is deleted there. What was deleted is kept in the
+  page's memory, never in the browser's storage: a mat's file may be many megabytes, and "deleted" is to
+  be true for whoever uses the computer next. Where the list has filled up since, Undo is not offered.
+
+_Not taken:_ a bin of deleted things. It would be one more place to learn, and what is in it would still
+be on the computer.
+
+`scripts/e2e/undo_delete.py` deletes one of each and puts it back.
+
 [tabs]: https://developer.android.com/develop/ui/views/layout/webapps/overview-of-android-custom-tabs
 [wk]: https://webkit.org/tracking-prevention/

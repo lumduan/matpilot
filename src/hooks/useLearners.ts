@@ -19,6 +19,7 @@ import {
 } from '@/lib/learn/learners';
 import type { Face } from '@/lib/learn/faces';
 import { NAME_KEY } from '@/lib/learn/progress';
+import { putBackAt } from '@/lib/put-back';
 import { forgetText, keepText } from '@/lib/storage/keep';
 
 /**
@@ -97,7 +98,8 @@ export interface LearnersStore {
   readonly change: (id: string, name: string, face: Face) => void;
   readonly switchTo: (id: string) => void;
   /** Removes a learner and their progress from this browser (the page asks first). */
-  readonly remove: (id: string) => void;
+  /** Gives what puts them back, or null where nobody was removed. */
+  readonly remove: (id: string) => (() => void) | null;
 }
 
 /** A new learner, shown or not; their id, or null when there are too many. */
@@ -125,10 +127,21 @@ export function useLearners(): LearnersStore {
     if (now.current !== id) write(switched(now, id));
   }, []);
   const remove = useCallback((id: string) => {
-    const next = without(getSnapshot().learners, id);
-    if (next === null) return;
+    const now = getSnapshot().learners;
+    const index = now.list.findIndex((each) => each.id === id);
+    const next = without(now, id);
+    if (next === null || index < 0) return null;
+    const progress = read(progressKey(id));
     write(next);
     forgetText(progressKey(id));
+    return () => {
+      // Their progress first: it is read as soon as they are there again.
+      if (progress !== null) keepText(progressKey(id), progress, 'progress');
+      write({
+        list: [...putBackAt(getSnapshot().learners.list, now.list[index]!, index)],
+        current: id,
+      });
+    };
   }, []);
   return {
     loaded,

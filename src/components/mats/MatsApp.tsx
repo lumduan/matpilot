@@ -80,6 +80,7 @@ import {
   ToolPicture,
   type PanelPictureName,
 } from './panel-pictures';
+import { GoneNotice } from '@/components/GoneNotice';
 import { LanguageMenu } from '@/components/LanguageMenu';
 
 const TOOLS: readonly {
@@ -129,7 +130,11 @@ export function MatsApp() {
   const mats = useMats();
   const library = useRobots();
   const [draft, setDraft] = useState<MatDraft | null>(null);
-  const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const [notice, setNotice] = useState<{
+    kind: 'ok' | 'error';
+    text: string;
+    undo?: () => void;
+  } | null>(null);
   const [tool, setTool] = useState<(typeof TOOLS)[number]['value']>('move');
   const [sideTab, setSideTab] = useStoredState<SideTab>(SIDE_TAB_KEY, 'mat', SIDE_TAB_VALUES);
   const [selectedArea, setSelectedArea] = useState<string | null>(null);
@@ -436,6 +441,22 @@ export function MatsApp() {
 
   const robotCard = <RobotCard robots={usable} robot={robot} onChoose={chooseRobot} />;
 
+  // With no mat, the cards are over the panel on a phone: it stands above them.
+  const noticePart = (
+    <>
+      {notice?.undo && <GoneNotice text={notice.text} onUndo={notice.undo} testId="mat-gone" />}
+      {notice && !notice.undo && (
+        <p
+          className={notice.kind === 'ok' ? 'notice notice-ok' : 'notice notice-error'}
+          role={notice.kind === 'ok' ? 'status' : 'alert'}
+          data-testid="mat-notice"
+        >
+          {notice.text}
+        </p>
+      )}
+    </>
+  );
+
   return (
     <main className="mats-page">
       <header className="studio-bar">
@@ -503,6 +524,7 @@ export function MatsApp() {
           )}
           {mats.status === 'ready' && !mat && (
             <div className="mats-empty" data-testid="mats-empty">
+              {noticePart}
               <h2>{words('mats.emptyTitle')}</h2>
               <StartCards>
                 <StartCard
@@ -668,15 +690,7 @@ export function MatsApp() {
               </button>
             </p>
           )}
-          {notice && (
-            <p
-              className={notice.kind === 'ok' ? 'notice notice-ok' : 'notice notice-error'}
-              role={notice.kind === 'ok' ? 'status' : 'alert'}
-              data-testid="mat-notice"
-            >
-              {notice.text}
-            </p>
-          )}
+          {mat && noticePart}
           {mat && (
             <>
               <div className="mats-tabs" role="group" aria-label={words('mats.show')}>
@@ -796,12 +810,25 @@ export function MatsApp() {
                           type="button"
                           className="button button-small button-stop"
                           onClick={() =>
-                            void mats.remove(mat.id).then(() => {
-                              forgetMatPath(mat.id);
+                            void mats.remove(mat.id).then((putBack) => {
+                              const putPathBack = forgetMatPath(mat.id);
                               setConfirmDelete(false);
                               setNotice({
                                 kind: 'ok',
                                 text: words('mats.deleted', { name: mat.name }),
+                                undo: () => {
+                                  // Before its mat, which reads it as it opens.
+                                  putPathBack();
+                                  putBack().then(
+                                    () =>
+                                      setNotice({
+                                        kind: 'ok',
+                                        text: words('undo.back', { name: mat.name }),
+                                      }),
+                                    (reason: unknown) =>
+                                      setNotice({ kind: 'error', text: errorText(reason) }),
+                                  );
+                                },
                               });
                             })
                           }

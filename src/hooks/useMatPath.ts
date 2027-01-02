@@ -38,15 +38,18 @@ export function keepMatPath(matId: string, items: readonly PathItem[]): void {
   keepText(PATHS_KEY, pathsData({ ...stored(), [matId]: items }), 'paths');
 }
 
-/** A deleted mat's moves go too. */
-export function forgetMatPath(matId: string): void {
+/** A deleted mat's moves go too; gives what puts them back. */
+export function forgetMatPath(matId: string): () => void {
   try {
     const paths = stored();
-    if (!(matId in paths)) return;
+    const items = paths[matId];
+    if (!items) return () => undefined;
     delete paths[matId];
     window.localStorage.setItem(PATHS_KEY, pathsData(paths));
+    return () => keepMatPath(matId, items);
   } catch {
     // Storage is blocked: nothing was kept.
+    return () => undefined;
   }
 }
 

@@ -14,6 +14,9 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'blocks.cancel': 'Cancelar',
   'blocks.checking': 'Revisando…',
   'blocks.undo': 'Deshacer',
+  'undo.back': '“{name}” está de vuelta.',
+  'own.deleted': 'Se eliminó el nivel “{title}”.',
+  'learners.removed': 'Se quitó a {name}.',
   'blocks.hide': 'Ocultar',
 
   'history.label': 'Deshacer y rehacer',

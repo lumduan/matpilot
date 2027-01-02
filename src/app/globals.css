@@ -16825,6 +16825,19 @@ a.video-link:focus-visible {
   max-width: 100%;
 }
 
+.learners > .gone-notice {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.learn-own > .gone-notice {
+  margin-bottom: 0.9rem;
+}
+
+.mats-empty > .notice {
+  margin: 0 0 1rem;
+}
+
 .learner-chip {
   display: inline-flex;
   align-items: center;

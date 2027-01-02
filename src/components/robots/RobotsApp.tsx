@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
+import { GoneNotice } from '@/components/GoneNotice';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
@@ -42,7 +43,11 @@ export function RobotsApp() {
   const sayIt = useSaid();
   const library = useRobots();
   const robot = library.open;
-  const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const [notice, setNotice] = useState<{
+    kind: 'ok' | 'error';
+    text: string;
+    undo?: () => void;
+  } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const github = useGitHub();
   const [dialog, setDialog] = useState<{
@@ -177,11 +182,18 @@ export function RobotsApp() {
                       type="button"
                       className="button button-stop"
                       onClick={() => {
-                        library.remove(robot.id);
+                        const putBack = library.remove(robot.id);
                         setConfirmDelete(false);
                         setNotice({
                           kind: 'ok',
                           text: words('robots.deleted', { name: robot.name }),
+                          undo: () => {
+                            putBack();
+                            setNotice({
+                              kind: 'ok',
+                              text: words('undo.back', { name: robot.name }),
+                            });
+                          },
                         });
                       }}
                       data-testid="robot-delete-yes"
@@ -236,7 +248,10 @@ export function RobotsApp() {
               </div>
             </div>
           )}
-          {notice && (
+          {notice?.undo && (
+            <GoneNotice text={notice.text} onUndo={notice.undo} testId="robot-gone" />
+          )}
+          {notice && !notice.undo && (
             <p
               className={notice.kind === 'ok' ? 'notice notice-ok' : 'notice notice-error'}
               role={notice.kind === 'ok' ? 'status' : 'alert'}
