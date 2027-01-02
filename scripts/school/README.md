@@ -16,8 +16,8 @@ with Python in it and nothing to install.
 
 **To get one:** both are on the page of the release
 [`school-copy`](https://github.com/lumduan/matpilot/releases/tag/school-copy), where the Docs send a teacher.
-Every pull request's run in GitHub Actions keeps both of its own for seven days too (job
-`Lint, typecheck, test, build`; it needs a GitHub account).
+Every pull request's run in GitHub Actions keeps both of its own for seven days too (jobs
+`Lint, typecheck, test, build` and, a few minutes later, `The school's copy on Windows`; it needs a GitHub account).
 
 **After each release of MatPilot** put the two zips of `main`'s run in their place (a maintainer's step):
 

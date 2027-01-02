@@ -136,6 +136,10 @@ install Python first.
   - `serve.py` prints `…/room` before the plain address, and opens it in this computer's browser when it runs in
     a window with a screen (both ends a terminal, no SSH; on Linux a display). `--no-browser` leaves that out.
     With `--only-here` it opens MatPilot itself.
+  - So the teacher's computer stands at the room's address too, where no robot can be connected and the work is kept
+    apart from `localhost`'s. In a room the page's last line, small, says where a robot can:
+    `http://localhost` with the same number, at the computer that gives MatPilot. The page cannot know which device it
+    is on, so the line is true on each.
   - The Docs for grown-ups link to it. It is not in the top menu nor the sitemap, and search engines are asked to
     leave it out.
 - **D7. A second zip, for Windows, with Python in it** (`make_copy.py --windows`, `matpilot-school-windows.zip`).
@@ -147,7 +151,8 @@ install Python first.
     [Windows 10 or newer](https://docs.python.org/3/using/windows.html), and gets
     [fixes until 2028-10, security fixes until 2031-10](https://devguide.python.org/versions/).
   - **How it gets in:** version and SHA-256 stand in `make_copy.py`. CI downloads it from python.org, keeps it in
-    its cache, and stops when a byte differs. Nothing of it is in this repository. `make_copy.py` also stops when
+    its cache, and stops when a byte differs. It does so in a job of its own, “The school's copy on Windows”, which
+    a merge needs and a deploy does not: python.org being away for an hour keeps nothing off matpilot.org. Nothing of it is in this repository. `make_copy.py` also stops when
     the package lacks a module that `serve.py` imports.
   - **Its licence** (`LICENSE.txt` in the package, PSF License 2) allows handing it on with its notices. For the
     Windows build it adds: alter no notice of Microsoft's files, use none of Microsoft's trademarks in a
