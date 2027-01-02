@@ -22,6 +22,7 @@ import {
   LESSONS,
   lessonFiles,
 } from './lessons';
+import MADE_FROM from './captions-from.json';
 import { parseVtt, type Cue } from './vtt';
 
 const PUBLIC = join(process.cwd(), 'public');
@@ -58,6 +59,25 @@ describe('the clips’ captions in a language they do not speak (ADR 0030 D12)',
     expect(readdirSync(join(PUBLIC, CAPTIONS_FOLDER)).sort()).toEqual(
       FILES.map(({ name }) => name).sort(),
     );
+  });
+
+  it('were made from the English captions the clip has now', () => {
+    const english = new Map(CLIP_LIST.files.map((file) => [file.name, file.sha256]));
+    const old = FILES.flatMap(({ name, path, lesson, locale }) => {
+      const source = `${lesson.key}.en.vtt`;
+      const now = english.get(source);
+      const from = (MADE_FROM[locale] as Record<string, string>)[lesson.key];
+      return now !== undefined && from === now
+        ? []
+        : [
+            `${lesson.key}: the English captions changed since ${name} was made from them. ` +
+              `Read the release's ${source}, put the words and the times of public${path} right, ` +
+              `then write "${lesson.key}": "${now}" under "${locale}" in captions-from.json.`,
+          ];
+    });
+    expect(old).toEqual([]);
+    for (const locale of CAPTIONS_ONLY)
+      expect(Object.keys(MADE_FROM[locale])).toEqual(LESSONS.map(({ key }) => key));
   });
 
   it('are in the offline copy and not the release’s: they are the site’s own', () => {

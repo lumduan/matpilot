@@ -350,8 +350,13 @@ Status; open point 1).
       fits both voices. Where a Spanish line needs more room, a cue is cut in two at a pause of the
       voice. How they are written: [docs/translation/spanish.md](../translation/spanish.md), "The
       clips' captions".
+    - _When a clip is made again_, its Spanish captions are old and nobody would see it. So
+      `src/lib/learn/lessons/captions-from.json` keeps, for each file, the SHA-256 of the English
+      captions it was made from, and `captions.test.ts` compares it with `clips.json`. It fails until
+      the Spanish is put right, naming the clip and saying what to do, as the levels' Thai and Spanish
+      do when their English changes. Mending a Spanish line changes nothing there.
     - `lessons.ts` holds it: `CAPTIONS_ONLY`, beside `CLIP_LOCALES`. Another language is a word on
-      that list and its 18 files; `captions.test.ts` fails until they are all there and can be read in
+      that list, its 18 files and their hashes; `captions.test.ts` fails until they are all there and can be read in
       their time.
   - B. In the next release, with the others. One place for all captions, and nobody but the
     maintainer could mend a line.

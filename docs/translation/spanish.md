@@ -188,7 +188,8 @@ first Spanish left them out as it did: a child read "girar 90° a la izquierda" 
 
 The 18 lesson clips speak English or Thai and have Spanish captions ([ADR 0030](../adr/0030-lesson-videos.md) D12):
 `public/lesson-captions/<unit>.es.vtt`, one file a clip, plain text. To put a line right, change it there;
-`src/lib/learn/lessons/captions.test.ts` says what does not fit.
+`src/lib/learn/lessons/captions.test.ts` says what does not fit. When a clip is filmed again and its English captions
+change, that test names it: put its Spanish right first, then its line in `captions-from.json`, beside the test.
 
 - **Times:** the English cues'. A cue may be cut in two where the voice pauses, never moved away from what the picture shows.
 - **Room:** at most two rows of 42 letters, and 17 letters a second. Say less before saying it faster.

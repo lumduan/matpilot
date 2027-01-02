@@ -290,6 +290,7 @@ def the_map(page):
 
 def files_served(page):
     """Every clip's files on the site, with their types, and a range request answered with 206."""
+    open_map(page)
     script = f"""(async () => {{
       const out = [];
       for (const file of {json.dumps([f["name"] for f in CLIPS["files"]])}) {{
