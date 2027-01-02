@@ -13,11 +13,11 @@ import {
   LOCALES,
   type Locale,
 } from '@/lib/i18n/locales';
-import { Icon } from './Icon';
+import { LanguageFlag } from './LanguageFlag';
 
 /**
  * The language button at the right end of every page's top bar (ADR 0029, D2): it shows the
- * language and opens the list of languages, each in its own words. A choice is kept in this
+ * language, a flag and its letters, and opens the list of languages, each in its own words. A choice is kept in this
  * browser and wins over the automatic one.
  *
  * The words change where they are. On a page built in Thai (`/th/…`, ADR 0048) the other languages
@@ -54,7 +54,7 @@ export function LanguageMenu() {
         aria-label={words('lang.button', { name: name === short ? name : `${short}, ${name}` })}
         data-testid="language-button"
       >
-        <Icon name="globe" />
+        <LanguageFlag locale={locale} />
         <span lang={locale}>{short}</span>
       </summary>
       <div className="language-menu-panel" role="group" aria-label={words('lang.label')}>
@@ -69,6 +69,7 @@ export function LanguageMenu() {
               onClick={() => chosen(each)}
               data-testid={`language-${each}`}
             >
+              <LanguageFlag locale={each} />
               {LOCALE_NAMES[each]}
             </Link>
           ) : (
@@ -81,6 +82,7 @@ export function LanguageMenu() {
               onClick={() => chosen(each)}
               data-testid={`language-${each}`}
             >
+              <LanguageFlag locale={each} />
               {LOCALE_NAMES[each]}
             </button>
           ),

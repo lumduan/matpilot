@@ -128,7 +128,7 @@ const PICTURES = {
       <path d="M4 11v1.75M9.5 11v1.75M5 8.5l1.75-2 1.75 2" />
     </>
   ),
-  /** 🌐: a globe, for the language button. */
+  /** 🌐: a globe, for a language (the language button itself has flags: LanguageFlag.tsx). */
   globe: (
     <>
       <circle cx="8" cy="8" r="6.25" />
