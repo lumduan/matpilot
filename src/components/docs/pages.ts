@@ -3,7 +3,7 @@ import { withoutLocale } from '@/lib/i18n/addresses';
 /**
  * The Docs pages, in reading order: the side menu and the "Next" links follow this list. `key`
  * names the page's words in the word tables (`docs.page.<key>.title` and `.about`, ADR 0029); the
- * English there is this list's, which ./th/th.test.ts checks.
+ * English there is this list's, which ./twins.test.ts checks.
  */
 export const DOC_PAGES = [
   {

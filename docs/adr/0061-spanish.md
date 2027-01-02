@@ -82,6 +82,22 @@ its Thai and its Spanish. That is some minutes of each piece of work, and the re
 next only when this one has shown that it is used or asked for. The order, agreed on 2027-01-01: Spanish, then Arabic
 (written from right to left: every page turns round), then Indonesian.
 
+## Step 2 as built (2027-01-02)
+
+- **The Docs:** all thirteen pages, the five parts they share and the eighteen sheets for teachers, in
+  `src/components/docs/es/`, as the Thai ones are in `th/`. Each names the English it was made from with a fingerprint,
+  and one test holds both languages to it (`src/components/docs/twins.test.ts`). The note that a page is in English is
+  gone; a page with no twin yet would be shown in English, as before it.
+- **The blocks they quote** read as the blocks are shown, English first (D5): `BlockQuotes.tsx` asks for the page's
+  language. So does the Docs search, which draws each page in the language and reads that (`OwnSearch.tsx`).
+- **The addresses:** `/es`, `/es/learn`, `/es/learn/projects` with each project, `/es/docs` and five of its pages, the same
+  list as Thai's ([ADR 0048](0048-thai-addresses.md)), each with a title and a description of its own (`src/app/es/`). The
+  build's check 13 reads that each is in Spanish and names its twins, and `scripts/e2e/spanish_addresses.py` walks them.
+- **The clips are not in Spanish yet**, and the Learn page, the page for teachers and the guide's first page say so: those
+  words go when step 3 brings the voice.
+- **Found on the way:** the ruler under a level's mat named its places in English on the Thai and the Spanish site
+  ("from the middle of the Bakery"). It names them in the page's language now (`src/lib/learn/ruler-words.ts`).
+
 ## Consequences
 
 - `es` joins `LOCALES`; what asked "is it Thai?" asks for the language's own table instead.

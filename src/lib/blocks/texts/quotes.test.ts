@@ -102,6 +102,7 @@ function levelNames(): Set<string> {
   walk(ALL_LEVELS);
   // The Docs' own examples.
   const docs = ['laps', 'square', 'side', 'distance', 'count', 'angle', 'main', 'motor', 'dot'];
+  docs.push('route', 'item');
   for (const name of docs) names.add(name);
   return names;
 }
@@ -247,6 +248,18 @@ const LANGUAGES = [
       // A block of Advanced, whose “motor” is the child's own name for it.
       'motor girar … ° a … °/s',
       'motor girar',
+      // The Docs' loose quotes, with no port or with an ellipsis: these have their English too.
+      'seguir la línea … hasta que … vea la línea',
+      'sensor de color ve rojo',
+      'sensor de distancia está a menos de 100 mm',
+      'sensor de toque está presionado',
+      // What a port picker calls the robot's ports (blocks/port-names.test.ts).
+      'sensor de color izquierdo',
+      'motor pinza',
+      // The Path tab's words for where a move ends, and what the wrong-way card quotes.
+      'hasta que … vea una línea que cruza',
+      'hasta que los dos vean una línea que cruza',
+      'del hub',
     ]),
     define: 'definir ',
     forward: 'mover',

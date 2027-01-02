@@ -12,29 +12,35 @@ import {
   type ReactNode,
 } from 'react';
 import { useHoldWordsUntil, useLocale } from '@/hooks/useLocale';
+import type { Locale } from '@/lib/i18n/locales';
 import { currentLocale } from '@/lib/i18n/store';
+import { OWN_DOCS, ownPage } from './own';
 import { docsPath } from './pages';
-import { THAI_DOCS } from './th';
 
-/** The page as the site is built, for when its Thai does not come. */
+/** The page as the site is built, for when its words in the reader's language do not come. */
 const AsBuilt = createContext<ReactNode>(null);
 function PageAsBuilt() {
   return useContext(AsBuilt);
 }
 
-/** The Thai pages, each loaded the first time it is shown. */
-const THAI: Readonly<Record<string, LazyExoticComponent<ComponentType>>> = Object.fromEntries(
-  Object.entries(THAI_DOCS).map(([href, load]) => [
-    href,
-    lazy(() => load().catch(() => ({ default: PageAsBuilt }))),
+/** The pages in each language but English, each loaded the first time it is shown. */
+const PAGES = Object.fromEntries(
+  Object.entries(OWN_DOCS).map(([locale, pages]) => [
+    locale,
+    Object.fromEntries(
+      Object.entries(pages).map(([href, load]) => [
+        href,
+        lazy(() => load().catch(() => ({ default: PageAsBuilt }))),
+      ]),
+    ),
   ]),
-);
+) as Readonly<Record<Locale, Readonly<Record<string, LazyExoticComponent<ComponentType>>>>>;
 
-// A Thai visitor's page starts loading as soon as the page's scripts run, beside the site's Thai
-// words (src/lib/i18n/tables.ts) and not after them. One that fails is asked for again by `lazy`.
-if (typeof window !== 'undefined' && currentLocale() === 'th') {
-  const pages: Readonly<Record<string, (() => Promise<unknown>) | undefined>> = THAI_DOCS;
-  pages[docsPath(window.location.pathname)]?.().catch(() => {});
+// Such a visitor's page starts loading as soon as the page's scripts run, beside the site's words in
+// that language (src/lib/i18n/tables.ts) and not after them. One that fails is asked for again by
+// `lazy`.
+if (typeof window !== 'undefined') {
+  ownPage(currentLocale(), docsPath(window.location.pathname))?.().catch(() => {});
 }
 
 /** Back to the heading the address names (`#…`), once the page's words have changed under it. */
@@ -46,35 +52,30 @@ function ToHeading() {
   return null;
 }
 
-/** Says when the Thai page is on screen. */
+/** Says when the page in the reader's language is on screen. */
 function Shown({ onShown }: { onShown: () => void }) {
   useEffect(onShown, [onShown]);
   return null;
 }
 
 /**
- * A Docs page in the language shown (ADR 0029 D4): one address for both languages. The site is
- * built in English, so `children` is the English page; in Thai, its Thai page from ./th/ takes its
- * place once loaded, with the same headings (and their ids), pictures and links. A page with no
- * Thai yet stays English, and so does one whose Thai does not come over the line, until it is
- * opened again. In Spanish the Docs are English still, and say so (ADR 0061 D3, step 2). A Thai visitor's first view waits for the Thai page (src/lib/i18n/first-paint.ts).
+ * A Docs page in the language shown (ADR 0029 D4): one address for every language. The site is
+ * built in English, so `children` is the English page; in Thai or Spanish, its page from ./th/ or
+ * ./es/ takes its place once loaded, with the same headings (and their ids), pictures and links. A
+ * page with no such twin yet stays English, and so does one that does not come over the line, until
+ * it is opened again. That visitor's first view waits for the page (src/lib/i18n/first-paint.ts).
  */
 export function DocsMain({ children }: { children: ReactNode }) {
-  const { locale, words } = useLocale();
+  const { locale } = useLocale();
   const path = docsPath(usePathname());
-  const Thai = locale === 'th' ? THAI[path] : undefined;
-  const shown = useHoldWordsUntil(Thai !== undefined, path);
+  const Own = PAGES[locale][path];
+  const shown = useHoldWordsUntil(Own !== undefined, path);
   return (
-    <main className="docs-main" lang={locale === 'es' ? 'en' : undefined}>
-      {locale === 'es' && (
-        <p className="docs-in-english" lang="es" data-testid="docs-in-english">
-          {words('docs.inEnglish')}
-        </p>
-      )}
-      {Thai ? (
+    <main className="docs-main">
+      {Own ? (
         <Suspense key={path} fallback={children}>
           <AsBuilt value={children}>
-            <Thai />
+            <Own />
           </AsBuilt>
           <ToHeading />
           <Shown onShown={shown} />

@@ -59,10 +59,11 @@ export default function BlocksDocs() {
         />
         <BlocksBasics />
         <p className="doc-tip">
-          In Thai, the blocks start in English. <strong>Translate into Thai</strong>, beside the
-          tabs above the blocks (and among a Learn level&apos;s buttons), shows their words in Thai,
-          and the same button then shows them in English again. The program and its Python stay the
-          same, and this browser keeps the choice.
+          In Thai and Spanish, the blocks start in English. <strong>Translate into Thai</strong>, or{' '}
+          <strong lang="es">En español</strong>, beside the tabs above the blocks (and among a Learn
+          level&apos;s buttons), shows their words in that language, and the same button then shows
+          them in English again. The program and its Python stay the same, and this browser keeps
+          the choice.
         </p>
         <p className="doc-tip">
           What does each block do, and which one should you use? <strong>print</strong> or{' '}

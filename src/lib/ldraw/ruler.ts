@@ -10,6 +10,9 @@ export interface RulerPoint {
   readonly label: string | null;
 }
 
+/** The robot's middle, among the places: ../learn/ruler-words.ts says it in each language. */
+export const ROBOT_MIDDLE = 'the robot’s middle';
+
 /** A tap this near a place with a name goes to its middle, mm. */
 const NEAR_MM = 45;
 
@@ -20,7 +23,7 @@ export function snapEnd(
   robot: RobotPose,
   snaps: readonly RulerSnap[],
 ): RulerPoint {
-  const near = [{ xMm: robot.xMm, yMm: robot.yMm, label: 'the robot’s middle' }, ...snaps]
+  const near = [{ xMm: robot.xMm, yMm: robot.yMm, label: ROBOT_MIDDLE }, ...snaps]
     .map((place) => ({ place, far: Math.hypot(place.xMm - xMm, place.yMm - yMm) }))
     .filter((each) => each.far <= NEAR_MM)
     .sort((p, q) => p.far - q.far)[0];

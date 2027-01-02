@@ -1,8 +1,9 @@
 /**
- * The addresses built in another language than English (ADR 0048): `/th`, `/th/learn` and so on,
- * for search engines and for links given to Thai readers. The site itself is built in English at
- * its own addresses, and every one of them shows Thai too (ADR 0029 D4); only the pages listed here
- * have a second address, whose built page holds the Thai words.
+ * The addresses built in another language than English (ADR 0048): `/th`, `/th/learn` and so on, and
+ * `/es` (ADR 0061 D3), for search engines and for links given to Thai or Spanish readers. The site
+ * itself is built in English at its own addresses, and every one of them shows the other languages
+ * too (ADR 0029 D4); only the pages listed here have an address in each, whose built page holds that
+ * language's words.
  *
  * This module imports nothing but a type: the build's scripts (plain Node.js, which strips the
  * types) read it too.
@@ -10,11 +11,11 @@
 import type { Locale } from './locales';
 
 /** The languages with addresses of their own: all but English (./addresses.test.ts). */
-export const ADDRESS_LOCALES = ['th'] as const satisfies readonly Locale[];
+export const ADDRESS_LOCALES = ['th', 'es'] as const satisfies readonly Locale[];
 
 /**
  * The pages with an address in every language, in the sitemap's order: those a parent or a teacher
- * may look for, or be sent. A page here needs its page in src/app/th/, which
+ * may look for, or be sent. A page here needs its page in src/app/th/ and src/app/es/, which
  * scripts/verify-export.mjs, check 13, holds the build to. Every project's page has one as well
  * (`PROJECT`).
  */

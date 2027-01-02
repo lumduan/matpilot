@@ -10717,15 +10717,6 @@ select:focus-visible ~ .panel-card-ring {
   font-size: 1.9rem;
 }
 
-/* A page with no text in the language shown yet (ADR 0061). */
-.docs-in-english {
-  margin: 0 0 1rem;
-  padding: 0.5rem 0.75rem;
-  color: var(--muted);
-  background: var(--surface);
-  border-inline-start: 3px solid var(--accent);
-}
-
 .docs-next {
   margin-top: 2.5rem;
   font-size: 1.1rem;

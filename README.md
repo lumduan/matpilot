@@ -183,8 +183,8 @@ What works today:
 - **English, Spanish and Thai:** a language button at the top of every page; Thai by itself on a
   device that keeps Thailand's time or puts Thai first, Spanish where the browser puts Spanish
   first. The blocks start in English, and a button beside them shows their words in the site's
-  language ([ADR 0029](docs/adr/0029-languages.md), [ADR 0061](docs/adr/0061-spanish.md)). The guide
-  and the videos are in English and Thai so far.
+  language ([ADR 0029](docs/adr/0029-languages.md), [ADR 0061](docs/adr/0061-spanish.md)). The videos
+  are in English and Thai so far.
 
 Blocks that do things at the same time ([ADR 0025](docs/adr/0025-tasks.md)) and two robots on one
 mat ([ADR 0026](docs/adr/0026-two-robots.md)) are built, with their Learn units; two robots run in

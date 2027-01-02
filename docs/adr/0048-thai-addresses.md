@@ -113,7 +113,7 @@ about the language, since those are the addresses printed and shared until now, 
 
 One case leaves a Thai address by itself: **a reader who chose English and opens a Thai Docs page**
 goes on to its English address, with the words hidden until it is there
-(`src/components/docs/ThaiDocsMain.tsx`). A Docs page in Thai is a text of its own, and to carry the
+(`src/components/docs/OwnDocsMain.tsx`, as it is called since Spanish has addresses too, [ADR 0061](0061-spanish.md)). A Docs page in Thai is a text of its own, and to carry the
 English one beside it would double the page. It follows a choice the reader made, never a guess, so
 a search engine, which has made none, always gets the Thai page.
 

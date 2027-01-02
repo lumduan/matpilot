@@ -1,10 +1,7 @@
 /**
- * The Docs' parts in Spanish (ADR 0061): those the home page shows, and "Every block" for the help
- * cards. The Docs' own pages are still in English there, and say so (`docs.inEnglish`).
+ * "Every block" in Spanish (ADR 0061), for the Docs' page and the blocks' help cards, as
+ * ../th/every-block.test.ts is for the Thai. The pages themselves are checked by ../twins.test.ts.
  */
-import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALIKE, REFERENCE, entryId, referenceEntries } from '@/lib/blocks/reference';
 import {
@@ -18,52 +15,6 @@ import {
   type TextField,
 } from '../every-block-words';
 import { EVERY_BLOCK_ES } from './every-block-texts';
-
-const ROOT = process.cwd();
-const HERE = join(ROOT, 'src', 'components', 'docs', 'es');
-
-/** As ../th/th.test.ts: a file's text with its spaces collapsed. */
-const fileFingerprint = (path: string) =>
-  createHash('sha256')
-    .update(
-      readFileSync(join(ROOT, path), 'utf8')
-        .replace(/[ \t\r\n]+/g, ' ')
-        .trim(),
-    )
-    .digest('hex')
-    .slice(0, 12);
-
-const FILES = readdirSync(HERE).filter((name) => name.endsWith('.tsx'));
-
-/** What must stay the same in both languages: ids, pictures and links. */
-function structure(source: string) {
-  const all = (pattern: RegExp) => [...source.matchAll(pattern)].map((match) => match[1]!);
-  return {
-    ids: all(/\b(?:id|aria-labelledby)="([^"]+)"/g).sort(),
-    shots: all(/<Shot\b[\s\S]*?name="([^"]+)"/g),
-    links: [...new Set(all(/\bhref="([^"]+)"/g))].sort(),
-    linkValues: [...new Set(all(/\bhref=\{([^}]+)\}/g))].sort(),
-  };
-}
-
-describe('the Docs’ parts the home page shows, in Spanish', () => {
-  it('are the three it shows', () => {
-    expect(FILES.sort()).toEqual([
-      'BlocksBasicsEs.tsx',
-      'PybricksCreditEs.tsx',
-      'PybricksInstallEs.tsx',
-    ]);
-  });
-
-  it.each(FILES)('%s was made from the English as it is now, with its ids and links', (name) => {
-    const source = readFileSync(join(HERE, name), 'utf8');
-    const [, path, from] = /^\/\/ from: (\S+) ([0-9a-f]{12})$/m.exec(source) ?? [];
-    expect(path, `${name}: no "// from: <path> <fingerprint>" line`).toBeDefined();
-    // A changed English part fails here: change the Spanish too, then set the line to this.
-    expect(from, `${name}: ${path} changed since it was translated`).toBe(fileFingerprint(path!));
-    expect(structure(source)).toEqual(structure(readFileSync(join(ROOT, path!), 'utf8')));
-  });
-});
 
 /** The English and its Spanish, field by field, for every entry of the table. */
 const pairs = [

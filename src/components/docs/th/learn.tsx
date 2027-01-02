@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/learn/page.tsx 3ce16dbce2a8
+// from: src/app/(site)/docs/learn/page.tsx 6124a945812d
 
 import Link from 'next/link';
 import { ButtonPicture } from '@/components/ButtonPicture';
@@ -42,7 +42,7 @@ export default function LearnDocsTh() {
         </p>
         <p>
           ไม่ต้องมีหุ่นยนต์ก็เล่นได้: ปุ่ม <strong>เริ่ม</strong> จะเปิดด่าน 1-1 และทุกอย่างตั้งแต่บทที่ 1 เป็นต้นไปเล่นแบบ
-          3D ได้ทั้งหมด บทที่ 0 <strong>สร้างหุ่นยนต์ของคุณ</strong> มีป้าย <strong>ไม่บังคับ</strong>:
+          3D ได้ทั้งหมด บทที่ 0 <strong>สร้างหุ่นยนต์ของคุณ</strong> มีป้าย <strong>ไม่มีหุ่น ข้ามได้เลย</strong>:
           เป็นบทสำหรับตอนที่มีหุ่นยนต์จริงแล้ว ให้ต่อหุ่นและเสียบสายก่อน ปุ่ม <strong>เล่นต่อ</strong>{' '}
           จะพาไปต่อจากด่านที่เล่นล่าสุด: กลับไปด่านนั้นถ้ายังไม่ผ่าน หรือไปด่านถัดไปที่ยังไม่ผ่าน
         </p>
@@ -363,8 +363,8 @@ export default function LearnDocsTh() {
           <Icon name="trophy" /> โต๊ะแข่งขัน
         </h2>
         <p>
-          บทสุดท้ายเป็นบทพิเศษ: งานแบบเดียวกับใน WRO RoboMission ฤดูกาลที่ผ่านมา บนโต๊ะขนาดเท่าของ WRO (2362 ×
-          1143 มม.) ที่มีกำแพงล้อมรอบ รันได้รอบละ 2 นาที และมีใบให้คะแนน
+          บทนี้เป็นบทพิเศษ: งานแบบเดียวกับใน WRO RoboMission ฤดูกาลที่ผ่านมา บนโต๊ะขนาดเท่าของ WRO (2362 × 1143
+          มม.) ที่มีกำแพงล้อมรอบ รันได้รอบละ 2 นาที และมีใบให้คะแนน
         </p>
         <Shot
           name="learn-tables"

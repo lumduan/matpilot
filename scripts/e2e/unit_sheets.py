@@ -2,11 +2,11 @@
 """End-to-end check of Docs > Unit by unit, a sheet for the teacher of each unit (ADR 0058), in
 headless Chromium:
 
-1. In English and Thai, at 1280 and 390 px, light and dark: a sheet for every unit of the course,
+1. In English, Thai and Spanish, at 1280 and 390 px, light and dark: a sheet for every unit of the course,
    nothing wider than the window and no word cut off.
 2. The way in: a unit of the Teaching page's plan leads to its own sheet, in sight. The sheet's
    button leads to the unit on the Learn map.
-3. On paper, A4 and Letter, in both languages: Print all gives one page for each sheet, a sheet's own
+3. On paper, A4 and Letter, in each language: Print all gives one page for each sheet, a sheet's own
    button that sheet alone, and the browser's own Print all of them again. The paper has the sheets
    and nothing else, black on white from a dark page too, and ten lines a sheet beside their
    labels.
@@ -192,7 +192,7 @@ def main():
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         page = dp.open_page(port)
-        for locale in ("en", "th"):
+        for locale in ("en", "th", "es"):
             sheets(page, locale)
             way_in(page, locale)
             paper(page, locale)

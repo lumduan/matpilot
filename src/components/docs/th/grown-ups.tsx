@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/grown-ups/page.tsx d933b42dd427
+// from: src/app/(site)/docs/grown-ups/page.tsx b072d426b2af
 
 import { PageLink as Link } from '@/components/PageLink';
 import { MATPILOT_SOURCE, PYTHON_DOWNLOADS, SCHOOL_COPY } from '@/lib/links';
@@ -75,8 +75,8 @@ export default function GrownUpsDocsTh() {
         <h2 id="github-title">บันทึกงานของทีมบน GitHub</h2>
         <p>
           บันทึก และ เปิด ใช้เก็บโปรแกรม หุ่นยนต์ สนาม หรือด่านที่คุณสร้างในหน้าเรียน ไว้ในไฟล์บนคอมพิวเตอร์เครื่องนี้ หรือใน
-          repository บน GitHub ที่ทั้งทีมใช้ร่วมกัน ในแท็บ GitHub ของหน้าต่าง บันทึก ให้ตั้งค่า repository ครั้งเดียว:
-          ชื่อ repository โฟลเดอร์ ชื่อของคุณที่จะติดไปกับการบันทึกแต่ละครั้ง และโทเค็น
+          repository บน GitHub ที่ทั้งทีมใช้ร่วมกัน ในหน้าต่าง บันทึก ให้กด บันทึกลง GitHub แล้วตั้งค่า repository
+          ครั้งเดียว: ชื่อ repository โฟลเดอร์ ชื่อของคุณที่จะติดไปกับการบันทึกแต่ละครั้ง และโทเค็น
         </p>
         <ul className="doc-notes">
           <li>

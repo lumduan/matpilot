@@ -86,11 +86,13 @@ LOOK = """(root) => {
   }
   return parts;
 }"""
-# The i-th button, when pressing it is safe and can open something: its name, or nothing.
+# The i-th button, when pressing it is safe and can open something: its name, or nothing. Never a
+# language's (LanguageMenu): it opens nothing, and the last one pressed is the language of every page
+# after it. Since Spanish is the last, one engine was looked at in English and the other in Spanish.
 BUTTON = """(i) => {
   const b = document.querySelectorAll('button')[i];
   if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true' || !b.offsetParent) return '';
-  if (b.closest('.injectionDiv') || /run$/.test(b.dataset.testid ?? '')) return '';
+  if (b.closest('.injectionDiv, .language-menu-panel') || /run$/.test(b.dataset.testid ?? '')) return '';
   return b.dataset.testid ?? b.textContent.trim().slice(0, 30);
 }"""
 DIALOG = "!!document.querySelector('dialog[open]')"

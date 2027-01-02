@@ -13,8 +13,8 @@ export type DocsSearchState = 'idle' | 'loading' | 'ready' | 'failed';
  * site, the first time `load()` is called, so the search matches what they say now. A page that
  * cannot be read is left out; the search fails only if none can be read, and may be tried again.
  *
- * In Thai (ADR 0029), the site still serves the pages in English, so a page with a Thai version is
- * read from that version, drawn in this browser (src/components/docs/ThaiSearch.tsx); the others are
+ * In Thai (ADR 0029) and Spanish, the site still serves the pages in English, so a page with a twin
+ * in that language is read from it, drawn in this browser (src/components/docs/OwnSearch.tsx); the others are
  * read as served. Another language reads the Docs again, the next time the search is used.
  */
 export function useDocsSearch(
@@ -23,7 +23,7 @@ export function useDocsSearch(
 ) {
   const [sections, setSections] = useState<DocSection[] | null>(null);
   const [state, setState] = useState<DocsSearchState>('idle');
-  // The Thai pages name the blocks as the blocks are shown (src/lib/i18n/block-words.ts), so
+  // The pages in Thai and in Spanish name the blocks as the blocks are shown (src/lib/i18n/block-words.ts), so
   // they are read again when the blocks' language changes too.
   const { translated } = useLocale();
   const reading = locale === 'en' ? locale : `${locale} ${translated ? 'translated' : 'english'}`;
@@ -43,17 +43,17 @@ export function useDocsSearch(
     setState('loading');
     const parser = new DOMParser();
     const own: Promise<ReadonlyMap<string, DocSection[]>> =
-      locale === 'th'
-        ? import('@/components/docs/ThaiSearch')
-            .then((module) => module.readThaiDocs(pages))
+      locale !== 'en'
+        ? import('@/components/docs/OwnSearch')
+            .then((module) => module.readOwnDocs(locale, pages))
             .catch(() => new Map())
         : Promise.resolve(new Map());
     void own
       .then((drawn) =>
         Promise.allSettled(
           pages.map(async (page) => {
-            const thai = drawn.get(page.href);
-            if (thai) return thai;
+            const twin = drawn.get(page.href);
+            if (twin) return twin;
             const response = await fetch(page.href, { credentials: 'same-origin' });
             if (!response.ok) throw new Error(`${page.href}: HTTP ${response.status}`);
             const doc = parser.parseFromString(await response.text(), 'text/html');

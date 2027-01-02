@@ -251,8 +251,8 @@
     },
     "block-mp_follow_between_until": {
       "from": "6ea6345d",
-      "what": "Sigue la línea con dos sensores de color, uno a cada lado de ella, y la mantiene en medio, hasta que los dos ven una línea a la vez, como una línea que cruza el camino o una unión de líneas, y luego se detiene. Si no encuentran ningún cruce en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor.",
-      "when": "Para seguir una línea hasta otra que la cruza o hasta una unión de líneas, y detenerse ahí. Luego pásala con “mover … mm” antes de seguir la línea otra vez: si el robot sigue la línea hasta donde las líneas se separan, toma uno de los caminos.",
+      "what": "Sigue la línea con dos sensores de color, uno a cada lado de ella, y la mantiene en medio, hasta que los dos ven una línea a la vez, como una línea que cruza el camino o un punto donde la línea se divide, y luego se detiene. Si no encuentran ningún cruce en 1500 mm (LINE_SEARCH_MM en Config), el robot se detiene, hace un bip y lo dice en el Monitor.",
+      "when": "Para seguir una línea hasta otra que la cruza o hasta un punto donde la línea se divide, y detenerse ahí. Luego pásalo con “mover … mm” antes de seguir la línea otra vez: si el robot sigue la línea hasta donde la línea se divide, toma uno de los caminos.",
       "alike": "“seguir la línea con … por el borde … hasta que … vea la línea” sigue un borde y se detiene cuando su segundo sensor ve una línea; este bloque mantiene la línea entre los dos sensores y se detiene cuando los dos ven una."
     },
     "block-mp_line_up": {

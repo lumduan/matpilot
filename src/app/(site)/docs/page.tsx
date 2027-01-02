@@ -72,8 +72,8 @@ export default function DocsHome() {
         MatPilot speaks English, Spanish and Thai: the language button at the right end of the top
         bar changes it, and this browser keeps your choice. In a browser set to Spanish it starts in
         Spanish by itself, and on a computer set to Thailand&apos;s time in Thai. The whole site is
-        in Thai; in Spanish, only this guide and the videos are in English still. The blocks start
-        in English, as they always were: <strong>Translate into Thai</strong>, or{' '}
+        in all three, this guide too; only the videos have no Spanish yet. The blocks start in
+        English, as they always were: <strong>Translate into Thai</strong>, or{' '}
         <strong lang="es">En español</strong>, beside the blocks, shows their words in that language
         too. A program is the same program in every language.
       </p>
