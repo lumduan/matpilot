@@ -4,6 +4,7 @@
  * asked for.
  */
 import { pageTurn } from '../ldraw/read-model';
+import type { ViewBox } from '../ldraw/sign-side';
 import { FilmEncoder } from './encode';
 import { paintFilm, type FilmEnd } from './paint';
 import { FILM, perSecondFor, planFilm, type FilmMoment } from './plan';
@@ -16,6 +17,8 @@ export interface FilmWish {
   /** Draws the run as it was at this time, and gives the canvas it is on. */
   readonly drawRun: (runMs: number) => HTMLCanvasElement;
   readonly end: FilmEnd;
+  /** Where the robot is when the run is over, in the film's points: the sign stays off it. */
+  readonly robot: () => ViewBox | null;
   /** How much is done, 0 to 1. */
   readonly onDone: (share: number) => void;
   readonly signal: AbortSignal;
@@ -26,7 +29,7 @@ const TIMED = 4;
 
 /** The film's file, or `null` when it was stopped. */
 export async function makeFilm(wish: FilmWish): Promise<Blob | null> {
-  const { canvas, runMs, drawRun, end, onDone, signal } = wish;
+  const { canvas, runMs, drawRun, end, robot, onDone, signal } = wish;
   canvas.width = FILM.width;
   canvas.height = FILM.height;
   // Each picture is read back: on a canvas the graphics chip keeps, that is the slow part.
@@ -52,7 +55,9 @@ export async function makeFilm(wish: FilmWish): Promise<Blob | null> {
       // Before the robot drives and while the end is held, nothing has changed: nothing is drawn.
       const same = last?.runMs === moment.runMs && last.after === moment.after;
       if (!same) {
-        paintFilm(pen, drawRun(moment.runMs), { speed: plan.speed, after: moment.after, end });
+        const { after } = moment;
+        const keepFree = after > 0 ? robot() : null;
+        paintFilm(pen, drawRun(moment.runMs), { speed: plan.speed, after, end, robot: keepFree });
       }
       await encoder.add(same ? null : pen);
       last = moment;

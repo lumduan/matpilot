@@ -474,11 +474,17 @@ export function useRunView3d(
   /** Once all the view draws the robot with has come: a film's first picture waits for it. */
   const allDrawn = useCallback(() => viewRef.current?.allDrawn?.() ?? Promise.resolve(), []);
 
-  /** Where the robot is in the view at `time` (../lib/ldraw/sign-side.ts); `null` before it is drawn. */
-  const robotBox = useCallback(() => {
-    const pose = result && poseAt(result.frames, time);
-    return (pose && viewRef.current?.robotBox(pose)) ?? null;
-  }, [result, time]);
+  /**
+   * Where the robot is in the view (../lib/ldraw/sign-side.ts), at `time` unless another is asked
+   * for; `null` before it is drawn.
+   */
+  const robotBox = useCallback(
+    (at: number = time) => {
+      const pose = result && poseAt(result.frames, at);
+      return (pose && viewRef.current?.robotBox(pose)) ?? null;
+    },
+    [result, time],
+  );
 
   /**
    * A canvas drawn on in 3D cannot be drawn on flat, nor again once its graphics are gone: the page

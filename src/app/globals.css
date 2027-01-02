@@ -11803,6 +11803,7 @@ select:focus-visible ~ .panel-card-ring {
   display: grid;
   justify-items: center;
   gap: 0.7rem;
+  margin-top: 0.6rem;
 }
 
 /* The run's view the film is drawn from: it must have a size, and is never seen. */
@@ -11816,6 +11817,7 @@ select:focus-visible ~ .panel-card-ring {
 
 /* As big as the window has room for, its words and its button with it. */
 .film-picture {
+  width: min(100%, calc((100vh - 15rem) * 4 / 3));
   width: min(100%, calc((100dvh - 15rem) * 4 / 3));
   min-width: min(100%, 14rem);
   height: auto;

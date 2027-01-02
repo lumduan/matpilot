@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { visitFades, type Visit } from '@/lib/learn/check';
 import type { NoFilm } from '@/lib/film/encode';
 import type { FilmEnd } from '@/lib/film/paint';
+import { FILM } from '@/lib/film/plan';
 import type { Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import type { SimResult } from '@/lib/sim/runner';
@@ -84,7 +85,7 @@ export function useFilm(run: FilmRun, end: FilmEnd, onMade: (film: Blob) => void
   useEffect(() => {
     made.current = onMade;
   }, [onMade]);
-  const { canvasRef, drawAt, allDrawn } = view;
+  const { canvasRef, drawAt, allDrawn, robotBox } = view;
   const ready = view.state.status === 'ready';
   useEffect(() => {
     if (!ready) return;
@@ -100,6 +101,18 @@ export function useFilm(run: FilmRun, end: FilmEnd, onMade: (film: Blob) => void
           return canvasRef.current!;
         },
         end,
+        robot: () => {
+          const box = robotBox(run.runMs);
+          const times = FILM.width / (canvasRef.current?.clientWidth || FILM.width);
+          return (
+            box && {
+              left: box.left * times,
+              right: box.right * times,
+              top: box.top * times,
+              bottom: box.bottom * times,
+            }
+          );
+        },
         onDone: setShare,
         signal: stopper.signal,
       });
@@ -110,7 +123,7 @@ export function useFilm(run: FilmRun, end: FilmEnd, onMade: (film: Blob) => void
       setFailed(true);
     });
     return () => stopper.abort();
-  }, [ready, run, end, canvasRef, drawAt, allDrawn]);
+  }, [ready, run, end, canvasRef, drawAt, allDrawn, robotBox]);
   return {
     viewRef: canvasRef,
     viewKey: view.canvasKey,

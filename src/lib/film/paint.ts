@@ -3,6 +3,7 @@
  * how fast it plays, the site's name small in a corner, and, when the run is over, what it came to:
  * the drawing (ADR 0059), or the sign of a level that passed. No name of a child and no date.
  */
+import { signSide, type ViewBox } from '../ldraw/sign-side';
 import { FILM } from './plan';
 
 /** What a run came to, as the film ends. */
@@ -104,8 +105,11 @@ function star(pen: FilmPen, x: number, y: number, size: number) {
   pen.fill();
 }
 
-/** The sign at the top, as on the page (`.learn-banner`): white words on green, and the stars. */
-function sign(pen: FilmPen, title: string, stars: number) {
+/**
+ * The sign, as on the page (`.learn-banner`): white words on green, and the stars. At the top, or
+ * above the site's name when the robot is at the top.
+ */
+function sign(pen: FilmPen, title: string, stars: number, robot: ViewBox | null) {
   const letters = 54;
   pen.font = `800 ${letters}px ${FONT}`;
   pen.textAlign = 'left';
@@ -114,7 +118,13 @@ function sign(pen: FilmPen, title: string, stars: number) {
   const wide = said + 3 * 56 + 90;
   const high = 104;
   const x = (FILM.width - wide) / 2;
-  const y = 34;
+  const foot = 64;
+  const side = signSide(
+    { width: FILM.width, height: FILM.height - foot + 12 },
+    { width: wide, height: high + 22 },
+    robot,
+  );
+  const y = side === 'top' ? 34 : FILM.height - foot - high;
   pen.fillStyle = '#15803d';
   plate(pen, x, y, wide, high, 26);
   pen.fillStyle = '#ffffff';
@@ -129,7 +139,19 @@ function sign(pen: FilmPen, title: string, stars: number) {
 export function paintFilm(
   pen: FilmPen,
   view: HTMLCanvasElement,
-  { speed, after, end }: { readonly speed: number; readonly after: number; readonly end: FilmEnd },
+  {
+    speed,
+    after,
+    end,
+    robot = null,
+  }: {
+    readonly speed: number;
+    /** How much of the end is there, 0 to 1. */
+    readonly after: number;
+    readonly end: FilmEnd;
+    /** Where the robot is, for the sign to stay off it. */
+    readonly robot?: ViewBox | null;
+  },
 ): void {
   const { width, height } = FILM;
   pen.fillStyle = TABLE;
@@ -144,6 +166,6 @@ export function paintFilm(
     pen.fillStyle = '#ffffff';
     pen.fillRect(0, 0, width, height);
     pen.drawImage(end.picture, (width - height) / 2, 0, height, height);
-  } else sign(pen, end.title, end.stars);
+  } else sign(pen, end.title, end.stars, robot);
   pen.restore();
 }
