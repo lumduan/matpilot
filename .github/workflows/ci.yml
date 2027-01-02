@@ -262,6 +262,66 @@ jobs:
           path: ${{ runner.temp }}/engines
           retention-days: 7
 
+  # The same copy for a Windows computer without Python (ADR 0057 D7), made and tried on a Windows.
+  # python.org's own package for Windows goes in, if it is the very file whose SHA-256 make_copy.py names;
+  # if it is not, or python.org does not answer, this job fails. So it is a job of its own, which the
+  # deploy below does not wait for (src/lib/offline/school.test.ts). The workflow's cache keeps the package,
+  # so python.org is asked once; the script checks that one too. Only dev and main keep one, which pull
+  # requests can read. The zip is unpacked and started as a double-click does; then the server's own
+  # tests, with Windows' files and sockets.
+  windows:
+    name: The school's copy on Windows
+    needs: ci
+    if: >-
+      github.event_name == 'pull_request' ||
+      github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch the built site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: out
+
+      - name: Take Python for Windows from the cache
+        id: windows-python
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: python-for-windows.zip
+          key: python-for-windows-${{ hashFiles('scripts/school/make_copy.py') }}
+          restore-keys: python-for-windows-
+
+      - name: Make the copy for a school with Windows
+        run: python scripts/school/make_copy.py out matpilot-school-windows.zip --windows python-for-windows.zip
+
+      - name: Keep Python for Windows in the cache
+        if: github.event_name == 'push' && steps.windows-python.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: python-for-windows.zip
+          key: python-for-windows-${{ hashFiles('scripts/school/make_copy.py') }}
+
+      - name: Keep the copy for a school with Windows
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: matpilot-school-windows.zip
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Start it as a teacher does
+        run: python scripts/school/try_windows.py matpilot-school-windows.zip
+
+      - name: Ask the server
+        run: python scripts/school/test_serve.py
+
   # One name for all the checks above, so that a rule for merging needs this one only, however many
   # machines share them. It runs even when one of them failed, was stopped or was left out, and says
   # so: a job that is left out counts as passed for such a rule
@@ -269,7 +329,7 @@ jobs:
   # The deploy below is not among them: a pull request from a fork has none.
   all:
     name: All checks
-    needs: [ci, docker, browser, safari]
+    needs: [ci, docker, browser, safari, windows]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -281,6 +341,7 @@ jobs:
             docker=${{ needs.docker.result }}
             browser=${{ needs.browser.result }}
             safari=${{ needs.safari.result }}
+            windows=${{ needs.windows.result }}
         run: |
           failed=0
           for each in $RESULTS; do

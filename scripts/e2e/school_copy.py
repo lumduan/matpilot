@@ -3,7 +3,8 @@
 
 1. scripts/school/test_serve.py passes: what the copy's server hands out, and what it does not;
 2. the zip holds the site, serve.py, README.txt and the licences, and unpacks to a whole site;
-3. serve.py starts, says what it gives to whom, and prints the address for the other devices;
+3. serve.py starts, says what it gives to whom, and prints the address for the other devices, and before
+   it the page for the big screen, which shows that address and its QR code;
 4. at that address, which starts with http:// and is no secure context: a Learn level passes in 3D,
    a program is shared and its Python copied, a lesson clip that is not in the copy says so, and what
    browsers do not allow there (a hub, installing, a key) is said to be the address's doing, never the
@@ -150,6 +151,15 @@ def connect_says(page):
     return page.eval("[...document.querySelectorAll('[role=alert]')].map((e) => e.innerText).join(' ')").replace("\n", " ")
 
 
+def on_the_big_screen(page, base):
+    """The page that serve.py opens for the teacher (room_page.py looks at it closely)."""
+    go(page, base + "/room")
+    page.until(f"!!{T('room-qr')}", timeout=30)
+    said, code = words(page, T("room-address")), dp.qr_text(page.shot(clip=page.rect(T("room-qr"))))
+    check("the page for the big screen shows the address it printed, and a code that says it", said == base and code == base + "/", f"{said} {code}")
+    picture(page, "big-screen")
+
+
 def on_the_others(page, base):
     go(page, base + "/")
     check("the address is not a secure context: what browsers take away is away",
@@ -242,6 +252,7 @@ def main():
         found = re.search(rf"^    (http://[\d.]+:{SITE_PORT})$", giving.said, re.M)
         check("it prints the address for the other devices", found, giving.said)
         room = found.group(1)
+        check("and before it the page for the big screen", 0 <= giving.said.find(f"\n    {room}/room\n") < found.start(), giving.said)
         browser = subprocess.Popen(
             [os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome"), "--headless=new",
              f"--remote-debugging-port={DEBUG_PORT}", f"--user-data-dir={os.path.join(folder, 'profile')}", "--no-first-run",
@@ -249,6 +260,7 @@ def main():
              "--enable-unsafe-swiftshader", dp.stay_here(room), "about:blank"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         page = dp.open_page(DEBUG_PORT)
+        on_the_big_screen(page, room)
         on_the_others(page, room)
         on_the_computer_that_gives(page, f"http://localhost:{SITE_PORT}")
         check("nothing went wrong there", not (wrong := went_wrong(page)), "; ".join(wrong[:4]))

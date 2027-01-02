@@ -4202,5 +4202,14 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'lesson.cannotSaveHere': 'ที่อยู่นี้ เบราว์เซอร์ไม่เก็บคลิปไว้ในเครื่อง',
   'share.room': 'เปิดลิงก์นี้ได้เฉพาะเครื่องที่ใช้เครือข่ายของห้องนี้',
   'share.computer': 'เปิดลิงก์นี้ได้เฉพาะคอมพิวเตอร์เครื่องนี้ ถ้าจะส่งให้คนอื่น ให้เปิด MatPilot ด้วยที่อยู่ที่เครื่องอื่นใช้',
+  'share.picture.noCodeHere': 'ไม่มี QR code ในรูป เพราะเปิดได้เฉพาะที่นี่',
+  'room.title': 'MatPilot สำหรับทุกเครื่องในห้องนี้',
+  'room.type': 'พิมพ์',
+  'room.scan': 'สแกน',
+  'room.wifi': 'Wi-Fi เดียวกัน',
+  'room.qr': 'QR code ของ {address}',
+  'room.robot': 'ถ้าจะเชื่อมต่อหุ่นจริง ให้เปิด {address} ใน Chrome หรือ Edge ที่คอมพิวเตอร์เครื่องที่แจก MatPilot',
+  'room.onlyHere': 'ที่อยู่นี้เปิดได้เฉพาะคอมพิวเตอร์เครื่องนี้',
+  'room.window': 'ดูในหน้าต่างที่ใช้เปิด MatPilot แล้วเปิดที่อยู่ที่ลงท้ายด้วย /room',
   // --- end of MatPilot from a computer in the room ---
 };

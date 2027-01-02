@@ -8,6 +8,9 @@ Python 3.7 or newer and nothing more.
     python3 serve.py                 asks first, then gives MatPilot to the room
     python3 serve.py --only-here     for this computer alone
     python3 serve.py --port 8080     at another number than 8000
+    python3 serve.py --no-browser    without opening this computer's browser
+
+It opens the page for the big screen, /room, in this computer's browser: the address and its QR code.
 
 The children's work is kept in each browser under the address it was made at. So keep the address:
 this computer, this number (8000) and the network address the router gives it.
@@ -24,15 +27,22 @@ import sys
 import threading
 import traceback
 import urllib.parse
+import webbrowser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, "site")
 # The address of the last time, beside this file, to say so when it has changed. Never handed out.
 LAST = os.path.join(HERE, "last-address.txt")
 PORT = 8000
-# So many bytes are sent at a time, and each time has Handler.timeout of its own: a slow device gets a
+# How to start it again, in its own words: the copy for Windows has a Python of its own beside this
+# file, and Start-MatPilot.bat, which runs it (make_copy.py --windows).
+OWN_PYTHON = os.path.normcase(os.path.dirname(sys.executable or "")) == os.path.normcase(os.path.join(HERE, "python"))
+AGAIN = ".\\Start-MatPilot.bat" if OWN_PYTHON else "python3 serve.py"
+# So many bytes are sent at a time, and each time has Handler.patience of its own: a slow device gets a
 # large file in the end.
 PIECE = 64 * 1024
+# Open files and connections together, where the system gives a program fewer: 256 on a Mac.
+OPEN_FILES = 4096
 
 # A file's type, by its name: never by this computer's own settings, which on Windows may call a
 # script plain text, and browsers then do not run it. src/lib/offline/school.test.ts keeps these
@@ -144,6 +154,8 @@ def part_wanted(header, size):
     first, dash, last = header[len("bytes="):].strip().partition("-")
     if not dash or not (first + last).isdigit() or not (first + last).isascii():
         return None
+    if max(len(first), len(last)) > 18:
+        return None  # no file is that long, and Python refuses to read a number of thousands of digits
     if first == "":
         start, end = max(0, size - int(last)), size - 1
     else:
@@ -178,15 +190,22 @@ class Window:
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"  # one connection for many files
     server_version, sys_version = "MatPilot", ""
-    timeout = 60
+    timeout = 5  # seconds without a request, and the connection is closed: each one holds an open file
+    patience = 60  # seconds for a device to take the next PIECE
     site = None
     window = None
 
     def do_GET(self):
-        self.answer(with_body=True)
+        self.take_time(with_body=True)
 
     def do_HEAD(self):
-        self.answer(with_body=False)
+        self.take_time(with_body=False)
+
+    def take_time(self, with_body):
+        """The answer may take long to a slow device. Only the wait for the next request is short."""
+        self.connection.settimeout(self.patience)
+        self.answer(with_body)
+        self.connection.settimeout(self.timeout)
 
     def answer(self, with_body):
         self.window.device(self.client_address[0])
@@ -206,27 +225,34 @@ class Handler(http.server.BaseHTTPRequestHandler):
             wanted = part_wanted(self.headers.get("Range", ""), size)
         if wanted is False:
             return self.send(416, headers + [("Content-Range", "bytes */%d" % size)], b"")
-        if wanted is None and ending(path) in PACKED and "gzip" in self.headers.get("Accept-Encoding", ""):
-            body = self.site.pack(path)
-            return self.send(status, headers + [("Content-Encoding", "gzip")], body, with_body)
+        packed = wanted is None and ending(path) in PACKED and "gzip" in self.headers.get("Accept-Encoding", "")
         start, end = wanted or (0, size - 1)
+        # All that can fail comes before the head, which promises a whole file.
+        try:
+            body = self.site.pack(path) if packed else None
+            file = open(full, "rb") if with_body and not packed else None
+        except OSError:  # too many open files: in a moment there may be room again
+            return self.send(503, [("Connection", "close"), ("Cache-Control", "no-store")], b"")
+        if packed:
+            return self.send(status, headers + [("Content-Encoding", "gzip")], body, with_body)
         if wanted:
             status = 206
             headers.append(("Content-Range", "bytes %d-%d/%d" % (start, end, size)))
         headers.append(("Content-Length", str(end - start + 1)))
-        self.send(status, headers, None)
-        if with_body:
-            with open(full, "rb") as file:
-                file.seek(start)
-                left = end - start + 1
-                while left > 0:
-                    some = file.read(min(PIECE, left))
-                    if not some:
-                        # The file grew shorter while it was sent: better a cut answer than a wrong one.
-                        self.close_connection = True
-                        return
-                    self.wfile.write(some)
-                    left -= len(some)
+        if file is None:
+            return self.send(status, headers, None)
+        with file:
+            self.send(status, headers, None)
+            file.seek(start)
+            left = end - start + 1
+            while left > 0:
+                some = file.read(min(PIECE, left))
+                if not some:
+                    # The file grew shorter while it was sent: better a cut answer than a wrong one.
+                    self.close_connection = True
+                    return
+                self.wfile.write(some)
+                left -= len(some)
 
     def send(self, status, headers, body, with_body=True):
         """The answer's head, with the site's own security headers, and `body` if there is one."""
@@ -254,6 +280,21 @@ class Server(http.server.ThreadingHTTPServer):
         """A browser that goes away in the middle is no news; anything else is told."""
         if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError, socket.timeout)):
             self.RequestHandlerClass.window.lines.put(traceback.format_exc())
+
+
+def more_open_files():
+    """A class with its many connections needs more than some systems give a program. Windows has no such number."""
+    try:
+        import resource
+    except ImportError:
+        return
+    now, most = resource.getrlimit(resource.RLIMIT_NOFILE)
+    wanted = OPEN_FILES if most == resource.RLIM_INFINITY else min(OPEN_FILES, most)
+    if now != resource.RLIM_INFINITY and now < wanted:
+        try:
+            resource.setrlimit(resource.RLIMIT_NOFILE, (wanted, most))
+        except (OSError, ValueError):
+            pass  # then with what there is
 
 
 def start(site, port, only_here=False):
@@ -288,7 +329,7 @@ def in_use(port, why):
             "\nหมายเลข %d ใช้ไม่ได้ อาจมีโปรแกรมอื่นใช้อยู่ ปิดโปรแกรมนั้นหรือเปิดเครื่องใหม่ แล้วเริ่ม MatPilot อีกครั้ง"
             "\n\nOnly if that does not help, take another number, and then the same one every time."
             "\nWhat the children made is kept under the address, so at a new one they start empty."
-            "\n\n    python3 serve.py --port %d" % (port, why.strerror, port, 8000 if port == 8080 else 8080))
+            "\n\n    %s --port %d" % (port, why.strerror, port, AGAIN, 8000 if port == 8080 else 8080))
 
 
 def own_addresses():
@@ -334,11 +375,27 @@ def remember(address):
         pass  # a stick that cannot be written to
 
 
+def has_screen():
+    """Whether somebody sits at this computer's own screen. Not where the words go to a file or to
+    another program, over a line to another computer (ssh), or on a Linux without a desktop, where
+    webbrowser would start a browser of letters in this very window."""
+    if not (sys.stdin and sys.stdin.isatty() and sys.stdout and sys.stdout.isatty()) or "SSH_CONNECTION" in os.environ:
+        return False
+    return os.name == "nt" or sys.platform == "darwin" or bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+
+
+def show(page):
+    """Opens a page in this computer's browser. In a thread of its own: some browsers hold whoever
+    opens them until they are closed, and no class waits for that."""
+    threading.Thread(target=webbrowser.open, args=(page,), daemon=True).start()
+
+
 def main():
     options = argparse.ArgumentParser(description="Gives MatPilot to the devices in this room.")
     options.add_argument("--port", type=int, help="the number after the address (8000)")
     options.add_argument("--only-here", action="store_true", help="for this computer alone")
     options.add_argument("--yes", action="store_true", help="starts without asking")
+    options.add_argument("--no-browser", action="store_true", help="does not open this computer's browser")
     chosen = options.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")  # an old console without Thai letters
@@ -352,24 +409,32 @@ def main():
     if not chosen.only_here:
         print("\nThis gives MatPilot to every device on this computer's network,"
               "\nand nothing else of this computer. To stop: close this window."
-              "\nแจก MatPilot ให้ทุกเครื่องในเครือข่ายนี้ โดยไม่แจกอย่างอื่นในคอมพิวเตอร์เครื่องนี้ ปิดหน้าต่างนี้เพื่อหยุด")
+              "\nแจก MatPilot ให้ทุกเครื่องในเครือข่ายนี้ โดยไม่แจกอย่างอื่นในคอมพิวเตอร์เครื่องนี้ ปิดหน้าต่างนี้เพื่อหยุด"
+              "\nEsto da MatPilot a todos los dispositivos de la red de esta computadora, y nada más"
+              "\nde esta computadora. Para detenerlo, cierra esta ventana.")
         if not chosen.yes:
-            input("\nPress Enter to start.  กด Enter เพื่อเริ่ม  ")
+            input("\nPress Enter to start.  กด Enter เพื่อเริ่ม  Presiona Enter para empezar.  ")
 
     # The address of the last time again, as far as this computer still has it.
     before = last_time()
     port = chosen.port or (before[2] if before else PORT)
+    more_open_files()
     try:
         server = start(site, port, chosen.only_here)
     except OSError as error:
         raise SystemExit(in_use(port, error))
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    page = "http://localhost:%d/" % port if chosen.only_here else None
     if not chosen.only_here:
         addresses = sorted(own_addresses(), key=lambda each: not before or each != before[1])
         if addresses:
             address = "http://%s:%d" % (addresses[0], port)
             remember(address)
-            print("\nOn the other devices, type this in the browser:\nที่เครื่องอื่น พิมพ์ในเบราว์เซอร์ว่า\n\n    %s\n" % address)
+            page = address + "/room"  # src/app/room/page.tsx
+            print("\nFor the big screen, the address and its QR code:\nสำหรับจอใหญ่ มีที่อยู่และ QR code"
+                  "\nPara la pantalla grande, la dirección y su código QR:\n\n    %s" % page)
+            print("\nOn the other devices, type this in the browser:\nที่เครื่องอื่น พิมพ์ในเบราว์เซอร์ว่า"
+                  "\nEn los demás dispositivos, escribe esto en el navegador:\n\n    %s\n" % address)
             print(big("%s:%d" % (addresses[0], port)))
             for other in addresses[1:]:
                 print("\n    or, on another network: http://%s:%d" % (other, port))
@@ -380,10 +445,12 @@ def main():
                 if before[1] != addresses[0]:
                     print("  - give this computer its old address %s in the Wi-Fi box's settings (README.txt)" % before[1])
                 if before[2] != port:
-                    print("  - close this window and start with:  python3 serve.py --port %d" % before[2])
+                    print("  - close this window and start with:  %s --port %d" % (AGAIN, before[2]))
         else:
             print("\nThis computer is on no network. Connect it to the Wi-Fi or the cable, then start again.")
     print("\nOn this computer (Chrome or Edge), where a robot can be connected too:\n\n    http://localhost:%d\n" % port)
+    if page and not chosen.no_browser and has_screen():
+        show(page)
     threading.Event().wait()
 
 
@@ -396,5 +463,5 @@ if __name__ == "__main__":
         # Opened with a double click, the window would close before the reason is read.
         if isinstance(stop.code, str) and sys.stdin and sys.stdin.isatty():
             input("\n%s\n\nPress Enter to close.  " % stop.code)
-            sys.exit(1)
+            sys.exit(3)  # said and read: Start-MatPilot.bat asks for no second key
         raise

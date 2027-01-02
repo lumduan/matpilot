@@ -39,3 +39,30 @@ export function plainAddress(
 ): boolean {
   return globals.isSecureContext === false;
 }
+
+/**
+ * The same site at the computer that gives it away, where browsers allow what they refuse at the
+ * room's address, a robot above all (scripts/school/serve.py listens at the same number there).
+ */
+export function addressAtItsComputer(origin: string): string {
+  const { port } = new URL(origin);
+  return `http://localhost${port && `:${port}`}`;
+}
+
+/** An address as somebody types it, in two parts: what goes in front, then the rest. */
+export interface TypedAddress {
+  /** `http://`, which a browser may need to be told; nothing where it finds the page without. */
+  readonly scheme: string;
+  /** The computer's or the site's name, with its number if it has one: `192.168.1.23:8000`. */
+  readonly rest: string;
+}
+
+/**
+ * The shortest way to type this address. `https://` may be left out: a browser that tries `http://`
+ * first is sent on by the site's own host. At a plain `http://` address nobody sends it on, so there
+ * it is part of what is typed (/room, and scripts/school/copy-readme.txt).
+ */
+export function typedAddress(origin: string): TypedAddress {
+  const { protocol, host } = new URL(origin);
+  return { scheme: protocol === 'https:' ? '' : `${protocol}//`, rest: host };
+}

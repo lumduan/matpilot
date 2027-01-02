@@ -4560,6 +4560,18 @@ export const EN = {
   'share.room': 'Only devices on this room’s network can open this link.',
   'share.computer':
     'Only this computer can open this link. To give it to others, open MatPilot at the address they use.',
+  'share.picture.noCodeHere': 'Without the QR code: it would open only here.',
+  // The page for the big screen, /room (src/components/room/RoomPage.tsx).
+  'room.title': 'MatPilot on every device in this room',
+  'room.type': 'Type',
+  'room.scan': 'Scan',
+  'room.wifi': 'Same Wi-Fi',
+  'room.qr': 'QR code of {address}',
+  'room.robot':
+    'To connect a robot, open {address} in Chrome or Edge on the computer that gives MatPilot to this room.',
+  'room.onlyHere': 'Only this computer can open this address.',
+  'room.window':
+    'Look in the window where you started MatPilot. Open the address there that ends in /room.',
   // --- end of MatPilot from a computer in the room ---
 } as const;
 

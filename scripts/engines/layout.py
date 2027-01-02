@@ -37,7 +37,7 @@ SIZES = [("tablet", 1180, 820), ("phone", 390, 844)]
 PAGES = [
     ("/", []), ("/learn", []), ("/learn/moves-1", []), ("/learn/projects/lane-keeping", []),
     ("/blocks", []), ("/robot", []), ("/robot", ["robot-example"]), ("/mats", []), ("/mats", ["mat-example"]),
-    ("/program", []), ("/videos", []), ("/docs", []), ("/docs/learn", []), ("/docs/blocks", []),
+    ("/program", []), ("/videos", []), ("/room", []), ("/docs", []), ("/docs/learn", []), ("/docs/blocks", []),
     ("/docs/teaching", []), ("/docs/teaching/units", []), ("/docs/grown-ups", []),
 ]
 # More tabs of a page above, whose buttons were pressed there: only looked at.

@@ -111,6 +111,7 @@ CHECKS = {
     "robots_measure": 92,
     "robots_pictures": 114,
     "robots_wrong_way": 53,
+    "room_page": 110,
     "run_hub_lights": 170,
     "run_wheels": 208,
     "school_copy": 90,

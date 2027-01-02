@@ -203,13 +203,17 @@ class Page:
                 if "error" in message:
                     raise RuntimeError(f"{method}: {message['error']}")
                 return message.get("result", {})
-            self.events.append(message)
+            self.heard(message)
+
+    def heard(self, message):
+        """One message of the browser's own, no answer to anything asked."""
+        self.events.append(message)
 
     def wait(self, seconds):
         self.ws.settimeout(seconds)
         try:
             while True:
-                self.events.append(json.loads(self.ws.recv()))
+                self.heard(json.loads(self.ws.recv()))
         except websocket.WebSocketTimeoutException:
             pass
         finally:
@@ -281,6 +285,38 @@ class Page:
         return out
 
 
+class PageAt(Page):
+    """A page that finds the built site at `address`, such as https://matpilot.org or the one of a
+    computer in a school's room, though it is served at `base`: what the browser asks of `address` is
+    answered from there. What browsers allow a page, and what the page says, goes by its address
+    (src/lib/compat/address.ts). A Web Worker's own requests are not answered.
+
+        open_page(port, functools.partial(PageAt, address="https://matpilot.org", base=base))
+    """
+
+    def __init__(self, ws_url, address, base):
+        self.address, self.base = address, base
+        super().__init__(ws_url)
+        self.send("Fetch.enable", {"patterns": [{"urlPattern": f"{address}/*"}]})
+
+    def heard(self, message):
+        if message.get("method") != "Fetch.requestPaused":
+            return super().heard(message)
+        asked = message["params"]["request"]["url"]
+        try:
+            answer = urllib.request.urlopen(self.base + asked[len(self.address):], timeout=BROWSER_WAIT_S)
+        except urllib.error.HTTPError as refused:
+            answer = refused
+        with answer:
+            content = base64.b64encode(answer.read()).decode()
+            kind = answer.headers.get("Content-Type", "application/octet-stream")
+        # Not with send(), which waits for its answer: this is heard while something else is awaited.
+        self.next_id += 1
+        self.ws.send(json.dumps({"id": self.next_id, "method": "Fetch.fulfillRequest", "params": {
+            "requestId": message["params"]["requestId"], "responseCode": answer.status,
+            "responseHeaders": [{"name": "Content-Type", "value": kind}], "body": content}}))
+
+
 # How long headless Chromium may take to start, open a tab and stop. Ten seconds was too short on
 # a busy machine (a load average of 15 to 27, 2026-12-21): the scripts stopped with "Command …
 # timed out after 10 seconds", Chromium still closing after every check had run.
@@ -325,6 +361,63 @@ def stop_browser(browser):
     except subprocess.TimeoutExpired:
         browser.kill()
         browser.wait()
+
+
+# A QR code's sizes up to version 6: its bytes, then for each error level how many of them correct
+# errors in each block, and how many blocks there are (ISO/IEC 18004, Tables 7 and 9).
+QR_BYTES = (26, 44, 70, 100, 134, 172)
+QR_BLOCKS = {"L": ((7, 1), (10, 1), (15, 1), (20, 1), (26, 1), (18, 2)), "M": ((10, 1), (16, 1), (26, 1), (18, 2), (24, 2), (16, 4)),
+             "Q": ((13, 1), (22, 1), (18, 2), (26, 2), (18, 4), (24, 4)), "H": ((17, 1), (28, 1), (22, 2), (16, 4), (22, 4), (28, 4))}
+QR_MASKS = (lambda r, c: (r + c) % 2, lambda r, c: r % 2, lambda r, c: c % 3, lambda r, c: (r + c) % 3,
+            lambda r, c: (r // 2 + c // 3) % 2, lambda r, c: r * c % 2 + r * c % 3,
+            lambda r, c: (r * c % 2 + r * c % 3) % 2, lambda r, c: ((r + c) % 2 + r * c % 3) % 2)
+
+
+def qr_text(picture):
+    """What a QR code on a screenshot says, read from its squares as the standard tells: a small one
+    (up to version 6) of plain bytes, upright, with nothing else dark in the picture. It corrects no
+    errors, so a single wrong square shows."""
+    dark = picture.convert("L").point([1] * 128 + [0] * 128)
+    left, top, right, bottom = dark.getbbox()
+    row = [dark.getpixel((x, top + 1)) for x in range(left, right)]
+    square = row.index(0) / 7  # its first corner begins with seven dark ones
+    size = round((right - left) / square)
+    wide, high = (right - left) / size, (bottom - top) / size
+    grid = [[dark.getpixel((int(left + (c + 0.5) * wide), int(top + (r + 0.5) * high))) for c in range(size)] for r in range(size)]
+    version = (size - 17) // 4
+    if size != 17 + 4 * version or not 1 <= version <= 6 or abs(wide - high) * size > 2:
+        raise ValueError(f"no small QR code: {size} squares")
+    said = [grid[8][c] for c in (0, 1, 2, 3, 4, 5, 7, 8)] + [grid[r][8] for r in (7, 5, 4, 3, 2, 1, 0)]
+    about = int("".join(map(str, said)), 2) ^ 0b101010000010010
+    level, mask = "MLHQ"[about >> 13], QR_MASKS[about >> 10 & 7]
+    middle = size - 7  # of the one small square inside, from version 2 on
+
+    def fixed(r, c):
+        corner = (r < 9 and c < 9) or (r < 9 and c >= size - 8) or (r >= size - 8 and c < 9)
+        return corner or r == 6 or c == 6 or (version > 1 and abs(r - middle) <= 2 and abs(c - middle) <= 2)
+
+    bits, up = [], True
+    for column in (c for c in range(size - 1, 0, -2)):
+        column -= column <= 6  # the line of dots is jumped over
+        for r in (range(size - 1, -1, -1) if up else range(size)):
+            bits += [grid[r][c] ^ (mask(r, c) == 0) for c in (column, column - 1) if not fixed(r, c)]
+        up = not up
+    sent = [int("".join(str(int(bit)) for bit in bits[at:at + 8]), 2) for at in range(0, len(bits) - 7, 8)]
+    correcting, blocks = QR_BLOCKS[level][version - 1]
+    data = QR_BYTES[version - 1] - correcting * blocks
+    short, longer = data // blocks, data % blocks  # the last blocks have one more
+    lengths = [short + (block >= blocks - longer) for block in range(blocks)]
+    parts, at = [[] for _ in range(blocks)], 0
+    for place in range(max(lengths)):
+        for block in range(blocks):
+            if place < lengths[block]:
+                parts[block].append(sent[at])
+                at += 1
+    stream = "".join(f"{byte:08b}" for part in parts for byte in part)
+    if stream[:4] != "0100":
+        raise ValueError("not plain bytes")
+    count = int(stream[4:12], 2)
+    return bytes(int(stream[12 + 8 * each:20 + 8 * each], 2) for each in range(count)).decode()
 
 
 def by_testid(testid):
