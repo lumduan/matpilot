@@ -60,7 +60,7 @@ Pasaste el nivel.
 
 00:01:12.033 --> 00:01:17.800
 En Python, “step” se convierte
-en su propia función.
+en una función aparte.
 
 00:01:18.200 --> 00:01:24.220
 Ahora tú: nivel 5-6,

@@ -86,7 +86,7 @@ STATE = f"""(() => {{
     cues: t.activeCues ? [...t.activeCues].map((c) => c.text).join(' ') : '' }}));
   const box = {DIALOG};
   return {{ open: !!box?.open, time: video.currentTime, paused: video.paused,
-    locale: video.dataset.locale ?? null, captionsIn: video.dataset.captions ?? null, source: video.dataset.source ?? null,
+    locale: video.dataset.locale ?? null, captionsIn: box?.querySelector('[data-captions]')?.dataset.captions ?? null, source: video.dataset.source ?? null,
     src: (video.currentSrc || video.src).replace(/^.*\\/lessons\\//, ''),
     blob: (video.currentSrc || video.src).startsWith('blob:'), muted: video.muted,
     sound: video.webkitAudioDecodedByteCount ?? -1,
@@ -299,14 +299,16 @@ def files_served(page):
     }})()"""
     answers = page.eval(script)
     sizes = {f["name"]: f["bytes"] for f in CLIPS["files"]}
-    # The clip about installing Pybricks is on the list too, from a release of its own; the map does not show it.
+    # Clips of no unit are on the list too, from releases of their own; the map does not show them.
     units = [f["name"] for f in CLIPS["files"] if f["name"].endswith(".mp4") and "release" not in f]
     others = sorted(f["name"] for f in CLIPS["files"] if f["name"].endswith(".mp4") and "release" in f)
     check(f"the list is the one-file-per-language release ({CLIPS['release']}): a clip per language, no voice file",
           # Any release since lessons-2026-12-18b (D5); the first, lessons-2026-12-18, had a voice file.
           CLIPS["release"] != "lessons-2026-12-18" and not any(n.endswith(".m4a") for n in sizes)
           and len(units) == 2 * len(LESSONS)
-          and others == ["install-pybricks.en.mp4", "install-pybricks.th.mp4"], f"{CLIPS['release']}, {others}")
+          # No unit's clips: installing Pybricks, and the ones about using a page (since 2026-12-29).
+          and all(re.fullmatch(r"(install-pybricks|guide-[a-z-]+)\.(en|th)\.mp4", name) for name in others)
+          and len(others) % 2 == 0, f"{CLIPS['release']}, {others}")
     bad = [a for a in answers if a[1] != 200]
     check(f"all {len(answers)} files of the release are on the site", not bad, json.dumps(bad[:5]))
 
@@ -552,8 +554,17 @@ def spanish_site(page):
         close_clip(page)
     finally:
         offline(page, False)
+    # Put away again, so that the parts after this one find nothing saved.
+    open_clip(page, "moves")
+    wait_source(page, "moves")
+    press(page, T("lesson-clip-remove"))
+    page.until(f"!!{T('lesson-clip-save')}", timeout=30)
+    check("…and Quitar takes the clip off the device", saved_languages(page) == "", saved_languages(page))
+    close_clip(page)
 
     # The clips about using a page have their words in the picture: as before.
+    page.eval("window.scrollTo(0, 0)")
+    page.wait(0.5)
     page.click(T("page-guide-learn"))
     page.until(f"!!{DIALOG}?.open", timeout=15)
     page.wait(1)
