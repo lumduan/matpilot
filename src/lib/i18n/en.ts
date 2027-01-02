@@ -4481,7 +4481,7 @@ export const EN = {
   'stars.anybody': 'Anybody with the link can see them.',
   'stars.send': 'Send the link',
   'stars.title': 'Stars from another device',
-  'stars.holds': '{levels} levels passed, {stars} stars',
+  'stars.holds': 'Levels passed: {levels}, stars: {stars}',
   'stars.whose': 'Whose stars are these?',
   'stars.keep': 'Keep them here',
   'stars.gains': 'new stars: {n}',

@@ -205,7 +205,7 @@ def the_tablet(page):
     check("the window says what stays, who can see it, and how the link starts",
           "Your programs and the levels you made stay on this device" in said and "Anybody with the link" in said and
           text(page, "share-look").endswith(f"{BASE}/"), said)
-    check("it shows 7 levels and 18 stars", "7 levels passed, 18 stars" in page.eval(f"{T('stars-held')}.textContent"), page.eval(f"{T('stars-held')}.textContent"))
+    check("it shows 7 levels and 18 stars", "Levels passed: 7, stars: 18" in page.eval(f"{T('stars-held')}.textContent"), page.eval(f"{T('stars-held')}.textContent"))
     version = page.eval(f"Number({T('share-qr')}?.dataset.version ?? 99)")
     check("a beginner's code is a small one", version <= 5, version)
     shot(page, "take-1280")
@@ -239,7 +239,7 @@ def the_phone(page, link):
     kind = page.eval("document.querySelector('.stars-offer').dataset.kind")
     held = page.eval(f"{T('stars-held')}.textContent")
     check("a phone where nobody has learned is not asked who", kind == "fresh" and not there(page, "stars-whose"), kind)
-    check("it shows the levels and the stars, and a face", "7 levels passed, 18 stars" in held and
+    check("it shows the levels and the stars, and a face", "Levels passed: 7, stars: 18" in held and
           page.eval(f"!!{T('stars-held')}.querySelector('.learner-face')"), held)
     check("nothing is kept before the press", stored(page, PROGRESS) is None and stored(page, LEARNERS) is None)
     check("it says that they stay in this browser, with the link for another", "They stay in this browser" in text(page, "stars-offer"))

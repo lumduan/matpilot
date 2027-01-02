@@ -107,8 +107,9 @@ def shown(page):
 
 
 def open_name(page):
-    """How far the open page's name is from the middle of the row of pages' names (in px), and the
-    row's width: the row scrolls sideways on a phone, and a language's words come after the page."""
+    """How far the open page's name is from the middle of the row of pages' names (in px), and
+    whether all of it is in the row: the row scrolls sideways on a phone, and a language's words come
+    after the page."""
     return page.eval("""(() => {
       const row = document.querySelector('.docs-nav ol'), name = row.querySelector('a[aria-current="page"]');
       const a = name.getBoundingClientRect(), b = row.getBoundingClientRect();
