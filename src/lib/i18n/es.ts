@@ -2638,6 +2638,10 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'video.newTab': 'abre una pestaña nueva',
   'video.guidePage': 'Video: {title}',
   'video.title.lane-keeping': 'Mantenerse en el carril',
+  'video.title.where-am-i': '¿Dónde estoy?',
+  'video.title.trailer-1': 'Avance de la temporada 1: seis historias en un minuto',
+  'video.idea.trailer-1':
+    '¿Cómo se mantiene un auto en su carril? ¿Dónde está el robot en la oscuridad? Mira de qué trata esta temporada.',
 
   'nav.videos': 'Videos',
 
@@ -2646,6 +2650,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'videos.intro': '¿Ya viste el video? Abre aquí su programa, arma el robot y cámbialo.',
   'videos.all': 'Todos los episodios, también los que todavía no salen.',
   'videos.none': 'El primer video llega pronto.',
+  'videos.sameStories': 'Juega tú estas mismas historias.',
   'videos.toProjects': 'Jugar un proyecto ahora',
   'videos.season': 'Temporada {n}',
   'videos.notOut': 'todavía no sale',

@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EN } from './i18n/en';
 import { PROJECTS } from './learn/projects';
-import { EPISODES } from './video-programs/list';
+import { EPISODES, SEASONS } from './video-programs/list';
 import {
   CHANNEL_URL,
   LISTED_VIDEOS,
@@ -46,8 +46,13 @@ describe('MatPilot’s own videos (ADR 0034)', () => {
       expect(video.id).toMatch(VIDEO_ID);
       expect(Object.keys(EN)).toContain(video.title);
       // For a project, or for an episode of the series that no project has (ADR 0044 D5).
-      expect([video.project, video.episode].filter(Boolean), video.id).toHaveLength(1);
-      if (video.project) expect(PROJECTS.map((project) => project.id)).toContain(video.project);
+      expect([video.project, video.episode, video.trailer].filter(Boolean), video.id).toHaveLength(
+        1,
+      );
+      if (video.trailer) {
+        expect(SEASONS.find((season) => season.number === video.trailer)?.trailer).toBe(true);
+      } else if (video.project)
+        expect(PROJECTS.map((project) => project.id)).toContain(video.project);
       else {
         const episode = EPISODES.find((each) => each.id === video.episode);
         expect(episode, video.id).toBeDefined();

@@ -7,8 +7,8 @@ import { StudioBrand } from '@/components/StudioNav';
 import { useLocale } from '@/hooks/useLocale';
 import { useOpenVideoProgram, useShowAllEpisodes } from '@/hooks/useVideoPrograms';
 import { SERIES, isOut, listText, shownSeasons } from '@/lib/video-programs/list';
-import { episodeVideo } from '@/lib/videos';
-import { EpisodeCard } from './EpisodeCard';
+import { episodeVideo, seasonTrailer } from '@/lib/videos';
+import { EpisodeCard, TrailerCard } from './EpisodeCard';
 
 /**
  * The Videos page (ADR 0044): the series' seasons and episodes, each with its programs, which open
@@ -20,7 +20,10 @@ export function VideosPage() {
   const all = useShowAllEpisodes();
   const opener = useOpenVideoProgram();
   const seasons = shownSeasons(all);
-  const watchable = seasons.some((season) => season.episodes.some((each) => episodeVideo(each)));
+  const watchable = seasons.some(
+    (season) => seasonTrailer(season.number) || season.episodes.some((each) => episodeVideo(each)),
+  );
+  const noEpisode = seasons.every((season) => season.episodes.length === 0);
   return (
     <main className="learn-map videos-page" data-testid="videos-page">
       <header className="studio-bar">
@@ -30,7 +33,7 @@ export function VideosPage() {
       <div className="learn-map-body">
         <section className="learn-intro" aria-labelledby="videos-title">
           <h1 id="videos-title">{SERIES[locale]}</h1>
-          <p>{words('videos.intro')}</p>
+          {!noEpisode && <p>{words('videos.intro')}</p>}
           {/* What ADR 0034 D4 says beside a link to a video, said once here for all of them. */}
           {watchable && (
             <p className="muted videos-note" data-testid="videos-leaves">
@@ -43,14 +46,6 @@ export function VideosPage() {
             </p>
           )}
         </section>
-        {seasons.length === 0 && (
-          <section className="videos-none" data-testid="videos-none">
-            <p>{words('videos.none')}</p>
-            <Link href="/learn/projects" className="button button-primary">
-              {words('videos.toProjects')}
-            </Link>
-          </section>
-        )}
         {seasons.map((season) => (
           <section
             key={season.number}
@@ -64,6 +59,7 @@ export function VideosPage() {
               {listText(locale, season.title)}
             </h2>
             <ul className="videos-episodes">
+              {season.trailer && <TrailerCard season={season.number} />}
               {season.episodes.map((episode) => (
                 <EpisodeCard
                   key={episode.id}
@@ -75,6 +71,15 @@ export function VideosPage() {
             </ul>
           </section>
         ))}
+        {/* What there is to do while no episode is out, under a trailer that is out before them. */}
+        {noEpisode && (
+          <section className="videos-none" data-testid="videos-none">
+            <p>{words(seasons.length === 0 ? 'videos.none' : 'videos.sameStories')}</p>
+            <Link href="/learn/projects" className="button button-primary">
+              {words('videos.toProjects')}
+            </Link>
+          </section>
+        )}
         <p className="muted">{words('footer.trademarks')}</p>
       </div>
     </main>

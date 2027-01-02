@@ -2361,6 +2361,9 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'video.newTab': 'เปิดในแท็บใหม่',
   'video.guidePage': 'วิดีโอ: {title}',
   'video.title.lane-keeping': 'ขับให้อยู่ในเลน',
+  'video.title.where-am-i': 'ฉันอยู่ที่ไหน?',
+  'video.title.trailer-1': 'ตัวอย่างซีซัน 1: หกเรื่องในหนึ่งนาที',
+  'video.idea.trailer-1': 'รถขับอยู่ในเลนได้อย่างไร ในที่มืดหุ่นยนต์รู้ได้อย่างไรว่าอยู่ตรงไหน มาดูว่าซีซันนี้มีเรื่องอะไรบ้าง',
 
   // --- The videos' programs (ADR 0044) ---
   'nav.videos': 'วิดีโอ',
@@ -2368,6 +2371,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'videos.intro': 'ดูวิดีโอแล้วใช่ไหม เปิดโปรแกรมของตอนนั้นที่นี่ สร้างตาม แล้วลองแก้ดู',
   'videos.all': 'ทุกตอน รวมถึงตอนที่ยังไม่ออก',
   'videos.none': 'วิดีโอตอนแรกกำลังจะมา',
+  'videos.sameStories': 'เล่นเรื่องเดียวกันนี้เองได้',
   'videos.toProjects': 'เล่นโปรเจกต์ได้เลย',
   'videos.season': 'ซีซัน {n}',
   'videos.notOut': 'ยังไม่ออก',
