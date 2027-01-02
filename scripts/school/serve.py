@@ -38,9 +38,11 @@ PORT = 8000
 # file, and Start-MatPilot.bat, which runs it (make_copy.py --windows).
 OWN_PYTHON = os.path.normcase(os.path.dirname(sys.executable or "")) == os.path.normcase(os.path.join(HERE, "python"))
 AGAIN = ".\\Start-MatPilot.bat" if OWN_PYTHON else "python3 serve.py"
-# So many bytes are sent at a time, and each time has Handler.timeout of its own: a slow device gets a
+# So many bytes are sent at a time, and each time has Handler.patience of its own: a slow device gets a
 # large file in the end.
 PIECE = 64 * 1024
+# Open files and connections together, where the system gives a program fewer: 256 on a Mac.
+OPEN_FILES = 4096
 
 # A file's type, by its name: never by this computer's own settings, which on Windows may call a
 # script plain text, and browsers then do not run it. src/lib/offline/school.test.ts keeps these
@@ -152,6 +154,8 @@ def part_wanted(header, size):
     first, dash, last = header[len("bytes="):].strip().partition("-")
     if not dash or not (first + last).isdigit() or not (first + last).isascii():
         return None
+    if max(len(first), len(last)) > 18:
+        return None  # no file is that long, and Python refuses to read a number of thousands of digits
     if first == "":
         start, end = max(0, size - int(last)), size - 1
     else:
@@ -186,15 +190,22 @@ class Window:
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"  # one connection for many files
     server_version, sys_version = "MatPilot", ""
-    timeout = 60
+    timeout = 5  # seconds without a request, and the connection is closed: each one holds an open file
+    patience = 60  # seconds for a device to take the next PIECE
     site = None
     window = None
 
     def do_GET(self):
-        self.answer(with_body=True)
+        self.take_time(with_body=True)
 
     def do_HEAD(self):
-        self.answer(with_body=False)
+        self.take_time(with_body=False)
+
+    def take_time(self, with_body):
+        """The answer may take long to a slow device. Only the wait for the next request is short."""
+        self.connection.settimeout(self.patience)
+        self.answer(with_body)
+        self.connection.settimeout(self.timeout)
 
     def answer(self, with_body):
         self.window.device(self.client_address[0])
@@ -214,27 +225,34 @@ class Handler(http.server.BaseHTTPRequestHandler):
             wanted = part_wanted(self.headers.get("Range", ""), size)
         if wanted is False:
             return self.send(416, headers + [("Content-Range", "bytes */%d" % size)], b"")
-        if wanted is None and ending(path) in PACKED and "gzip" in self.headers.get("Accept-Encoding", ""):
-            body = self.site.pack(path)
-            return self.send(status, headers + [("Content-Encoding", "gzip")], body, with_body)
+        packed = wanted is None and ending(path) in PACKED and "gzip" in self.headers.get("Accept-Encoding", "")
         start, end = wanted or (0, size - 1)
+        # All that can fail comes before the head, which promises a whole file.
+        try:
+            body = self.site.pack(path) if packed else None
+            file = open(full, "rb") if with_body and not packed else None
+        except OSError:  # too many open files: in a moment there may be room again
+            return self.send(503, [("Connection", "close"), ("Cache-Control", "no-store")], b"")
+        if packed:
+            return self.send(status, headers + [("Content-Encoding", "gzip")], body, with_body)
         if wanted:
             status = 206
             headers.append(("Content-Range", "bytes %d-%d/%d" % (start, end, size)))
         headers.append(("Content-Length", str(end - start + 1)))
-        self.send(status, headers, None)
-        if with_body:
-            with open(full, "rb") as file:
-                file.seek(start)
-                left = end - start + 1
-                while left > 0:
-                    some = file.read(min(PIECE, left))
-                    if not some:
-                        # The file grew shorter while it was sent: better a cut answer than a wrong one.
-                        self.close_connection = True
-                        return
-                    self.wfile.write(some)
-                    left -= len(some)
+        if file is None:
+            return self.send(status, headers, None)
+        with file:
+            self.send(status, headers, None)
+            file.seek(start)
+            left = end - start + 1
+            while left > 0:
+                some = file.read(min(PIECE, left))
+                if not some:
+                    # The file grew shorter while it was sent: better a cut answer than a wrong one.
+                    self.close_connection = True
+                    return
+                self.wfile.write(some)
+                left -= len(some)
 
     def send(self, status, headers, body, with_body=True):
         """The answer's head, with the site's own security headers, and `body` if there is one."""
@@ -262,6 +280,21 @@ class Server(http.server.ThreadingHTTPServer):
         """A browser that goes away in the middle is no news; anything else is told."""
         if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError, socket.timeout)):
             self.RequestHandlerClass.window.lines.put(traceback.format_exc())
+
+
+def more_open_files():
+    """A class with its many connections needs more than some systems give a program. Windows has no such number."""
+    try:
+        import resource
+    except ImportError:
+        return
+    now, most = resource.getrlimit(resource.RLIMIT_NOFILE)
+    wanted = OPEN_FILES if most == resource.RLIM_INFINITY else min(OPEN_FILES, most)
+    if now != resource.RLIM_INFINITY and now < wanted:
+        try:
+            resource.setrlimit(resource.RLIMIT_NOFILE, (wanted, most))
+        except (OSError, ValueError):
+            pass  # then with what there is
 
 
 def start(site, port, only_here=False):
@@ -385,6 +418,7 @@ def main():
     # The address of the last time again, as far as this computer still has it.
     before = last_time()
     port = chosen.port or (before[2] if before else PORT)
+    more_open_files()
     try:
         server = start(site, port, chosen.only_here)
     except OSError as error:

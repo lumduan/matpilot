@@ -131,13 +131,14 @@ def python_package(kept=""):
 
 
 def not_in_python(package, source):
-    """What the program `source` imports and this Python has not. Its library is a zip of its own, and
-    nobody starts it on a Windows before a teacher does."""
+    """What the program `source` imports as it starts and this Python has not (its library is a zip of its
+    own). An import inside a function is one the program can do without."""
     library = next(name for name in package.namelist() if re.fullmatch(r"python\d+\.zip", name))
     with zipfile.ZipFile(io.BytesIO(package.read(library))) as archive:
         there = set(archive.namelist())
-    wanted = [each.name for line in ast.walk(ast.parse(source)) if isinstance(line, ast.Import) for each in line.names]
-    wanted += [line.module for line in ast.walk(ast.parse(source)) if isinstance(line, ast.ImportFrom)]
+    first = ast.parse(source).body
+    wanted = [each.name for line in first if isinstance(line, ast.Import) for each in line.names]
+    wanted += [line.module for line in first if isinstance(line, ast.ImportFrom)]
     return [name for name in wanted if name != "sys" and not {"%s.pyc" % name.replace(".", "/"), "%s/__init__.pyc" % name.replace(".", "/")} & there]
 
 

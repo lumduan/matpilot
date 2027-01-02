@@ -93,6 +93,43 @@ class Serving(unittest.TestCase):
         line.close()
         return answer.status, answer.headers, content
 
+    def test_a_connection_without_a_request_is_closed(self):
+        self.assertLessEqual(serve.Handler.timeout, 5)
+        with mock.patch.object(self.server.RequestHandlerClass, "timeout", 0.3):
+            line = socket.create_connection(("127.0.0.1", self.port), timeout=10)
+            self.assertEqual(line.recv(10), b"", "nothing was asked")
+            line.close()
+            line = socket.create_connection(("127.0.0.1", self.port), timeout=10)
+            line.sendall(b"GET /404.html HTTP/1.1\r\nHost: x\r\n\r\n")
+            threading.Event().wait(0.1)
+            line.sendall(b"GET /404.html HTTP/1.1\r\nHost: x\r\n\r\n")
+            said = b""
+            while True:
+                some = line.recv(65536)
+                if not some:
+                    break
+                said += some
+            line.close()
+            self.assertEqual(said.count(b"HTTP/1.1 200"), 2, "asked again in time, it stays open")
+
+    def test_a_slow_device_gets_a_large_file_whole(self):
+        """It stops taking it for longer than an idle connection is kept, more than once."""
+        size = 24 * 1024 * 1024  # more than what waits in the system on its way
+        full = os.path.join(self.home.name, "large.webp")
+        with open(full, "wb") as file:
+            file.truncate(size)
+        with mock.patch.dict(self.site.files, {"/large.webp": full}), mock.patch.object(self.server.RequestHandlerClass, "timeout", 0.3):
+            line = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+            line.request("GET", "/large.webp")
+            answer = line.getresponse()
+            got = 0
+            for _ in range(3):
+                threading.Event().wait(0.8)
+                got += len(answer.read(1024 * 1024))
+            got += len(answer.read())
+            line.close()
+        self.assertEqual(got, size)
+
     def test_the_addresses_of_the_site(self):
         for path, name in {
             "/": "index.html",
@@ -182,6 +219,8 @@ class Serving(unittest.TestCase):
                 self.assertEqual(headers["Content-Range"], "bytes %d-%d/%d" % (part[0], part[1] - 1, size))
         self.assertEqual(self.ask("/lessons/u01.en.mp4", Range="bytes=%d-" % size)[0], 416)
         self.assertEqual(self.ask("/lessons/u01.en.mp4", Range="bytes=5-2")[0], 416)
+        for endless in ("bytes=%s-", "bytes=0-%s", "bytes=-%s"):
+            self.assertEqual(self.ask("/lessons/u01.en.mp4", Range=endless % ("9" * 6000))[::2], (200, clip), "no number at all")
         for odd in ("bytes=a-b", "bytes=-", "lines=1-2", "bytes=0-1,5-6", "bytes=--5"):
             with self.subTest(odd):
                 self.assertEqual(self.ask("/lessons/u01.en.mp4", Range=odd)[::2], (200, clip))
@@ -316,6 +355,84 @@ class Address(unittest.TestCase):
                 serve.LAST = kept
 
 
+@unittest.skipUnless(os.name == "posix", "only there a program can be given few open files")
+class Crowd(unittest.TestCase):
+    """More connections than the computer has open files for."""
+
+    FILES = 64
+
+    def setUp(self):
+        home = tempfile.TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        self.content = b"x" * 300_000
+        for name, content in {"site/404.html": b"no", "site/big.png": self.content, "site/offline-files.json": json.dumps(
+                {"built": "2026-12-31", "headers": [], "files": [["/big.png", "0", len(self.content)]]}).encode()}.items():
+            full = os.path.join(home.name, name)
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            with open(full, "wb") as file:
+                file.write(content)
+        shutil.copy(serve.__file__, home.name)
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            self.port = probe.getsockname()[1]
+        self.start = [sys.executable, "-u", os.path.join(home.name, "serve.py"), "--only-here", "--port", str(self.port)]
+
+    def serving(self, soft, hard):
+        import resource
+        run = subprocess.Popen(self.start, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_NOFILE, (soft, hard)))
+        self.addCleanup(run.stdout.close)
+        self.addCleanup(run.wait)
+        self.addCleanup(run.kill)
+        said = b""
+        while b"localhost:%d\n" % self.port not in said:
+            said += os.read(run.stdout.fileno(), 4096)
+        return run
+
+    def crowd(self, many):
+        """What each of `many` is answered, none of them letting go of its connection: (status, whole body or not)."""
+        lines, answers = [], []
+        for _ in range(many):
+            line = http.client.HTTPConnection("127.0.0.1", self.port, timeout=1)
+            lines.append(line)
+            try:
+                line.request("GET", "/big.png")
+                answer = line.getresponse()
+            except (OSError, http.client.HTTPException) as error:
+                answers.append((None, type(error).__name__, False))
+                continue
+            try:
+                whole = answer.read() == self.content
+            except (OSError, http.client.HTTPException):
+                whole = False
+            answers.append((answer.status, answer.getheader("Connection"), whole))
+        return lines, answers
+
+    def test_every_200_has_its_whole_body(self):
+        run = self.serving(self.FILES, self.FILES)
+        lines, answers = self.crowd(self.FILES + 10)
+        self.assertEqual({whole for status, _, whole in answers if status == 200}, {True}, answers)
+        self.assertGreater(len([each for each in answers if each[0] == 200]), self.FILES // 2)
+        refused = [each for each in answers if each[0] not in (200, None)]
+        self.assertTrue(refused, "the limit was reached: %r" % answers)
+        self.assertEqual({each[:2] for each in refused}, {(503, "close")})
+        # They only stay connected: the next device has its turn as soon as they have been idle for a while.
+        threading.Event().wait(serve.Handler.timeout + 1)
+        others, answers = self.crowd(3)
+        self.assertEqual(answers, [(200, None, True)] * 3)
+        for line in lines + others:
+            line.close()
+        run.kill()
+        self.assertNotIn(b"Traceback", run.stdout.read())
+
+    def test_it_takes_more_where_it_may(self):
+        self.serving(self.FILES, 1024)
+        lines, answers = self.crowd(self.FILES + 10)
+        self.assertEqual(answers, [(200, None, True)] * len(answers))
+        for line in lines:
+            line.close()
+
+
 class Screen(unittest.TestCase):
     """When this computer's browser is opened: only where somebody sits at its own screen."""
 
@@ -383,7 +500,7 @@ class Started(unittest.TestCase):
             more = run.stdout.read(1)
             if not more:
                 break
-            said += more
+            said += more if more != b"\r" else b""  # Windows ends its lines with two letters
         return said
 
     def enter(self, run):
