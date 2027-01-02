@@ -372,6 +372,18 @@ export function BlocksApp() {
     };
   }, [monitorLines, sent]);
   const lastLine = monitorLines.at(-1)?.id ?? -1;
+  /** The notes under the blocks, one line on a phone: the one that matters most names it. */
+  const [notesOpen, setNotesOpen] = useState(false);
+  const noteCount = problems.length + portWarnings.length + loose.length + warnings.length;
+  const notesTitle = words(
+    problems.length > 0
+      ? 'blocks.fixBefore'
+      : portWarnings.length > 0
+        ? 'blocks.fixPorts'
+        : loose.length > 0
+          ? 'blocks.notRunning'
+          : 'blocks.goodToKnow',
+  ).replace(/:$/, '');
   const stoppedShown = stopped !== null && (!sent || sameFiles(sent.program.files, files));
   // The error a debug run ended with, said at its last block (ADR 0036).
   const debugError =
@@ -1427,7 +1439,21 @@ export function BlocksApp() {
         warnings.length > 0 ||
         portWarnings.length > 0 ||
         stoppedShown) && (
-        <div className="studio-problems">
+        <div className="studio-problems" data-open={notesOpen || undefined}>
+          {/* On a phone they would leave no room for the blocks: one line, opened with a press. */}
+          {noteCount > 0 && (
+            <button
+              type="button"
+              className="studio-notes-fold"
+              aria-expanded={notesOpen}
+              onClick={() => setNotesOpen((was) => !was)}
+              data-testid="notes-fold"
+            >
+              <span>{notesTitle}</span>
+              <span className="studio-notes-count">{noteCount}</span>
+              <span className="studio-notes-caret" aria-hidden="true" />
+            </button>
+          )}
           {problems.length > 0 && (
             <div className="notice notice-warn" data-testid="block-problems">
               <strong>{words('blocks.fixBefore')}</strong>

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { wordsFor } from '../i18n/words';
 import { PALETTE } from '../palette';
-import { colourTags, saysColour } from './colour-tags';
+import { answerTags, colourTags, saysColour } from './colour-tags';
 import { levelTrials } from './level';
 import { ALL_LEVELS } from './projects';
 import { scenePixels, type Scene } from './scene';
@@ -119,12 +119,31 @@ describe('the switch is only for the eyes', () => {
       'lib/blocks/colour-names.ts',
       'lib/blocks/editor.ts',
     ]);
-    expect(importing(/from '[^']*\/colour-tags'/)).toEqual(['hooks/useColourTags.ts']);
-    expect(importing(/from '[^']*\/useColour(Names|Tags)'/)).toEqual([
+    expect(importing(/from '[^']*\/colour-tags'/)).toEqual(['hooks/useLevelTags.ts']);
+    expect(importing(/from '[^']*\/useLevelTags'/)).toEqual(['components/learn/LevelPlayer.tsx']);
+    expect(importing(/from '[^']*\/useColourNames'/)).toEqual([
       'components/ThemeMenu.tsx',
-      'components/learn/LevelPlayer.tsx',
       'components/learn/make/MakerPanels.tsx',
-      'hooks/useColourTags.ts',
+      'hooks/useLevelTags.ts',
     ]);
+  });
+});
+
+describe('the letters of a predict level’s answers', () => {
+  it('are over every answer that is a letter, and name it as the question does', () => {
+    const asked = ALL_LEVELS.filter((level) => level.prediction);
+    expect(asked.length).toBeGreaterThan(10);
+    const lettered = asked.filter((level) => {
+      const { choices } = level.prediction!;
+      const tags = answerTags(level.scene, choices);
+      for (const tag of tags) {
+        const at = level.scene.zones.find((each) => `answer-${each.id}` === tag.id)!;
+        expect(choices).toContain(at.id);
+        expect(tag.text).toBe(at.label);
+        expect(tag.printedMm).toBe(nameHeightMm(at));
+      }
+      return tags.length === choices.length;
+    });
+    expect(lettered.length).toBeGreaterThan(10);
   });
 });

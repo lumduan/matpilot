@@ -442,6 +442,24 @@ describe.each(
   }
 });
 
+describe('a run that did not pass', () => {
+  it(
+    'says when there are no blocks, and only then',
+    async () => {
+      const level = LEVELS.find((each) => each.id === 'moves-1')!;
+      const empty = await runAll(level, programWorkspace([], [], []));
+      expect(empty.verdict.passed).toBe(false);
+      expect(empty.verdict.notes).toEqual([
+        'There are no blocks under “when the program starts” yet.',
+      ]);
+      const short = await runAll(level, programWorkspace([move(50)], [], []));
+      expect(short.verdict.passed).toBe(false);
+      expect(short.verdict.notes).toEqual([]);
+    },
+    RUNS_MS,
+  );
+});
+
 describe('two robots (ADR 0026)', () => {
   it(
     'say which robot waited for a message the whole run (15-3 as it starts)',

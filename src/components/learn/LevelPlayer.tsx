@@ -34,7 +34,7 @@ import { SwapLabel } from '@/components/SwapLabel';
 import { WhyStopped } from '@/components/WhyStopped';
 import { useAhead } from '@/hooks/useAhead';
 import { useBlockLanguage } from '@/hooks/useBlockLanguage';
-import { useColourTags } from '@/hooks/useColourTags';
+import { useLevelTags } from '@/hooks/useLevelTags';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
 import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
@@ -186,6 +186,10 @@ function partWords(part: string | null, words: Words): string {
   if (when) return words('steps.when', { n: when[1]! });
   return words('steps.program');
 }
+
+/** Run was pressed with nothing under "when the program starts" (../../lib/learn/check.ts). */
+const ranNothing = ({ notesSaid }: { readonly notesSaid: readonly Said[] }): boolean =>
+  notesSaid[0]?.key === 'check.noBlocks';
 
 /** How a run ended, said at its last step (ADR 0028). */
 function endWords({ end, trace }: SimResult, words: Words, sayIt: (said: Said) => string): string {
@@ -488,7 +492,9 @@ export function LevelPlayer({
     goals: readonly { ok: boolean; said: Said }[];
     notesSaid: readonly Said[];
   }) => {
-    const missed = verdict.goals.find((goal) => !goal.ok)?.said ?? verdict.notesSaid[0];
+    const missed = ranNothing(verdict)
+      ? verdict.notesSaid[0]
+      : (verdict.goals.find((goal) => !goal.ok)?.said ?? verdict.notesSaid[0]);
     return missed ? sayIt(missed) : null;
   };
   const course = useCourseRobot(level.robot ?? 'claw');
@@ -696,7 +702,10 @@ export function LevelPlayer({
     return () => showSteps(null);
   }, [stepRobots, showSteps]);
   // The colours' names over the mat, when they are switched on (ADR 0052).
-  const tags = useColourTags((run.trials[run.shownTrial] ?? run.trials[0]!).scene);
+  const tags = useLevelTags(
+    (run.trials[run.shownTrial] ?? run.trials[0]!).scene,
+    level.prediction?.choices,
+  );
   // The other robot's blocks are not in the editor: what they say, in the language blocks are in.
   const { blockLocale } = useBlockLanguage();
   const [stepBlocks, setStepBlocks] = useState<readonly SavedBlocks[] | null>(null);
@@ -817,6 +826,9 @@ export function LevelPlayer({
   const [ruler, setRuler] = useState(false);
   const [measured, setMeasured] = useState<Measured | null>(null);
   /** A guide level's steps ticked off (unit 0). */
+  /** Run was pressed on a predict level before A, B or C was. */
+  const [unchosen, setUnchosen] = useState(false);
+  const questionRef = useRef<HTMLFieldSetElement>(null);
   const [ticked, setTicked] = useState<ReadonlySet<number>>(new Set());
   const guide = level.kind === 'guide' ? (level.steps ?? []) : null;
   const guideDone = guide !== null && guide.length > 0 && ticked.size === guide.length;
@@ -834,13 +846,16 @@ export function LevelPlayer({
     passedWith.current = onPassed;
   }, [onPassed]);
 
+  const lessMotion = useLessMotion();
   const start = async () => {
     stopReading();
     setProblem(null);
     const program = editor.program;
     if (!program || !editor.state) return;
     if (level.prediction && !choice) {
-      setProblem(words('learn2d.chooseFirst'));
+      // Said at the question, which on a phone is above Run, out of the window.
+      setUnchosen(true);
+      bringIntoWindow(questionRef.current, lessMotion);
       return;
     }
     if (asking && !judging.said) return;
@@ -987,7 +1002,6 @@ export function LevelPlayer({
   // The flags the run visits fade as it plays (the check's own rule, src/lib/learn/check.ts), and
   // the first visit to one chimes: only as the run plays on, never when the time jumps or goes
   // back, and once for flags reached together.
-  const lessMotion = useLessMotion();
   const oneColumn = useOneColumn();
   /** What the child found with the thinking helper, for the text to take to their own AI. */
   const [told, setTold] = useState<{ readonly run: object; readonly text: string } | null>(null);
@@ -1127,7 +1141,11 @@ export function LevelPlayer({
       )
     : '';
   const missed: { key: string; line: string; testId?: string }[] = [];
-  if (verdict && !passed) {
+  // Run with no blocks: how far the robot is from each goal says nothing, that there are none does.
+  const nothingRan = verdict !== null && ranNothing(verdict);
+  if (verdict && nothingRan) {
+    missed.push({ key: 'noBlocks', line: sayIt(verdict.notesSaid[0]!), testId: 'learn-no-blocks' });
+  } else if (verdict && !passed) {
     if (level.prediction && choice && choice !== level.prediction.answer) {
       const stopped = stoppedIn
         ? words('level.stoppedIn', { zone: zoneLabel(stoppedIn.id) })
@@ -1607,7 +1625,9 @@ export function LevelPlayer({
                   </li>
                 ))}
               </ul>
-              <p className="field-hint">{words('result.changeAndRun')}</p>
+              <p className="field-hint">
+                {words(nothingRan ? 'result.addAndRun' : 'result.changeAndRun')}
+              </p>
             </>
           )}
         </div>
@@ -1782,7 +1802,7 @@ export function LevelPlayer({
           {!oneColumn && tapePart}
 
           {level.prediction && (
-            <fieldset className="learn-predict" data-testid="learn-predict">
+            <fieldset className="learn-predict" data-testid="learn-predict" ref={questionRef}>
               <legend>{shown.question}</legend>
               {level.prediction.choices.map((zone) => (
                 <button
@@ -1796,6 +1816,11 @@ export function LevelPlayer({
                   {zoneLabel(zone)}
                 </button>
               ))}
+              {unchosen && !choice && (
+                <p className="notice notice-warn" role="alert" data-testid="learn-choose-first">
+                  {words('learn2d.chooseFirst')}
+                </p>
+              )}
             </fieldset>
           )}
 

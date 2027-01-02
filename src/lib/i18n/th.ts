@@ -3241,6 +3241,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'check.busy':
     'โปรแกรมทำให้คอมพิวเตอร์ยุ่งอยู่โดยไม่รอและไม่ขยับ (มีลูปที่ไม่มีอะไรข้างในหรือเปล่า) จึงถูกหยุด ในลูปต้องมีบล็อกที่ใช้เวลา เช่น บล็อกรอ (wait) หรือบล็อกเคลื่อนที่ (move)',
   'check.noStart': 'วางบล็อกไว้ใต้ “เมื่อโปรแกรมเริ่ม”',
+  'check.noBlocks': 'ยังไม่มีบล็อกใต้ “เมื่อโปรแกรมเริ่ม”',
   'check.looseOne': 'มีบล็อก 1 ชิ้นที่ไม่ได้ต่อกับโปรแกรม เลยไม่ทำงาน',
   'check.looseMany': 'มีบล็อก {n} ชิ้นที่ไม่ได้ต่อกับโปรแกรม เลยไม่ทำงาน',
   'check.neverTouched': 'หุ่นสองตัวไม่ได้ชนกันเลย',
@@ -3274,6 +3275,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'result.bannerPar': 'เป็นโปรแกรมที่สั้นแล้วสำหรับด่านนี้',
   'result.bannerFewer': 'ด่านนี้ทำได้ใน {best} บล็อก',
   'result.changeAndRun': 'แก้บล็อกแล้วกด Run อีกครั้ง',
+  'result.addAndRun': 'ใส่บล็อก แล้วกด Run อีกครั้ง',
   'result.point': '({n} คะแนน)',
   'result.points': '({n} คะแนน)',
   'result.tryAgain': 'ลองอีกครั้ง',

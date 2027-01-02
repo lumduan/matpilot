@@ -1971,6 +1971,70 @@ kbd {
   padding: 0.4rem 0.75rem;
 }
 
+/* On a phone, one line until it is pressed (proposed 2027-01-02): the notes took the blocks' place, and
+   with the address bar showing not one block was left. What a run says stands as it did. */
+.studio-notes-fold {
+  display: none;
+}
+
+@media (max-width: 48rem) {
+  .studio-notes-fold {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .studio-notes-fold > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A small triangle: up, the notes open upwards; down once they are open. */
+  .studio-notes-caret {
+    flex: none;
+    border: 0.35rem solid transparent;
+    border-bottom-color: currentcolor;
+    transform: translateY(-0.18rem);
+  }
+
+  [data-open] > .studio-notes-fold .studio-notes-caret {
+    border-color: currentcolor transparent transparent;
+    transform: translateY(0.18rem);
+  }
+
+  .studio-notes-count {
+    flex: none;
+    min-width: 1.4rem;
+    margin-left: auto;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    text-align: center;
+  }
+
+  .studio-problems:not([data-open])
+    > :is(
+      [data-testid='block-problems'],
+      [data-testid='port-warnings'],
+      [data-testid='block-warnings'],
+      [data-testid='loose-blocks']
+    ) {
+    display: none;
+  }
+}
+
 .studio-problems ul {
   margin: 0.2rem 0 0;
   padding-left: 1.2rem;

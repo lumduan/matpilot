@@ -621,6 +621,8 @@ export function checkRun(
   const ended = staysOn ? null : endSaid(result, level.seconds ?? 30);
   const notes: Said[] = [];
   if (!shape.hasStart) notes.push({ key: 'check.noStart' });
+  // Run is the first thing a child on a phone sees: the blocks are under it.
+  else if (shape.blocks.length === 0 && shape.loose === 0) notes.push({ key: 'check.noBlocks' });
   if (shape.loose > 0) {
     notes.push(
       shape.loose === 1

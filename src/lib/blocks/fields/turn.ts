@@ -19,6 +19,8 @@ import {
   makeSlider,
   onDrag,
   openPicker,
+  pickerAcross,
+  pickerRoom,
   svgEl,
 } from './common';
 import { blockText } from '../language';
@@ -118,6 +120,12 @@ abstract class PictureNumberField extends Blockly.FieldNumber {
   }
 }
 
+/** How high the dial's window is with its boxes under it, and how wide with them beside it, in px. */
+const WHOLE_DIAL = 366;
+const BESIDE_DIAL = 620;
+/** What the window has round the dial when they are beside it: its title and its edges. */
+const ROUND_DIAL = 52;
+
 export class FieldTurnAngle extends PictureNumberField {
   constructor(value: number = 90) {
     super(value, -360, 360, 1);
@@ -135,9 +143,13 @@ export class FieldTurnAngle extends PictureNumberField {
     const size = 220;
     const c = size / 2;
     const r = 86;
-    const root = htmlEl('div', { class: 'mp-picker mp-turn-picker' });
+    // In a low window (a laptop's) the boxes stand beside the dial, not under it, out of sight.
+    const room = pickerRoom(this);
+    const low = room !== null && room < WHOLE_DIAL && pickerAcross(this) >= BESIDE_DIAL;
+    const drawn = low ? clamp(room - ROUND_DIAL, 120, size) : size;
+    const root = htmlEl('div', { class: `mp-picker mp-turn-picker${low ? ' mp-turn-low' : ''}` });
     htmlEl('p', { class: 'mp-picker-title' }, root, 'Drag the handle to turn the robot');
-    const svg = svgEl('svg', { viewBox: `0 0 ${size} ${size}`, width: size, height: size });
+    const svg = svgEl('svg', { viewBox: `0 0 ${size} ${size}`, width: drawn, height: drawn });
     root.appendChild(svg);
     svgEl(
       'circle',
@@ -171,8 +183,9 @@ export class FieldTurnAngle extends PictureNumberField {
       );
     }
     for (const [text, x, y] of [
-      ['left', c - r - 6, c + 4],
-      ['right', c + r + 6, c + 4],
+      // Clear of the handle, which stands there at 90°.
+      ['left', c - r - 17, c + 4],
+      ['right', c + r + 17, c + 4],
     ] as const) {
       const label = svgEl(
         'text',
@@ -201,7 +214,8 @@ export class FieldTurnAngle extends PictureNumberField {
     );
     // Which way, as pictures, and how far, typed: "turn ↶ left [55]°". A negative number turns
     // the other way, as it does in the Python (`robot.turn(-55)` is left 55°).
-    const entry = htmlEl('div', { class: 'mp-turn-entry' }, root);
+    const boxes = htmlEl('div', { class: 'mp-turn-boxes' }, root);
+    const entry = htmlEl('div', { class: 'mp-turn-entry' }, boxes);
     htmlEl('span', { class: 'mp-turn-word', 'aria-hidden': 'true' }, entry, 'turn');
     const way = htmlEl(
       'div',
@@ -316,7 +330,7 @@ export class FieldTurnAngle extends PictureNumberField {
       set(Math.round(running / 5) * 5);
     });
 
-    const presets = htmlEl('div', { class: 'mp-picker-row' }, root);
+    const presets = htmlEl('div', { class: 'mp-picker-row' }, boxes);
     for (const [label, value] of [
       ['↶ 90°', -90],
       ['↶ 45°', -45],
@@ -329,7 +343,7 @@ export class FieldTurnAngle extends PictureNumberField {
       });
     }
     // A little more each way, with the same pictures as which way: "−" and "+" did not say which.
-    const fine = htmlEl('div', { class: 'mp-picker-row' }, root);
+    const fine = htmlEl('div', { class: 'mp-picker-row' }, boxes);
     button(fine, '↶ 1° more', () => set(get() - 1), { 'aria-label': '1 degree more to the left' });
     button(fine, '↷ 1° more', () => set(get() + 1), { 'aria-label': '1 degree more to the right' });
     button(fine, 'Done', () => closePicker(this));

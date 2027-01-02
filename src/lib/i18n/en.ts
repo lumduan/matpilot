@@ -3504,6 +3504,7 @@ export const EN = {
   'check.busy':
     'The program kept the computer busy without waiting or moving (a loop with nothing in it?), so it was stopped. A loop needs a block that takes time, such as wait or move.',
   'check.noStart': 'Put the blocks under “when the program starts”.',
+  'check.noBlocks': 'There are no blocks under “when the program starts” yet.',
   'check.looseOne': 'One block is not joined to the program, so it does not run.',
   'check.looseMany': '{n} blocks are not joined to the program, so they do not run.',
   'check.neverTouched': 'The robots never touched.',
@@ -3542,6 +3543,7 @@ export const EN = {
   'result.bannerPar': 'A short program for this level.',
   'result.bannerFewer': 'It can be done in {best} blocks.',
   'result.changeAndRun': 'Change the blocks and press Run again.',
+  'result.addAndRun': 'Add a block and press Run again.',
   'result.point': '({n} point)',
   'result.points': '({n} points)',
   'result.tryAgain': 'Try again.',

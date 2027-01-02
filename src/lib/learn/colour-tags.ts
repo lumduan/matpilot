@@ -46,3 +46,25 @@ export function colourTags(
     }));
   return [...zones, ...parcels];
 }
+
+/** A capital letter alone is read on the mat from this height in the view, CSS pixels. */
+const LETTER_PX = 7;
+
+/**
+ * A, B and C over the areas of a predict level's answers, for a window where the letters on the mat
+ * are too small: on a phone they were 5 px high, and the question asks for them. Answers with a name of
+ * their own ("spot 1") are found by their colour or place.
+ */
+export const answerTags = (scene: Scene, choices: readonly string[]): readonly ViewTag[] =>
+  scene.zones
+    .filter((zone) => choices.includes(zone.id) && /^[A-Z]$/.test(zone.label))
+    .map((zone) => ({
+      id: `answer-${zone.id}`,
+      text: zone.label,
+      xMm: zone.xMm + zone.widthMm / 2,
+      yMm: zone.yMm + zone.heightMm / 2,
+      widthMm: zone.widthMm,
+      heightMm: zone.heightMm,
+      printedMm: nameHeightMm(zone),
+      readPx: LETTER_PX,
+    }));
