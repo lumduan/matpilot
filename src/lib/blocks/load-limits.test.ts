@@ -103,6 +103,13 @@ describe('the blocks of a saved tab', () => {
   it('are refused past the limits, which no program made on the page comes near', () => {
     expect(() => upgradeWorkspace(many(LOAD_LIMITS.blocks - 1))).not.toThrow();
     expect(() => upgradeWorkspace(many(LOAD_LIMITS.blocks))).toThrow(RefusedProgram);
+    // A stack of shadows, each under the one before: Blockly makes them all the same.
+    let under: object = { type: 'mp_sound_beep' };
+    for (let n = 0; n < LOAD_LIMITS.blocks; n += 1)
+      under = { type: 'mp_sound_beep', next: { shadow: under } };
+    expect(() =>
+      upgradeWorkspace({ blocks: { languageVersion: 0, blocks: [under] } } as never),
+    ).toThrow(RefusedProgram);
     expect(() => upgradeWorkspace(nested(LOAD_LIMITS.depth))).not.toThrow();
     expect(() => upgradeWorkspace(nested(LOAD_LIMITS.depth + 2))).toThrow(RefusedProgram);
   });

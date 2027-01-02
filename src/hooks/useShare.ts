@@ -132,12 +132,16 @@ export function useShared<T extends { readonly ok: true }>(kind: SharedKind<T>):
   useEffect(() => {
     if (part === null) return;
     let live = true;
-    void kind.read(part).then((found) => {
-      if (!live) return;
-      setRead({ part, found });
-      if (found.ok) setRefused(null);
-      else refuseIt(found.said);
-    });
+    void kind.read(part).then(
+      (found) => {
+        if (!live) return;
+        setRead({ part, found });
+        if (found.ok) setRefused(null);
+        else refuseIt(found.said);
+      },
+      // What no check of a link foresaw: a broken link, rather than a page that reads it for ever.
+      () => live && refuseIt({ key: 'share.broken' }),
+    );
     return () => {
       live = false;
     };

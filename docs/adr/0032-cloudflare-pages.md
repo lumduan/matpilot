@@ -102,7 +102,8 @@ creates the Pages project on its first run.
   VM 103. ➡️ Since D6 (2026-12-17), changes reach `main` only from `dev`, on the maintainer's OK.
 - **Every pull request from a branch of this repository gets a preview link** of its own, posted
   on the pull request, to try a change on a phone before it is merged. Pull requests from forks
-  get no secrets and so no preview.
+  get no secrets and so no preview. ➡️ Since 2027-01-02, nor does one **from `main` or `dev`**: a
+  preview has its branch's name, and production is a branch's name too (`deploy-rule.test.ts`).
 - **Nothing deploys when a check fails.**
 - **Going back takes seconds:** in Cloudflare's dashboard, the project's Deployments, an earlier
   one, Rollback.

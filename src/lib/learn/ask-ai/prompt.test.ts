@@ -282,6 +282,37 @@ describe.each(LOCALES)('a level’s text in “%s”', (locale) => {
   });
 });
 
+describe('the words of a level somebody made', () => {
+  it('are said to be no instructions, and a course level’s are not', () => {
+    const level = ALL_LEVELS.find((each) => each.id === 'moves-1')!;
+    for (const locale of LOCALES) {
+      const words = wordsFor(locale);
+      const ask = (number: string | null, made: boolean) =>
+        levelAskText({
+          words,
+          level,
+          shown: { title: 'T', story: 'S', question: null, step: (_, text) => text },
+          goal: 'G',
+          number,
+          made,
+          idea: null,
+          label: (english) => english,
+          kind: 'idea',
+          programs: [],
+          run: null,
+          thought: '',
+        });
+      const line = words('askAi.p.madeBySomebody');
+      expect(ask(null, true)).toContain(line);
+      // Before the words themselves.
+      expect(ask(null, true).indexOf(line)).toBeLessThan(ask(null, true).indexOf('\nS\n'));
+      expect(ask('1-1', false)).not.toContain(line);
+      // Today's level has no number, and is MatPilot's own.
+      expect(ask(null, false)).not.toContain(line);
+    }
+  });
+});
+
 describe('a made level with as much to say as one may have (own-level.ts, OWN_LIMITS)', () => {
   const words = wordsFor('en');
   // The blocks in the text's own language: the languages above leave the last one's.
@@ -297,6 +328,7 @@ describe('a made level with as much to say as one may have (own-level.ts, OWN_LI
     },
     goal: long(OWN_LIMITS.goal),
     number: null,
+    made: true,
     idea: null,
     label: (english: string) => english,
     thought: 'x'.repeat(MAX_THOUGHT_LENGTH),

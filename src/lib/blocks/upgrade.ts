@@ -38,7 +38,10 @@ type State = Blockly.serialization.blocks.State;
 export const LOAD_LIMITS = {
   /** Parts of one block: an "if"'s "else if"s, or the items of "make a list with" or "join". */
   parts: 1000,
-  /** Blocks in one tab, each of those parts counted as a block. */
+  /**
+   * Blocks in one tab, each of those parts counted as a block; and in all the tabs of a file that is
+   * opened (./count-blocks.ts), or ten full tabs froze the page together (2027-01-02).
+   */
   blocks: 5000,
   /** Blocks inside blocks: one in an input is one deeper; the block under another is as deep. */
   depth: 100,
@@ -122,7 +125,7 @@ function checkBlocks(tops: readonly unknown[]): void {
     if (blocks > LOAD_LIMITS.blocks) {
       throw new RefusedProgram(`more than ${LOAD_LIMITS.blocks} blocks in a tab`);
     }
-    if (isObject(state.next)) todo.push([state.next.block, depth]);
+    if (isObject(state.next)) todo.push([state.next.block, depth], [state.next.shadow, depth]);
     if (isObject(state.inputs)) {
       for (const input of Object.values(state.inputs)) {
         if (!isObject(input)) continue;

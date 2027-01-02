@@ -14,13 +14,14 @@
  * more: the page opens it exactly as it opens a file, with the same checks (`parseProgramFile`,
  * ../blocks/upgrade.ts), and never runs it.
  */
+import { countBlocks } from '../blocks/count-blocks';
 import {
   parseProgramFile,
   refuse,
   type ProgramTabState,
   type Refusal,
 } from '../blocks/program-file';
-import { packPart, unpackPart } from './part';
+import { SHARE_LIMITS, packPart, unpackPart } from './part';
 import { WORDS_1 } from './words';
 
 /** Before the packed program, in the address. */
@@ -63,6 +64,9 @@ export function leanTabs(tabs: readonly ProgramTabState[]): ProgramTabState[] {
   return lean;
 }
 
+const tooManyBlocks = (tabs: readonly ProgramTabState[]) =>
+  countBlocks(tabs, SHARE_LIMITS.blocks) > SHARE_LIMITS.blocks;
+
 export type PackedProgram = { readonly ok: true; readonly packed: string } | Refusal;
 
 /** A program file's text (`serializeProgramFile`) as the part of a link after `#share=`. */
@@ -75,6 +79,8 @@ export async function packProgram(fileText: string): Promise<PackedProgram> {
 /** The program file as a link holds it: less what a friend does not need. */
 function leanFile(fileText: string): string {
   const file = JSON.parse(fileText) as Record<string, unknown>;
+  // A link that no page would open is not made (./part.ts takes a failure here as too big).
+  if (tooManyBlocks(file.tabs as ProgramTabState[])) throw new Error('too many blocks for a link');
   const robot = isObject(file.robot) ? { ...file.robot } : null;
   if (robot) delete robot.notes;
   // In the order the words table knows (./words.ts).
@@ -115,5 +121,6 @@ export async function unpackProgram(part: string): Promise<SharedProgram> {
     // "Made by a newer MatPilot" holds for a link too; the rest speaks of a damaged file.
     return file.said.key === 'files.newer' ? file : refuse({ key: 'share.broken' });
   }
+  if (tooManyBlocks(file.tabs)) return refuse({ key: 'share.tooBigOpen' });
   return { ok: true, name: file.name, text: unpacked.text };
 }

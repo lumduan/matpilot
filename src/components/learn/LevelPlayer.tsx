@@ -401,6 +401,8 @@ export interface LevelPlace {
   readonly line: string;
   /** The level's number in the course, "1-4"; `null` for a made level. */
   readonly number: string | null;
+  /** A level somebody made (ADR 0023): Ask your own AI says so. */
+  readonly made?: boolean;
   /**
    * The level's picture on the map (public/learn-thumbs/), shown where the robot and its mat will be
    * until they are drawn (ADR 0056); a made level has none.
@@ -1343,6 +1345,7 @@ export function LevelPlayer({
       key={`ask-${level.id}`}
       level={level}
       number={place.number}
+      made={place.made}
       goal={goal ?? shown.goal}
       run={run}
       passed={passed}

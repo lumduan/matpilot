@@ -305,6 +305,7 @@ function OwnLevelPlay({
       place={{
         line: madeBy ? `${yours} · ${words('own.madeBy', { name: madeBy })}` : yours,
         number: null,
+        made: true,
         next: trying
           ? { href: makerHref(own.id), label: words('own.backToMaker'), icon: 'pencil' }
           : { href: '/learn#your-levels', label: words('level.backToAll') },

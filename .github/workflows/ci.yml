@@ -301,6 +301,10 @@ jobs:
   # reaches only the two steps that call Cloudflare. Of the repository's code this job runs one
   # script, which adds the lesson clips (docs/adr/0030-lesson-videos.md): it imports nothing but
   # Node.js, no package is installed, and its step has no secret.
+  #
+  # A pull request FROM main or dev deploys nothing: its preview would have the branch's own name, and
+  # `main` is matpilot.org itself. Bringing main back into dev would so have put dev's work live before
+  # anybody said yes (2027-01-02). src/lib/hosting/deploy-rule.test.ts holds the rule.
   deploy:
     name: Deploy to Cloudflare Pages (ADR 0032)
     needs: [ci, docker]
@@ -308,7 +312,8 @@ jobs:
       (github.event_name != 'pull_request' &&
        (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')) ||
       (github.event_name == 'pull_request' &&
-       github.event.pull_request.head.repo.full_name == github.repository)
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.head_ref != 'main' && github.head_ref != 'dev')
     runs-on: ubuntu-24.04
     # The first upload of the lesson clips (about 175 MB) takes longer; later deploys upload only
     # the files that changed.
