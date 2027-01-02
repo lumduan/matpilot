@@ -19,6 +19,11 @@ maintainer's ask of 2026-12-18), on the built site with its clips, in headless C
   same; a Thai site opens a clip in Thai;
 - the focus starts on Play, Space pauses, and Escape closes the dialog, stopping the sound, with
   the focus back on the tile;
+- on a Spanish site (D12), whose language the clips have in captions only: a clip speaks English with
+  Spanish captions, of two short rows, and says so; the language buttons change the voice and
+  nothing else, never the page's language nor the captions'; the Thai site afterwards is as ever;
+  at a phone's width (390 × 844) too; saved, it plays with the network off, with its captions; the
+  clips whose words are drawn in the picture still say they are not in the page's language;
 - at a phone's width (360 × 740) the tile is first and nothing scrolls sideways, on the map or in
   the player, whose controls stay inside it;
 - when the device asks for less motion, the clip waits on its still with Play, then plays;
@@ -31,7 +36,8 @@ maintainer's ask of 2026-12-18), on the built site with its clips, in headless C
   called saved, and can be saved again; Remove; Save all in the site's language and Stop; Remove all;
 - no page errors.
 
-Usage: learn_lessons.py https://<branch>.matpilot.pages.dev   (CHROME names the browser; E2E_PORT,
+Usage: learn_lessons.py https://<branch>.matpilot.pages.dev [PART …]   (a part is the name of one of
+PARTS below, e.g. spanish_site; all of them without one. CHROME names the browser; E2E_PORT,
 E2E_SHOTS: where the screenshots go; E2E_NO_RANGES=1 for serve.py --no-ranges)
 """
 import base64
@@ -80,7 +86,7 @@ STATE = f"""(() => {{
     cues: t.activeCues ? [...t.activeCues].map((c) => c.text).join(' ') : '' }}));
   const box = {DIALOG};
   return {{ open: !!box?.open, time: video.currentTime, paused: video.paused,
-    locale: video.dataset.locale ?? null, source: video.dataset.source ?? null,
+    locale: video.dataset.locale ?? null, captionsIn: video.dataset.captions ?? null, source: video.dataset.source ?? null,
     src: (video.currentSrc || video.src).replace(/^.*\\/lessons\\//, ''),
     blob: (video.currentSrc || video.src).startsWith('blob:'), muted: video.muted,
     sound: video.webkitAudioDecodedByteCount ?? -1,
@@ -453,6 +459,106 @@ def thai_site(page):
     ok, now = playing(page, "th")
     check("a Thai site opens a clip in its Thai file, with Thai captions",
           ok and file_of(now, "u03-sensors", "th") and showing(now) == ["th"], json.dumps(now))
+    close_clip(page)
+
+
+# What tells Spanish captions from English ones, and the words beside the language buttons.
+SPANISH = re.compile(r"[áéíóúñ¿¡]|\b(el|la|los|las|una|del|con|para|que|nivel)\b", re.I)
+VOICE_WORDS = f"{T('lesson-clip')}.querySelector('.lesson-clip-language')?.innerText ?? ''"
+
+
+def spanish_site(page):
+    """D12: on a page in Spanish a unit's clip speaks English, or Thai, and is read in Spanish."""
+    keys = [key for _, key, _ in LESSONS]
+    for width, height, mobile in ((1280, 800, False), (390, 844, True)):
+        at = f"at {width} px"
+        size(page, width, height, mobile=mobile)
+        open_map(page, "es")
+        if not mobile:
+            served = page.eval(f"""(async () => {{
+              const out = [];
+              for (const key of {json.dumps(keys)}) {{
+                const r = await fetch('/lesson-captions/' + key + '.es.vtt', {{ cache: 'no-store' }});
+                out.push([key, r.status, r.headers.get('content-type') ?? '', (await r.text()).startsWith('WEBVTT')]);
+              }}
+              return out;
+            }})()""")
+            wrong = [s for s in served if s[1] != 200 or not s[2].startswith("text/vtt") or not s[3]]
+            check(f"the site has the Spanish captions of all {len(keys)} units, sent as captions",
+                  len(served) == 18 and not wrong, json.dumps(wrong[:4]))
+        open_clip(page, "sensors")
+        ok, now = playing(page, "en")
+        check(f"{at} a Spanish site plays the clip's English voice, and asks for Spanish captions",
+              ok and file_of(now, "u03-sensors", "en") and now["captionsIn"] == "es" and now["lang"] == "es", json.dumps(now))
+        shown = False
+        deadline = time.time() + 20
+        while time.time() < deadline and not shown:
+            now = state(page)
+            track = next((t for t in now["tracks"] if t["mode"] == "showing" and t["cues"]), None)
+            shown = bool(track) and track["language"] == "es" and bool(SPANISH.search(track["cues"]))
+            page.wait(0.25)
+        check(f"{at} the captions on screen are the Spanish ones, and no others", shown and showing(now) == ["es"],
+              json.dumps(now["tracks"]))
+        check(f"{at} the dialog says it in a few words, and no longer that there is no Spanish",
+              "Subtítulos en español" in page.eval(VOICE_WORDS) and "no está en español" not in page.eval(f"{DIALOG}.innerText"),
+              page.eval(VOICE_WORDS))
+        fits = page.eval(f"[{DIALOG}.scrollWidth <= {DIALOG}.clientWidth + 1, document.documentElement.scrollWidth <= window.innerWidth + 1]")
+        check(f"{at} nothing in the dialog scrolls sideways", fits == [True, True], json.dumps(fits))
+        # A cue of two rows, as the picture shows it.
+        page.eval(f"{VIDEO}.currentTime = 27")
+        page.wait(1.2)
+        shot(page, f"player-{width}-es")
+        ok, pressed, went_on, now = switch(page, "th")
+        check(f"{at} ไทย gives the Thai voice from the same moment",
+              ok and file_of(now, "u03-sensors", "th") and same_moment(pressed, went_on), json.dumps([pressed, went_on, now]))
+        check(f"{at} …and changes nothing else: the page and the captions stay in Spanish",
+              now["lang"] == "es" and now["captionsIn"] == "es" and showing(now) == ["es"]
+              and page.eval(f"localStorage.getItem({json.dumps(LOCALE)})") == "es", json.dumps(now))
+        shot(page, f"player-{width}-es-thai-voice")
+        ok, _, _, now = switch(page, "en")
+        check(f"{at} …and English again the same", ok and now["lang"] == "es" and showing(now) == ["es"], json.dumps(now))
+        page.click(T("lesson-clip-captions"))
+        page.wait(0.5)
+        check(f"{at} the captions button puts them away", showing(state(page)) == [], json.dumps(state(page)["tracks"]))
+        page.click(T("lesson-clip-captions"))
+        page.wait(0.5)
+        check(f"{at} …and back, in Spanish", showing(state(page)) == ["es"], json.dumps(state(page)["tracks"]))
+        close_clip(page)
+
+    # Kept on this device: the clip's files as ever; its Spanish captions are the site's own.
+    size(page, 1280, 800)
+    open_map(page, "es")
+    open_clip(page, "moves")
+    wait_source(page, "moves")
+    save = page.eval(f"{T('lesson-clip-save')}?.title ?? ''")
+    check("Save says what it keeps: the English voice and Spanish captions",
+          "English" in save and "subtítulos en español" in save and "{" not in save, save)
+    press(page, T("lesson-clip-save"))
+    page.until(f"!!{T('lesson-clip-saved')}", timeout=180)
+    kept = page.eval("""(async () => (await (await caches.open('matpilot-lessons')).keys())
+      .map((r) => new URL(r.url).pathname).filter((p) => p.includes('u01-')).sort())()""")
+    check("…and keeps the clip's own files, its Spanish captions staying with the site's copy",
+          "/lessons/u01-moves.en.mp4" in kept and not any("lesson-captions" in path for path in kept), json.dumps(kept))
+    close_clip(page)
+    offline(page, True)
+    try:
+        open_clip(page, "moves")
+        ok, now = playing(page, "en")
+        page.wait(1)
+        now = state(page)
+        check("with the network off a saved clip plays, with its Spanish captions",
+              ok and now["source"] == "saved" and showing(now) == ["es"], json.dumps(now))
+        shot(page, "player-offline-es")
+        close_clip(page)
+    finally:
+        offline(page, False)
+
+    # The clips about using a page have their words in the picture: as before.
+    page.click(T("page-guide-learn"))
+    page.until(f"!!{DIALOG}?.open", timeout=15)
+    page.wait(1)
+    check("a clip with its words in the picture still says that it is not in Spanish",
+          "no está en español" in page.eval(f"{DIALOG}.innerText"), page.eval(VOICE_WORDS))
     close_clip(page)
 
 
@@ -867,6 +973,22 @@ def saved_on_device(page, thai=False):
     check("…and every tile's mark", page.eval("document.querySelectorAll('[data-testid^=learn-lesson-saved-]').length") == 0)
 
 
+PARTS = {
+    "the_map": the_map,
+    "files_served": files_served,
+    "plays_and_switches": plays_and_switches,
+    "thai_site": thai_site,
+    "spanish_site": spanish_site,
+    "phone": phone,
+    "less_motion": less_motion,
+    "where_it_plays": where_it_plays,
+    "garbage_video": garbage_video,
+    "saved_on_device": saved_on_device,
+    "saved_on_device_th": lambda page: saved_on_device(page, thai=True),
+    "every_clip_loads": every_clip_loads,
+}
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     if not chrome:
@@ -881,17 +1003,9 @@ def main():
     try:
         page = dp.open_page(port)
         check(f"the clips' list and lessons.ts agree ({len(LESSONS)} clips)", len(LESSONS) == 18)
-        the_map(page)
-        files_served(page)
-        plays_and_switches(page)
-        thai_site(page)
-        phone(page)
-        less_motion(page)
-        where_it_plays(page)
-        garbage_video(page)
-        saved_on_device(page)
-        saved_on_device(page, thai=True)
-        every_clip_loads(page)
+        wanted = sys.argv[2:] or list(PARTS)
+        for name in wanted:
+            PARTS[name](page)
         errors = page_errors(page)
         check("no errors on the page (but the diagnostics provoked on purpose, and the network off)",
               not errors, "; ".join(errors))

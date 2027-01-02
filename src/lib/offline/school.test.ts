@@ -15,10 +15,9 @@ function table(name: string): Record<string, string> {
 // not run a script that comes with another type, so its list must be the site's own.
 describe('the copy for a school', () => {
   it('sends each file with the type the site sends it with', () => {
-    const { mp4, vtt, ...types } = table('TYPES');
+    const { mp4, ...types } = table('TYPES');
     expect(types).toEqual(CONTENT_TYPES);
     // The lesson clips' (docker/nginx.conf), which the offline copy leaves out.
     expect(mp4).toBe('video/mp4');
-    expect(vtt).toMatch(/^text\/vtt/);
   });
 });

@@ -101,7 +101,12 @@ describe('the lesson clips (ADR 0030)', () => {
       video: { en: '/lessons/u01-moves.en.mp4', th: '/lessons/u01-moves.th.mp4' },
       poster: { en: '/lessons/u01-moves.jpg', th: '/lessons/u01-moves.jpg' },
       thumb: '/lesson-thumbs/u01-moves.webp',
-      captions: { en: '/lessons/u01-moves.en.vtt', th: '/lessons/u01-moves.th.vtt' },
+      captions: {
+        en: '/lessons/u01-moves.en.vtt',
+        th: '/lessons/u01-moves.th.vtt',
+        // A language the clips have in captions only: in git, not the release's (D12).
+        es: '/lesson-captions/u01-moves.es.vtt',
+      },
     });
     for (const lesson of LESSONS) {
       const files = lessonFiles(lesson);

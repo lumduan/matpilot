@@ -3641,7 +3641,9 @@ export const EN = {
   'lesson.fullScreen': 'Full screen',
   'lesson.voice': 'Voice and captions:',
   'lesson.voiceHint': 'The site’s language: the whole site changes with it.',
-  // In the voice's place on a page in a language the clips are not made in (ADR 0061 D6).
+  // In the voice's place on a page in a language the clips do not speak (ADR 0061 D6): a unit's clip,
+  // which has captions in it (ADR 0030 D12), and a clip with its captions drawn in the picture.
+  'lesson.voiceOnly': 'Captions in your language. Voice:',
   'lesson.notInLanguage': 'This video is not in your language yet. You can watch it in:',
   // Why a clip does not play: the internet only when the browser is offline or a fetch failed as
   // a network error (ADR 0030, 2026-12-18 15:38); anything else is this device's.

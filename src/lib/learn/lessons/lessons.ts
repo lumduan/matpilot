@@ -128,20 +128,43 @@ export const ALL_CLIPS: readonly Lesson[] = [
 ];
 
 /**
- * The languages the clips are made in: fewer than the site's. A page in another language shows the
- * English clips and says so (ADR 0061 D6).
+ * The languages the clips speak: fewer than the site's. On a page in another language a clip speaks
+ * English, with captions in the page's language where there are any ({@link CAPTIONS_ONLY}), and its
+ * dialog says so (ADR 0061 D6).
  */
 export const CLIP_LOCALES = ['en', 'th'] as const satisfies readonly Locale[];
 
 export type ClipLocale = (typeof CLIP_LOCALES)[number];
 
-/** Whether the clips are made in a language of the site. */
+/** Whether the clips speak a language of the site. */
 export const hasClips = (locale: Locale): locale is ClipLocale =>
   (CLIP_LOCALES as readonly Locale[]).includes(locale);
 
 /** The language a clip plays in on a page in `locale`: its own, or English. */
 export const clipLocaleFor = (locale: Locale): ClipLocale =>
   hasClips(locale) ? locale : DEFAULT_LOCALE;
+
+/**
+ * The site's languages the units' clips have in their captions only, no voice yet (ADR 0030 D12):
+ * the clip speaks English, or Thai, and is read in the page's language. Their captions are not the
+ * release's: they are small text files in git, `public/lesson-captions/<key>.<language>.vtt`, one a
+ * unit, so that a person who knows the language can put a line right with a pull request. They are
+ * in the offline copy of the site, as every page is.
+ */
+export const CAPTIONS_ONLY = ['es'] as const satisfies readonly Exclude<Locale, ClipLocale>[];
+
+/** A language a clip's captions are in: one it speaks, or one it has in captions only. */
+export type CaptionLocale = ClipLocale | (typeof CAPTIONS_ONLY)[number];
+
+/** Where the captions in git are served from: not the clips' folder, which the release fills. */
+export const CAPTIONS_FOLDER = '/lesson-captions/';
+
+/**
+ * The language of a clip's captions on a page in `locale` while it speaks `voice`: the page's, where
+ * there are captions in it, else the voice's.
+ */
+export const captionLocaleFor = (locale: Locale, voice: ClipLocale): CaptionLocale =>
+  (CAPTIONS_ONLY as readonly Locale[]).includes(locale) ? (locale as CaptionLocale) : voice;
 
 /** A unit's clip, if it has one. */
 export function lessonFor(unit: string): Lesson | undefined {
@@ -160,8 +183,8 @@ export interface LessonFiles {
   readonly poster: Readonly<Record<ClipLocale, string>>;
   /** Its small picture on the map, in git and in the offline copy. */
   readonly thumb: string;
-  /** Its captions, in each language. */
-  readonly captions: Readonly<Record<ClipLocale, string>>;
+  /** Its captions, in each language: the release's, and those in git ({@link CAPTIONS_ONLY}). */
+  readonly captions: Readonly<Record<CaptionLocale, string>>;
 }
 
 /** The addresses of a clip's files on this site. */
@@ -177,14 +200,19 @@ export function lessonFiles(lesson: Lesson): LessonFiles {
     video: each('mp4'),
     poster: lesson.showsSite ? each('jpg') : all(() => `${LESSONS_FOLDER}${lesson.key}.jpg`),
     thumb: `/lesson-thumbs/${lesson.key}.webp`,
-    captions: each('vtt'),
+    captions: {
+      ...each('vtt'),
+      ...(Object.fromEntries(
+        CAPTIONS_ONLY.map((locale) => [locale, `${CAPTIONS_FOLDER}${lesson.key}.${locale}.vtt`]),
+      ) as Record<(typeof CAPTIONS_ONLY)[number], string>),
+    },
   };
 }
 
 /** The names, on the release, of the files the site serves for a clip. */
 export function lessonFileNames(lesson: Lesson): string[] {
   const files = lessonFiles(lesson);
-  const captions = lesson.captionsInPicture ? [] : Object.values(files.captions);
+  const captions = lesson.captionsInPicture ? [] : CLIP_LOCALES.map((each) => files.captions[each]);
   return [...new Set(Object.values(files.poster)), ...Object.values(files.video), ...captions]
     .map((path) => path.slice(LESSONS_FOLDER.length))
     .sort();

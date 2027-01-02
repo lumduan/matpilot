@@ -8,6 +8,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { parseVtt } from '../learn/lessons/vtt';
 import { ES } from './es';
 import { ES_WITH_ENGLISH_BLOCKS } from './es-english-blocks';
 
@@ -32,7 +33,19 @@ const FILES = [
   join('components', 'docs', 'es', 'every-block.json'),
 ];
 
+/** The lesson clips' captions (ADR 0030 D12), a cue at a time. */
+const CAPTIONS = join(process.cwd(), 'public', 'lesson-captions');
+const CUES = readdirSync(CAPTIONS)
+  .filter((name) => name.endsWith('.es.vtt'))
+  .flatMap((name) =>
+    parseVtt(readFileSync(join(CAPTIONS, name), 'utf8')).map(({ start, text }) => ({
+      path: `${name} › ${start} s`,
+      text: text.replaceAll('\n', ' '),
+    })),
+  );
+
 const TEXTS = [
+  ...CUES,
   ...textsOf(ES, 'es.ts'),
   ...textsOf(ES_WITH_ENGLISH_BLOCKS, 'es-english-blocks.ts'),
   ...FILES.flatMap((file) => {
@@ -65,6 +78,7 @@ const NEVER: readonly (readonly [RegExp, string])[] = [
 describe('the Spanish keeps to its rules (docs/translation/spanish.md)', () => {
   it('has the site’s Spanish to look at', () => {
     expect(TEXTS.length).toBeGreaterThan(6000);
+    expect(CUES.length).toBeGreaterThan(300);
   });
 
   it('opens and closes every question and exclamation', () => {

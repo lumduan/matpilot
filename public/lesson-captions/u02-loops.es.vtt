@@ -1,0 +1,115 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:05.900
+Aprende con MatPilot.
+Unidad 2: Bucles.
+
+00:00:07.633 --> 00:00:14.253
+Unidad 2, Bucles: repite los movimientos
+en vez de armarlos otra vez.
+
+00:00:14.333 --> 00:00:21.233
+Vueltas, escaleras, una estrella
+y un bucle dentro de otro bucle.
+
+00:00:21.633 --> 00:00:24.240
+Nivel 2-1, Vuelta a la cuadra:
+
+00:00:24.320 --> 00:00:29.653
+el guardia nocturno pasa por tres banderas
+y regresa al depósito.
+
+00:00:29.733 --> 00:00:32.210
+Los cuatro lados son iguales:
+
+00:00:32.290 --> 00:00:35.986
+avanza hasta la siguiente bandera
+y gira a la izquierda.
+
+00:00:36.066 --> 00:00:41.100
+Por eso este nivel también te da
+un bloque “repetir” (repeat).
+
+00:00:41.500 --> 00:00:46.370
+Un bloque “repetir” ejecuta una y otra vez
+los bloques que tiene adentro:
+
+00:00:46.450 --> 00:00:48.753
+aquí, cuatro veces.
+
+00:00:48.833 --> 00:00:54.087
+Adentro: avanza 350 milímetros…
+
+00:00:54.167 --> 00:00:57.753
+…y gira 90 grados a la izquierda.
+
+00:00:57.833 --> 00:01:02.167
+Tres bloques en vez de ocho.
+
+00:01:02.567 --> 00:01:04.754
+Presiona Ejecutar (Run).
+
+00:01:04.834 --> 00:01:10.204
+Cuatro repeticiones: pasa por las banderas
+y regresa al depósito.
+
+00:01:10.284 --> 00:01:15.854
+En cada repetición: 350 milímetros
+y luego un giro a la izquierda.
+
+00:01:15.934 --> 00:01:19.187
+Pasaste el nivel, con tres bloques.
+
+00:01:19.267 --> 00:01:24.820
+Paso a paso (Step by step) muestra
+la prueba un bloque a la vez.
+
+00:01:24.900 --> 00:01:30.387
+Cada Siguiente (Next) ejecuta
+un bloque más y lo ilumina.
+
+00:01:30.467 --> 00:01:33.620
+El robot del tapete
+se mueve a la par.
+
+00:01:33.700 --> 00:01:38.667
+Así se ve fácilmente
+cada repetición del bucle.
+
+00:01:39.067 --> 00:01:44.020
+Ahora tú: nivel 2-7,
+Dibuja una estrella.
+
+00:01:44.100 --> 00:01:49.710
+Cinco lados y cinco giros,
+todos iguales: un bucle.
+
+00:01:49.790 --> 00:01:52.554
+Pero ¿de cuánto es cada giro?
+
+00:01:52.634 --> 00:01:56.110
+Una pista de la historia:
+al recorrer una estrella,
+
+00:01:56.190 --> 00:02:02.800
+el robot gira dos vueltas completas,
+720 grados en total.
+
+00:02:03.300 --> 00:02:08.570
+Para familias y docentes:
+la estrella necesita 720 dividido entre 5.
+
+00:02:08.650 --> 00:02:15.445
+Deja que lleguen por su cuenta a 144,
+con Medir (Measure) y varias pruebas.
+
+00:02:16.533 --> 00:02:22.990
+Pruébalo tú en matpilot.org:
+Aprender, unidad 2.
+
+00:02:23.070 --> 00:02:26.703
+Funciona en el navegador
+y no necesitas robot para empezar.

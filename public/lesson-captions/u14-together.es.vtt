@@ -1,0 +1,85 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:06.633
+Aprende con MatPilot.
+Unidad 14: Dos cosas a la vez.
+
+00:00:08.366 --> 00:00:17.000
+Unidad 14, Dos cosas a la vez:
+un robot hace dos cosas al mismo tiempo.
+
+00:00:17.400 --> 00:00:24.853
+Nivel 14-1, Avanza y abre:
+la camioneta sale en 6 segundos.
+
+00:00:24.933 --> 00:00:28.100
+Hoy la pinza gira despacio.
+
+00:00:28.180 --> 00:00:32.033
+Abrirla y después avanzar
+es demasiado lento.
+
+00:00:32.433 --> 00:00:37.820
+Los dos primeros bloques ya están:
+pinza lenta, y cerrada para el viaje.
+
+00:00:37.900 --> 00:00:42.186
+“al mismo tiempo” (at the same time)
+ejecuta sus dos partes a la vez:
+
+00:00:42.266 --> 00:00:44.686
+la pinza se abre…
+
+00:00:44.766 --> 00:00:48.453
+…mientras el robot avanza
+hasta el paquete.
+
+00:00:48.533 --> 00:00:53.166
+Luego agárralo, gira y entrégalo.
+
+00:00:53.567 --> 00:00:55.620
+Presiona Ejecutar (Run).
+
+00:00:55.700 --> 00:01:01.254
+Abrir mientras avanza:
+dos cosas a la vez.
+
+00:01:01.334 --> 00:01:03.254
+A tiempo.
+
+00:01:03.334 --> 00:01:10.567
+En Python, las dos partes se convierten
+en dos tareas que se ejecutan juntas.
+
+00:01:10.967 --> 00:01:18.320
+Ahora tú: nivel 14-4,
+Rojo, o dos segundos.
+
+00:01:18.400 --> 00:01:23.090
+Avanza hasta la línea roja,
+pero ríndete a los dos segundos:
+
+00:01:23.170 --> 00:01:25.734
+gana lo que pase primero.
+
+00:01:26.233 --> 00:01:30.410
+Para familias y docentes: hacer cosas
+a la vez es de todos los días:
+
+00:01:30.490 --> 00:01:34.760
+el arroz se cuece mientras
+cortas las verduras.
+
+00:01:34.840 --> 00:01:36.256
+Empieza por esa imagen.
+
+00:01:37.333 --> 00:01:43.550
+Pruébalo tú en matpilot.org:
+Aprender, unidad 14.
+
+00:01:43.630 --> 00:01:47.846
+Funciona en el navegador
+y no necesitas robot para empezar.

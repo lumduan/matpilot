@@ -1,0 +1,93 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:06.333
+Aprende con MatPilot.
+Unidad 12: El sensor de estacionamiento.
+
+00:00:08.066 --> 00:00:11.250
+Unidad 12, El sensor de estacionamiento:
+
+00:00:11.330 --> 00:00:16.866
+un sensor de distancia atrás,
+como el que tienen los autos.
+
+00:00:17.267 --> 00:00:20.510
+Nivel 12-1, En reversa hasta la pared:
+
+00:00:20.590 --> 00:00:25.654
+el robot ahora tiene atrás un sensor
+de distancia, en el puerto F.
+
+00:00:25.734 --> 00:00:29.860
+Dice qué tan lejos está
+la pared de atrás.
+
+00:00:29.940 --> 00:00:33.800
+Retrocede y detente
+en el lugar para estacionar.
+
+00:00:34.200 --> 00:00:36.887
+Empieza a retroceder…
+
+00:00:36.967 --> 00:00:43.553
+…espera hasta que el sensor de distancia
+diga que la pared está a menos de 100 mm…
+
+00:00:43.633 --> 00:00:46.767
+…y detente.
+
+00:00:47.167 --> 00:00:51.714
+Presiona Ejecutar (Run).
+
+00:00:51.800 --> 00:00:55.054
+Otra vez, a media velocidad:
+
+00:00:55.134 --> 00:01:00.654
+No conoce la distancia de antemano:
+la mide todo el tiempo.
+
+00:01:00.734 --> 00:01:03.620
+Colocado más cerca de la pared:
+
+00:01:03.700 --> 00:01:07.987
+también se detiene en el lugar
+para estacionar.
+
+00:01:08.067 --> 00:01:11.267
+Todas las versiones pasan.
+
+00:01:11.667 --> 00:01:16.854
+Ahora tú: nivel 12-6,
+¿Cerca o lejos?
+
+00:01:16.934 --> 00:01:20.240
+Cerca de la pared,
+avanza hasta el jardín.
+
+00:01:20.320 --> 00:01:22.830
+Lejos de ella, retrocede
+y estaciónate.
+
+00:01:22.910 --> 00:01:26.100
+Lo decide un “si … si no” (if … else).
+
+00:01:26.600 --> 00:01:28.520
+Para familias y docentes:
+
+00:01:28.600 --> 00:01:32.360
+el nivel 12-8 muestra cómo montar
+el sensor en el robot real
+
+00:01:32.440 --> 00:01:35.736
+y probarlo con una pared de verdad.
+
+00:01:36.800 --> 00:01:42.090
+Pruébalo tú en matpilot.org:
+Aprender, unidad 12.
+
+00:01:42.170 --> 00:01:46.001
+Funciona en el navegador
+y no necesitas robot para empezar.

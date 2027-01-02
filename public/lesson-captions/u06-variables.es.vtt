@@ -1,0 +1,108 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:05.433
+Aprende con MatPilot.
+Unidad 6: Variables.
+
+00:00:07.166 --> 00:00:12.040
+Unidad 6, Variables:
+dale un nombre a un valor
+
+00:00:12.120 --> 00:00:17.653
+para recordar lo que vio el robot,
+contar o hacer crecer un número.
+
+00:00:17.733 --> 00:00:21.600
+Aquí: el nivel 6-2.
+
+00:00:22.000 --> 00:00:27.990
+Nivel 6-2, La espiral:
+la ronda del guardia crece,
+
+00:00:28.070 --> 00:00:32.687
+y cada lado mide 100 milímetros más
+que el anterior.
+
+00:00:32.767 --> 00:00:37.167
+Pasa por tres banderas
+y entra a la casa.
+
+00:00:37.567 --> 00:00:40.510
+“fijar side a 100” (set side to 100):
+
+00:00:40.590 --> 00:00:45.687
+una variable, “side”, guarda cuánto mide
+el siguiente lado.
+
+00:00:45.767 --> 00:00:51.320
+Cinco veces: avanza “side” milímetros…
+
+00:00:51.400 --> 00:00:53.220
+…gira a la izquierda…
+
+00:00:53.300 --> 00:00:56.110
+…y “cambiar side en 100”
+(change side by 100):
+
+00:00:56.190 --> 00:01:04.034
+100, 200, 300, 400, 500.
+
+00:01:04.433 --> 00:01:06.220
+Presiona Ejecutar (Run).
+
+00:01:06.300 --> 00:01:09.720
+Cada lado es más largo
+que el anterior.
+
+00:01:09.800 --> 00:01:19.253
+100, 200, 300, 400
+y luego 500 milímetros.
+
+00:01:19.333 --> 00:01:20.853
+Pasaste el nivel.
+
+00:01:20.933 --> 00:01:26.720
+Paso a paso (Step by step) muestra
+el valor de la variable en cada paso.
+
+00:01:26.800 --> 00:01:32.020
+Cada Siguiente (Next) ejecuta
+un bloque más.
+
+00:01:32.100 --> 00:01:37.420
+Mira cómo crece “side” en cada repetición
+del bucle: ahora es 200.
+
+00:01:37.500 --> 00:01:41.466
+El número está ahí para verlo,
+no para imaginarlo.
+
+00:01:41.867 --> 00:01:47.254
+Ahora tú: nivel 6-3,
+Cuenta las tarjetas azules.
+
+00:01:47.334 --> 00:01:52.240
+Dos o más tarjetas azules: hacia arriba.
+Menos: hacia abajo.
+
+00:01:52.320 --> 00:01:54.934
+Una variable lleva la cuenta.
+
+00:01:55.433 --> 00:01:59.890
+Para familias y docentes: una variable
+es una caja con etiqueta.
+
+00:01:59.970 --> 00:02:05.758
+Paso a paso deja ver cómo cambia
+el número, en vez de imaginarlo.
+
+00:02:06.833 --> 00:02:13.600
+Pruébalo tú en matpilot.org:
+Aprender, unidad 6.
+
+00:02:13.680 --> 00:02:17.194
+Funciona en el navegador
+y no necesitas robot para empezar.

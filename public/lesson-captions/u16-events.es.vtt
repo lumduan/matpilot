@@ -1,0 +1,94 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:06.567
+Aprende con MatPilot.
+Unidad 16: Cuando pasa algo.
+
+00:00:08.300 --> 00:00:12.330
+Unidad 16, Cuando pasa algo:
+
+00:00:12.410 --> 00:00:17.834
+un bloque “cuando” (when) vigila
+mientras el programa hace su trabajo.
+
+00:00:18.233 --> 00:00:20.270
+Nivel 16-1, Detente en la cinta:
+
+00:00:20.350 --> 00:00:23.620
+unos trabajadores pusieron
+una cinta roja en la calle,
+
+00:00:23.700 --> 00:00:25.286
+y nadie sabe dónde.
+
+00:00:25.366 --> 00:00:32.100
+El robot va por su camino de siempre
+y debe parar en cuanto su sensor vea rojo.
+
+00:00:32.500 --> 00:00:35.190
+El programa hace el recorrido de siempre:
+
+00:00:35.270 --> 00:00:39.820
+500 milímetros, un giro a la izquierda
+y 350 más.
+
+00:00:39.900 --> 00:00:41.520
+Al lado, no debajo:
+
+00:00:41.600 --> 00:00:45.553
+“cuando sensor de color D ve rojo”
+(when colour sensor D sees red)…
+
+00:00:45.633 --> 00:00:48.367
+…“detener el programa”
+(stop the program).
+
+00:00:48.767 --> 00:00:50.320
+Presiona Ejecutar (Run).
+
+00:00:50.400 --> 00:00:55.054
+El bloque “cuando” vigila
+todo el tiempo.
+
+00:00:55.134 --> 00:00:57.954
+La cinta a la vuelta de la esquina:
+
+00:00:58.034 --> 00:01:02.987
+el robot se detiene ahí,
+esté donde esté.
+
+00:01:03.067 --> 00:01:06.000
+Las dos versiones pasan.
+
+00:01:06.400 --> 00:01:11.553
+Ahora tú: nivel 16-3,
+Cuenta los pasos peatonales.
+
+00:01:11.633 --> 00:01:14.690
+Detente en el tercer paso peatonal rojo:
+
+00:01:14.770 --> 00:01:18.733
+un bloque “cuando” puede contarlos
+mientras el robot pasa.
+
+00:01:19.233 --> 00:01:21.330
+Para familias y docentes:
+
+00:01:21.410 --> 00:01:25.290
+como el timbre, un evento puede llegar
+en cualquier momento.
+
+00:01:25.370 --> 00:01:29.340
+Pregunta qué debe hacer el robot
+en cuanto ocurra.
+
+00:01:30.433 --> 00:01:35.890
+Pruébalo tú en matpilot.org:
+Aprender, unidad 16.
+
+00:01:35.970 --> 00:01:39.623
+Funciona en el navegador
+y no necesitas robot para empezar.

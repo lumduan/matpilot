@@ -1,0 +1,102 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:06.167
+Aprende con MatPilot.
+Unidad 13: Mesas de competencia.
+
+00:00:07.900 --> 00:00:10.770
+Unidad 13, Mesas de competencia:
+
+00:00:10.850 --> 00:00:15.180
+tareas como las de temporadas pasadas
+de WRO RoboMission,
+
+00:00:15.260 --> 00:00:17.120
+en una mesa de tamaño real.
+
+00:00:17.200 --> 00:00:23.434
+Cada una tiene una hoja de puntuación,
+y la mayoría da dos minutos por recorrido.
+
+00:00:23.833 --> 00:00:27.990
+Nivel 13-1, La hoja de puntuación:
+
+00:00:28.070 --> 00:00:34.486
+lleva la caja azul al Área azul,
+entre las barreras, y luego estaciónate.
+
+00:00:34.566 --> 00:00:37.960
+Un juez da el puntaje línea por línea:
+
+00:00:38.040 --> 00:00:42.990
+50 puntos por la caja,
+10 por cada barrera que siga en su lugar
+
+00:00:43.070 --> 00:00:45.100
+y 30 por estacionar.
+
+00:00:45.500 --> 00:00:47.787
+Avanza hasta la caja…
+
+00:00:47.867 --> 00:00:50.720
+…agárrala con la pinza…
+
+00:00:50.800 --> 00:00:55.853
+…llévala 680 milímetros,
+hasta el Área azul…
+
+00:00:55.933 --> 00:00:58.120
+…suéltala…
+
+00:00:58.200 --> 00:01:03.833
+…y retrocede 930 milímetros
+hasta el área de inicio.
+
+00:01:04.233 --> 00:01:05.953
+Presiona Ejecutar (Run).
+
+00:01:06.033 --> 00:01:11.953
+La lleva, la suelta y retrocede
+para estacionarse.
+
+00:01:12.033 --> 00:01:17.186
+Cada punto cuenta:
+la caja, las barreras y estacionar.
+
+00:01:17.266 --> 00:01:24.100
+100 de 100 puntos: el puntaje
+aparece después de cada prueba.
+
+00:01:24.500 --> 00:01:29.753
+Ahora tú: nivel 13-3,
+Primero lee el código.
+
+00:01:29.833 --> 00:01:34.010
+Una tarjeta de código dice
+a qué área va el paquete.
+
+00:01:34.090 --> 00:01:38.167
+Léela en el camino
+y recuérdala en una variable.
+
+00:01:38.667 --> 00:01:40.480
+Para familias y docentes:
+
+00:01:40.560 --> 00:01:45.770
+la hoja de puntuación cambia “falló”
+por “aquí perdió 10 puntos”.
+
+00:01:45.850 --> 00:01:49.346
+Esa conversación
+es la que mejora un robot.
+
+00:01:50.433 --> 00:01:57.090
+Pruébalo tú en matpilot.org:
+Aprender, unidad 13.
+
+00:01:57.170 --> 00:02:01.080
+Funciona en el navegador
+y no necesitas robot para empezar.

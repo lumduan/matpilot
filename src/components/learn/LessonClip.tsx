@@ -19,15 +19,17 @@ import type { WordKey } from '@/lib/i18n/words';
 import type { UnitCard } from '@/lib/learn/cards';
 import {
   CLIP_LOCALES,
+  captionLocaleFor,
   clipLocaleFor,
   clock,
   hasClips,
   lessonFiles,
+  type CaptionLocale,
   type ClipLocale,
   type Lesson,
 } from '@/lib/learn/lessons/lessons';
 import { savedLessons } from '@/lib/learn/lessons/saved';
-import { thrownFacts, type ClipPart } from '@/lib/learn/lessons/diagnose';
+import { thrownFacts } from '@/lib/learn/lessons/diagnose';
 import {
   captionText,
   clipBytesOf,
@@ -153,11 +155,19 @@ export function ClipDialog({
   onClose: () => void;
 }) {
   const { locale: shownLocale, choose, words } = useLocale();
-  // On a page in a language the clips are not made in, the clip has a language of its own here
-  // (ADR 0061 D6); elsewhere it is the page's, and its buttons change the page's.
+  // On a page in a language the clips do not speak, the clip has a voice of its own here (ADR 0061
+  // D6), and its buttons change that voice only; elsewhere it speaks the page's, and its buttons
+  // change the page's.
   const [other, setOther] = useState<ClipLocale | null>(null);
   const ownLanguage = hasClips(shownLocale);
   const locale = (ownLanguage ? null : other) ?? clipLocaleFor(shownLocale);
+  // Its captions: the page's language even where the voice is another's (ADR 0030 D12).
+  const captionsIn = lesson.captionsInPicture ? locale : captionLocaleFor(shownLocale, locale);
+  const languageWords: WordKey = ownLanguage
+    ? 'lesson.voice'
+    : captionsIn === shownLocale
+      ? 'lesson.voiceOnly'
+      : 'lesson.notInLanguage';
   const lessMotion = useLessMotion();
   const [attempt, setAttempt] = useState(0);
   const [whole, setWhole] = useState(false);
@@ -213,6 +223,7 @@ export function ClipDialog({
         data-stage={failure ? 'failed' : now.stage}
         data-source={now.stage === 'ready' ? now.clip.source : undefined}
         data-locale={locale}
+        data-captions={lesson.captionsInPicture ? undefined : captionsIn}
       >
         {shown !== null && failure === null ? (
           <ClipPlayer
@@ -220,6 +231,7 @@ export function ClipDialog({
             lesson={lesson}
             clip={shown}
             wanted={locale}
+            captionsIn={captionsIn}
             getting={now.stage === 'getting' ? now : null}
             poster={
               shown.source === 'saved'
@@ -228,14 +240,7 @@ export function ClipDialog({
             }
             start={start}
             switchRef={switchRef}
-            captionText={(language) =>
-              captionText(lesson, language, shown.blobs, (url) =>
-                fetch(url, { cache: 'no-cache' }).then((response) => {
-                  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-                  return response.text();
-                }),
-              )
-            }
+            captionText={(language) => captionText(lesson, language, shown.blobs, readText)}
             onFail={(why, line) => failed(why, shown.source, line)}
           />
         ) : (
@@ -298,7 +303,7 @@ export function ClipDialog({
           title={ownLanguage ? words('lesson.voiceHint') : undefined}
         >
           <span id="lesson-clip-voice">
-            <Icon name="globe" /> {words(ownLanguage ? 'lesson.voice' : 'lesson.notInLanguage')}
+            <Icon name="globe" /> {words(languageWords)}
           </span>
           <span className="segmented">
             {CLIP_LOCALES.map((each) => (
@@ -326,6 +331,19 @@ export function ClipDialog({
   );
 }
 
+/**
+ * A captions file's text. The browser asks the host each time, so that a line put right is seen at
+ * once; without the internet, and without the site's offline copy, it gives what it read before (a
+ * clip saved in this visit keeps the captions that are not among its files, ADR 0030 D12).
+ */
+async function readText(url: string): Promise<string> {
+  const response = await fetch(url, { cache: 'no-cache' }).catch(() =>
+    fetch(url, { cache: 'force-cache' }),
+  );
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  return response.text();
+}
+
 /** A file being fetched whole: its progress. */
 function Getting({ done, total }: { done: number; total: number }) {
   const { words } = useLocale();
@@ -348,6 +366,7 @@ function ClipPlayer({
   lesson,
   clip,
   wanted,
+  captionsIn,
   getting,
   poster,
   start,
@@ -358,12 +377,14 @@ function ClipPlayer({
   lesson: Lesson;
   clip: ReadyClip;
   wanted: ClipLocale;
+  /** The language of its captions: `wanted`, or the page's where the clip has only captions in it. */
+  captionsIn: CaptionLocale;
   getting: { readonly done: number; readonly total: number } | null;
   poster: string;
   start: boolean;
   switchRef: RefObject<LessonPlayer['switchTo'] | null>;
   /** A language's captions as WebVTT text. */
-  captionText: (locale: ClipLocale) => Promise<string>;
+  captionText: (locale: CaptionLocale) => Promise<string>;
   onFail: (failure: ClipFailure, diagnosis: string | null) => void;
 }) {
   const { words } = useLocale();
@@ -389,16 +410,19 @@ function ClipPlayer({
   // The captions, read as text and given to the video as cues (./vtt.ts), not loaded by <track>
   // from an address: a clip in memory has none, and WebKit may refuse one from a blob: address.
   // Tracks added this way stay with the element when its file changes to another language's.
-  const readCaptions = useEffectEvent((language: ClipLocale) => captionText(language));
-  const reportCaptions = useEffectEvent((language: ClipLocale, error: unknown) =>
-    player.report(`captions ${language}` as ClipPart, thrownFacts(error)),
+  // Both voices' captions, and the page's where the clip has only captions in it.
+  const readCaptions = useEffectEvent((language: CaptionLocale) => captionText(language));
+  const reportCaptions = useEffectEvent((language: CaptionLocale, error: unknown) =>
+    player.report(`captions ${language}`, thrownFacts(error)),
   );
   const { captionsInPicture } = lesson;
+  const captionsOnly = hasClips(captionsIn) ? null : captionsIn;
   useEffect(() => {
     const picture = video.current;
     if (!picture || captionsInPicture) return;
     let alive = true;
-    for (const language of CLIP_LOCALES) {
+    for (const language of captionsOnly ? [...CLIP_LOCALES, captionsOnly] : CLIP_LOCALES) {
+      if (Array.from(picture.textTracks).some((track) => track.language === language)) continue;
       void readCaptions(language)
         .then((text) => {
           if (!alive) return;
@@ -413,7 +437,7 @@ function ClipPlayer({
     return () => {
       alive = false;
     };
-  }, [captionsInPicture]);
+  }, [captionsInPicture, captionsOnly]);
 
   // A player that appears after a wait (a clip fetched whole) takes the focus to Play, as one that
   // opens at once does (Dialog.tsx), unless the person has moved it since.
@@ -430,12 +454,12 @@ function ClipPlayer({
     if (!picture) return;
     const show = () => {
       for (const track of Array.from(picture.textTracks))
-        track.mode = captions && track.language === wanted ? 'showing' : 'hidden';
+        track.mode = captions && track.language === captionsIn ? 'showing' : 'hidden';
     };
     show();
     picture.textTracks.addEventListener('addtrack', show);
     return () => picture.textTracks.removeEventListener('addtrack', show);
-  }, [captions, wanted]);
+  }, [captions, captionsIn]);
 
   const fullScreen = () => {
     const box = frame.current;

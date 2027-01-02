@@ -3368,6 +3368,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'lesson.fullScreen': 'เต็มจอ',
   'lesson.voice': 'เสียงพูดและคำบรรยาย:',
   'lesson.voiceHint': 'เป็นภาษาของเว็บ: ทั้งเว็บจะเปลี่ยนตาม',
+  'lesson.voiceOnly': 'คำบรรยายเป็นภาษาของคุณ เสียงพูด:',
   'lesson.notInLanguage': 'วิดีโอนี้ยังไม่มีในภาษาของคุณ ดูได้ใน:',
   'lesson.getting': 'กำลังโหลดคลิป… {percent}%',
   'lesson.offline': 'คลิปนี้ต้องใช้อินเทอร์เน็ต เพราะยังไม่ได้เก็บไว้ในเครื่องนี้',

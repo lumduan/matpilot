@@ -9,12 +9,13 @@
  *
  * It stays in English in every language: it is for whoever reads the screenshot, not the child.
  */
+import type { CaptionLocale, ClipLocale } from './lessons';
 
 /**
  * The part of a clip that failed: a language's clip (one file, its voice in it, since 2026-12-18
  * ~19:00), a language's captions, or finding where it plays from.
  */
-export type ClipPart = 'clip en' | 'clip th' | 'captions en' | 'captions th' | 'source';
+export type ClipPart = `clip ${ClipLocale}` | `captions ${CaptionLocale}` | 'source';
 
 /** What a media element says about itself, read when it failed. */
 export interface MediaFacts {

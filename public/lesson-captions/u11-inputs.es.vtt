@@ -1,0 +1,101 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:06.400
+Aprende con MatPilot.
+Unidad 11: Bloques con entradas.
+
+00:00:08.133 --> 00:00:11.120
+Unidad 11, Bloques con entradas:
+
+00:00:11.200 --> 00:00:17.087
+dale un número a tu propio bloque,
+y hará un trabajo de cualquier tamaño.
+
+00:00:17.167 --> 00:00:21.233
+Aquí: el nivel 11-2.
+
+00:00:21.633 --> 00:00:25.480
+Nivel 11-2, Dale los números:
+
+00:00:25.560 --> 00:00:31.186
+rodea una jardinera grande y una pequeña,
+y luego estaciónate en el garaje.
+
+00:00:31.266 --> 00:00:33.650
+El bloque “square” ya está listo:
+
+00:00:33.730 --> 00:00:38.900
+recorre un cuadrado tan grande
+como su entrada, “side”.
+
+00:00:39.300 --> 00:00:42.960
+Dentro de “square”: repetir cuatro veces,
+
+00:00:43.040 --> 00:00:46.853
+avanzar “side” milímetros
+y girar a la izquierda.
+
+00:00:46.933 --> 00:00:51.053
+El programa lo usa con 400,
+para la jardinera grande…
+
+00:00:51.133 --> 00:00:54.520
+…avanza 450 milímetros más…
+
+00:00:54.600 --> 00:00:59.087
+…lo usa otra vez con 200,
+para la pequeña…
+
+00:00:59.167 --> 00:01:02.900
+…y sigue hasta entrar al garaje.
+
+00:01:03.300 --> 00:01:05.353
+Presiona Ejecutar (Run).
+
+00:01:05.433 --> 00:01:11.281
+Un bloque, dos tamaños.
+
+00:01:12.433 --> 00:01:18.853
+Primero, la jardinera grande:
+“square” con side 400.
+
+00:01:18.933 --> 00:01:25.078
+Luego, la jardinera pequeña:
+side 200.
+
+00:01:31.033 --> 00:01:33.200
+Pasaste el nivel.
+
+00:01:33.600 --> 00:01:38.653
+Ahora tú: nivel 11-8,
+Escalones de cualquier tamaño.
+
+00:01:38.733 --> 00:01:44.240
+Tres escalones distintos,
+todos con tu propio bloque, “step”,
+
+00:01:44.320 --> 00:01:48.400
+que tiene dos entradas: “up” (subir)
+y “along” (avanzar).
+
+00:01:48.900 --> 00:01:50.800
+Para familias y docentes:
+
+00:01:50.880 --> 00:01:55.370
+con entradas se pasa de copiar bloques
+a volver a usarlos.
+
+00:01:55.450 --> 00:02:01.315
+Pregunta qué cambia entre dos trabajos,
+y haz de eso la entrada.
+
+00:02:02.400 --> 00:02:08.620
+Pruébalo tú en matpilot.org:
+Aprender, unidad 11.
+
+00:02:08.700 --> 00:02:15.489
+Funciona en el navegador
+y no necesitas robot para empezar.

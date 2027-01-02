@@ -71,10 +71,11 @@ export default function DocsHomeEs() {
         barra de arriba, cambia de uno a otro, y este navegador recuerda lo que elegiste. En un
         navegador configurado en español empieza en español sin que hagas nada, y en una computadora
         con la hora de Tailandia, en tailandés. Todo el sitio está en los tres idiomas, también esta
-        Guía; solo los videos todavía no están en español. Los bloques empiezan en inglés, como
-        siempre: el botón <strong>En español</strong>, junto a los bloques, muestra también sus
-        palabras en español, y en el sitio en tailandés hay otro que las muestra en tailandés. Un
-        programa es el mismo programa en todos los idiomas.
+        Guía; solo los videos hablan en inglés o en tailandés, y los de las lecciones tienen
+        subtítulos en español. Los bloques empiezan en inglés, como siempre: el botón{' '}
+        <strong>En español</strong>, junto a los bloques, muestra también sus palabras en español, y
+        en el sitio en tailandés hay otro que las muestra en tailandés. Un programa es el mismo
+        programa en todos los idiomas.
       </p>
       <p>
         El botón redondo que está junto al altavoz, en la barra de arriba, pone MatPilot en modo

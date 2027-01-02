@@ -18,6 +18,8 @@
   maintainer's: one file per language, the clip with its voice in it**, on a new release,
   `lessons-2026-12-18b` ("Found on an iPhone, the third time"). D8 and D10 follow it; the first
   release stays as history.
+  ➡️ **D12 (captions in a language the clips do not speak) is Proposed 2027-01-02**, built so that it
+  can be tried; the maintainer has not decided it yet.
 - Date: 2026-12-18
 - Builds on:
   - `CLAUDE.md`, hard constraint 3: no runtime requests to third-party origins;
@@ -324,6 +326,36 @@ Status; open point 1).
       which part failed.
   - B. Play the voices from the press and leave them: what the iPhone showed, a voice over a
     still picture, and a message that blamed the internet.
+
+- **D12. A language with captions only.** _Proposed 2027-01-02. Recommended: A._ The site speaks
+  Spanish ([ADR 0061](0061-spanish.md)) and the clips do not: a child who reads only Spanish saw an
+  English film with English captions.
+  - **A. Captions in git, the voice as it is.** The 18 units' clips get Spanish captions, one small
+    WebVTT file each, in `public/lesson-captions/` (40 KB together), not in the release. On a page in
+    Spanish a clip speaks English and shows the Spanish captions from the start; its dialog says
+    "Subtítulos en español. Voz:" before the two language buttons.
+    - _In git_, because no native speaker has read them yet: one who does can put a line right with
+      an ordinary pull request, and the next build has it. A file of a release cannot be changed so.
+    - _The buttons change the voice only_, there. On an English or Thai page they change the whole
+      site's language (D5, D2), which is right where the site and the clip speak the same languages;
+      from a Spanish page a press would have taken a child's language away. Neither the page nor the
+      captions leave Spanish. English and Thai pages are as they were.
+    - _Kept on this device (D8)_: a saved clip's files are the release's, as before. The captions are
+      the site's own files, so the offline copy ([ADR 0024](0024-offline-app.md)) has all of them,
+      checked by their hashes like every file of the site. Without that copy, a page left open still
+      has the captions it has shown.
+    - _The clips with their words drawn in the picture_ (a page's How to, installing Pybricks) stay
+      as they are, and go on saying that they are not in Spanish.
+    - The times are the English captions'. They are the Thai ones' too, cue for cue, so the same file
+      fits both voices. Where a Spanish line needs more room, a cue is cut in two at a pause of the
+      voice. How they are written: [docs/translation/spanish.md](../translation/spanish.md), "The
+      clips' captions".
+    - `lessons.ts` holds it: `CAPTIONS_ONLY`, beside `CLIP_LOCALES`. Another language is a word on
+      that list and its 18 files; `captions.test.ts` fails until they are all there and can be read in
+      their time.
+  - B. In the next release, with the others. One place for all captions, and nobody but the
+    maintainer could mend a line.
+  - C. Wait for a Spanish voice. The voice is a film's work; the words are needed for it anyway.
 
 ## Found on an iPhone (2026-12-18 15:38)
 

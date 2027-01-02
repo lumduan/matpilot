@@ -40,7 +40,8 @@
 //  10. a file of out/ is larger than Cloudflare Pages' 25 MiB, or the Learn units' lesson clips
 //      (docs/adr/0030-lesson-videos.md) are wrong: a unit's picture for the map is missing from
 //      out/lesson-thumbs/, out/lessons/ holds a file that is not on
-//      src/lib/learn/lessons/clips.json or differs from its size and SHA-256 there, or the
+//      src/lib/learn/lessons/clips.json or differs from its size and SHA-256 there, a unit has no
+//      captions in a language whose captions are in git (out/lesson-captions/), or the
 //      offline copy lists one. A build without the clips is fine: CI's deploy job adds them
 //      afterwards with scripts/lesson-clips.mjs, which checks the same, or
 //  11. a script of out/ holds something the older browsers of package.json's `browserslist` cannot
@@ -517,6 +518,15 @@ function lessonProblems() {
   for (const key of keys) {
     const thumb = join(OUT_DIR, 'lesson-thumbs', `${key}.webp`);
     if (!existsSync(thumb)) found.push(`${thumb} is missing: the Learn map shows it for ${key}`);
+  }
+  // The captions in git, for a language the clips do not speak: every unit's or none (D12).
+  const captionsFolder = join(OUT_DIR, 'lesson-captions');
+  const captions = existsSync(captionsFolder) ? readdirSync(captionsFolder) : [];
+  for (const language of new Set(captions.map((name) => name.split('.')[1]))) {
+    for (const key of keys.filter((each) => /^u\d\d-/.test(each))) {
+      const name = `${key}.${language}.vtt`;
+      if (!captions.includes(name)) found.push(`${join(captionsFolder, name)} is missing`);
+    }
   }
   const folder = join(OUT_DIR, 'lessons');
   if (existsSync(folder)) {

@@ -1,0 +1,123 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:05.700
+Aprende con MatPilot.
+Unidad 1: Primeros movimientos.
+
+00:00:07.433 --> 00:00:14.553
+Unidad 1, Primeros movimientos:
+avanza en milímetros y gira en grados.
+
+00:00:14.633 --> 00:00:21.110
+Once niveles, de uno a ocho bloques;
+los dos últimos son niveles extra.
+
+00:00:21.190 --> 00:00:24.167
+Aquí: el nivel 1-3.
+
+00:00:24.567 --> 00:00:26.720
+Nivel 1-3, Dobla la esquina:
+
+00:00:26.800 --> 00:00:31.420
+una carta para la Casa amarilla,
+arriba a la derecha.
+
+00:00:31.500 --> 00:00:35.187
+La meta: entrar a la Casa amarilla.
+
+00:00:35.267 --> 00:00:40.220
+El robot empieza abajo a la izquierda,
+y la casa está arriba a la derecha.
+
+00:00:40.300 --> 00:00:46.734
+Este nivel te da dos bloques:
+“mover” (move) y “girar” (turn).
+
+00:00:47.133 --> 00:00:51.170
+Van debajo de “cuando empieza el programa”
+(when the program starts)
+
+00:00:51.250 --> 00:00:53.153
+y se ejecutan de arriba abajo.
+
+00:00:53.233 --> 00:00:58.000
+No hay nada en el camino:
+el robot puede ir en línea recta.
+
+00:00:58.080 --> 00:01:02.986
+Primero, gira 45 grados a la izquierda,
+para mirar hacia la casa.
+
+00:01:03.066 --> 00:01:10.533
+Luego avanza 570 milímetros, recto,
+hasta entrar a la Casa amarilla.
+
+00:01:10.933 --> 00:01:12.486
+Presiona Ejecutar (Run).
+
+00:01:12.566 --> 00:01:17.086
+El robot gira y luego cruza el tapete
+en línea recta.
+
+00:01:17.166 --> 00:01:24.486
+Los números son milímetros reales:
+el mismo programa sirve en un robot real.
+
+00:01:24.566 --> 00:01:27.620
+En la casa: pasaste el nivel.
+
+00:01:27.700 --> 00:01:32.150
+Dos bloques, el mínimo posible,
+dan tres estrellas.
+
+00:01:32.230 --> 00:01:36.820
+Ir por abajo y dar vuelta en la esquina
+también pasa, con dos estrellas.
+
+00:01:36.900 --> 00:01:40.800
+Python muestra el mismo programa
+como código de Pybricks,
+
+00:01:40.880 --> 00:01:44.933
+para quien ya puede leer
+código de verdad.
+
+00:01:45.333 --> 00:01:50.686
+Ahora tú: nivel 1-5,
+Rodea la jardinera.
+
+00:01:50.766 --> 00:01:57.586
+La Casa verde está detrás de la jardinera:
+rodéala sin tocar las flores.
+
+00:01:57.666 --> 00:01:59.860
+Primero planea el camino.
+
+00:01:59.940 --> 00:02:04.266
+Medir (Measure) muestra qué tan lejos
+está un lugar de otro.
+
+00:02:04.767 --> 00:02:10.500
+Para familias y docentes:
+antes de cada prueba, pide que adivinen.
+
+00:02:10.580 --> 00:02:12.990
+¿Dónde se va a detener el robot?
+
+00:02:13.070 --> 00:02:16.506
+Al equivocarse es cuando se aprende.
+
+00:02:16.586 --> 00:02:23.530
+Con un robot real, el nivel 1-9 lleva
+un programa de la pantalla a la realidad.
+
+00:02:24.600 --> 00:02:32.300
+Pruébalo tú en matpilot.org:
+Aprender, unidad 1.
+
+00:02:32.380 --> 00:02:36.402
+Funciona en el navegador
+y no necesitas robot para empezar.

@@ -122,6 +122,8 @@ export const CONTENT_TYPES: Readonly<Record<string, string>> = {
   woff2: 'font/woff2',
   wasm: 'application/wasm',
   pdf: 'application/pdf',
+  // The lesson clips' captions in a language they do not speak (ADR 0030 D12).
+  vtt: 'text/vtt; charset=utf-8',
 };
 
 /**

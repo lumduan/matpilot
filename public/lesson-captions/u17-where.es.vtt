@@ -1,0 +1,92 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:05.900
+Aprende con MatPilot.
+Unidad 17: Saber dónde estás.
+
+00:00:07.633 --> 00:00:11.470
+Unidad 17, Saber dónde estás:
+
+00:00:11.550 --> 00:00:16.667
+el robot siempre sabe dónde está,
+como el navegante de un barco.
+
+00:00:17.067 --> 00:00:20.820
+Nivel 17-1, ¿Dónde está la casa?
+
+00:00:20.900 --> 00:00:24.560
+En este tapete, cada lugar
+son dos números:
+
+00:00:24.640 --> 00:00:28.154
+la x a lo ancho y la y a lo alto,
+en milímetros.
+
+00:00:28.234 --> 00:00:31.930
+Entre las líneas tenues
+hay 100 milímetros.
+
+00:00:32.010 --> 00:00:37.167
+La puerta de la Casa verde
+está en x 900, y 700.
+
+00:00:37.567 --> 00:00:40.920
+“saber siempre dónde estoy”
+(keep track of where I am):
+
+00:00:41.000 --> 00:00:45.087
+el robot empieza en x 200, y 450.
+
+00:00:45.167 --> 00:00:49.240
+“ir a x: 900 y: 700”
+(drive to x 900 y 700)
+
+00:00:49.320 --> 00:00:52.254
+gira hacia ese lugar
+y luego va hasta él.
+
+00:00:52.334 --> 00:00:57.634
+Dos bloques: sin calcular
+distancias ni ángulos.
+
+00:00:58.033 --> 00:00:59.586
+Presiona Ejecutar (Run).
+
+00:00:59.666 --> 00:01:04.586
+Gira y avanza en línea recta
+hasta la puerta.
+
+00:01:04.666 --> 00:01:07.166
+Pasaste el nivel.
+
+00:01:07.567 --> 00:01:13.387
+Ahora tú: nivel 17-5,
+Colocado un poco fuera de lugar.
+
+00:01:13.467 --> 00:01:16.120
+Las líneas negras son faros:
+
+00:01:16.200 --> 00:01:19.660
+dile al robot dónde están,
+
+00:01:19.740 --> 00:01:22.600
+y cada línea que cruza lo corrige.
+
+00:01:23.100 --> 00:01:28.350
+Para familias y docentes:
+la x y la y son la cuadrícula de un mapa.
+
+00:01:28.430 --> 00:01:32.426
+Contar primero las líneas en la pantalla
+lo hace concreto.
+
+00:01:33.500 --> 00:01:38.620
+Pruébalo tú en matpilot.org:
+Aprender, unidad 17.
+
+00:01:38.700 --> 00:01:42.347
+Funciona en el navegador
+y no necesitas robot para empezar.
