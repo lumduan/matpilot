@@ -37,7 +37,7 @@ maintainer's ask of 2026-12-18), on the built site with its clips, in headless C
 - no page errors.
 
 Usage: learn_lessons.py https://<branch>.matpilot.pages.dev [PART …]   (a part is the name of one of
-PARTS below, e.g. spanish_site; all of them without one. CHROME names the browser; E2E_PORT,
+PARTS below, e.g. spanish_site; all of them without one. where_it_plays needs files_served before it. CHROME names the browser; E2E_PORT,
 E2E_SHOTS: where the screenshots go; E2E_NO_RANGES=1 for serve.py --no-ranges)
 """
 import base64
@@ -55,7 +55,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
 import docs_pictures as dp  # noqa: E402
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399").rstrip("/")
+# The site's address (the last one given), and the names of the parts to run.
+BASE = ([each for each in sys.argv[1:] if "://" in each] or ["http://127.0.0.1:3399"])[-1].rstrip("/")
+ONLY = [each for each in sys.argv[1:] if "://" not in each]
 T = dp.by_testid
 SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="matpilot-lessons-")
 LOCALE = "matpilot.locale.v1"
@@ -866,6 +868,14 @@ def saved_on_device(page, thai=False):
         close_offline_dialog(page)
         return
     close_offline_dialog(page)
+    # Thai shown once while there is internet: its words are a file of their own (src/lib/i18n/tables.ts),
+    # and the button below cannot show Thai without them.
+    open_clip(page, "moves")
+    for locale in ("th", "en"):
+        page.click(T(f"lesson-clip-lang-{locale}"))
+        page.until(f"document.documentElement.lang === '{locale}'", timeout=30)
+        page.wait(0.5)
+    close_clip(page)
     # Without the internet: the saved language plays, the other says it is not saved.
     offline(page, True)
     try:
@@ -1014,8 +1024,7 @@ def main():
     try:
         page = dp.open_page(port)
         check(f"the clips' list and lessons.ts agree ({len(LESSONS)} clips)", len(LESSONS) == 18)
-        wanted = sys.argv[2:] or list(PARTS)
-        for name in wanted:
+        for name in ONLY or PARTS:
             PARTS[name](page)
         errors = page_errors(page)
         check("no errors on the page (but the diagnostics provoked on purpose, and the network off)",
