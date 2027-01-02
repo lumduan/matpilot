@@ -20,7 +20,8 @@ export function DocsNav() {
     const here = row?.querySelector<HTMLElement>('a[aria-current="page"]');
     if (!row || !here || row.scrollWidth <= row.clientWidth) return;
     row.scrollLeft = here.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
-  }, [path]);
+    // Again when the words change: a language's come after the page, and no two are as long.
+  }, [path, words]);
   return (
     <nav className="docs-nav" aria-label={words('nav.docs')}>
       <DocsSearch />

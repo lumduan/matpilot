@@ -526,7 +526,7 @@ def programs_in_the_backup(page):
     page.until(f"{T('code')}?.value === {json.dumps(OWN_PYTHON)}", timeout=30)
     check("the Python is on the Program & Monitor page", True)
     _, note = restore_file(page, file)
-    check("restoring it again asks nothing", page.eval(f"!{T('backup-program')} && !{T('backup-python')}") and "0 other things added" in note, note)
+    check("restoring it again asks nothing", page.eval(f"!{T('backup-program')} && !{T('backup-python')}") and "Other things added: 0." in note, note)
 
     # Programs of their own on both pages: nothing is replaced.
     open_blocks(page)
