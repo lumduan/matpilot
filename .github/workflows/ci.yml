@@ -300,7 +300,7 @@ jobs:
   # maintainer adds the repository's Cloudflare secrets, it says so and deploys nothing. The token
   # reaches only the two steps that call Cloudflare. Of the repository's code this job runs one
   # script, which adds the lesson clips (docs/adr/0030-lesson-videos.md): it imports nothing but
-  # Node.js, no package is installed, and its step has no secret.
+  # Node.js, and its step has no secret.
   deploy:
     name: Deploy to Cloudflare Pages (ADR 0032)
     needs: [ci, docker]
@@ -319,8 +319,8 @@ jobs:
     env:
       HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
       PROJECT: matpilot
-      # Pinned, published 2026-11-29; Cloudflare's own CLI for Pages.
-      WRANGLER: wrangler@4.169.1
+      # Cloudflare's own CLI for Pages, as scripts/deploy/package-lock.json pins it.
+      WRANGLER: ./scripts/deploy/node_modules/.bin/wrangler
       WRANGLER_SEND_METRICS: 'false'
     steps:
       - name: No Cloudflare secrets yet
@@ -329,13 +329,15 @@ jobs:
           echo "::notice::Nothing deployed: the repository has no CLOUDFLARE_API_TOKEN and
           CLOUDFLARE_ACCOUNT_ID secrets yet (docs/adr/0032-cloudflare-pages.md D2)."
 
-      - name: Check out .nvmrc and the lesson clips' script and list
+      - name: Check out .nvmrc, the deploy tool's lockfile, and the lesson clips' script and list
         if: env.HAS_CLOUDFLARE == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
             .nvmrc
+            scripts/deploy/package.json
+            scripts/deploy/package-lock.json
             scripts/lesson-clips.mjs
             src/lib/learn/lessons/clips.json
           sparse-checkout-cone-mode: false
@@ -382,6 +384,13 @@ jobs:
           path: out/lessons
           key: lesson-clips-${{ hashFiles('src/lib/learn/lessons/clips.json') }}
 
+      # The tool and every package it brings, each checked against its hash in the lockfile; before, only
+      # the tool itself was pinned. This step has no secret, and no package runs a script of its own.
+      - name: Install Cloudflare's tool from its lockfile
+        if: env.HAS_CLOUDFLARE == 'true'
+        working-directory: scripts/deploy
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
       - name: Make sure the Pages project exists
         if: env.HAS_CLOUDFLARE == 'true'
         env:
@@ -389,8 +398,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           # A token that cannot list projects fails again at create, saying why.
-          if ! npx --yes "$WRANGLER" pages project list | grep -qE "[│| ]${PROJECT}[│| ]"; then
-            npx --yes "$WRANGLER" pages project create "$PROJECT" --production-branch=main
+          if ! "$WRANGLER" pages project list | grep -qE "[│| ]${PROJECT}[│| ]"; then
+            "$WRANGLER" pages project create "$PROJECT" --production-branch=main
           fi
 
       - name: Deploy
@@ -405,7 +414,7 @@ jobs:
           SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
           set -o pipefail
-          npx --yes "$WRANGLER" pages deploy out --project-name="$PROJECT" --branch="$BRANCH" \
+          "$WRANGLER" pages deploy out --project-name="$PROJECT" --branch="$BRANCH" \
             --commit-hash="$SHA" --commit-dirty=true | tee deploy.log
           urls="$(grep -oE 'https://[A-Za-z0-9.-]+\.pages\.dev' deploy.log | sort -u | tr '\n' ' ')"
           echo "urls=${urls}" >> "$GITHUB_OUTPUT"

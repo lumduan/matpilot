@@ -96,7 +96,9 @@ build and `verify-export`, it uploads `out/` with `wrangler pages deploy`
 ([Direct Upload with CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)).
 ➡️ As built (step 4): Cloudflare's CLI, `wrangler`, at a pinned version run by `npx`, in a job of
 its own that runs none of the repository's code. The other actions stay pinned by commit. It
-creates the Pages project on its first run.
+creates the Pages project on its first run. ➡️ Since 2027-01-02 it is installed from a lockfile of its
+own (`scripts/deploy/`), which pins every package it brings by its hash, in a step that has no secret
+and runs none of their install scripts.
 
 - **A merge to `main` goes live**, about a minute or two after CI is green. Nothing is built on
   VM 103. ➡️ Since D6 (2026-12-17), changes reach `main` only from `dev`, on the maintainer's OK.
