@@ -79,6 +79,12 @@ export interface LearnView {
   readonly paper?: true;
 }
 
+/** How finely a run's view is drawn. */
+export interface RunDrawing extends Pick<RunViewSetup, 'pixelRatio' | 'shadowMapPx'> {
+  /** It never makes the page draw flat for being slow: it is busy with something else (a film). */
+  readonly untimed?: true;
+}
+
 /** Each flag's faded picture, laid over it; none where the browser cannot draw them. */
 function flagOverlays(flags: LearnView['flags']): MatOverlay[] {
   if (!flags) return [];
@@ -241,7 +247,7 @@ export function useRunView3d(
    */
   visited: readonly number[] | null = null,
   /** How finely it is drawn, when not as the page's own view is (a small view: Watch how to pass). */
-  drawing?: Pick<RunViewSetup, 'pixelRatio' | 'shadowMapPx'>,
+  drawing?: RunDrawing,
   /** Going through the run step by step (ADR 0028): the program is still at work at every step. */
   stepping = false,
   /** Words over things on the mat: the colours' names, when they are switched on (ADR 0052). */
@@ -348,9 +354,10 @@ export function useRunView3d(
         ...(partners.length > 0 ? { partners: partners.length } : {}),
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
         ...(flags.length + steady.length > 0 ? { overlays: [...flags, ...steady] } : {}),
-        ...drawing,
+        ...(drawing?.pixelRatio ? { pixelRatio: drawing.pixelRatio } : {}),
+        ...(drawing?.shadowMapPx ? { shadowMapPx: drawing.shadowMapPx } : {}),
         wanted: () => live,
-        ...(learn && !flat ? { onTimed: slowJudge() } : {}),
+        ...(learn && !flat && !drawing?.untimed ? { onTimed: slowJudge() } : {}),
         onGone: takenForGood,
       });
       if (!live) {
@@ -420,52 +427,76 @@ export function useRunView3d(
     if (state.status === 'ready') viewRef.current?.tags(tags);
   }, [tags, state]);
 
+  /** Draws the run as it was at this time, each flag as faded as it says; nothing before the view is ready. */
+  const drawAt = useCallback(
+    (time: number, visited: readonly number[] | null) => {
+      const view = viewRef.current;
+      if (!view || !result) return;
+      const pose = poseAt(result.frames, time);
+      const hubOf = (run: SimResult) => (run.hub ? hubAt(run.hub, time, stepping) : null);
+      const others = partners.flatMap((partner) => {
+        const at = poseAt(partner.frames, time);
+        if (!at) return [];
+        const parts = partsAt(partner.frames, time);
+        const wheels = wheelsAt(partner.frames, time);
+        return [{ pose: at, parts, wheels, hub: hubOf(partner) }];
+      });
+      const ghost = trace
+        ? {
+            pose: ghostAt(trace, time),
+            marks: trace.fixes.filter((fix) => fix.t <= time).length,
+          }
+        : null;
+      if (pose) {
+        drawnTime.current = time;
+        // The flags by how far each is visited, then the dust and the paper, whose pictures
+        // themselves change, and the areas.
+        const flags = Array.from({ length: flagsDrawn.current }, (_, i) => visited?.[i] ?? 0);
+        view.show(
+          pose,
+          objectsAt(result.frames, time),
+          partsAt(result.frames, time),
+          others,
+          ghost,
+          [...flags, ...Array.from({ length: steadyDrawn.current }, () => 1)],
+          wheelsAt(result.frames, time),
+          hubOf(result),
+        );
+      }
+    },
+    [result, partners, trace, stepping],
+  );
   useEffect(() => {
-    const view = viewRef.current;
-    if (!view || !result) return;
-    const pose = poseAt(result.frames, time);
-    const hubOf = (run: SimResult) => (run.hub ? hubAt(run.hub, time, stepping) : null);
-    const others = partners.flatMap((partner) => {
-      const at = poseAt(partner.frames, time);
-      if (!at) return [];
-      const parts = partsAt(partner.frames, time);
-      const wheels = wheelsAt(partner.frames, time);
-      return [{ pose: at, parts, wheels, hub: hubOf(partner) }];
-    });
-    const ghost = trace
-      ? {
-          pose: ghostAt(trace, time),
-          marks: trace.fixes.filter((fix) => fix.t <= time).length,
-        }
-      : null;
-    if (pose) {
-      drawnTime.current = time;
-      // The flags by how far each is visited, then the dust and the paper, whose pictures
-      // themselves change, and the areas.
-      const flags = Array.from({ length: flagsDrawn.current }, (_, i) => visited?.[i] ?? 0);
-      view.show(
-        pose,
-        objectsAt(result.frames, time),
-        partsAt(result.frames, time),
-        others,
-        ghost,
-        [...flags, ...Array.from({ length: steadyDrawn.current }, () => 1)],
-        wheelsAt(result.frames, time),
-        hubOf(result),
-      );
-    }
+    drawAt(time, visited);
     // `paperShown`: the line in another colour, or a picture to try, is drawn at once.
-  }, [time, result, state, partners, trace, visited, stepping, paperShown]);
+  }, [drawAt, time, state, visited, paperShown]);
 
-  /** Where the robot is in the view at `time` (../lib/ldraw/sign-side.ts); `null` before it is drawn. */
-  const robotBox = useCallback(() => {
-    const pose = result && poseAt(result.frames, time);
-    return (pose && viewRef.current?.robotBox(pose)) ?? null;
-  }, [result, time]);
+  /** Once all the view draws the robot with has come: a film's first picture waits for it. */
+  const allDrawn = useCallback(() => viewRef.current?.allDrawn?.() ?? Promise.resolve(), []);
+
+  /**
+   * Where the robot is in the view (../lib/ldraw/sign-side.ts), at `time` unless another is asked
+   * for; `null` before it is drawn.
+   */
+  const robotBox = useCallback(
+    (at: number = time) => {
+      const pose = result && poseAt(result.frames, at);
+      return (pose && viewRef.current?.robotBox(pose)) ?? null;
+    },
+    [result, time],
+  );
 
   /**
    * A canvas drawn on in 3D cannot be drawn on flat, nor again once its graphics are gone: the page
    * makes a new one, by this key.
    */
-  return { canvasRef, canvasKey: flat ? 'flat' : `3d-${gone}`, state, robotBox, again3d };
+  return {
+    canvasRef,
+    canvasKey: flat ? 'flat' : `3d-${gone}`,
+    state,
+    robotBox,
+    again3d,
+    drawAt,
+    allDrawn,
+  };
 }

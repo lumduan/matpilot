@@ -151,6 +151,9 @@ function loaded(url: string, ready: () => void): HTMLImageElement {
   return image;
 }
 const usable = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
+/** Once the pictures have come, or cannot. */
+const allHere = (images: readonly (HTMLImageElement | null | undefined)[]): Promise<void> =>
+  Promise.all(images.map((image) => image?.decode().catch(() => undefined))).then(() => undefined);
 
 export function createFlatView(
   canvas: HTMLCanvasElement,
@@ -530,6 +533,7 @@ export function createFlatView(
         bottom: Math.max(...points.map((p) => p.y)),
       };
     },
+    allDrawn: () => allHere([body, ...moving.map((part) => part?.image)]),
     dispose: () => {
       gone = true;
       canvas.removeEventListener('pointerdown', onDown);

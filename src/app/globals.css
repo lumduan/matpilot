@@ -2104,6 +2104,11 @@ kbd {
   --tone-ink: #402b00;
 }
 
+.toned-film {
+  --tone: #dd9be3;
+  --tone-ink: #402b00;
+}
+
 .toned-fresh {
   --tone: #d9482b;
 }
@@ -11771,7 +11776,7 @@ select:focus-visible ~ .panel-card-ring {
   background: var(--surface);
 }
 
-.draw-done canvas {
+.draw-done > canvas {
   flex: none;
   width: 9.5rem;
   height: 9.5rem;
@@ -11784,6 +11789,74 @@ select:focus-visible ~ .panel-card-ring {
   flex: 1 1 8rem;
   justify-items: start;
   gap: 0.5rem;
+}
+
+/* A run as a film (ADR 0062): its button beside what else a run gives, and its window. */
+.film-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.film {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  margin-top: 0.6rem;
+}
+
+/* The run's view the film is drawn from: it must have a size, and is never seen. */
+.film-view {
+  position: fixed;
+  top: 0;
+  left: -200vw;
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+/* As big as the window has room for, its words and its button with it. */
+.film-picture {
+  width: min(100%, calc((100vh - 15rem) * 4 / 3));
+  width: min(100%, calc((100dvh - 15rem) * 4 / 3));
+  min-width: min(100%, 14rem);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: #e2d2b6;
+}
+
+.film-share {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(100%, 24rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.film-share progress {
+  flex: 1;
+  min-width: 0;
+}
+
+.film-share span {
+  min-width: 3ch;
+  text-align: right;
+}
+
+.film-press {
+  min-width: 11rem;
+  min-height: 3rem;
+}
+
+.film-said {
+  min-height: 1.5em;
+}
+
+.film .film-share,
+.film .film-said {
+  margin: 0;
 }
 
 .draw-grown-ups {

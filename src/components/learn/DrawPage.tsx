@@ -39,7 +39,7 @@ export function DrawPage() {
         free={{
           brief: <Shapes />,
           tools: <Inks />,
-          done: (result, said) => <Drawing result={result} said={said} />,
+          done: (result, said, film) => <Drawing result={result} said={said} film={film} />,
         }}
         footer={
           <section className="draw-grown-ups" aria-labelledby="draw-grown-ups">

@@ -4,11 +4,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ButtonPicture, tonedClass } from '@/components/ButtonPicture';
 import { savePicture, type PictureState } from '@/hooks/savePicture';
 import { useDrawing } from '@/hooks/useDrawing';
+import type { FilmRun } from '@/hooks/useFilm';
 import { useWords } from '@/hooks/useLocale';
 import { DRAW_LEVEL, drawingSays } from '@/lib/learn/draw';
 import { DRAWING_PX, drawDrawing } from '@/lib/learn/drawing-picture';
 import { hasLine, lineOf } from '@/lib/learn/drawn-line';
 import type { SimResult } from '@/lib/sim/runner';
+import { FilmButton } from './FilmDialog';
 
 /**
  * What a run drew (ADR 0059), from straight above, to look at and to keep: the picture shown is the
@@ -17,8 +19,11 @@ import type { SimResult } from '@/lib/sim/runner';
 export function Drawing({
   result,
   said,
+  film,
 }: {
   readonly result: SimResult;
+  /** The run as the page shows it, for a film of it (ADR 0062). */
+  readonly film: FilmRun | null;
   /** What there is to say of the run: the time was up, a block is not joined. */
   readonly said: readonly string[];
 }) {
@@ -63,16 +68,24 @@ export function Drawing({
           <p key={each}>{each}</p>
         ))}
         {drawn && (
-          <button
-            type="button"
-            className={`button button-small ${tonedClass('save')}`}
-            onClick={() => void save()}
-            disabled={state === 'making'}
-            data-testid="draw-save"
-          >
-            <ButtonPicture name="save" />
-            {words('draw.save')}
-          </button>
+          <div className="film-ways">
+            <button
+              type="button"
+              className={`button button-small ${tonedClass('save')}`}
+              onClick={() => void save()}
+              disabled={state === 'making'}
+              data-testid="draw-save"
+            >
+              <ButtonPicture name="save" />
+              {words('draw.save')}
+            </button>
+            {film && (
+              <FilmButton
+                run={film}
+                end={() => canvas.current && { kind: 'picture', picture: canvas.current }}
+              />
+            )}
+          </div>
         )}
         {(state === 'saved' || state === 'failed') && (
           <p>{words(state === 'saved' ? 'cert.pictureSaved' : 'draw.saveFailed')}</p>

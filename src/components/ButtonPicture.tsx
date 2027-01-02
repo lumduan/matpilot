@@ -18,6 +18,7 @@ export const BUTTON_TONES = [
   'save',
   'share',
   'picture',
+  'film',
   'fresh',
   // What the robot does, greens.
   'debug',
@@ -82,6 +83,17 @@ const PICTURES = {
       <rect x="2.5" y="4" width="19" height="16" rx="2" />
       <path d="M5 17.500l4.500-5.500 3.200 3.800 2.300-2.600 4 4.300z" {...SOLID} />
       <circle cx="16.200" cy="8.700" r="1.400" {...SOLID} />
+    </>
+  ),
+  /** A piece of film, with its holes, and what plays it. */
+  filmStrip: (
+    <>
+      <rect x="2.5" y="4" width="19" height="16" rx="2" />
+      <path
+        d="M6.5 4v16M17.5 4v16M2.5 9.300h4M2.500 14.700h4M17.500 9.300h4M17.500 14.700h4"
+        strokeWidth="1.6"
+      />
+      <path d="M10 8.600v6.800l5-3.400z" {...SOLID} />
     </>
   ),
   /** An empty page. */

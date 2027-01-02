@@ -928,6 +928,8 @@ export interface RunView {
   readonly look: (view: CameraView) => void;
   /** The box around the robot standing at `pose`, in the view's pixels from its top-left corner. */
   readonly robotBox: (pose: RobotPose) => ViewBox;
+  /** Once all it draws the robot with has come, when that is after the view itself (./flat-view.ts). */
+  readonly allDrawn?: () => Promise<void>;
   readonly dispose: () => void;
 }
 

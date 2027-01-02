@@ -4670,6 +4670,16 @@ export const ES: Readonly<Record<WordKey, string>> = {
     'Puedes probarlo en papel: pega un bolígrafo a un robot real con cinta, cerca del centro entre sus ruedas, y ponlo sobre una hoja grande.',
   'draw.logo':
     'La idea es antigua. Logo, un lenguaje para niñas y niños que Seymour Papert ayudó a crear en 1967, tenía una tortuga que se podía manejar, y las primeras tortugas eran robots en el piso.',
+  // --- A run as a video (ADR 0062; src/components/learn/FilmDialog.tsx) ---
+  'film.button': 'Video',
+  'film.about': 'Un video corto de este recorrido, para mostrarlo en casa',
+  'film.title': 'Tu video',
+  'film.making': 'Creando el video',
+  'film.save': 'Guardar el video',
+  'film.failed': 'Este dispositivo no pudo crear el video.',
+  'film.noBrowser': 'Este navegador no puede crear un video.',
+  'film.noAddress': 'En esta dirección no se puede crear un video. En https://matpilot.org sí.',
+  // --- end of A run as a video ---
 
   'address.hub.title': 'No se puede conectar un hub desde esta dirección',
   'address.hub':
