@@ -31,6 +31,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'blockHelp.explain': 'บล็อกนี้ทำอะไร',
   'blockHelp.close': 'ปิด',
   'blockHelp.add': 'ใส่ในโปรแกรม',
+  'blockHelp.addInside': 'ใส่ข้างใน',
+  'blockHelp.addBelow': 'ต่อข้างล่าง',
   'blockHelp.hint': 'แตะบล็อกในรายการบล็อก เพื่อดูว่าบล็อกนั้นทำอะไร',
   'blockHelp.change': 'เปลี่ยนค่า:',
   'blockHelp.ok': 'ตกลง',

@@ -20,7 +20,7 @@
  */
 import * as Blockly from 'blockly/core';
 import { blockOf, hasHelp, helpCard, lastPointer, shapeOf } from './card';
-import { joinToProgram } from './join';
+import { fitsAt, joinToProgram, programEnd, programInside } from './join';
 import { placeSheet, sheetMaxHeight, SHEET_WIDE, type Box, type Point } from './place';
 import { blockHelpTexts } from './texts';
 
@@ -58,6 +58,32 @@ function closePicture(): SVGSVGElement {
   return svg;
 }
 
+/**
+ * What "Add inside" and "Add below" do, drawn: the block that holds others in its colour, and the
+ * new one in its own, in it or under it.
+ */
+function addPicture(inside: boolean, holder: string, added: string): SVGSVGElement {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 28 26');
+  svg.setAttribute('width', '34');
+  svg.setAttribute('height', '32');
+  svg.setAttribute('aria-hidden', 'true');
+  const draw = (d: string, fill: string) => {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', fill);
+    svg.append(path);
+  };
+  if (inside) {
+    draw('M4 3h20v5H9v10h15v5H4z', holder);
+    draw('M11 10h13v6H11z', added);
+  } else {
+    draw('M4 2h20v4H9v4h15v4H4z', holder);
+    draw('M4 16h15v7H4z', added);
+  }
+  return svg;
+}
+
 let shown: { sheet: HTMLElement; close: () => void } | null = null;
 
 /** Closes the open sheet, if any. */
@@ -68,6 +94,8 @@ export function closeHelpSheet(): void {
 export interface SheetOptions {
   /** Puts the block in the program ("Add to the program"); no button without it. */
   readonly add?: () => void;
+  /** Puts it inside the block that ends the program, whose colour this is; `add` is then under it. */
+  readonly inside?: { readonly add: () => void; readonly colour: string };
   /** Where the finger or pointer was, in the window. */
   readonly pointer?: Point;
 }
@@ -102,17 +130,26 @@ export function showHelpSheet(block: Blockly.Block, options: SheetOptions = {}):
   const body = element('div', 'block-help-sheet-body');
   body.append(card);
   sheet.append(bar, body);
-  if (options.add) {
+  const adds = element('div', 'block-help-sheet-adds');
+  const addButton = (testId: string, label: string, then: () => void, picture?: SVGSVGElement) => {
     const add = element('button', 'block-help-sheet-add');
     add.type = 'button';
-    add.textContent = texts.labels.add;
-    add.dataset.testid = 'block-help-add';
+    if (picture) add.append(picture);
+    add.append(label);
+    add.dataset.testid = testId;
     add.addEventListener('click', () => {
-      options.add?.();
+      then();
       closeHelpSheet();
     });
-    sheet.append(add);
-  }
+    adds.append(add);
+  };
+  const { add, inside } = options;
+  if (inside) {
+    const picture = (within: boolean) => addPicture(within, inside.colour, block.getColour());
+    addButton('block-help-add-inside', texts.labels.addInside, inside.add, picture(true));
+    if (add) addButton('block-help-add', texts.labels.addBelow, add, picture(false));
+  } else if (add) addButton('block-help-add', texts.labels.add, add);
+  if (adds.childElementCount > 0) sheet.append(adds);
   const rect = shapeOf(block)?.getBoundingClientRect();
   const box: Box = rect
     ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
@@ -174,7 +211,7 @@ export function showHelpSheet(block: Blockly.Block, options: SheetOptions = {}):
 /** Puts a copy of a toolbox block in the program: joined to its end where it fits (./join.ts),
  * else loose under the blocks already there (at the top left of what the program shows when it is
  * empty). Scrolled into view, as one step to undo. */
-function addFromToolbox(flyout: Blockly.IFlyout, block: Blockly.BlockSvg): void {
+function addFromToolbox(flyout: Blockly.IFlyout, block: Blockly.BlockSvg, inside = false): void {
   const workspace = flyout.targetWorkspace;
   if (!workspace || block.isDisposed()) return;
   const state = Blockly.serialization.blocks.save(block);
@@ -188,7 +225,7 @@ function addFromToolbox(flyout: Blockly.IFlyout, block: Blockly.BlockSvg): void 
   try {
     const added = Blockly.serialization.blocks.append(state, workspace, { recordUndo: true });
     if (added instanceof Blockly.BlockSvg) {
-      if (joinToProgram(added)) {
+      if (joinToProgram(added, inside)) {
         // Its place in the program is drawn now, so that the page scrolls to where it is.
         Blockly.renderManagement.triggerQueuedRenders(workspace);
       } else {
@@ -223,8 +260,16 @@ function catchToolboxTaps(): void {
     const { flyout, targetBlock: block, mostRecentEvent: event } = this;
     if (flyout && block && event?.pointerType === 'touch' && hasHelp(block)) {
       // A block the toolbox greys out (Blockly 13 has no isBlockCreatable) gets no Add button.
+      const workspace = flyout.targetWorkspace;
+      const mouth = workspace && block.isEnabled() ? programInside(workspace) : null;
+      const inside = mouth && fitsAt(mouth, block) ? mouth.getSourceBlock() : null;
+      // Nothing goes under "repeat forever": in it is then the only place.
+      const below = !inside || programEnd(workspace!) !== null;
       showHelpSheet(block, {
-        add: block.isEnabled() ? () => addFromToolbox(flyout, block) : undefined,
+        add: block.isEnabled() && below ? () => addFromToolbox(flyout, block) : undefined,
+        inside: inside
+          ? { add: () => addFromToolbox(flyout, block, true), colour: inside.getColour() }
+          : undefined,
         pointer: { x: event.clientX, y: event.clientY },
       });
       Blockly.Events.setGroup(false);

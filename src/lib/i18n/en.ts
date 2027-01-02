@@ -38,6 +38,8 @@ export const EN = {
   'blockHelp.explain': 'What does this block do?',
   'blockHelp.close': 'Close',
   'blockHelp.add': 'Add to the program',
+  'blockHelp.addInside': 'Add inside',
+  'blockHelp.addBelow': 'Add below',
   'blockHelp.hint': 'Tap a block in the toolbox to see what it does.',
   'blockHelp.change': 'Change value:',
   'blockHelp.ok': 'OK',

@@ -4,7 +4,7 @@ import type { BlockCue } from '../../sound/block-cues';
 import { referenceEntries } from '../reference';
 import { registerBlocks } from '../register';
 import { watchBlockSounds } from '../sound-events';
-import { joinToProgram, programEnd } from './join';
+import { fitsAt, joinToProgram, programEnd, programInside } from './join';
 
 type State = Blockly.serialization.blocks.State;
 const opened: Blockly.Workspace[] = [];
@@ -37,13 +37,17 @@ const program = (...stack: State[]): State => ({
 });
 
 /** What the card's Add does with a toolbox block, less the page: one group of events. */
-function add(workspace: Blockly.Workspace, state: State): { joined: boolean; id: string } {
+function add(
+  workspace: Blockly.Workspace,
+  state: State,
+  inside = false,
+): { joined: boolean; id: string } {
   Blockly.Events.setGroup(true);
   try {
     const block = Blockly.serialization.blocks.append({ x: 24, y: 900, ...state }, workspace, {
       recordUndo: true,
     });
-    return { joined: joinToProgram(block), id: block.id };
+    return { joined: joinToProgram(block, inside), id: block.id };
   } finally {
     Blockly.Events.setGroup(false);
   }
@@ -106,5 +110,64 @@ describe('Add to the program, on a touch screen’s help card', () => {
       if (joined !== (added.getRootBlock().type === 'mp_program')) wrong.push(block.type);
     }
     expect(wrong.filter((type) => type !== 'mp_program')).toEqual([]);
+  });
+});
+
+describe('Add inside, when the program ends with a block that holds others', () => {
+  const REPEAT: State = { type: 'controls_repeat_ext' };
+  /** What is inside a block's places, by type. */
+  const held = (block: Blockly.Block | null | undefined): string[][] =>
+    (block?.inputList ?? []).flatMap((input) => {
+      if (input.type !== Blockly.inputs.inputTypes.STATEMENT) return [];
+      const stack: string[] = [];
+      let at = input.connection?.targetBlock();
+      for (; at; at = at.getNextBlock()) stack.push(at.type);
+      return [stack];
+    });
+  const last = (workspace: Blockly.Workspace) => programInside(workspace)?.getSourceBlock();
+
+  it('has nowhere to go in a program that ends with a plain block', () => {
+    expect(programInside(tab(program()))).toBeNull();
+    expect(programInside(tab(program(BEEP)))).toBeNull();
+    expect(programInside(tab(program(REPEAT, BEEP)))).toBeNull();
+    expect(programInside(tab({ type: 'mp_func_define' }))).toBeNull();
+  });
+
+  it('goes in an empty “repeat”, then after what is in it', () => {
+    const workspace = tab(program(BEEP, REPEAT));
+    expect(last(workspace)?.type).toBe('controls_repeat_ext');
+    expect(add(workspace, { type: 'mp_move' }, true).joined).toBe(true);
+    expect(add(workspace, BEEP, true).joined).toBe(true);
+    const repeat = workspace.getBlocksByType('controls_repeat_ext')[0];
+    expect(held(repeat)).toEqual([['mp_move', 'mp_sound_beep']]);
+    expect(types(workspace)).toEqual([['mp_program', 'mp_sound_beep', 'controls_repeat_ext']]);
+    // Under it, it ends the program: the next one has no inside any more.
+    expect(add(workspace, BEEP).joined).toBe(true);
+    expect(programInside(workspace)).toBeNull();
+  });
+
+  it('goes in an empty “repeat” inside another, and after it once that is full', () => {
+    const workspace = tab(program(REPEAT));
+    add(workspace, REPEAT, true);
+    add(workspace, BEEP, true);
+    add(workspace, { type: 'mp_move' }, true);
+    const outer = workspace.getTopBlocks(false)[0]!.getNextBlock();
+    expect(held(outer)).toEqual([['controls_repeat_ext', 'mp_move']]);
+    expect(held(outer!.getInputTargetBlock('DO'))).toEqual([['mp_sound_beep']]);
+  });
+
+  it('goes in “repeat forever”, which takes nothing under it', () => {
+    const workspace = tab(program(FOREVER));
+    expect(programEnd(workspace)).toBeNull();
+    expect(add(workspace, BEEP, true).joined).toBe(true);
+    expect(held(workspace.getBlocksByType('mp_forever')[0])).toEqual([['mp_sound_beep']]);
+  });
+
+  it('says what fits before it is added: no other “when …”', () => {
+    const workspace = tab(program(REPEAT));
+    const [beep, when] = tab(BEEP, { type: 'mp_program' }).getTopBlocks(true);
+    expect(fitsAt(programInside(workspace), beep!)).toBe(true);
+    expect(fitsAt(programInside(workspace), when!)).toBe(false);
+    expect(fitsAt(null, beep!)).toBe(false);
   });
 });

@@ -28,6 +28,9 @@ export interface BlockHelpLabels {
   readonly close: string;
   /** The card's button that puts a toolbox block in the program. */
   readonly add: string;
+  /** The two there are instead, when the program ends with a block that holds others ("repeat"). */
+  readonly addInside: string;
+  readonly addBelow: string;
   /** The one-time tip on a touch screen. */
   readonly hint: string;
   /** The window that asks for a value on a phone or a tablet (../value-dialog.ts). */
@@ -72,6 +75,8 @@ export const ENGLISH_HELP: BlockHelpTexts = {
     explain: 'What does this block do?',
     close: 'Close',
     add: 'Add to the program',
+    addInside: 'Add inside',
+    addBelow: 'Add below',
     hint: 'Tap a block in the toolbox to see what it does.',
     change: 'Change value:',
     ok: 'OK',
