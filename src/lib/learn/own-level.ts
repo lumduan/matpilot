@@ -221,6 +221,19 @@ export function newOwnLevel(id: string, now: string, title = 'My level'): OwnLev
   };
 }
 
+/** Whether a level is still as `newOwnLevel` made it, with the name it has until its maker gives one. */
+export function untouchedLevel(level: OwnLevel, title: string): boolean {
+  const fresh = newOwnLevel(level.id, level.updatedAt, title);
+  const same = (a: unknown, b: unknown): boolean => {
+    if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return a === b;
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    return [...keys].every((key) =>
+      same((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]),
+    );
+  };
+  return same(level, fresh);
+}
+
 /** Every version of the level's mat, its own first (D12). */
 export const versionsOf = (level: OwnLevel): OwnVersion[] => [
   { label: level.label, scene: level.scene, start: level.start, goals: level.goals },

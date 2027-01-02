@@ -173,7 +173,7 @@ export const EN = {
   'blocks.offer.notNow': 'Not now',
   'blocks.ask.title': 'Which robot is this program for?',
   'blocks.ask.text':
-    'This program has no robot. Choose the robot it is for, and it uses that robot’s ports. Nothing goes to the hub until you choose.',
+    'This program has no robot. Choose the robot it is for, and it uses that robot’s ports. Nothing runs until you choose.',
   'blocks.ask.robotPorts': 'wheels: left {left}, right {right}',
   'blocks.ask.none': 'No robot (MatPilot’s default ports {left} and {right})',
   'blocks.ask.noneBlocks': 'No robot (ports {left} and {right}, from “set movement motors”)',
@@ -1069,13 +1069,15 @@ export const EN = {
   'home.card.docs': 'Every page, with pictures',
   'home.about.title': 'About MatPilot',
   'home.about.what': 'What it is',
-  'home.about.parents': 'For parents',
+  'home.about.parents': 'For parents and teachers',
   'home.about.language': 'The site in your language',
   'home.about':
     'MatPilot programs LEGO® SPIKE Prime robots with blocks: snap them together, see the Python they make, and run it on your hub. It runs in your browser, and is made for classrooms and robot competitions.',
   // For the grown-up beside the child (ADR 0035, D13: never to the child, and nothing that presses).
   'home.parents':
     'It is free, with no account and no adverts on this site, and there is nothing to buy to try it in 3D. More in {link}.',
+  'home.teachers':
+    'For a class or a club, {link} has a meeting in four steps and a printed sheet for each unit.',
   'home.steps': 'Get started in four steps',
   'home.step1.title': 'A computer',
   'home.step1.text':
