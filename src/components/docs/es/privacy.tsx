@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/privacy/page.tsx 1a743854665d
+// from: src/app/(site)/docs/privacy/page.tsx 777856346223
 
 import { PageLink as Link } from '@/components/PageLink';
 import { HOST, MATPILOT_SOURCE } from '@/lib/links';
@@ -55,6 +55,10 @@ export default function PrivacyDocsEs() {
           <li>
             Los programas, los robots y los tapetes, con la imagen, el PDF o el modelo LEGO® a
             partir del cual se hicieron.
+          </li>
+          <li>
+            Los últimos programas de la página <strong>Bloques</strong>, hasta que los borres en su
+            ventana para abrir programas.
           </li>
           <li>
             El nombre, la cara dibujada, las estrellas y los programas de los niveles de cada

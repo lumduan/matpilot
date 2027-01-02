@@ -45,7 +45,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'blocks.count.many': '{n} bloques',
   'blocks.startOverTitle': 'Empezar un programa nuevo con los bloques iniciales',
   'blocks.startOverConfirm':
-    '¿Empezar un programa nuevo con los bloques iniciales? Se reemplazan todas las pestañas. (Si presionas Deshacer enseguida, vuelven las tuyas.)',
+    '¿Empezar un programa nuevo con los bloques iniciales? Se reemplazan todas las pestañas. (Si presionas Deshacer enseguida, vuelven las tuyas. Después, están en Abrir.)',
   'blocks.startedOver': 'Empezaste un programa nuevo con los bloques iniciales.',
   'blocks.stillLoading': 'El editor de bloques todavía se está cargando.',
   'blocks.status.editing':
@@ -321,6 +321,10 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'files.checkingPrivate': 'Revisando si este repositorio es privado…',
   'files.public': 'Este repositorio es público: cualquiera puede descargar lo que se guarda en él.',
   'files.publicUnknown': 'MatPilot no pudo saber si este repositorio es público.',
+  'files.last': 'Últimos programas en esta computadora',
+  'files.lastClear': 'Borrar',
+  'files.lastClearConfirm':
+    '¿Quitar todos estos programas de esta computadora? El programa de la página se queda.',
   'files.loadReplaces':
     'Al abrir un programa, se reemplazan los bloques de la página. ¿Cambiaste de idea? Presiona {undo}.',
   'files.teamShelf': 'El lugar de tu equipo. Primero hay que configurarlo.',

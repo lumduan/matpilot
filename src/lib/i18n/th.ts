@@ -41,7 +41,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'blocks.count.many': '{n} บล็อก',
   'blocks.startOverTitle': 'เริ่มโปรแกรมใหม่จากบล็อกเริ่มต้น',
   'blocks.startOverConfirm':
-    'เริ่มโปรแกรมใหม่จากบล็อกเริ่มต้นไหม? ทุกแท็บจะถูกแทนที่ (กดเลิกทำทันทีหลังจากนี้ จะได้โปรแกรมเดิมคืนมา)',
+    'เริ่มโปรแกรมใหม่จากบล็อกเริ่มต้นไหม? ทุกแท็บจะถูกแทนที่ (กดเลิกทำทันทีหลังจากนี้ จะได้โปรแกรมเดิมคืนมา ทีหลังหาได้ที่ปุ่มเปิด)',
   'blocks.startedOver': 'เริ่มโปรแกรมใหม่จากบล็อกเริ่มต้นแล้ว',
   'blocks.stillLoading': 'พื้นที่ต่อบล็อกยังโหลดไม่เสร็จ',
   'blocks.status.editing': 'กำลังแก้ไข {file} กดอัปเดตบล็อกเพื่อเก็บไว้ หรือกดยกเลิก',
@@ -286,6 +286,9 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'files.checkingPrivate': 'กำลังดูว่า repository นี้เป็นแบบส่วนตัวหรือเปล่า…',
   'files.public': 'repository นี้เป็นแบบสาธารณะ ใครก็ดาวน์โหลดสิ่งที่บันทึกไว้ได้',
   'files.publicUnknown': 'MatPilot บอกไม่ได้ว่า repository นี้เป็นแบบสาธารณะหรือเปล่า',
+  'files.last': 'โปรแกรมล่าสุดบนเครื่องนี้',
+  'files.lastClear': 'ล้าง',
+  'files.lastClearConfirm': 'เอาโปรแกรมเหล่านี้ออกจากเครื่องนี้ทั้งหมดไหม โปรแกรมที่อยู่บนหน้านี้จะยังอยู่',
   'files.loadReplaces': 'การเปิดโปรแกรมจะแทนที่บล็อกในหน้านี้ ถ้าเปลี่ยนใจ กด {undo}',
   'files.teamShelf': 'ที่เก็บของทีม ต้องตั้งค่าก่อน',
   'files.choose': 'เลือกไฟล์…',

@@ -64,6 +64,10 @@ export default function PrivacyDocs() {
             Programs, robots and mats, with the picture, PDF or LEGO® model they were made from.
           </li>
           <li>
+            The last programs of the <strong>Blocks</strong> page, until you clear them in its Load
+            window.
+          </li>
+          <li>
             Each learner’s name, drawn face, stars and level programs, what they wrote to the
             thinking helper, and the levels you made.
           </li>

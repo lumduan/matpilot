@@ -8,6 +8,7 @@ import { FilePlaces, TeamPlace } from '@/components/files/FilePlaces';
 import { StartCard } from '@/components/start/StartCards';
 import type { BlocksEditor } from '@/hooks/useBlocksEditor';
 import type { GitHubStore } from '@/hooks/useGitHub';
+import { lastProgramText } from '@/hooks/useLastPrograms';
 import { useLocale } from '@/hooks/useLocale';
 import { PROGRAM_FILE_EXTENSION, type Refusal } from '@/lib/blocks/program-file';
 import type { RemoteProgram } from '@/lib/github/programs';
@@ -15,6 +16,7 @@ import { FOLDER_LIST_LIMIT } from '@/lib/github/client';
 import { repositoryLabel } from '@/lib/github/repository';
 import type { Said } from '@/lib/learn/said';
 import { describeGitHubError, describeSize, openedSaid, sayIn, sayRefusal } from './describe';
+import { LastPrograms } from './LastPrograms';
 
 /** Program files are a few kilobytes; anything this large is not one. */
 const MAX_FILE_BYTES = 2_000_000;
@@ -160,6 +162,15 @@ export function LoadDialog({
           />
         )}
       </FilePlaces>
+
+      <LastPrograms
+        now={editor.savedTabs}
+        onOpen={(program) => {
+          const result = editor.openFile(lastProgramText(program), program.name, null);
+          if (!result.ok) setError(result);
+          else opened(result.file, false);
+        }}
+      />
 
       {repository && (
         <TeamPlace
