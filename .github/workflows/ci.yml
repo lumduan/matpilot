@@ -103,6 +103,48 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+      # The same for a Windows computer without Python: python.org's own package for Windows goes in,
+      # if it is the very file whose SHA-256 make_copy.py names, and the job stops if it is not. The
+      # workflow's cache keeps it, so python.org is asked once; the script checks that one too. Only dev
+      # and main keep one, which pull requests can read.
+      - name: Take Python for Windows from the cache
+        id: windows-python
+        if: >-
+          github.event_name == 'pull_request' ||
+          github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: python-for-windows.zip
+          key: python-for-windows-${{ hashFiles('scripts/school/make_copy.py') }}
+          restore-keys: python-for-windows-
+
+      - name: Make the copy for a school with Windows
+        if: >-
+          github.event_name == 'pull_request' ||
+          github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
+        run: python3 scripts/school/make_copy.py out matpilot-school-windows.zip --windows python-for-windows.zip
+
+      - name: Keep Python for Windows in the cache
+        if: >-
+          github.event_name == 'push' && steps.windows-python.outputs.cache-hit != 'true' &&
+          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: python-for-windows.zip
+          key: python-for-windows-${{ hashFiles('scripts/school/make_copy.py') }}
+
+      - name: Keep the copy for a school with Windows
+        if: >-
+          github.event_name == 'pull_request' ||
+          github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: matpilot-school-windows.zip
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+
   docker:
     name: Docker toolchain (ADR 0005)
     runs-on: ubuntu-24.04

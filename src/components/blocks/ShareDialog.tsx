@@ -51,7 +51,7 @@ function PictureWay({
   readonly share: ShareState;
 }) {
   const words = useWords();
-  const { save, off, making, said } = useProgramPicture(editor, share);
+  const { save, off, making, codeStays, said } = useProgramPicture(editor, share);
   const why = off && words(off);
   return (
     <div className="share-picture">
@@ -71,6 +71,7 @@ function PictureWay({
         data-testid="share-picture-said"
       >
         {why ?? words(said?.key ?? 'share.picture.what')}
+        {!why && !said?.bad && codeStays && ` ${words('share.picture.noCodeHere')}`}
       </p>
     </div>
   );

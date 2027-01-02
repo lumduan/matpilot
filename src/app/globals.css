@@ -18816,3 +18816,156 @@ body:has(> .in-app-notice) {
     animation: none;
   }
 }
+
+/* ---- For the big screen: /room (src/components/room/RoomPage.tsx, ADR 0057) ----
+   Read from the last row of a class room, so all of it grows with the window: vmin and vw, no rem
+   but at the phone's end. */
+
+.room-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.room-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.75rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.room {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5vmin;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 2vmin 1rem;
+}
+
+.room-type {
+  width: 100%;
+}
+
+.room-way {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2vmin;
+  margin: 0;
+  font-size: max(1.35rem, 5.5vmin);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.room-way svg {
+  flex: none;
+  height: max(3.5rem, 14vmin);
+}
+
+/* One line from edge to edge: a letter of this font is about 0.6 of its height wide. `--letters` is
+   how many there are. A very long address goes on to the next line rather than become too small. */
+.room-address {
+  margin: 1vmin 0 0;
+  font-family: var(--font-mono);
+  font-size: clamp(1.1rem, calc((100vw - 3rem) / var(--letters) / 0.62), 20vmin);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.room-scheme {
+  color: var(--muted);
+  font-size: 0.5em;
+}
+
+.room-mark {
+  color: var(--accent);
+}
+
+.room-below {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3vmin 8vmin;
+}
+
+.room-scan {
+  display: flex;
+  align-items: center;
+  gap: 4vmin;
+}
+
+.room-below .room-way {
+  flex-direction: column;
+  text-align: center;
+}
+
+.room-code {
+  width: 50vmin;
+  aspect-ratio: 1;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 1.5vmin;
+  overflow: hidden;
+}
+
+.room-code svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Opened at an address of this computer alone. */
+.room-here {
+  display: grid;
+  gap: 4vmin;
+  max-width: 60rem;
+}
+
+.room-here-address {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: max(1.1rem, 4vmin);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.room-step {
+  display: flex;
+  align-items: center;
+  gap: 4vmin;
+  margin: 0;
+  font-size: max(1.2rem, 4.5vmin);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.room-step svg {
+  flex: none;
+  width: max(7rem, 32vmin);
+}
+
+/* Higher than wide, a phone or a tablet held upright: one under the other, the code as wide as it may be. */
+@media (max-aspect-ratio: 1/1) {
+  .room-below,
+  .room-scan {
+    flex-direction: column;
+  }
+
+  .room-below .room-way {
+    flex-direction: row;
+  }
+
+  .room-code {
+    width: min(70vw, 46vh);
+  }
+}

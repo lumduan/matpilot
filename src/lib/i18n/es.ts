@@ -4689,4 +4689,13 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'share.room': 'Solo los dispositivos de la red de este salón pueden abrir este enlace.',
   'share.computer':
     'Solo esta computadora puede abrir este enlace. Para dárselo a otras personas, abre MatPilot en la dirección que ellas usan.',
+  'share.picture.noCodeHere': 'Sin el código QR: solo se abriría aquí.',
+  'room.title': 'MatPilot en todos los dispositivos de este salón',
+  'room.type': 'Escribe',
+  'room.scan': 'Escanea',
+  'room.wifi': 'El mismo Wi-Fi',
+  'room.qr': 'Código QR de {address}',
+  'room.onlyHere': 'Solo esta computadora puede abrir esta dirección.',
+  'room.window':
+    'Mira en la ventana donde iniciaste MatPilot y abre la dirección que termina en /room.',
 };

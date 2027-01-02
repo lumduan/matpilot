@@ -3,12 +3,12 @@
 import { useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/Icon';
+import { QrPicture } from '@/components/QrPicture';
 import { useCopyBox } from '@/hooks/useAskAi';
 import { useLocale } from '@/hooks/useLocale';
 import { useSend, type ShareState } from '@/hooks/useShare';
 import { addressReach } from '@/lib/compat/address';
 import type { WordKey } from '@/lib/i18n/words';
-import { QR_QUIET, qrPath, type QrCode } from '@/lib/share/qr';
 import { sayRefusal } from './blocks/describe';
 
 const TOUCH = '(pointer: coarse)';
@@ -102,7 +102,11 @@ export function LinkDialog({
           ) : (
             <div className="share-code">
               {share.kind === 'ready' && share.code ? (
-                <QrPicture code={share.code} label={words('share.qr', { name })} />
+                <QrPicture
+                  code={share.code}
+                  label={words('share.qr', { name })}
+                  testId="share-qr"
+                />
               ) : (
                 <p>{words('share.making')}</p>
               )}
@@ -184,24 +188,5 @@ function WhoCanOpen({ link }: { readonly link: string }) {
       <Icon name="warning" />
       <span>{words(`share.${reach}`)}</span>
     </p>
-  );
-}
-
-/** Dark on white in both themes, as readers expect, with the light border they need. */
-function QrPicture({ code, label }: { readonly code: QrCode; readonly label: string }) {
-  const size = code.size + 2 * QR_QUIET;
-  return (
-    <svg
-      viewBox={`0 0 ${size} ${size}`}
-      shapeRendering="crispEdges"
-      role="img"
-      aria-label={label}
-      data-version={code.version}
-      data-level={code.level}
-      data-testid="share-qr"
-    >
-      <rect width={size} height={size} fill="#ffffff" />
-      <path d={qrPath(code)} fill="#000000" />
-    </svg>
   );
 }
