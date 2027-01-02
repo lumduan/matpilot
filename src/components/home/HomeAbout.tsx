@@ -51,6 +51,18 @@ export function HomeAbout() {
               }}
             />
           </p>
+          <p>
+            <Say
+              k="home.teachers"
+              slots={{
+                link: (
+                  <Link href="/docs/teaching" data-testid="home-teaching">
+                    <Say k="docs.page.teaching.title" />
+                  </Link>
+                ),
+              }}
+            />
+          </p>
         </li>
         {locale !== 'en' && (
           <li lang={locale} data-testid="language-note">

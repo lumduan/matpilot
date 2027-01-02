@@ -172,7 +172,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'blocks.offer.notNow': 'Ahora no',
   'blocks.ask.title': '¿Para qué robot es este programa?',
   'blocks.ask.text':
-    'Este programa no tiene robot. Elige para qué robot es, y usará los puertos de ese robot. Nada se envía al hub hasta que elijas.',
+    'Este programa no tiene robot. Elige para qué robot es, y usará los puertos de ese robot. Nada se ejecuta hasta que elijas.',
   'blocks.ask.robotPorts': 'ruedas: izquierda {left}, derecha {right}',
   'blocks.ask.none': 'Sin robot (los puertos predeterminados de MatPilot, {left} y {right})',
   'blocks.ask.noneBlocks':
@@ -1092,12 +1092,14 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'home.card.docs': 'Todas las páginas, con imágenes',
   'home.about.title': 'Acerca de MatPilot',
   'home.about.what': 'Qué es',
-  'home.about.parents': 'Para las familias',
+  'home.about.parents': 'Para familias y docentes',
   'home.about.language': 'El sitio en tu idioma',
   'home.about':
     'MatPilot programa robots LEGO® SPIKE Prime con bloques: únelos, mira el Python que crean y ejecútalo en tu hub. Funciona en tu navegador, y está hecho para salones de clase y competencias de robots.',
   'home.parents':
     'Es gratis, sin cuenta y sin anuncios en este sitio, y no hay que comprar nada para probarlo en 3D. Más en {link}.',
+  'home.teachers':
+    'Para una clase o un club, {link} tiene una sesión en cuatro pasos y una hoja para imprimir de cada unidad.',
   'home.steps': 'Empieza en cuatro pasos',
   'home.step1.title': 'Una computadora',
   'home.step1.text':

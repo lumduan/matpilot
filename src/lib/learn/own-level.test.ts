@@ -21,6 +21,7 @@ import {
   newRoad,
   newZone,
   ownToLevel,
+  untouchedLevel,
   addVersion,
   fromVersionView,
   newPrediction,
@@ -36,6 +37,7 @@ import {
   type OwnLevel,
 } from './own-level';
 import { levelTrials } from './level';
+import { ownLevelsText, readOwnLevels } from './own-store';
 import { programShape, programWorkspace } from './program';
 
 const NOW = '2026-12-04T10:00:00.000Z';
@@ -52,6 +54,31 @@ function reach(): OwnLevel {
     goals: [{ kind: 'robot-in', zone: zone.id }],
   };
 }
+
+describe('a level nobody has changed yet', () => {
+  const fresh = newOwnLevel('own-aaaaaaaa', '2027-01-02T12:00:00.000Z', 'ด่านของฉัน');
+
+  it('is known, also when it comes back from storage', () => {
+    expect(untouchedLevel(fresh, 'ด่านของฉัน')).toBe(true);
+    const [kept] = readOwnLevels(ownLevelsText([fresh]));
+    expect(untouchedLevel(kept!, 'ด่านของฉัน')).toBe(true);
+  });
+
+  it('is not one with a name, a place on its mat, a goal or another start', () => {
+    const changed: Partial<OwnLevel>[] = [
+      { title: 'To the shop' },
+      { scene: { ...fresh.scene, zones: [newZone(fresh.scene)] } },
+      { scene: { ...fresh.scene, widthMm: 2000 } },
+      { start: { ...fresh.start, headingDeg: 90 } },
+      { story: 'Once' },
+      { blocks: fresh.blocks.slice(1) },
+    ];
+    for (const change of changed)
+      expect(untouchedLevel({ ...fresh, ...change }, 'ด่านของฉัน'), JSON.stringify(change)).toBe(
+        false,
+      );
+  });
+});
 
 describe('a new made level', () => {
   it('has an id the files accept, and starts with move and turn on a town mat', () => {
