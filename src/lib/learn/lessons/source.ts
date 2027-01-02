@@ -23,7 +23,9 @@ import { servedNearby } from '../../compat/address';
 import {
   CLIP_LIST,
   CLIP_LOCALES,
+  hasClips,
   lessonFiles,
+  type CaptionLocale,
   type ClipFile,
   type ClipLocale,
   type Lesson,
@@ -317,16 +319,18 @@ export function clipVideoUrl(
 }
 
 /**
- * A clip's captions in a language, as WebVTT text: from its files in memory, or from the host.
+ * A clip's captions in a language, as WebVTT text: from its files in memory, or from the host. The
+ * captions of a language the clips do not speak are never among its files: they are the site's own
+ * (ADR 0030 D12).
  */
 export async function captionText(
   lesson: Lesson,
-  locale: ClipLocale,
+  locale: CaptionLocale,
   blobs: ClipBlobs | null,
   fetchText: (url: string) => Promise<string>,
 ): Promise<string> {
   const path = lessonFiles(lesson).captions[locale];
-  if (blobs === null) return fetchText(path);
+  if (blobs === null || !hasClips(locale)) return fetchText(path);
   const blob = blobs.get(path.slice(LESSONS_FOLDER.length));
   if (!blob) throw new ClipError('device', `${path} is missing from the clip's files`);
   return blob.text();

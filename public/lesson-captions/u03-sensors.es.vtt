@@ -1,0 +1,103 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:07.033
+Aprende con MatPilot.
+Unidad 3: Sensores y decisiones.
+
+00:00:08.766 --> 00:00:12.120
+Unidad 3, Sensores y decisiones:
+
+00:00:12.200 --> 00:00:17.653
+el robot mira el tapete con su sensor
+de color y elige qué hacer.
+
+00:00:17.733 --> 00:00:22.033
+Aquí: el nivel 3-2.
+
+00:00:22.433 --> 00:00:29.053
+Nivel 3-2, ¿Azul o verde?
+Hay una tarjeta en el cruce.
+
+00:00:29.133 --> 00:00:33.250
+Tarjeta azul: el paquete va hacia arriba,
+a la Casa azul.
+
+00:00:33.330 --> 00:00:36.720
+Cualquier otro color: hacia abajo,
+a la Casa verde.
+
+00:00:36.800 --> 00:00:43.466
+Y el tapete tiene dos versiones.
+Un mismo programa debe pasar las dos.
+
+00:00:43.867 --> 00:00:50.587
+Primero avanza 250 milímetros:
+el sensor de color queda sobre la tarjeta.
+
+00:00:50.667 --> 00:00:57.887
+Luego, “si … si no” (if … else):
+si el sensor de color D ve azul…
+
+00:00:57.967 --> 00:01:02.020
+…gira a la izquierda y sube
+a la Casa azul.
+
+00:01:02.100 --> 00:01:07.567
+Si no, gira a la derecha y baja
+a la Casa verde.
+
+00:01:07.967 --> 00:01:12.420
+Ejecutar (Run) prueba todas
+las versiones del tapete.
+
+00:01:12.500 --> 00:01:18.887
+Aquí la tarjeta es azul: a la izquierda,
+hacia arriba, a la Casa azul.
+
+00:01:18.967 --> 00:01:22.254
+La otra versión: una tarjeta verde.
+
+00:01:22.334 --> 00:01:27.820
+El mismo programa ve verde
+y esta vez baja.
+
+00:01:27.900 --> 00:01:32.634
+Las dos versiones pasan:
+una marca en cada una.
+
+00:01:33.033 --> 00:01:37.786
+Ahora tú: nivel 3-7,
+Sigue las señales.
+
+00:01:37.866 --> 00:01:40.890
+Gira a la izquierda en cada señal azul
+
+00:01:40.970 --> 00:01:45.520
+y detente en la línea roja,
+sin importar cuántas señales haya.
+
+00:01:45.600 --> 00:01:49.750
+Una lista fija de movimientos
+solo sirve para un tapete:
+
+00:01:49.830 --> 00:01:53.233
+mira antes de cada paso pequeño.
+
+00:01:53.733 --> 00:01:58.000
+Para familias y docentes:
+con varias versiones, adivinar no sirve.
+
+00:01:58.080 --> 00:02:04.284
+Un programa que solo sirve para un tapete
+falla en el otro, como en una mesa real.
+
+00:02:05.367 --> 00:02:10.490
+Pruébalo tú en matpilot.org:
+Aprender, unidad 3.
+
+00:02:10.570 --> 00:02:15.060
+Funciona en el navegador
+y no necesitas robot para empezar.

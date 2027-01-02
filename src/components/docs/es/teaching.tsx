@@ -23,7 +23,7 @@ export default function TeachingDocsEs() {
         <MeetingPicture
           watch={{
             word: 'Mirar',
-            text: 'El video de la lección de la unidad, en grupo (todavía no está en español). Dura unos dos minutos.',
+            text: 'El video de la lección de la unidad, en grupo (voz en inglés, subtítulos en español). Dura unos dos minutos.',
           }}
           tryIt={{
             word: 'Probar',

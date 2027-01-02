@@ -184,6 +184,24 @@ language.
 first Spanish left them out as it did: a child read "girar 90° a la izquierda" and looked for it among blocks that said
 "turn".
 
+## The clips' captions
+
+The 18 lesson clips speak English or Thai and have Spanish captions ([ADR 0030](../adr/0030-lesson-videos.md) D12):
+`public/lesson-captions/<unit>.es.vtt`, one file a clip, plain text. To put a line right, change it there;
+`src/lib/learn/lessons/captions.test.ts` says what does not fit. When a clip is filmed again and its English captions
+change, that test names it: put its Spanish right first, then its line in `captions-from.json`, beside the test.
+
+- **Times:** the English cues'. A cue may be cut in two where the voice pauses, never moved away from what the picture shows.
+- **Room:** at most two rows of 42 letters, and 17 letters a second. Say less before saying it faster.
+- **Rows:** break where a breath would be. No row ends with "de", "la", "que", "y" or another word that belongs to the next.
+- **Names:** a unit, a level, a button and a block are called what the Spanish site calls them.
+- **What the picture shows is English.** A block is named in Spanish, in “…”, then as the picture has it, in brackets:
+  “repetir por siempre” (repeat forever). The same for a button, without the quotes: Ejecutar (Run). Once in a clip is
+  enough. The names a program gives (step, side, stairs, go) are the same in every language.
+- **Said the same in all 18:** "Ahora tú: nivel 3-7, …" (Your turn), "Para familias y docentes:" (For parents and
+  teachers), "Pasaste el nivel." (Passed), "Las dos versiones pasan" (Both versions pass), and the last line, "Pruébalo tú
+  en matpilot.org: Aprender, unidad 3."
+
 ## Words the second reading settled
 
 | Not                                                        | But                                                | Why                                                            |
@@ -207,3 +225,6 @@ first Spanish left them out as it did: a child read "girar 90° a la izquierda" 
 - "ganancia" for the gain of a controller, "navegante" for what works out where the robot is, "jardinera" for a flower
   bed (a nursery teacher in Argentina), "bodega", "marrón" beside Mexico's "café".
 - The messages “clear”, “crossing” and “free” stay English, as the programs send them.
+- In the clips' captions: "está en x 900, y 700", where "y" may be read as "and" (the levels write it so too); "Arma la
+  entrega en un bloque tuyo"; "las líneas negras son faros"; and whether the English name in brackets after a block helps
+  or is in the way.

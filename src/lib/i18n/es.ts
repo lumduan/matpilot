@@ -3760,6 +3760,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'lesson.fullScreen': 'Pantalla completa',
   'lesson.voice': 'Voz y subtítulos:',
   'lesson.voiceHint': 'El idioma del sitio: todo el sitio cambia con él.',
+  'lesson.voiceOnly': 'Subtítulos en español. Voz:',
   'lesson.notInLanguage': 'Este video todavía no está en español. Puedes verlo en:',
   'lesson.getting': 'Descargando el video… {percent}%',
   'lesson.offline': 'Este video necesita internet: no está guardado en este dispositivo.',
@@ -3770,7 +3771,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'lesson.captionsFailed': 'No se pudieron abrir los subtítulos.',
   'lesson.save': 'Guardar para ver sin internet: {language} ({size})',
   'lesson.saveHint':
-    'Guarda este video en {language}, con subtítulos en los dos idiomas, en este dispositivo, para verlo sin internet.',
+    'Guarda este video en este dispositivo, con la voz en {language} y subtítulos en español, para verlo sin internet.',
   'lesson.saveOther': 'Guardar también {language} ({size})',
   'lesson.saving': 'Guardando… {percent}%',
   'lesson.savedHere': 'Guardado en este dispositivo: {languages} ({size})',

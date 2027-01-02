@@ -1,0 +1,108 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:06.300
+Aprende con MatPilot.
+Unidad 0: Arma tu robot.
+
+00:00:08.033 --> 00:00:10.970
+Unidad 0, Arma tu robot.
+
+00:00:11.050 --> 00:00:15.587
+Antes del código, el robot
+que se usa en todos los niveles.
+
+00:00:15.667 --> 00:00:20.700
+Tres niveles, con las piezas de verdad
+en tus manos.
+
+00:00:21.100 --> 00:00:28.720
+Nivel 0-1, Conoce al robot con pinza.
+Arrastra la imagen para darle la vuelta.
+
+00:00:28.800 --> 00:00:32.360
+Avanza sobre dos ruedas,
+con una bola atrás,
+
+00:00:32.440 --> 00:00:37.287
+ve el tapete con dos sensores de color
+y agarra cosas con una pinza.
+
+00:00:37.367 --> 00:00:39.240
+La lista nombra sus piezas.
+
+00:00:39.320 --> 00:00:46.333
+Casi todas están en un set SPIKE Prime
+de LEGO Education, y dice cuáles no.
+
+00:00:46.733 --> 00:00:49.560
+Nivel 0-2, Constrúyelo:
+
+00:00:49.640 --> 00:00:53.786
+el robot tiene una guía de construcción,
+como un libro de LEGO.
+
+00:00:53.866 --> 00:01:00.510
+Descarga la guía, imprímela o ábrela
+en una tableta, y construye paso a paso.
+
+00:01:00.590 --> 00:01:03.630
+El modelo también se ve en 3D
+en BrickLink Studio,
+
+00:01:03.710 --> 00:01:07.253
+el programa gratuito de LEGO
+para construir.
+
+00:01:07.333 --> 00:01:10.860
+Cada pieza está fija con pines:
+el robot no se desarma.
+
+00:01:10.940 --> 00:01:17.266
+Se apoya en las ruedas y en la bola,
+y los sensores de color no tocan el piso.
+
+00:01:17.667 --> 00:01:22.850
+Nivel 0-3, Conéctalo:
+los bloques dicen qué puertos usan,
+
+00:01:22.930 --> 00:01:26.554
+así que cada cable va en el puerto
+que el programa espera.
+
+00:01:26.634 --> 00:01:30.730
+Rueda izquierda en B,
+rueda derecha en A,
+
+00:01:30.810 --> 00:01:35.520
+la pinza en E y los sensores de color
+en D y C.
+
+00:01:35.600 --> 00:01:38.520
+Luego instala Pybricks en el hub,
+
+00:01:38.600 --> 00:01:43.034
+y un programa que funcionó en la pantalla
+funciona en el robot real.
+
+00:01:43.533 --> 00:01:46.850
+Para familias y docentes:
+¿todavía no hay robot?
+
+00:01:46.930 --> 00:01:52.283
+Casi todos los demás niveles se ejecutan
+en la pantalla: se puede empezar hoy.
+
+00:01:52.363 --> 00:01:56.806
+Construir el robot en equipo
+es una buena primera sesión.
+
+00:01:57.900 --> 00:02:04.150
+Pruébalo tú en matpilot.org:
+Aprender, unidad 0.
+
+00:02:04.230 --> 00:02:08.365
+Funciona en el navegador
+y no necesitas robot para empezar.

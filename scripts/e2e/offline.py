@@ -9,8 +9,8 @@ the built site that this script serves itself, so it can switch the server off:
    ADR 0030 D5), and nothing of /lessons/ is in the caches (skipped when out/lessons/ is empty);
 3. with the server switched off, every page opens, a Learn level runs in the simulation and
    passes, a link between pages works, and an unknown address shows the site's own 404 page; the
-   Learn map shows the clips' tiles with their pictures, and a clip's player says it needs the
-   internet;
+   Learn map shows the clips' tiles with their pictures, a clip's player says it needs the
+   internet, and the clips' Spanish captions (ADR 0030 D12) come from the copy;
 4. with the browser told it is offline, the button says No internet;
 5. a new build (one page changed) is found as MatPilot opens and saved beside the old copy; a
    notice says so, and Later hides it; the page stays the old build until Reload now, then it is
@@ -274,6 +274,12 @@ def lessons_offline(page, site):
         said = ""
     check("…and a clip's player says it needs the internet", "needs the internet" in said, said)
     page.eval(f"{T('lesson-clip')}?.close()")
+    # The captions in git, of a language the clips do not speak, are the site's own (ADR 0030 D12): a clip
+    # saved on this device has them from the copy.
+    captions = answer(page, "/lesson-captions/u01-moves.es.vtt")
+    check("…and the copy has the clips' Spanish captions, sent as captions",
+          captions.get("status") == 200 and (captions.get("type") or "").startswith("text/vtt")
+          and captions.get("text", "").startswith("WEBVTT"), json.dumps(captions)[:200])
 
 
 CSP = "content-security-policy"

@@ -239,5 +239,9 @@ describe('a clip’s files', () => {
       'from /lessons/u01-moves.en.vtt',
     );
     await expect(captionText(moves, 'en', blobs, async () => '')).rejects.toThrow(ClipError);
+    // Captions in a language the clips do not speak are the site's, not the clip's files (D12).
+    expect(await captionText(moves, 'es', blobs, async (url) => `from ${url}`)).toBe(
+      'from /lesson-captions/u01-moves.es.vtt',
+    );
   });
 });

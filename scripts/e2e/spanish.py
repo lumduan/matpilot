@@ -9,8 +9,8 @@ Mexico's Spanish (`es-MX`):
   (src/lib/i18n/first-paint.ts);
 - the blocks start in English, the button beside them says "En español" and shows them in
   Spanish, and a level's hint quotes the blocks as they are shown;
-- what is not in Spanish yet says so: a Docs page is English, marked as English, and a lesson clip
-  plays in English with the two languages it has;
+- a Docs page is in Spanish; a lesson clip speaks English, with Spanish captions, says so, and has
+  the buttons of the two voices it has (ADR 0030 D12; learn_lessons.py plays it);
 - the language button goes to English and the choice is kept; Thailand's time still means Thai;
 - Spanish words are long: nothing scrolls sideways and no word of a top bar's or a level's button
   stands out of its button, at a phone's width and at 1024, 1280 and 1600;
@@ -213,7 +213,7 @@ def main():
         check("the Blocks page keeps the choice", "cuando empieza el programa" in page.eval(BLOCKS), page.eval(BLOCKS)[:80])
         shot(page, "blocks")
 
-        # --- The Docs, and what is not in Spanish yet ----------------------------------------------
+        # --- The Docs, and a lesson clip's captions -------------------------------------------------
         visit(page, "/docs/get-started")
         check("a Docs page is in Spanish, and is marked so",
               text(page, "document.querySelector('.docs-main h1')") == "Primeros pasos"
@@ -225,9 +225,17 @@ def main():
         page.click(T("learn-lesson-moves"))
         page.until(f"!!{T('lesson-clip-lang-en')}", timeout=30)
         page.wait(0.5)
-        check("a lesson clip plays in English, says it is not in Spanish, and offers its two languages",
+        clip = page.eval(f"{T('lesson-clip')}.innerText")
+        check("a lesson clip speaks English, says its captions are in Spanish, and offers its two voices",
               page.eval(f"{T('lesson-clip-lang-en')}.getAttribute('aria-pressed')") == "true"
-              and page.eval(f"!!{T('lesson-clip-lang-th')}") and "no está en español" in page.eval("document.body.innerText"))
+              and page.eval(f"!!{T('lesson-clip-lang-th')}") and "Subtítulos en español" in clip
+              and "no está en español" not in clip, clip)
+        captions = page.eval("""(async () => {
+          const r = await fetch('/lesson-captions/u01-moves.es.vtt', { cache: 'no-store' });
+          return [r.status, r.headers.get('content-type') ?? '', (await r.text()).slice(0, 6)];
+        })()""")
+        check("…which the site has, in git and not among the clips' files",
+              captions[0] == 200 and captions[1].startswith("text/vtt") and captions[2] == "WEBVTT", str(captions))
         shot(page, "clip")
 
         # --- Long words --------------------------------------------------------------------------

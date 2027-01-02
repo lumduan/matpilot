@@ -1,0 +1,97 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:05.600
+Aprende con MatPilot.
+Unidad 8: El control de Xbox.
+
+00:00:07.333 --> 00:00:12.990
+Unidad 8, El control de Xbox:
+maneja el robot con él.
+
+00:00:13.070 --> 00:00:18.467
+El programa lo lee una y otra vez
+mientras el conductor maneja.
+
+00:00:18.867 --> 00:00:22.570
+Nivel 8-4, A y B mueven la pinza:
+
+00:00:22.650 --> 00:00:28.920
+se grabó cómo manejó un conductor:
+la palanca y los botones.
+
+00:00:29.000 --> 00:00:32.610
+El programa debe leerlos
+como manejó este conductor:
+
+00:00:32.690 --> 00:00:36.734
+A cierra la pinza, B la abre.
+
+00:00:37.133 --> 00:00:43.253
+“repetir por siempre” (repeat forever):
+el robot lee el control cada vez.
+
+00:00:43.333 --> 00:00:45.720
+Maneja con la palanca izquierda…
+
+00:00:45.800 --> 00:00:50.190
+…y gira el motor de la pinza: a un lado
+mientras A está presionado,
+
+00:00:50.270 --> 00:00:53.233
+y hacia el otro lado
+con B presionado.
+
+00:00:53.633 --> 00:00:55.140
+Presiona Ejecutar (Run):
+
+00:00:55.220 --> 00:01:02.116
+el programa lee la grabación
+como si alguien tuviera el control.
+
+00:01:04.000 --> 00:01:05.920
+Entregado.
+
+00:01:06.000 --> 00:01:08.986
+Otra vez, a media velocidad:
+
+00:01:09.066 --> 00:01:13.420
+La grabación junto al tapete muestra
+qué presionó el conductor.
+
+00:01:13.500 --> 00:01:19.570
+La palanca mueve el robot,
+A agarra y B suelta.
+
+00:01:19.650 --> 00:01:26.500
+El botón B abre la pinza,
+y el paquete llegó a casa.
+
+00:01:26.900 --> 00:01:31.520
+Ahora tú: nivel 8-6,
+El conductor de carreras.
+
+00:01:31.600 --> 00:01:34.190
+Lee la grabación:
+
+00:01:34.270 --> 00:01:39.533
+¿qué forma de manejar usa,
+y qué botones mueven la pinza?
+
+00:01:40.033 --> 00:01:44.290
+Para familias y docentes:
+con un control de Xbox de verdad,
+
+00:01:44.370 --> 00:01:49.415
+el nivel 8-9 maneja el robot real
+con este mismo programa.
+
+00:01:50.500 --> 00:01:55.820
+Pruébalo tú en matpilot.org:
+Aprender, unidad 8.
+
+00:01:55.900 --> 00:02:00.906
+Funciona en el navegador
+y no necesitas robot para empezar.

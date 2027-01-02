@@ -1,0 +1,93 @@
+WEBVTT
+
+NOTE
+The Spanish words of this unit's lesson clip, whose voice is English: docs/translation/spanish.md, "The clips' captions".
+
+00:00:00.400 --> 00:00:05.900
+Aprende con MatPilot.
+Unidad 5: Tus propios bloques.
+
+00:00:07.633 --> 00:00:11.560
+Unidad 5, Tus propios bloques:
+
+00:00:11.640 --> 00:00:17.787
+ponle nombre a un trabajo, ármalo una vez
+y úsalo donde haga falta.
+
+00:00:17.867 --> 00:00:22.067
+Aquí: el nivel 5-3.
+
+00:00:22.467 --> 00:00:28.987
+Nivel 5-3, Tus propios escalones:
+una escalera que sube a la Casa verde.
+
+00:00:29.067 --> 00:00:36.200
+Un escalón es un trabajo aparte:
+un bloque llamado “step”, que tú llenas.
+
+00:00:36.600 --> 00:00:39.540
+“definir step” (define step)
+guarda el trabajo:
+
+00:00:39.620 --> 00:00:45.887
+avanza 200 mm, gira a la izquierda,
+sube 150 mm, gira a la derecha.
+
+00:00:45.967 --> 00:00:50.220
+El programa es corto:
+repetir tres veces…
+
+00:00:50.300 --> 00:00:51.820
+…“step”.
+
+00:00:51.900 --> 00:00:56.433
+Corrige un escalón una vez
+y todos quedan corregidos.
+
+00:00:56.833 --> 00:00:58.920
+Presiona Ejecutar (Run).
+
+00:00:59.000 --> 00:01:03.420
+Tres escalones, y cada uno
+lo hace el mismo bloque.
+
+00:01:03.500 --> 00:01:10.353
+Los mismos cuatro movimientos cada vez:
+avanza, izquierda, sube, derecha.
+
+00:01:10.433 --> 00:01:11.953
+Pasaste el nivel.
+
+00:01:12.033 --> 00:01:17.800
+En Python, “step” se convierte
+en una función aparte.
+
+00:01:18.200 --> 00:01:24.220
+Ahora tú: nivel 5-6,
+Un bloque que usa un bloque.
+
+00:01:24.300 --> 00:01:29.890
+Dos escaleras: “stairs” usa “step”
+tres veces,
+
+00:01:29.970 --> 00:01:35.833
+y el programa es: stairs,
+cruzar el descanso, stairs.
+
+00:01:36.333 --> 00:01:38.220
+Para familias y docentes:
+
+00:01:38.300 --> 00:01:43.230
+quienes programan ponen nombres
+para entender los programas grandes.
+
+00:01:43.310 --> 00:01:46.971
+Pregunta: ¿cómo llamarías a esta parte?
+
+00:01:48.067 --> 00:01:54.170
+Pruébalo tú en matpilot.org:
+Aprender, unidad 5.
+
+00:01:54.250 --> 00:01:57.975
+Funciona en el navegador
+y no necesitas robot para empezar.

@@ -5,7 +5,8 @@
   The same evening they saw the plan and agreed to the order of the languages (D7) and to the footer's line (D4); D3's
   steps were in that plan. On 2027-01-02 they tried step 1 and said "ใช้ได้" (it is good), and it went to the dev
   site; the same day they tried step 2, the guide and its addresses, and said the same. Each step goes to matpilot.org
-  only on their word for it.
+  only on their word for it. **The first half of step 3, the captions, is Proposed 2027-01-02** ("Step 3, the
+  captions").
 - Date: 2027-01-01
 - Builds on [ADR 0029](0029-languages.md) (English and Thai), [ADR 0048](0048-thai-addresses.md) (addresses in a
   language), [ADR 0030](0030-lesson-videos.md) (the clips).
@@ -76,6 +77,9 @@ quotes of a block follows it.
 Until step 3 a Spanish page plays the English clips and says that they are in English. The list of the clips' languages
 is its own (`CLIP_LOCALES`), no longer the site's.
 
+➡️ Since the captions (proposed 2027-01-02, below), a unit's clip is read in Spanish there while it speaks English. The
+clips with their words drawn in the picture are still as this says.
+
 ### D7 What a third language costs from now on, and the next ones
 
 Every new word of the site is written three times, and the tests fail until it is. A change to a level's English asks for
@@ -95,9 +99,24 @@ next only when this one has shown that it is used or asked for. The order, agree
   list as Thai's ([ADR 0048](0048-thai-addresses.md)), each with a title and a description of its own (`src/app/es/`). The
   build's check 13 reads that each is in Spanish and names its twins, and `scripts/e2e/spanish_addresses.py` walks them.
 - **The clips are not in Spanish yet**, and the Learn page, the page for teachers and the guide's first page say so: those
-  words go when step 3 brings the voice.
+  words go when step 3 brings the voice. ➡️ They say "voice in English, captions in Spanish" since the captions, below.
 - **Found on the way:** the ruler under a level's mat named its places in English on the Thai and the Spanish site
   ("from the middle of the Bakery"). It names them in the page's language now (`src/lib/learn/ruler-words.ts`).
+
+## Step 3, the captions (Proposed 2027-01-02)
+
+The 18 units' clips have Spanish captions, and their voice stays English (or Thai) until somebody decides on a Spanish
+one. How they are served and what the buttons do is [ADR 0030](0030-lesson-videos.md) D12; how they are written is in
+[docs/translation/spanish.md](../translation/spanish.md), "The clips' captions".
+
+- **Checked as the rest of the Spanish is (D4), with one thing less.** The programs read every cue: the units' and levels'
+  names as the site has them, each quoted block against the blocks' own Spanish, two rows of 42 letters at most, 17
+  letters a second at most, no word of Spain's. Five of the 18 files were read back into English and compared. But the
+  same hand did both, so D4's second and third readers are still to come.
+- **The pictures are English:** the films show the English site. So a caption that names a block says it in Spanish and
+  then as the picture has it: “seguir la línea” (follow the line).
+- **The clips about a page, and the one about installing,** have their words in the picture. They need a film of their own
+  and stay as they are.
 
 ## Consequences
 

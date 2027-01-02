@@ -62,23 +62,24 @@ export default function LearnDocsEs() {
         <p>
           La fila de cada unidad empieza con el video de su lección, antes del primer nivel: un
           video corto, de unos dos minutos, sobre lo que enseña la unidad. Presiona{' '}
-          <strong>Mira la lección</strong> para verlo. Todavía no está en español: lo oyes en inglés
-          o en tailandés, con subtítulos también en esos idiomas; los botones de idioma que están
-          debajo del video cambian el idioma, incluso mientras se reproduce. El video no es un
-          nivel: no tiene estrellas y no se cuenta. Los videos no son parte de la copia que guarda{' '}
+          <strong>Mira la lección</strong> para verlo. Tiene subtítulos en español y la voz en
+          inglés o en tailandés; los botones de idioma que están debajo del video cambian la voz,
+          incluso mientras se reproduce. El video no es un nivel: no tiene estrellas y no se cuenta.
+          Los videos no son parte de la copia que guarda{' '}
           <strong>Guardar en este dispositivo</strong>, así que necesitan internet, a menos que
           también los guardes.
         </p>
         <p>
           Para ver un video sin internet, presiona <strong>Guardar para ver sin internet</strong>{' '}
-          debajo de él: guarda en este dispositivo el video en el idioma en que lo ves, con los
-          subtítulos en los dos idiomas (de 6 a 11 MB por video), y su imagen en el mapa dice{' '}
-          <strong>Guardado</strong>. <strong>Guardar también</strong> guarda además el otro idioma.
-          Sin internet, un video se reproduce en los idiomas en que lo guardaste.{' '}
-          <strong>Quitar</strong>, debajo del video, lo borra del dispositivo. En la barra de
-          arriba, <strong>MatPilot en este dispositivo</strong> dice cuántos videos están guardados
-          y cuánto espacio ocupan, guarda los 18 a la vez, en inglés (primero dice cuánto ocupan), y
-          tiene <strong>Quitar todos</strong>.
+          debajo de él: guarda en este dispositivo el video con la voz que oyes (de 6 a 11 MB por
+          video), y su imagen en el mapa dice <strong>Guardado</strong>.{' '}
+          <strong>Guardar también</strong> guarda además la otra voz. Sin internet, un video se
+          reproduce con las voces que guardaste; sus subtítulos en español son parte de la copia que
+          guarda <strong>Guardar en este dispositivo</strong>. <strong>Quitar</strong>, debajo del
+          video, lo borra del dispositivo. En la barra de arriba,{' '}
+          <strong>MatPilot en este dispositivo</strong> dice cuántos videos están guardados y cuánto
+          espacio ocupan, guarda los 18 a la vez, en inglés (primero dice cuánto ocupan), y tiene{' '}
+          <strong>Quitar todos</strong>.
         </p>
         <Shot
           name="learn-map"
