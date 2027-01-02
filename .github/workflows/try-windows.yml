@@ -25,6 +25,17 @@ jobs:
               os.makedirs(os.path.dirname('out/' + name), exist_ok=True)
               open('out/' + name, 'w', newline='').write(content)
       - run: python scripts/school/make_copy.py out matpilot-school-windows.zip --windows python.zip
-      - run: python scripts/school/try_windows.py matpilot-school-windows.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: matpilot-school-windows.zip
+          archive: false
+          retention-days: 1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: matpilot-school-windows.zip
+          path: copy
+          skip-decompress: true
+      - run: dir copy
+      - run: python scripts/school/try_windows.py copy/matpilot-school-windows.zip
       - if: always()
         run: python scripts/school/test_serve.py
