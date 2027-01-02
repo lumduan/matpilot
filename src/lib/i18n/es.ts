@@ -34,6 +34,8 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'blockHelp.explain': '¿Qué hace este bloque?',
   'blockHelp.close': 'Cerrar',
   'blockHelp.add': 'Agregar al programa',
+  'blockHelp.addInside': 'Agregar adentro',
+  'blockHelp.addBelow': 'Agregar abajo',
   'blockHelp.hint': 'Toca un bloque en la caja de bloques para ver qué hace.',
   'blockHelp.change': 'Cambiar el valor:',
   'blockHelp.ok': 'Aceptar',

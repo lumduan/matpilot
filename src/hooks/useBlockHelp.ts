@@ -44,6 +44,8 @@ export function useBlockHelp(): void {
       explain: words('blockHelp.explain'),
       close: words('blockHelp.close'),
       add: words('blockHelp.add'),
+      addInside: words('blockHelp.addInside'),
+      addBelow: words('blockHelp.addBelow'),
       hint: words('blockHelp.hint'),
       change: words('blockHelp.change'),
       ok: words('blockHelp.ok'),

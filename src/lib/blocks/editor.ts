@@ -113,6 +113,7 @@ import {
   type ToolboxState,
 } from './toolbox';
 import { registerPictureCategories } from './toolbox-category';
+import { installToolboxSwipe } from './toolbox-swipe';
 
 export { loadBlockLanguage, type BlockLanguage } from './register';
 
@@ -461,6 +462,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
   installBlockHelp();
   // On a touch screen: a tap on a toolbox block, and the block menu (./help/sheet.ts, 2026-12-15).
   installTouchHelp();
+  // A finger that lands on a toolbox block moves the toolbox along (./toolbox-swipe.ts, 2027-01-02).
+  installToolboxSwipe();
   // The window that asks for a value on a phone or a tablet (./value-dialog.ts, 2026-12-26).
   installValueDialog();
   registerSearchCategory();

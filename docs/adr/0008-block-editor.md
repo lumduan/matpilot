@@ -165,3 +165,22 @@ have blocks opened with a sentence and not one whole block; Movement and Motors 
   and took 130 px of the program's height for as long as it was open.
 - A Learn level on a phone keeps its one row: its few blocks are always open, over the program.
 - Nothing changes on a wider window.
+
+## Amendment, 2027-01-02, evening (proposed): a program built with a finger
+
+Two things stopped somebody on a phone in the second unit, seen with fresh eyes on the site of that day.
+
+- **A swipe along the toolbox's blocks moves them, also when the finger lands on one.** Blockly 13.5 takes
+  the block under the finger whichever way the finger goes, and let go over the toolbox the block is thrown
+  away: nothing seemed to happen. In a level the blocks fill their row, so "repeat", off its right end, could
+  be reached by the thin scroll bar only. Now a finger that goes along the row (within 30° of it) scrolls, and
+  one that goes toward the program takes the block out, as Blockly did until version 12
+  (`src/lib/blocks/toolbox-swipe.ts`). A mouse drags as before. The amendment of 2026-12-30 above says
+  "dragging sideways still scrolls": that was true between the blocks only.
+- **Add puts a block inside too.** Add to the program always put a tapped block under the last one, so an
+  empty "repeat" could be filled by dragging only. When the program ends with a block that holds others, the
+  card has two buttons, each with a little drawing: **Add inside** and **Add below**
+  (`programInside` in `src/lib/blocks/help/join.ts`). Inside means after what it holds already. Under "repeat
+  forever" nothing can go: there is then Add inside alone. In every other case the card is as it was.
+
+`scripts/e2e/blocks_by_finger.py` checks both on a phone, a tablet and with a mouse.
