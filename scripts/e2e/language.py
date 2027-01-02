@@ -217,8 +217,12 @@ def main():
         check("Bangkok: the home page is in Thai",
               text(page, "document.querySelector('.home-hero h1')") == "สร้างหุ่น เขียนโค้ด แล้วดูมันวิ่ง",
               text(page, "document.querySelector('.home-hero h1')"))
-        check("Bangkok: <html lang> is th, and the button says ไทย",
-              page.eval("document.documentElement.lang") == "th" and text(page, T("language-button")) == "ไทย")
+        check("Bangkok: <html lang> is th, and the button says TH",
+              page.eval("document.documentElement.lang") == "th" and text(page, T("language-button")) == "TH")
+        check("each language has its flag, on the button and in the list",
+              page.eval("document.querySelectorAll('.language-button .language-flag').length") == 1
+              and page.eval("[...document.querySelectorAll('.language-option')]"
+                            ".every((each) => each.querySelector('.language-flag') && each.textContent.trim())"))
         check("Bangkok: the top bar's Learn link is เรียน", text(page, T("nav-learn")) == "เรียน", text(page, T("nav-learn")))
         check("Bangkok: a note says parts are still in English", page.eval(f"!!{T('language-note')}"))
         visit(page, "/learn", "Asia/Bangkok")

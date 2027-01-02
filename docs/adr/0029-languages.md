@@ -48,6 +48,13 @@ A button at the right end of every page's top bar (the same bar in the app) show
 in this browser (`localStorage`, `matpilot.locale.v1`) and wins over the automatic choice from
 then on.
 
+> **Amendment 2027-01-02, a flag and letters** (the maintainer's ask: easier to understand and better to look at). The
+> button shows the language's flag and its letters ("EN", "TH", "ES") in the place of a globe, and each name in the list
+> has its flag before it (`src/components/LanguageFlag.tsx`, drawn here: Windows has no flags in its emoji font). A flag
+> is a country's, and a language is spoken in many, so it never stands alone. English has the United Kingdom's; Spanish
+> has Mexico's, as its words are written for Latin America ([ADR 0061](0061-spanish.md) D1). The button stays as wide as
+> it was: 4 px more cost some bars a row on a phone.
+
 ### D3 The automatic choice: in the browser (to be confirmed)
 
 Asked for: Thai when the visitor is in Thailand, by location. A static site cannot know where a
