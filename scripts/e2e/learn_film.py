@@ -25,6 +25,8 @@ import sys
 import tempfile
 import time
 
+from PIL import ImageChops
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
 import docs_pictures as dp  # noqa: E402
@@ -182,6 +184,7 @@ def the_drawing(page):
     folder = tempfile.mkdtemp(prefix="matpilot-film-saved-")
     page.send("Browser.setDownloadBehavior", {"behavior": "allow", "downloadPath": folder})
     opened(page, "draw", SQUARE)
+    at_rest = page.shot(page.rect(VIEW)).convert("RGB")
     shot(page, "draw-button")
     check("Video is beside Save the picture", page.eval(f"{T('film-open')}.parentElement === {T('draw-save')}.parentElement && {T('film-open')}.ariaDisabled !== 'true'"))
     press_video(page)
@@ -203,6 +206,14 @@ def the_drawing(page):
           len(file) == says["bytes"] and boxes(file) == ["ftyp", "moov", "mdat"], f"{len(file)} {boxes(file)[:6]}")
     check("the page says it is saved", "aved" in page.eval(f"{T('film-said')}.innerText"))
     shutil.rmtree(folder, ignore_errors=True)
+    check("Save has the focus", page.eval(f"document.activeElement === {T('film-save')}"))
+    page.eval(f"{T('film-dialog')}.querySelector('.dialog-header button').click()")
+    page.wait(0.5)
+    page.eval("window.scrollTo(0, 0); for (const each of document.querySelectorAll('*')) if (each.scrollTop && !each.closest('.injectionDiv')) each.scrollTop = 0")
+    page.wait(0.5)
+    now = page.shot(page.rect(VIEW)).convert("RGB")
+    changed = sum(count for count, colour in ImageChops.difference(at_rest, now).getcolors(1 << 24) if max(colour) > 24)
+    check("the page's own view is as it was", at_rest.size == now.size and changed < at_rest.width * at_rest.height / 500, f"{changed} points")
 
 
 def stopping(page):

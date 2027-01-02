@@ -155,6 +155,9 @@ function Film({ film }: { readonly film: Blob }) {
   const words = useWords();
   const lessMotion = useLessMotion();
   const player = useRef<HTMLVideoElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  // Stop had the focus, and is gone: what comes next has it, and a screen reader says so.
+  useEffect(() => keep.current?.focus({ preventScroll: true }), []);
   useEffect(() => {
     if (!player.current) return;
     const address = URL.createObjectURL(film);
@@ -194,8 +197,8 @@ function Film({ film }: { readonly film: Blob }) {
       <button
         type="button"
         className={`button film-press ${tonedClass('save')}`}
+        ref={keep}
         onClick={() => void save()}
-        data-autofocus
         data-testid="film-save"
       >
         <ButtonPicture name="save" />

@@ -94,7 +94,11 @@ export class FilmEncoder {
     frame.close();
     this.#count += 1;
     while (this.#encoder.encodeQueueSize > WAITING && !this.#failed) {
-      await new Promise((resolve) => setTimeout(resolve, 2));
+      // Chrome before 106 does not say when one is taken. In a hidden tab a timer alone would crawl.
+      await new Promise((resolve) => {
+        this.#encoder.addEventListener('dequeue', resolve, { once: true });
+        setTimeout(resolve, 20);
+      });
     }
   }
 
