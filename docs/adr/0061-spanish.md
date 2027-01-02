@@ -1,10 +1,11 @@
 # ADR 0061: The site in Spanish
 
-- Status: **Accepted** 2027-01-01, and its step 1 on 2027-01-02. The maintainer chose the language and asked for the work to start: "ไม่รู้จักเจ้าของภาษา
+- Status: **Accepted** 2027-01-01, and its steps 1 and 2 on 2027-01-02. The maintainer chose the language and asked for the work to start: "ไม่รู้จักเจ้าของภาษา
   หา asr ก่อน และเริ่มทำได้" (they know no native speaker; find the open speech recognisers first; start).
   The same evening they saw the plan and agreed to the order of the languages (D7) and to the footer's line (D4); D3's
   steps were in that plan. On 2027-01-02 they tried step 1 and said "ใช้ได้" (it is good), and it went to the dev
-  site. Each step goes to matpilot.org only on their word for it.
+  site; the same day they tried step 2, the guide and its addresses, and said the same. Each step goes to matpilot.org
+  only on their word for it.
 - Date: 2027-01-01
 - Builds on [ADR 0029](0029-languages.md) (English and Thai), [ADR 0048](0048-thai-addresses.md) (addresses in a
   language), [ADR 0030](0030-lesson-videos.md) (the clips).
