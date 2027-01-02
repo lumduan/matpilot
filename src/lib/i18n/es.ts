@@ -3895,7 +3895,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'learners.new': 'Alguien más',
   'learners.change': 'Cambiar cara o nombre',
   'learners.menu': '{name}: cara, nombre y estrellas',
-  'learners.more': 'Mostrar {n} estudiantes más',
+  'learners.more': 'Mostrar a los demás estudiantes ({n})',
   'learners.name': 'Nombre',
   'learners.ok': 'OK',
 
@@ -3945,17 +3945,17 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'backup.ownLevels': 'Tus propios niveles: {n}',
   'backup.robots': 'Robots: {n}',
   'backup.mats': 'Tapetes: {n}, {paths} de ellos con una ruta',
-  'backup.skipped': '{n} partes no se pudieron leer y quedan fuera.',
+  'backup.skipped': 'Partes que no se pudieron leer y quedan fuera: {n}.',
   'backup.rule':
     'Restaurar agrega lo que todavía no está aquí. Si hay alguien con el mismo nombre, en cada nivel se queda el mejor de los dos resultados. Aquí no se elimina nada.',
   'backup.restoreNow': 'Restaurar',
   'backup.restoring': 'Restaurando… {done} de {total}',
   'backup.restored':
     'Se restauró “{file}”. Estudiantes que ya estaban aquí con el mismo nombre: {merged}; estudiantes nuevos: {learners}; otras cosas agregadas: {added}; ya estaban aquí: {same}.',
-  'backup.restoredPaths': '{n} rutas volvieron a sus tapetes.',
+  'backup.restoredPaths': 'Rutas que volvieron a sus tapetes: {n}.',
   'backup.learnersLeft':
-    '{n} estudiantes quedaron fuera: esta computadora ya tiene el máximo que guarda.',
-  'backup.restoredFailed': '{n} partes no se pudieron leer o guardar.',
+    'Estudiantes que quedaron fuera, porque esta computadora ya tiene el máximo que guarda: {n}.',
+  'backup.restoredFailed': 'Partes que no se pudieron leer o guardar: {n}.',
   'backup.tooLarge': 'Este archivo es demasiado grande para ser un respaldo de MatPilot.',
   'backup.notJson': 'Este archivo no es un respaldo de MatPilot (no es JSON).',
   'backup.notBackup':

@@ -207,7 +207,7 @@ export const EN = {
   'blocks.pad.state.waiting': 'waiting',
   'blocks.pad.state.idle': 'idle',
   'blocks.pad.state.searching': 'searching',
-  'blocks.pad.state.notfound': 'notfound',
+  'blocks.pad.state.notfound': 'not found',
   'blocks.pad.state.lost': 'lost',
   'blocks.pad.state.menu': 'menu',
   'blocks.pad.state.ended': 'ended',
@@ -270,7 +270,7 @@ export const EN = {
   'code.locked':
     'The grey parts are made from the blocks and the devices. Change them with the blocks.',
   'code.problemsOne': 'One problem: the blocks stay as they are until it is fixed.',
-  'code.problemsMany': '{n} problems: the blocks stay as they are until it is fixed.',
+  'code.problemsMany': '{n} problems: the blocks stay as they are until they are fixed.',
   'code.showIt': 'Show it in the Python',
   'code.line': 'Line {line}: {message}',
   'code.compilerSays': 'The hub’s compiler says: {message}',
@@ -767,9 +767,9 @@ export const EN = {
   'hub.error.firmware.title': 'This hub cannot run MatPilot programs',
   'hub.error.firmware': '{reason} Update the hub to Pybricks firmware v4.0.1 or newer.',
   'hub.error.firmware.protocol':
-    'The hub reports Pybricks protocol "{revision}"; MatPilot needs 1.{minor} or newer within 1.x.',
+    'The hub reports Pybricks protocol “{revision}”; MatPilot needs 1.{minor} or newer within 1.x.',
   'hub.error.firmware.usbProtocol':
-    'The hub reports Pybricks protocol "{revision}"; USB needs 1.{minor} or newer within 1.x (Pybricks v4.1.1 or newer).',
+    'The hub reports Pybricks protocol “{revision}”; USB needs 1.{minor} or newer within 1.x (Pybricks v4.1.1 or newer).',
   'hub.error.firmware.mpy': 'The hub does not accept programs in the MicroPython .mpy v6 format.',
   'hub.error.noUsb.title': 'USB is not available in this browser',
   'hub.error.noUsb':
@@ -2038,7 +2038,7 @@ export const EN = {
   'path.problem.swap': '{left} is not on the robot’s left of {right}: swap them.',
   'path.problem.lineUpEdge': 'A sensor reaches the mat’s edge before both see the line.',
   'path.problem.lineUpFar':
-    'Both sensors do not reach the line within {mm} mm: the robot stops there.',
+    'The two sensors do not both reach the line within {mm} mm: the robot stops there.',
   'path.problem.lineUpRocks':
     'The robot does not settle on the line’s edge within 6 s: the sensors rock across it. Meet the line less slanted, or lower LINE_UP_GAIN.',
   'path.problem.betweenTwo':
@@ -3435,7 +3435,7 @@ export const EN = {
   'cert.finished': 'has finished',
   'cert.unit': 'Unit {n}: {title}',
   'cert.stars': '{stars} of {most} stars, in {levels} levels',
-  'cert.levels': "The unit's levels",
+  'cert.levels': 'The unit’s levels',
   'cert.print': 'Print',
   'cert.picture': 'Save as a picture',
   'cert.pictureSaved': 'Saved in Downloads.',
@@ -3779,7 +3779,7 @@ export const EN = {
   'learners.new': 'A new learner',
   'learners.change': 'Change face or name',
   'learners.menu': '{name}: face, name and stars',
-  'learners.more': 'Show {n} more learners',
+  'learners.more': 'Show the other learners ({n})',
   'learners.name': 'Name',
   'learners.ok': 'OK',
   'face.one': 'Face',
@@ -3826,16 +3826,16 @@ export const EN = {
   'backup.ownLevels': 'Your own levels: {n}',
   'backup.robots': 'Robots: {n}',
   'backup.mats': 'Mats: {n}, {paths} of them with a path',
-  'backup.skipped': '{n} parts could not be read, and are left out.',
+  'backup.skipped': 'Parts that could not be read, and are left out: {n}.',
   'backup.rule':
     'Restoring adds what is not here yet. A learner with the same name keeps, for each level, the better of the two. Nothing here is deleted.',
   'backup.restoreNow': 'Restore',
   'backup.restoring': 'Restoring… {done} of {total}',
   'backup.restored':
-    'Restored “{file}”: {merged} learners added to the same name here, {learners} new learners, {added} other things added, {same} already here.',
-  'backup.restoredPaths': '{n} paths put back on their mats.',
-  'backup.learnersLeft': '{n} learners were left out: this computer has as many as it keeps.',
-  'backup.restoredFailed': '{n} parts could not be read or kept.',
+    'Restored “{file}”. Learners added to the same name here: {merged}. New learners: {learners}. Other things added: {added}. Already here: {same}.',
+  'backup.restoredPaths': 'Paths put back on their mats: {n}.',
+  'backup.learnersLeft': 'Learners left out, as this computer has as many as it keeps: {n}.',
+  'backup.restoredFailed': 'Parts that could not be read or kept: {n}.',
   'backup.tooLarge': 'This file is too large to be a MatPilot backup.',
   'backup.notJson': 'This file is not a MatPilot backup (it is not JSON).',
   'backup.notBackup':
@@ -4484,7 +4484,7 @@ export const EN = {
   'stars.holds': '{levels} levels passed, {stars} stars',
   'stars.whose': 'Whose stars are these?',
   'stars.keep': 'Keep them here',
-  'stars.gains': '{n} more stars',
+  'stars.gains': 'new stars: {n}',
   'stars.hasAll': 'has them all',
   'stars.here': '{name} has all of these stars.',
   'stars.someoneElse': 'They are someone else’s',
