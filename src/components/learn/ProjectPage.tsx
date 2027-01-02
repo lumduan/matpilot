@@ -9,8 +9,14 @@ import { useLearnProgress } from '@/hooks/useLearn';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 import { useWords } from '@/hooks/useLocale';
 import { hasProgram } from '@/lib/learn/level';
-import { PROJECTS, projectById, projectNumber, type ProjectCard } from '@/lib/learn/cards';
-import { projectNextToDo, unitResult } from '@/lib/learn/progress';
+import {
+  PROJECTS,
+  ROBOT_LEVELS,
+  projectById,
+  projectNumber,
+  type ProjectCard,
+} from '@/lib/learn/cards';
+import { certificateResult, projectNextToDo, unitResult } from '@/lib/learn/progress';
 import { shownProject } from '@/lib/learn/texts';
 import { AskAboutPlace } from './AskYourOwnAi';
 import { Certificate } from './Certificate';
@@ -36,7 +42,7 @@ export function ProjectPage({ id }: { id: string }) {
   const shown = shownProject(project, projectTexts);
   const ids = project.levels.map((level) => level.id);
   const result = unitResult(progress, ids);
-  const { next, begun } = projectNextToDo(progress, ids);
+  const { next, begun } = projectNextToDo(progress, ids, ROBOT_LEVELS);
   // Races have neither a robot nor blocks (ADR 0040).
   const robot = project.levels.some(hasProgram);
   return (
@@ -64,7 +70,7 @@ export function ProjectPage({ id }: { id: string }) {
           <p>{shown.about}</p>
           <p className="learn-project-progress">
             <UnitProgress done={result.passed} of={result.levels} />
-            {result.done && (
+            {certificateResult(progress, project.levels).done && (
               <button
                 type="button"
                 className="button button-small learn-certificate-open"
@@ -133,7 +139,7 @@ export function ProjectPage({ id }: { id: string }) {
       {certificate && (
         <Certificate
           of={projectCertificate(project, projectTexts, words)}
-          result={result}
+          progress={progress}
           onClose={() => setCertificate(false)}
         />
       )}
@@ -181,10 +187,7 @@ export function ProjectsPage() {
       {certificate && (
         <Certificate
           of={projectCertificate(certificate, projectTexts, words)}
-          result={unitResult(
-            progress,
-            certificate.levels.map((level) => level.id),
-          )}
+          progress={progress}
           onClose={() => setCertificate(null)}
         />
       )}

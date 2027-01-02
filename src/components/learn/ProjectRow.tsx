@@ -4,9 +4,14 @@ import { PageLink as Link } from '@/components/PageLink';
 import { Icon } from '@/components/Icon';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
-import { type ProjectCard, projectHref, projectNumber } from '@/lib/learn/cards';
+import { ROBOT_LEVELS, type ProjectCard, projectHref, projectNumber } from '@/lib/learn/cards';
 import type { LevelKind } from '@/lib/learn/level';
-import { projectNextToDo, unitResult, type Progress } from '@/lib/learn/progress';
+import {
+  certificateResult,
+  projectNextToDo,
+  unitResult,
+  type Progress,
+} from '@/lib/learn/progress';
 import { shownProject, type LevelTexts, type ProjectTexts } from '@/lib/learn/texts';
 import type { CertificateOf } from './Certificate';
 import { LevelBubble, UnitProgress } from './MapParts';
@@ -78,7 +83,7 @@ export function ProjectRow({
   const shown = shownProject(project, projectTexts);
   const ids = project.levels.map((level) => level.id);
   const result = unitResult(progress, ids);
-  const { next, begun } = projectNextToDo(progress, ids);
+  const { next, begun } = projectNextToDo(progress, ids, ROBOT_LEVELS);
   return (
     <section
       className="learn-unit-row learn-project-row"
@@ -92,7 +97,7 @@ export function ProjectRow({
         </span>{' '}
         {shown.title}
         <UnitProgress done={result.passed} of={result.levels} />
-        {result.done && (
+        {certificateResult(progress, project.levels).done && (
           <button
             type="button"
             className="button button-small learn-certificate-open"

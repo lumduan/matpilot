@@ -194,19 +194,21 @@ export function withPass(progress: Progress, id: string, stars: number, blocks: 
  * - else the first level after it not yet passed;
  * - else, and when nothing has been played, the first level not yet passed, from the start.
  * An optional unit's level is chosen only after the last one played was in it: Start begins at
- * level 1-1, and Carry on never goes back to the real-robot levels. `null` when every level is
- * passed.
+ * level 1-1, and Carry on never goes back to the real-robot levels. A level for the real robot
+ * inside a unit (`robot`) comes up once, in its turn, and holds nobody there: a child without a
+ * robot goes on (ADR 0031, D17). `null` when every level is passed.
  */
 export function nextToDo(
   progress: Progress,
   ids: readonly string[],
   optional: ReadonlySet<string> = new Set(),
+  robot: ReadonlySet<string> = new Set(),
 ): string | null {
   const open = (id: string) => !levelProgress(progress, id).passed;
   const last = progress.last;
   const at = last === undefined ? -1 : ids.indexOf(last);
   if (at >= 0 && last !== undefined) {
-    if (open(last)) return last;
+    if (open(last) && !robot.has(last)) return last;
     const inOptional = optional.has(last);
     const after = ids.slice(at + 1).find((id) => open(id) && (inOptional || !optional.has(id)));
     if (after) return after;
@@ -222,11 +224,12 @@ export function nextToDo(
 export function projectNextToDo(
   progress: Progress,
   ids: readonly string[],
+  robot: ReadonlySet<string> = new Set(),
 ): { readonly next: string | null; readonly begun: boolean } {
   const begun =
     ids.some((id) => levelProgress(progress, id).passed) ||
     (progress.last !== undefined && ids.includes(progress.last));
-  return { next: nextToDo(progress, ids), begun };
+  return { next: nextToDo(progress, ids, new Set(), robot), begun };
 }
 
 /** A progress file, to keep it safe or carry it to another computer (ADR 0022). */
@@ -361,7 +364,7 @@ export const hasCourseStars = (progress: Progress): boolean =>
 export const passedCount = (progress: Progress): number =>
   Object.values(progress.levels).filter((each) => each.passed).length;
 
-/** A unit's results, for its certificate (ADR 0022): done when every level is passed. */
+/** The results of some levels: a unit's count, or its certificate's (`certificateResult`). */
 export interface UnitResult {
   readonly passed: number;
   readonly levels: number;
@@ -382,3 +385,28 @@ export function unitResult(progress: Progress, ids: readonly string[]): UnitResu
     done: ids.length > 0 && passed === ids.length,
   };
 }
+
+/**
+ * The levels a certificate is for (ADR 0031, D17): every level on the screen, and those of the real
+ * robot that are done. A child without a robot earns it too; the building unit, which has no
+ * others, takes them all.
+ */
+export function certificateLevels<T extends { readonly id: string; readonly kind: string }>(
+  progress: Progress,
+  levels: readonly T[],
+): readonly T[] {
+  if (levels.every((level) => level.kind === 'guide')) return levels;
+  return levels.filter(
+    (level) => level.kind !== 'guide' || levelProgress(progress, level.id).passed,
+  );
+}
+
+/** A unit's or a project's certificate: earned or not, and the stars on it. */
+export const certificateResult = (
+  progress: Progress,
+  levels: readonly { readonly id: string; readonly kind: string }[],
+): UnitResult =>
+  unitResult(
+    progress,
+    certificateLevels(progress, levels).map((level) => level.id),
+  );

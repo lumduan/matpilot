@@ -11,7 +11,12 @@ import { DATE_LOCALES } from '@/lib/i18n/locales';
 import { shownTitle } from '@/lib/learn/texts';
 import type { LevelCard } from '@/lib/learn/cards';
 import { faceOf } from '@/lib/learn/learners';
-import { MAX_NAME_LENGTH, type UnitResult } from '@/lib/learn/progress';
+import {
+  MAX_NAME_LENGTH,
+  certificateLevels,
+  certificateResult,
+  type Progress,
+} from '@/lib/learn/progress';
 import { PROJECT_NAME } from '@/lib/project';
 import { LearnerFace } from './LearnerFace';
 import { LevelThumb } from './LevelThumb';
@@ -34,11 +39,11 @@ export interface CertificateOf {
  */
 export function Certificate({
   of,
-  result,
+  progress,
   onClose,
 }: {
   of: CertificateOf;
-  result: UnitResult;
+  progress: Progress;
   onClose: () => void;
 }) {
   const [name, setName] = useLearnerName();
@@ -59,11 +64,13 @@ export function Certificate({
     month: 'long',
     year: 'numeric',
   });
+  const levels = certificateLevels(progress, of.levels);
+  const result = certificateResult(progress, of.levels);
   const five = Math.round((result.stars / result.most) * 5);
   const stars = `${'★'.repeat(five)}${'☆'.repeat(5 - five)} ${words('cert.stars', { stars: result.stars, most: result.most, levels: result.levels })}`;
   const savePicture = () =>
     void picture.save(
-      `matpilot-certificate-${of.levels[0]?.number?.split('-')[0] ?? 'learn'}.png`,
+      `matpilot-certificate-${levels[0]?.number?.split('-')[0] ?? 'learn'}.png`,
       {
         brand: words('cert.brand', { name: PROJECT_NAME }),
         title: words('cert.title'),
@@ -76,7 +83,7 @@ export function Certificate({
         date,
         site: 'matpilot.org',
       },
-      of.levels.map((level) => ({
+      levels.map((level) => ({
         id: level.id,
         label: `${level.number} ${shownTitle(level, levelTexts)}`,
       })),
@@ -114,7 +121,7 @@ export function Certificate({
           {stars}
         </p>
         <ul className="learn-certificate-levels" aria-label={of.levelsLabel}>
-          {of.levels.map((level) => (
+          {levels.map((level) => (
             <li key={level.id}>
               <span className="learn-thumb">
                 <LevelThumb level={level} />

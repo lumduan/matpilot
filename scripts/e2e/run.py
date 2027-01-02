@@ -74,6 +74,7 @@ CHECKS = {
     "learn_level_tools": 34,
     "learn_low_window": 95,
     "learn_near_miss": 86,
+    "learn_no_robot": 25,
     "learn_own_level": 70,
     "learn_share_level": 123,
     "learn_own_more": 75,

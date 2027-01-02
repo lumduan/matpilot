@@ -66,6 +66,13 @@ export const ALL_LEVELS: readonly LevelCard[] = [
   ...PROJECTS.flatMap((project) => project.levels),
 ];
 
+/** The levels for the real robot outside unit 0, where nobody is held up without one (ADR 0031, D17). */
+export const ROBOT_LEVELS: ReadonlySet<string> = new Set(
+  ALL_LEVELS.filter((level) => level.kind === 'guide' && !OPTIONAL_LEVELS.has(level.id)).map(
+    (level) => level.id,
+  ),
+);
+
 /** Anything with a level's id: a level, its card, or a made level (ADR 0023). */
 type WithId = Pick<Level, 'id'>;
 
@@ -111,3 +118,9 @@ export function nextInPlace(level: WithId): LevelCard | null {
   const list = place.kind === 'unit' ? LEVELS : place.project.levels;
   return list[list.findIndex((each) => each.id === level.id) + 1] ?? null;
 }
+
+/** Where a child without a robot goes on from a level that needs one: out of unit 0 too. */
+export const nextWithoutRobot = (level: WithId): LevelCard | null =>
+  OPTIONAL_LEVELS.has(level.id)
+    ? (LEVELS.find((each) => !OPTIONAL_LEVELS.has(each.id)) ?? null)
+    : nextInPlace(level);

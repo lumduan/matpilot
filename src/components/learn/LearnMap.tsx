@@ -9,10 +9,19 @@ import { useWords } from '@/hooks/useLocale';
 import { useSaid } from '@/hooks/useSaid';
 import type { WordKey } from '@/lib/i18n/words';
 import { lessonFor } from '@/lib/learn/lessons/lessons';
-import { LEVELS, OPTIONAL_LEVELS, PROJECTS, UNITS, findCard, inAProject } from '@/lib/learn/cards';
+import {
+  LEVELS,
+  OPTIONAL_LEVELS,
+  PROJECTS,
+  ROBOT_LEVELS,
+  UNITS,
+  findCard,
+  inAProject,
+} from '@/lib/learn/cards';
 import {
   MAX_PROGRESS_FILE_BYTES,
   levelProgress,
+  certificateResult,
   nextToDo,
   passedCount,
   unitResult,
@@ -79,7 +88,6 @@ export function LearnMap() {
         levelsLabel: words('cert.levels'),
       }
     : shownProject && projectCertificate(shownProject, projectTexts, words);
-  const certificateLevels = (shownUnit ?? shownProject)?.levels ?? [];
   const picker = useRef<HTMLInputElement>(null);
   const openFile = async (file: File | undefined) => {
     if (!file) return;
@@ -118,6 +126,7 @@ export function LearnMap() {
         progress,
         LEVELS.map((level) => level.id),
         OPTIONAL_LEVELS,
+        ROBOT_LEVELS,
       )
     : null;
   const passed = LEVELS.filter((level) => levelProgress(progress, level.id).passed).length;
@@ -209,10 +218,7 @@ export function LearnMap() {
                       of={unit.levels.length}
                     />
                   )}
-                  {unitResult(
-                    progress,
-                    unit.levels.map((level) => level.id),
-                  ).done && (
+                  {certificateResult(progress, unit.levels).done && (
                     <button
                       type="button"
                       className="button button-small learn-certificate-open"
@@ -296,14 +302,7 @@ export function LearnMap() {
         <p className="muted">{words('footer.trademarks')}</p>
       </div>
       {certificateOf && (
-        <Certificate
-          of={certificateOf}
-          result={unitResult(
-            progress,
-            certificateLevels.map((level) => level.id),
-          )}
-          onClose={() => setCertificate(null)}
-        />
+        <Certificate of={certificateOf} progress={progress} onClose={() => setCertificate(null)} />
       )}
       {lessonUnit && lesson && (
         <LessonClip lesson={lesson} unit={lessonUnit} onClose={() => setLessonOf(null)} />
