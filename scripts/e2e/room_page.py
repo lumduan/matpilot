@@ -145,7 +145,7 @@ def only_here(page, address, name):
 
 
 def ways_in_and_out(page):
-    size(page, "laptop")
+    size(page, "wide")
     for locale in WORDS:
         page.go(f"{BASE}/docs")
         page.eval(f"localStorage.setItem({json.dumps(LOCALE)}, {json.dumps(locale)})")
@@ -153,6 +153,9 @@ def ways_in_and_out(page):
         page.until("!document.documentElement.hasAttribute('data-words-wait') && !!document.getElementById('room-title')", timeout=30)
         check(f"the Docs for grown-ups lead there, {locale}", page.eval(
             "!!document.getElementById('room-title').closest('section').querySelector('a[href=\"/room\"]')"))
+        page.eval("document.getElementById('room-title').scrollIntoView({ block: 'start', behavior: 'instant' })")
+        page.wait(0.5)
+        page.shot().save(os.path.join(SHOTS, f"docs-{locale}.png"))
     check("the top menu does not", page.eval("!document.querySelector('header a[href=\"/room\"]')"))
     with urllib.request.urlopen(f"{BASE}/sitemap.xml", timeout=10) as answer:
         check("nor the sitemap", b"/room<" not in answer.read())

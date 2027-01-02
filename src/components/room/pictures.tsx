@@ -30,7 +30,7 @@ export function TypePicture() {
         d="M30 72h100M30 84h100"
         stroke={INK}
         strokeWidth="8"
-        strokeDasharray="8 8.4"
+        strokeDasharray="8 7.33"
         strokeLinecap="butt"
       />
       <path d="M54 96h52" stroke={INK} strokeWidth="8" />
