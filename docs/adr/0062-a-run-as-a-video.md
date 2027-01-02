@@ -118,10 +118,10 @@ that a film was made.
 
 ## Not done, and why
 
-- **Sound.** The motors' sounds could be made again and encoded, but encoders of sound differ more between
-  browsers, and films in chats play without sound first.
+- **Sound.** The motors' sounds could be made again, but it is a second encoder and a second track in the
+  file, more that can differ between browsers, and the film says what it has to say without.
 - **A film of the blocks beside the robot.** It would show how; the letters would be too small on a phone. The
   program has its own picture ([ADR 0042](0042-share-a-program-by-link.md)).
-- **A run on the Mats page, today's level's row, a race.** The first would be the next place to ask for it.
+- **A run on the Mats page.** It would be the next place to ask for it.
 - **Real phones.** All of this was tried in the engines on a server, in none on a phone in a hand. Before it is
   called finished: an iPhone and an Android phone, a film each, sent to the other in the family's app.

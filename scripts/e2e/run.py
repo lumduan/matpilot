@@ -70,7 +70,7 @@ CHECKS = {
     "learn_coach": 307,
     "learn_colour_sensors": 80,
     "learn_draw": 145,
-    "learn_film": 300,
+    "learn_film": 250,
     "learn_find_unit": 22,
     "learn_level_tools": 34,
     "learn_low_window": 95,

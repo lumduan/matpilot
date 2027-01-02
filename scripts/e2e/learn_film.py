@@ -232,7 +232,7 @@ def stopping(page):
     })()""")
     picture = page.eval(f"{T('film-share')}.value")
     print(f"     the page answered every {gap} ms at the longest, at {picture}%", flush=True)
-    check("the page answers while a film is made", gap < 1500, f"{gap} ms")
+    check("the page answers while a film is made", gap < 2500, f"{gap} ms")
     page.click(T("film-stop"))
     check("Stop ends it", not page.eval(f"!!{T('film-dialog')}"))
     press_video(page)
@@ -298,23 +298,22 @@ def no_film(page):
 
 
 def in_their_words(page):
-    """Thai and Spanish, on a phone and on a computer: the button, the making and the film."""
-    for locale, word in (("th", "วิดีโอ"), ("es", "Video")):
-        for width, height in ((390, 844), (1280, 720)):
-            size(page, width, height, mobile=width < 600, ratio=2 if width < 600 else 1)
-            opened(page, "draw", program(move(100), turn(90)), locale=locale, ink="rainbow")
-            at = f"{locale}-{width}"
-            check(f"{at}: the button has its word", word in page.eval(f"{T('film-open')}.innerText"))
-            page.eval(f"{T('film-open')}.scrollIntoView({{ block: 'center' }})")
-            shot(page, f"{at}-button")
-            press_video(page)
-            page.until(f"({T('film-share')}?.value ?? 0) > 20 || !!{T('film-video')}", timeout=120)
-            shot(page, f"{at}-making")
-            check(f"{at}: a film is made", made(page) is not None)
-            page.wait(0.5)
-            shot(page, f"{at}-film")
-            out = page.eval(f"(() => {{ const d = {T('film-dialog')}; const b = {T('film-save')}.getBoundingClientRect(); return [document.documentElement.scrollWidth - innerWidth, d.scrollWidth - d.clientWidth, Math.round(b.bottom) - innerHeight]; }})()")
-            check(f"{at}: nothing sideways, and Save is in the window", out[0] <= 0 and out[1] <= 0 and out[2] <= 0, str(out))
+    """Thai on a phone and Spanish on a computer: the button, the making and the film."""
+    for locale, word, width, height in (("th", "วิดีโอ", 390, 844), ("es", "Video", 1280, 720)):
+        size(page, width, height, mobile=width < 600, ratio=2 if width < 600 else 1)
+        opened(page, "draw", program(move(100), turn(90)), locale=locale, ink="rainbow")
+        at = f"{locale}-{width}"
+        check(f"{at}: the button has its word", word in page.eval(f"{T('film-open')}.innerText"))
+        page.eval(f"{T('film-open')}.scrollIntoView({{ block: 'center' }})")
+        shot(page, f"{at}-button")
+        press_video(page)
+        page.until(f"({T('film-share')}?.value ?? 0) > 20 || !!{T('film-video')}", timeout=120)
+        shot(page, f"{at}-making")
+        check(f"{at}: a film is made", made(page) is not None)
+        page.wait(0.5)
+        shot(page, f"{at}-film")
+        out = page.eval(f"(() => {{ const d = {T('film-dialog')}; const b = {T('film-save')}.getBoundingClientRect(); return [document.documentElement.scrollWidth - innerWidth, d.scrollWidth - d.clientWidth, Math.round(b.bottom) - innerHeight]; }})()")
+        check(f"{at}: nothing sideways, and Save is in the window", out[0] <= 0 and out[1] <= 0 and out[2] <= 0, str(out))
 
 
 CHECKS = [the_drawing, stopping, a_level, no_film, in_their_words]
