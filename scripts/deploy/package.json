@@ -1,0 +1,8 @@
+{
+  "name": "matpilot-deploy",
+  "private": true,
+  "description": "Cloudflare's own program for Pages, as the deploy job of .github/workflows/ci.yml installs it: every package it brings is pinned here by its hash. Not part of the site.",
+  "dependencies": {
+    "wrangler": "4.169.1"
+  }
+}
