@@ -5,7 +5,12 @@ import { LanguageMenu } from '@/components/LanguageMenu';
 import { PageLink as Link } from '@/components/PageLink';
 import { QrPicture } from '@/components/QrPicture';
 import { useWords } from '@/hooks/useLocale';
-import { addressReach, typedAddress, type TypedAddress } from '@/lib/compat/address';
+import {
+  addressAtItsComputer,
+  addressReach,
+  typedAddress,
+  type TypedAddress,
+} from '@/lib/compat/address';
 import { PROJECT_NAME } from '@/lib/project';
 import { qrCode } from '@/lib/share/qr';
 import { OnlyHerePicture, ScanPicture, TypePicture, WifiPicture, WindowPicture } from './pictures';
@@ -92,6 +97,12 @@ function ForTheRoom({
           </div>
         </section>
       </div>
+      {sameNetwork && origin !== null && (
+        // For the grown-up, and true on every device: the page cannot know which one it is on.
+        <p className="room-robot" data-testid="room-robot">
+          {words('room.robot', { address: addressAtItsComputer(origin) })}
+        </p>
+      )}
     </>
   );
 }

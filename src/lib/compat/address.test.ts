@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { addressReach, plainAddress, servedNearby, typedAddress } from './address';
+import {
+  addressAtItsComputer,
+  addressReach,
+  plainAddress,
+  servedNearby,
+  typedAddress,
+} from './address';
 
 describe('who can open an address', () => {
   it('is anybody where it is https', () => {
@@ -47,6 +53,14 @@ describe('an address where browsers take Bluetooth and the rest away', () => {
     expect(plainAddress({ isSecureContext: false })).toBe(true);
     expect(plainAddress({ isSecureContext: true })).toBe(false);
     expect(plainAddress({})).toBe(false);
+  });
+});
+
+describe('the address at the computer that gives the site', () => {
+  it('has the same number, and the browser allows all of it there', () => {
+    expect(addressAtItsComputer('http://192.168.1.23:8000')).toBe('http://localhost:8000');
+    expect(addressAtItsComputer('http://teacher-pc.local')).toBe('http://localhost');
+    expect(addressReach(addressAtItsComputer('http://192.168.1.23:8000'))).toBe('computer');
   });
 });
 

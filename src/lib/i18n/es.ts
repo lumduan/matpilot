@@ -4695,6 +4695,8 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'room.scan': 'Escanea',
   'room.wifi': 'El mismo Wi-Fi',
   'room.qr': 'Código QR de {address}',
+  'room.robot':
+    'Para conectar un robot, abre {address} en Chrome o Edge en la computadora que da MatPilot a este salón.',
   'room.onlyHere': 'Solo esta computadora puede abrir esta dirección.',
   'room.window':
     'Mira en la ventana donde iniciaste MatPilot y abre la dirección que termina en /room.',

@@ -7,8 +7,11 @@ here (docs_pictures.PageAt).
   address stands there letter for letter, on one line, in digits that can be read from afar, and the
   QR code, read out of the screenshot square by square, says exactly this address;
 - only in a room it asks for the same Wi-Fi; https:// is not among what is typed, http:// is;
+- in a room the last and smallest line says where a robot can be connected: http://localhost with the same
+  number, at the computer that gives MatPilot away;
 - at 1024 x 768 (a projector), 1280 x 720, 1920 x 1080 and 390 x 844, light and dark, all of it is in the
-  window with nothing cut off; a longer address still has one line on a projector;
+  window with nothing cut off; a longer address still has one line on a projector, and a short one, with its high
+  letters, leaves room for all the rest, also under a browser's own bars (1280 x 600);
 - at localhost and 127.0.0.1 there is neither an address to type nor a code: it says that no other
   device can open this one, and where the right one is;
 - in English, Thai and Spanish; the language button changes it where it is; the name leads home;
@@ -37,6 +40,7 @@ T = dp.by_testid
 LOCALE = "matpilot.locale.v1"
 ROOM = "http://192.0.2.23:8000"  # nobody's address (RFC 5737)
 LONGEST = "http://192.168.100.200:18000"
+SHORTEST = "http://10.0.0.7"
 SITE = "https://matpilot.org"
 SIZES = {"projector": (1024, 768), "laptop": (1280, 720), "wide": (1920, 1080), "phone": (390, 844)}
 WORDS = {
@@ -53,7 +57,7 @@ def check(name, ok, detail=""):
 
 
 def size(page, name, dark=False):
-    width, height = SIZES[name]
+    width, height = SIZES.get(name, (1280, 600))
     page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
     page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark" if dark else "light"}]})
     page.wait(0.3)
@@ -110,6 +114,9 @@ def for_the_room(page, address, typed, name):
         check(f"{name}, {locale}: the address to type stands there", text(page, T("room-address")).strip() == typed, said[:200])
         check(f"{name}, {locale}: a word for each picture, the Wi-Fi only in a room",
               ways[0] in said and ways[1] in said and (ways[2] in said) == in_a_room == page.eval(f"!!{T('room-wifi')}"), said[:200])
+        robot = text(page, T("room-robot"))
+        check(f"{name}, {locale}: where a robot can be connected, in a room only, and last",
+              said.rstrip().endswith(robot) and "http://localhost:8000 " in robot if in_a_room else not robot, robot or said[-200:])
         for window in SIZES:
             size(page, window)
             check(f"{name}, {locale}, {window}: all of it is in the window", not (out := outside(page)), "; ".join(out[:5]))
@@ -200,6 +207,15 @@ def main():
               f"{letters} px, {lines} lines, {outside(page)}")
         check("and its code says it", (found := code(page)) == f"{LONGEST}/", found)
         page.shot().save(os.path.join(SHOTS, "longest.png"))
+        page = dp.open_page(port, functools.partial(dp.PageAt, address=SHORTEST, base=BASE))
+        for locale in WORDS:
+            size(page, "projector")
+            open_room(page, SHORTEST, locale)
+            for window in [*SIZES, "under a browser's bars"]:
+                size(page, window)
+                check(f"the shortest address, {locale}, {window}: all of it is in the window", not (out := outside(page)), "; ".join(out[:5]))
+        check("with no number in it, the robot's has none", "http://localhost en" in text(page, T("room-robot")), text(page, T("room-robot")))
+        page.shot().save(os.path.join(SHOTS, "shortest.png"))
         page = dp.open_page(port)
         only_here(page, BASE, "here")
         open_room(page, f"http://localhost:{urllib.parse.urlsplit(BASE).port}")

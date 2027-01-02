@@ -40,6 +40,15 @@ export function plainAddress(
   return globals.isSecureContext === false;
 }
 
+/**
+ * The same site at the computer that gives it away, where browsers allow what they refuse at the
+ * room's address, a robot above all (scripts/school/serve.py listens at the same number there).
+ */
+export function addressAtItsComputer(origin: string): string {
+  const { port } = new URL(origin);
+  return `http://localhost${port && `:${port}`}`;
+}
+
 /** An address as somebody types it, in two parts: what goes in front, then the rest. */
 export interface TypedAddress {
   /** `http://`, which a browser may need to be told; nothing where it finds the page without. */

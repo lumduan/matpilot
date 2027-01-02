@@ -4208,6 +4208,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'room.scan': 'สแกน',
   'room.wifi': 'Wi-Fi เดียวกัน',
   'room.qr': 'QR code ของ {address}',
+  'room.robot': 'ถ้าจะเชื่อมต่อหุ่นจริง ให้เปิด {address} ใน Chrome หรือ Edge ที่คอมพิวเตอร์เครื่องที่แจก MatPilot',
   'room.onlyHere': 'ที่อยู่นี้เปิดได้เฉพาะคอมพิวเตอร์เครื่องนี้',
   'room.window': 'ดูในหน้าต่างที่ใช้เปิด MatPilot แล้วเปิดที่อยู่ที่ลงท้ายด้วย /room',
   // --- end of MatPilot from a computer in the room ---

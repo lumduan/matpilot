@@ -18843,7 +18843,7 @@ body:has(> .in-app-notice) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2.5vmin;
+  gap: 2vmin;
   box-sizing: border-box;
   width: 100%;
   padding: 2vmin 1rem;
@@ -18866,7 +18866,7 @@ body:has(> .in-app-notice) {
 
 .room-way svg {
   flex: none;
-  height: max(3.5rem, 14vmin);
+  height: max(3.5rem, 13vmin);
 }
 
 /* One line from edge to edge: a letter of this font is about 0.6 of its height wide. `--letters` is
@@ -18909,7 +18909,7 @@ body:has(> .in-app-notice) {
 }
 
 .room-code {
-  width: 50vmin;
+  width: 46vmin;
   aspect-ratio: 1;
   background: #ffffff;
   border: 1px solid var(--border);
@@ -18921,6 +18921,15 @@ body:has(> .in-app-notice) {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* For the grown-up, read from near by. */
+.room-robot {
+  margin: 0;
+  color: var(--muted);
+  font-size: max(0.9rem, 2.2vmin);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 /* Opened at an address of this computer alone. */

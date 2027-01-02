@@ -4567,6 +4567,8 @@ export const EN = {
   'room.scan': 'Scan',
   'room.wifi': 'Same Wi-Fi',
   'room.qr': 'QR code of {address}',
+  'room.robot':
+    'To connect a robot, open {address} in Chrome or Edge on the computer that gives MatPilot to this room.',
   'room.onlyHere': 'Only this computer can open this address.',
   'room.window':
     'Look in the window where you started MatPilot. Open the address there that ends in /room.',
