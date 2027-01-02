@@ -122,7 +122,7 @@ describe('the 3D view’s camera limits', () => {
   // From a phone held upright, and a guide level's view taller than it is wide (0.82, P1-5 at
   // 1280 × 800 on 2026-12-16), to the Learn page's wide, short views on a laptop (3.8, P1-4).
   const aspects = [9 / 16, 0.82, 1, 1.4, 16 / 9, 3, 3.8];
-  const views: readonly CameraView[] = ['whole', 'above', 'follow'];
+  const views: readonly CameraView[] = ['whole', 'above', 'follow', 'film'];
 
   it.each(mats)('put each view of a %i × %i mm mat inside the limits', (W, H) => {
     const robots = [
@@ -153,7 +153,7 @@ describe('the 3D view’s camera limits', () => {
       const robot = { xMm: W / 2, yMm: H / 2, headingDeg: 0 };
       const farthestOut = (seen: readonly { x: number; y: number }[]) =>
         Math.max(...seen.map(({ x, y }) => Math.max(Math.abs(x), Math.abs(y))));
-      for (const view of ['whole', 'above'] as const) {
+      for (const view of ['whole', 'above', 'film'] as const) {
         for (const aspect of aspects) {
           const { target, position } = cameraPlace(view, W, H, robot, aspect, FOV);
           const floor = corners(W, H).map((corner) => onScreen(corner, target, position, aspect));

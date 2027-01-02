@@ -4546,6 +4546,16 @@ export const EN = {
   'draw.logo':
     'The idea is an old one. Logo, a language for children that Seymour Papert helped to make in 1967, had a turtle to drive, and the first turtles were robots on the floor.',
   // --- end of Draw with the robot ---
+  // --- A run as a video (ADR 0062; src/components/learn/FilmDialog.tsx) ---
+  'film.button': 'Video',
+  'film.about': 'A short video of this run, to show at home',
+  'film.title': 'Your video',
+  'film.making': 'Making the video',
+  'film.save': 'Save the video',
+  'film.failed': 'This device could not make the video.',
+  'film.noBrowser': 'This browser cannot make a video.',
+  'film.noAddress': 'No video can be made at this address. At https://matpilot.org it can.',
+  // --- end of A run as a video ---
   // --- MatPilot from a computer in the room, over http:// (ADR 0057; src/lib/compat/address.ts) ---
   'address.hub.title': 'A hub cannot be connected at this address',
   'address.hub':

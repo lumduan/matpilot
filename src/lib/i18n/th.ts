@@ -4190,6 +4190,16 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'draw.logo':
     'ความคิดนี้มีมานานแล้ว Logo ภาษาสำหรับเด็กที่ Seymour Papert ร่วมสร้างในปี 1967 มีเต่าให้ขับ และเต่าตัวแรก ๆ เป็นหุ่นยนต์บนพื้น',
   // --- end of Draw with the robot ---
+  // --- A run as a video (ADR 0062; src/components/learn/FilmDialog.tsx) ---
+  'film.button': 'วิดีโอ',
+  'film.about': 'วิดีโอสั้น ๆ ของการรันครั้งนี้ ไว้ให้คนที่บ้านดู',
+  'film.title': 'วิดีโอของคุณ',
+  'film.making': 'กำลังทำวิดีโอ',
+  'film.save': 'บันทึกวิดีโอ',
+  'film.failed': 'เครื่องนี้ทำวิดีโอไม่ได้',
+  'film.noBrowser': 'เบราว์เซอร์นี้ทำวิดีโอไม่ได้',
+  'film.noAddress': 'ที่อยู่นี้ทำวิดีโอไม่ได้ ทำได้ที่ https://matpilot.org',
+  // --- end of A run as a video ---
   // --- MatPilot from a computer in the room, over http:// (ADR 0057; src/lib/compat/address.ts) ---
   'address.hub.title': 'ที่อยู่นี้เชื่อมต่อฮับไม่ได้',
   'address.hub':

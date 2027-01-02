@@ -41,6 +41,7 @@ import { useLevelEditor } from '@/hooks/useLevelEditor';
 import { useMotorSound } from '@/hooks/useMotorSound';
 import { stopReading } from '@/hooks/useReadAloud';
 import { usePythonEditing } from '@/hooks/usePythonEditing';
+import type { FilmRun } from '@/hooks/useFilm';
 import { useRunViewSoon } from '@/hooks/useRunView3d';
 import { useShowStopped } from '@/hooks/useShowStopped';
 import { useStoppedBlock, type StoppedProgram } from '@/hooks/useStoppedBlock';
@@ -119,6 +120,7 @@ import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
 import { videoAt } from '@/lib/videos';
 import { GuideVideoLink } from './VideoLink';
+import { FilmButton } from './FilmDialog';
 import { HelpTile } from './HelpTile';
 import { LearningNow } from './LearningNow';
 import { PairStrip } from './PairStrip';
@@ -423,7 +425,7 @@ export interface FreeParts {
   /** Under the robot, beside the views' buttons. */
   readonly tools: ReactNode;
   /** Once a run is over: what came of it, and what there is to say of it, if anything. */
-  readonly done: (result: SimResult, said: readonly string[]) => ReactNode;
+  readonly done: (result: SimResult, said: readonly string[], film: FilmRun | null) => ReactNode;
 }
 
 /**
@@ -1536,6 +1538,20 @@ export function LevelPlayer({
       testId="learn-stopped"
     />
   ));
+  /** The run shown, for a film of it (ADR 0062). */
+  const filmRun: FilmRun | null =
+    robot && done && run.shown
+      ? {
+          result: run.shown,
+          partners: partner ? run.partners : [],
+          mat: run.mat,
+          robot,
+          picture: run.picture,
+          learn: run.view3d,
+          visits: run.visits,
+          runMs: run.end,
+        }
+      : null;
   /** Where nothing is asked: what came of the run, never whether it is right. */
   const freePart = free && run.shown && verdict && run.finished && !stepping && !stepLoading && (
     <>
@@ -1545,6 +1561,7 @@ export function LevelPlayer({
         [...otherEnds(verdict.endedSaid, stops, run.trials.length), ...verdict.notesSaid].map(
           sayIt,
         ),
+        filmRun,
       )}
     </>
   );
@@ -1588,13 +1605,25 @@ export function LevelPlayer({
               {scoreLine && <p data-testid="learn-score">{scoreLine}</p>}
               {timeLine && <p data-testid="learn-time">{timeLine}</p>}
               {shown.ai && <AiWhy ai={shown.ai} />}
-              <Link
-                href={place.next.href}
-                className="button button-primary"
-                data-testid="learn-next"
-              >
-                <PlaceLabel link={place.next} />
-              </Link>
+              <div className="film-ways">
+                <Link
+                  href={place.next.href}
+                  className="button button-primary"
+                  data-testid="learn-next"
+                >
+                  <PlaceLabel link={place.next} />
+                </Link>
+                {filmRun && (
+                  <FilmButton
+                    run={filmRun}
+                    end={() => ({
+                      kind: 'sign',
+                      title: words('level.success'),
+                      stars: verdict.stars,
+                    })}
+                  />
+                )}
+              </div>
             </>
           ) : (
             <>

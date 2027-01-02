@@ -23,8 +23,11 @@
 /** A point or a direction in three.js coordinates, mm. */
 export type Vec3 = readonly [number, number, number];
 
-/** Where a Learn level's view looks from (`./view3d.ts`). */
-export type CameraView = 'whole' | 'above' | 'follow';
+/**
+ * Where a Learn level's view looks from (`./view3d.ts`). `film`, which no button chooses: the whole
+ * mat for a film of the run (ADR 0062), whose pictures are less wide than the page's view.
+ */
+export type CameraView = 'whole' | 'above' | 'follow' | 'film';
 
 /** Nearer than this, mm, the view would be inside the robot. */
 export const CLOSEST_MM = 120;
@@ -210,7 +213,13 @@ export function cameraPlace(
   // From above: straight down, a little off so the view knows which way is up (the mat's far
   // edge at the top). The whole mat: from above its near edge, a little to the left. Each as near
   // as the whole mat allows, in the middle of the view, however wide or tall the view is.
-  const look: Vec3 = view === 'above' ? [0, -1, -0.001] : [0.08 * W, -0.62 * size, -0.72 * size];
+  // A film looks down more steeply: lower, a picture of its shape is a third table and sky.
+  const look: Vec3 =
+    view === 'above'
+      ? [0, -1, -0.001]
+      : view === 'film'
+        ? [0.06 * W, -size, -0.5 * size]
+        : [0.08 * W, -0.62 * size, -0.72 * size];
   const { target, position } = fitView(matCorners(W, H), look, aspect, fovDeg);
   return { target: keepOnMat(target, matBounds(W, H)), position };
 }
