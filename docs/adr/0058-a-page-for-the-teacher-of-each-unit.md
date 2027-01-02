@@ -15,7 +15,8 @@ what children trip over in it and what to ask them. What they have a moment for 
 
 ## Decisions
 
-**D1. One sheet of A4 for each of the course's 18 units, filled in about ten lines.** Under the unit's own
+**D1. One sheet of A4 for each of the course's 18 units, filled in about ten lines.**
+(➡️ In Spanish, whose words are longer, about thirteen: [ADR 0061](0061-spanish.md).) Under the unit's own
 little picture, number and name, always in the same order:
 
 | Part                           | What it is                                                             |

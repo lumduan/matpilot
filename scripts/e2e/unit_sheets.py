@@ -2,14 +2,14 @@
 """End-to-end check of Docs > Unit by unit, a sheet for the teacher of each unit (ADR 0058), in
 headless Chromium:
 
-1. In English, Thai and Spanish, at 1280 and 390 px, light and dark: a sheet for every unit of the course,
-   nothing wider than the window and no word cut off.
+1. In English, Thai and Spanish, at 1280 and 390 px, light and dark: a sheet for every unit of the
+   course, nothing wider than the window and no word cut off.
 2. The way in: a unit of the Teaching page's plan leads to its own sheet, in sight. The sheet's
    button leads to the unit on the Learn map.
 3. On paper, A4 and Letter, in each language: Print all gives one page for each sheet, a sheet's own
    button that sheet alone, and the browser's own Print all of them again. The paper has the sheets
-   and nothing else, black on white from a dark page too, and ten lines a sheet beside their
-   labels.
+   and nothing else, black on white from a dark page too, and ten lines a
+   sheet (thirteen in Spanish) beside their labels.
 
 The PDFs it makes are kept beside the pictures: unit-sheets-<language>-<paper>.pdf.
 
@@ -32,10 +32,10 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
 SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="unit-sheets-shots-")
 T = dp.by_testid
 UNITS = 18
-# A sheet is filled in ten lines (ADR 0058). Two more are let pass, for a computer with wider letters
-# than Noto Sans: the longest is told either way.
-LINES_WANTED = 10
-MOST_LINES = LINES_WANTED + 2
+# A sheet is filled in ten lines (ADR 0058), and in Spanish, whose words are longer, in thirteen. Two
+# more are let pass, for a computer with wider letters than Noto Sans: the longest is told either way.
+LINES_WANTED = {"en": 10, "th": 10, "es": 13}
+MORE_LINES = 2
 # Millimetres: `@page unit-sheet` in globals.css.
 MARGIN = 14
 PAGE = "/docs/teaching/units"
@@ -165,11 +165,11 @@ def paper(page, locale):
         window(page, round(width * 96 - 2 * MARGIN / 25.4 * 96), 1000, dark=True, paper=True)
         page.wait(0.3)
         lines = page.eval(LINES)
-        long = [each for each in lines if each["lines"] > MOST_LINES]
-        over = [f"{each['id']} {each['lines']}" for each in lines if each["lines"] > LINES_WANTED]
-        print(f"     {locale}, {name}: the longest sheet has {max(each['lines'] for each in lines)} lines{', over ten: ' + ', '.join(over) if over else ''}")
+        long = [each for each in lines if each["lines"] > LINES_WANTED[locale] + MORE_LINES]
+        over = [f"{each['id']} {each['lines']}" for each in lines if each["lines"] > LINES_WANTED[locale]]
+        print(f"     {locale}, {name}: the longest sheet has {max(each['lines'] for each in lines)} lines{', over what is wanted: ' + ', '.join(over) if over else ''}")
         room = (height - 2 * MARGIN / 25.4) * 96
-        check(f"{locale}, {name}: about {LINES_WANTED} lines a sheet, all on their page",
+        check(f"{locale}, {name}: about {LINES_WANTED[locale]} lines a sheet, all on their page",
               len(lines) == UNITS and not long and all(each["height"] < room for each in lines), json.dumps(long))
         ink = page.eval(INK)
         check(f"{locale}, {name}: from a dark page, black on white, and nothing but the sheets",
