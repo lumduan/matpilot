@@ -162,8 +162,12 @@ install Python first.
     Windows 11 takes a new network for a public one, where
     [this computer is hidden](https://support.microsoft.com/en-us/windows/experience/connectivity-networking/essential-network-settings-and-tasks-in-windows)
     from the others. Where a school's own rules forbid it, each computer keeping its own copy is what is left.
-  - 🔴 **Not tried on a real Windows.** Tried: `serve.py` with this package's own library (`python315.zip`) under
-    Python 3.15 on Linux, and the words of the `.bat` by a test.
+  - **Tried on a hosted Windows, by a program** (Windows Server 2025, CI's job “The school's copy on Windows”,
+    `scripts/school/try_windows.py`): unpacked into a folder with spaces and Thai letters, started by the file that is
+    double-clicked, it waits for Enter, gives the site at the computer's own address with the right file types, opens
+    `/room` in the browser, and says so when it runs already or was not unpacked.
+  - 🔴 **Not tried: what a person sees on a school's Windows 10 or 11.** SmartScreen's and the firewall's questions, an
+    account that is no administrator, Smart App Control, and another device that opens the address.
 - **D8. A picture of a program has no code at such an address.** A picture goes home or onto a wall, and there the code
   of `http://192.168.1.23:8000` opens nothing. The Share window says that it is left out, and why.
 
@@ -172,6 +176,11 @@ The readme in both zips is in Spanish too.
 **What keeping a Python costs:** when python.org has a security release that touches what `serve.py` uses (`http.server`,
 `socket`), two lines in `make_copy.py` move and both zips on the release are put in anew. Somebody has to look;
 once with each release of MatPilot is enough for a server that only answers a room.
+
+**`serve.py` under load and with odd requests** (2027-01-02): a file is opened before the answer's head is sent, and a 503
+says when there are too many open files (a `200` with no body came before); a connection without a request is closed after
+5 s, not 60, while a slow device still has a minute for each piece of a file; on a Mac or a Linux it takes more open files
+than the 256 or 1024 a program is given.
 
 **Tests:** `scripts/e2e/room_page.py` (the page at a room's address, at matpilot.org and at localhost; the code read from the
 screen), `test_serve.py` (`/room` comes first, the browser opened or not, both zips made with a stand-in for the

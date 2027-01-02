@@ -62,8 +62,9 @@ W|IF WINDOWS DOES NOT LET IT START AT ALL (Smart App Control on some
 W|Windows 11, or your school's rules), take the other zip,
 W|matpilot-school.zip, and get Python from the Microsoft Store.
 W|
-W|NOT TRIED YET: this zip was put together and checked without a Windows
-W|computer. If something here is not as it says, please tell us:
+W|NOT TRIED IN A SCHOOL YET: a program started this zip on a Windows and
+W|all went well, but the questions that Windows asks a person are told
+W|here as Microsoft describes them. If one is different, please tell us:
 W|https://github.com/lumduan/matpilot/issues
 W|
 A NEWER COPY goes in place of the old folder. At the same address, the
@@ -133,8 +134,8 @@ W|
 W|ถ้า Windows ไม่ยอมให้เปิดเลย (Smart App Control ใน Windows 11 บางเครื่อง หรือกฎของโรงเรียน)
 W|ให้ใช้ไฟล์ zip อีกไฟล์ คือ matpilot-school.zip และติดตั้ง Python จาก Microsoft Store
 W|
-W|ยังไม่เคยลองจริง: ไฟล์ zip นี้ทำและตรวจโดยไม่มีคอมพิวเตอร์ Windows
-W|ถ้าตรงไหนไม่เป็นอย่างที่เขียนไว้ ช่วยบอกเราที่ https://github.com/lumduan/matpilot/issues
+W|ยังไม่เคยลองในโรงเรียนจริง: มีโปรแกรมเปิดไฟล์ zip นี้บน Windows แล้ว ใช้ได้ดี แต่คำถามที่ Windows ถามคน
+W|เขียนไว้ตามที่ Microsoft อธิบาย ถ้าตรงไหนไม่เหมือน ช่วยบอกเราที่ https://github.com/lumduan/matpilot/issues
 W|
 ชุดที่ใหม่กว่าให้วางแทนโฟลเดอร์เดิม ถ้าที่อยู่เหมือนเดิม งานของเด็กก็ยังอยู่
 
@@ -211,8 +212,9 @@ W|SI WINDOWS NO LO DEJA INICIAR (Smart App Control en algunos Windows 11, o
 W|las reglas de tu escuela), usa el otro zip, matpilot-school.zip, e instala
 W|Python desde Microsoft Store.
 W|
-W|TODAVÍA SIN PROBAR: este zip se preparó y se revisó sin una computadora
-W|con Windows. Si algo no es como dice aquí, avísanos por favor:
+W|TODAVÍA SIN PROBAR EN UNA ESCUELA: un programa inició este zip en un
+W|Windows y todo salió bien, pero lo que Windows pregunta a una persona se
+W|cuenta aquí como lo describe Microsoft. Si algo es distinto, avísanos:
 W|https://github.com/lumduan/matpilot/issues
 W|
 UNA COPIA MÁS NUEVA va en lugar de la carpeta anterior. En la misma

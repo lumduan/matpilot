@@ -108,6 +108,7 @@ these are, and a pull request is merged only then:
 | Docker toolchain             | The same in the pinned container                                         |
 | Browser checks               | Every page used as a child would use it, in Chrome, on a phone and wider |
 | Safari's engine              | Every page and dialog as an iPad shows them                              |
+| The school's copy on Windows | The zip for a school, unpacked and started on a Windows                  |
 
 They take about half an hour. A check that fails for no fault of your change is ours to mend: say so on
 the pull request, with the name of the check.
