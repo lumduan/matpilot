@@ -14,7 +14,14 @@ import {
   type BenchPart,
   type Episode,
 } from '@/lib/video-programs/list';
-import { VIDEO_LINK, episodeVideo, videoHref, videoLinkState } from '@/lib/videos';
+import {
+  VIDEO_LINK,
+  episodeVideo,
+  seasonTrailer,
+  videoHref,
+  videoLinkState,
+  type MatPilotVideo,
+} from '@/lib/videos';
 
 const PART_WORDS: Readonly<Record<BenchPart, WordKey>> = {
   motor: 'blocks.ports.device.motor',
@@ -56,7 +63,7 @@ export function EpisodeCard({
         </h3>
         <p className="videos-idea">{listText(locale, episode.idea)}</p>
         <div className="videos-links">
-          <WatchVideo episode={episode} />
+          <WatchVideo id={episode.id} video={episodeVideo(episode)} />
           {episode.project && (
             <Link
               href={`/learn/projects/${episode.project}`}
@@ -112,14 +119,43 @@ export function EpisodeCard({
   );
 }
 
+/** A season's trailer, before its episodes: a picture, what the season asks, and Watch. */
+export function TrailerCard({ season }: { season: number }) {
+  const { words } = useLocale();
+  const video = seasonTrailer(season);
+  return (
+    <li className="videos-episode videos-trailer" data-testid={`trailer-${season}`}>
+      <Image
+        src={`/video-thumbs/s${season}-trailer.webp`}
+        width={480}
+        height={270}
+        alt=""
+        className="videos-picture"
+      />
+      <div className="videos-episode-body">
+        <h3>
+          <span className="videos-number">
+            <Icon name="play" />
+          </span>{' '}
+          {words(`video.title.trailer-${season}` as WordKey)}
+          {!video && <span className="videos-not-out">{words('videos.notOut')}</span>}
+        </h3>
+        <p className="videos-idea">{words(`video.idea.trailer-${season}` as WordKey)}</p>
+        <div className="videos-links">
+          <WatchVideo id={`trailer-${season}`} video={video} />
+        </div>
+      </div>
+    </li>
+  );
+}
+
 /**
- * The episode's video on YouTube (ADR 0034 D2 to D4): a new tab that is told nothing of this page;
+ * A video on YouTube (ADR 0034 D2 to D4): a new tab that is told nothing of this page;
  * greyed, never hidden, while the video is not on the list or the browser is offline.
  */
-function WatchVideo({ episode }: { episode: Episode }) {
+function WatchVideo({ id, video }: { id: string; video: MatPilotVideo | null }) {
   const { words } = useLocale();
   const { view } = useOffline();
-  const video = episodeVideo(episode);
   const state = videoLinkState(video, view?.online ?? true);
   const href = video && videoHref(video.id);
   if (state === 'ready' && href) {
@@ -129,7 +165,7 @@ function WatchVideo({ episode }: { episode: Episode }) {
         {...VIDEO_LINK}
         className="button button-small"
         title={words('video.leaves')}
-        data-testid={`watch-${episode.id}`}
+        data-testid={`watch-${id}`}
         data-state={state}
       >
         <Icon name="play" /> {words('videos.watch')} <Icon name="newTab" />
@@ -141,7 +177,7 @@ function WatchVideo({ episode }: { episode: Episode }) {
     <span
       className="videos-watch-off"
       aria-disabled="true"
-      data-testid={`watch-${episode.id}`}
+      data-testid={`watch-${id}`}
       data-state={state}
     >
       <Icon name="play" /> {words(state === 'coming' ? 'video.coming' : 'video.needsInternet')}

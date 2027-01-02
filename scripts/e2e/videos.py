@@ -4,7 +4,8 @@ headless Chromium:
 
 - /videos while no episode is out: "The first video is coming soon." and a button to Learn's
   projects, nothing else to press; no other page links to it, and it asks not to be indexed. Once
-  episodes are out: their cards, and the links;
+  episodes, or a season's trailer, are out: their cards, and the links; under a trailer alone, that
+  the same stories are there to play;
 - /videos?show=all: every season and episode, each with its picture, its title, its one idea and
   Watch (greyed while the video is not on the list, never a link then); an episode that is not out
   says so; a project's episode leads to its project's page, which exists;
@@ -99,7 +100,22 @@ def nothing_out(page):
     videos(page, "")
     if cards:
         check("with episodes out, the other pages link to Videos", all(linked), repr(linked))
-        check("every card is of an episode that is out", not page.eval("!!document.querySelector('.videos-not-out')"))
+        check("every card is of a film that is out", not page.eval("!!document.querySelector('.videos-not-out')"))
+        if not page.eval("document.querySelectorAll('.videos-episode:not(.videos-trailer)').length"):
+            # The season's trailer alone: what to do until the episodes come is under it.
+            check("the trailer alone: Watch is a link, and the same stories are there to play",
+                  page.eval(f"{T('watch-trailer-1')}?.dataset.state === 'ready' && {T('watch-trailer-1')}.target === '_blank'")
+                  and "same stories" in (page.eval(f"{T('videos-none')}?.innerText") or ""))
+            for width, height, locale in ((360, 740, "th"), (1280, 720, "en")):
+                fresh(page, locale)
+                size(page, width, height, mobile=width < 600)
+                videos(page, "")
+                check(f"the trailer alone at {width}: nothing scrolls sideways",
+                      page.eval("document.documentElement.scrollWidth - window.innerWidth") <= 0)
+                check(f"the trailer alone at {width}: no word is cut off", not page.eval(CUT), repr(page.eval(CUT)))
+                page.shot().save(os.path.join(SHOTS, f"trailer-alone-{width}.png"))
+            fresh(page)
+            size(page, 1280, 900)
         return
     check("with nothing out, the page says the first video is coming",
           "coming soon" in (page.eval(f"{T('videos-none')}?.innerText") or ""))
@@ -150,11 +166,14 @@ def every_episode(page):
     since = len(page.events)
     videos(page)
     seasons = page.eval("document.querySelectorAll('.videos-season').length")
-    cards = page.eval("[...document.querySelectorAll('.videos-episode')].map(el => el.id)")
+    cards = page.eval("[...document.querySelectorAll('.videos-episode:not(.videos-trailer)')].map(el => el.id)")
+    check("season 1 begins with its trailer",
+          page.eval("document.querySelector('.videos-episode')?.dataset.testid") == "trailer-1"
+          and page.eval("document.querySelectorAll('.videos-trailer').length") == 1)
     check("?show=all has six seasons of six episodes", seasons == 6 and len(cards) == 36, f"{seasons}, {len(cards)}")
     states = page.eval("[...document.querySelectorAll('[data-testid^=watch-]')].map(el => [el.tagName, el.dataset.state])")
     check("Watch is on every card, a link only when the video is on the list",
-          len(states) == 36 and all((tag == "A") == (state == "ready") for tag, state in states), repr(states[:3]))
+          len(states) == 37 and all((tag == "A") == (state == "ready") for tag, state in states), repr(states[:3]))
     projects = page.eval("[...document.querySelectorAll('[data-testid^=project-]')].map(el => el.getAttribute('href'))")
     found = page.eval(f"Promise.all({json.dumps(projects)}.map(href => fetch(href).then(r => r.ok)))")
     check("the projects' episodes lead to their projects' pages", len(projects) == 7 and all(found), repr(projects))

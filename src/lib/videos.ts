@@ -31,6 +31,8 @@ export interface MatPilotVideo {
    * (ADR 0044 D5). A video has a project or an episode, never both.
    */
   readonly episode?: string;
+  /** A season's trailer, by the season's number there; it is no episode and no project's. */
+  readonly trailer?: number;
   /** When it went on the list, as YYYY-MM-DD. */
   readonly listed: string;
 }
@@ -46,6 +48,18 @@ export const LISTED_VIDEOS: readonly MatPilotVideo[] = [
     title: 'video.title.lane-keeping',
     project: 'lane-keeping',
     listed: '2026-12-31',
+  },
+  {
+    id: 'dx39VJXEA20',
+    title: 'video.title.trailer-1',
+    trailer: 1,
+    listed: '2027-01-02',
+  },
+  {
+    id: 'MU6pu03dG38',
+    title: 'video.title.where-am-i',
+    project: 'where-am-i',
+    listed: '2027-01-02',
   },
 ];
 
@@ -97,6 +111,12 @@ export const episodeVideo = (
   episode.project
     ? projectVideo(episode.project, videos)
     : (videos.find((video) => video.episode === episode.id) ?? null);
+
+/** A season's trailer, or `null` while it is not public or has none (ADR 0044, amendment of 2027-01-02). */
+export const seasonTrailer = (
+  season: number,
+  videos: readonly MatPilotVideo[] = MATPILOT_VIDEOS,
+): MatPilotVideo | null => videos.find((video) => video.trailer === season) ?? null;
 
 /** What a link to a video says to the browser (D2): a new tab, and nothing of the page. */
 export const VIDEO_LINK = { target: '_blank', rel: 'noopener noreferrer' } as const;

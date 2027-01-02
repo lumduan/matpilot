@@ -151,3 +151,16 @@ a unit test: run it when a program is added or changed.
 - A way straight from an episode to the simulation on a mat: these are benches, not robots on mats.
 - With many seasons out, a row of seasons at the top of the page. With one or two it is only one more
   thing to press.
+
+## Amendment 2027-01-02 (proposed): a season's trailer
+
+Season 1's trailer comes out a week before its first episode, and the page had no place for it: it
+would have gone on saying that the first video is coming.
+
+- A season may have a trailer: a card before its episodes, with a picture of all of them, what the
+  season asks, and Watch. On the list of videos it is `trailer: 1`, neither a project's nor an
+  episode's (D5), and like them it shows by itself once YouTube says that it is public (ADR 0051).
+- Something to watch is enough for D6: with the trailer come the page's link in the top bar, its line on
+  the home page, and the page is indexed. Under a trailer alone stands that the same stories are there to play,
+  with the way to the projects. No day is named.
+- The trailer stays when the episodes are out: it is the shortest answer to what a season is about.

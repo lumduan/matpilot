@@ -2563,6 +2563,10 @@ export const EN = {
   'video.newTab': 'opens a new tab',
   'video.guidePage': 'Video: {title}',
   'video.title.lane-keeping': 'Staying in the lane',
+  'video.title.where-am-i': 'Where am I?',
+  'video.title.trailer-1': 'Season 1 trailer: six stories in one minute',
+  'video.idea.trailer-1':
+    'How does a car stay in its lane? Where is the robot in the dark? See what this season is about.',
 
   // --- The videos' programs (ADR 0044) ---
   'nav.videos': 'Videos',
@@ -2570,6 +2574,7 @@ export const EN = {
   'videos.intro': 'Seen the video? Open its program here, build it, and change it.',
   'videos.all': 'Every episode, also the ones that are not out yet.',
   'videos.none': 'The first video is coming soon.',
+  'videos.sameStories': 'Play the same stories yourself.',
   'videos.toProjects': 'Play a project now',
   'videos.season': 'Season {n}',
   'videos.notOut': 'not out yet',

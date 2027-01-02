@@ -14,7 +14,7 @@
  */
 import type { PortName } from '../blocks/pybricks';
 import type { Locale } from '../i18n/locales';
-import { episodeVideo } from '../videos';
+import { episodeVideo, seasonTrailer } from '../videos';
 import ES from './es.json';
 import TH from './th.json';
 
@@ -46,12 +46,19 @@ export interface Season {
   readonly number: number;
   readonly title: string;
   readonly episodes: readonly Episode[];
+  /**
+   * Whether it has a trailer: a card before its episodes, with the picture `s<n>-trailer.webp` and
+   * the words `video.title.trailer-<n>` and `video.idea.trailer-<n>` (ADR 0044, amendment of
+   * 2027-01-02).
+   */
+  readonly trailer?: boolean;
 }
 
 export const SEASONS: readonly Season[] = [
   {
     number: 1,
     title: 'Cars and robots that find their way',
+    trailer: true,
     episodes: [
       {
         id: 's1-e1',
@@ -371,12 +378,23 @@ export const EPISODES: readonly Episode[] = SEASONS.flatMap((season) => season.e
 /** Whether an episode is out: its video is on the list and public (../videos.ts). */
 export const isOut = (episode: Episode): boolean => episodeVideo(episode) !== null;
 
-/** The seasons the page shows: only what is out, or everything (`/videos?show=all`). */
-export const shownSeasons = (all: boolean, out: (episode: Episode) => boolean = isOut): Season[] =>
+/** Whether a season's trailer is out: its video is on the list and public. */
+export const trailerIsOut = (season: Season): boolean => seasonTrailer(season.number) !== null;
+
+/**
+ * The seasons the page shows: only what is out, or everything (`/videos?show=all`). A season whose
+ * trailer is out is there with no episode yet.
+ */
+export const shownSeasons = (
+  all: boolean,
+  out: (episode: Episode) => boolean = isOut,
+  trailerOut: (season: Season) => boolean = trailerIsOut,
+): Season[] =>
   SEASONS.map((season) => ({
     ...season,
+    trailer: season.trailer === true && (all || trailerOut(season)),
     episodes: season.episodes.filter((episode) => all || out(episode)),
-  })).filter((season) => season.episodes.length > 0);
+  })).filter((season) => season.trailer || season.episodes.length > 0);
 
 /** An episode's number in its season. */
 export const episodeNumber = (episode: Episode): number =>

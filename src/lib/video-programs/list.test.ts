@@ -18,6 +18,7 @@ import {
 import type { GeneratedProgram } from '../blocks/generator';
 import { ENGLISH_BLOCKS, applyBlockLanguage, registerBlocks } from '../blocks/register';
 import { PROJECTS } from '../learn/projects';
+import { wordsFor, type WordKey } from '../i18n/words';
 import { episodeVideo } from '../videos';
 import { videoProgramUrl } from './hand-over';
 import {
@@ -29,6 +30,7 @@ import {
   listText,
   programId,
   shownSeasons,
+  trailerIsOut,
   type BenchPart,
   type Episode,
 } from './list';
@@ -79,12 +81,17 @@ describe('the list of the videos’ programs (ADR 0044)', () => {
     expect(new Set(named).size).toBe(named.length);
   });
 
-  it('has a file for every program and a program for every file, and a picture per episode', () => {
+  it('has a file for every program and a program for every file, and a picture per episode and trailer', () => {
     expect(readdirSync(join(PUBLIC, 'video-programs')).sort()).toEqual(
       PROGRAMS.map((program) => `${program.id}.json`).sort(),
     );
     expect(readdirSync(join(PUBLIC, 'video-thumbs')).sort()).toEqual(
-      EPISODES.map((episode) => `${episode.id}.webp`).sort(),
+      [
+        ...EPISODES.map((episode) => `${episode.id}.webp`),
+        ...SEASONS.filter((season) => season.trailer).map(
+          ({ number }) => `s${number}-trailer.webp`,
+        ),
+      ].sort(),
     );
     const titles = PROGRAMS.map((program) => program.title);
     expect(new Set(titles).size).toBe(titles.length);
@@ -109,14 +116,16 @@ describe('the list of the videos’ programs (ADR 0044)', () => {
 describe('what is out (ADR 0044 D3, ADR 0051)', () => {
   it('is an episode whose video is public, and the Videos page is linked from the first on', () => {
     for (const episode of EPISODES) expect(isOut(episode)).toBe(episodeVideo(episode) !== null);
-    expect(VIDEOS_OUT).toBe(EPISODES.some(isOut));
+    expect(VIDEOS_OUT).toBe(EPISODES.some(isOut) || SEASONS.some(trailerIsOut));
   });
 
   it('is all the page shows, unless every episode is asked for', () => {
     expect(shownSeasons(false).flatMap((season) => season.episodes)).toEqual(
       EPISODES.filter(isOut),
     );
-    expect(shownSeasons(true)).toEqual(SEASONS);
+    expect(shownSeasons(true)).toEqual(
+      SEASONS.map((season) => ({ ...season, trailer: season.trailer === true })),
+    );
     const two = (episode: Episode) => ['s1-e1', 's4-e2'].includes(episode.id);
     expect(
       shownSeasons(false, two).map((season) => [
@@ -127,6 +136,26 @@ describe('what is out (ADR 0044 D3, ADR 0051)', () => {
       [1, ['s1-e1']],
       [4, ['s4-e2']],
     ]);
+  });
+
+  it('is a season with no episode yet, once its trailer is public', () => {
+    const shown = shownSeasons(
+      false,
+      () => false,
+      () => true,
+    );
+    expect(shown.map(({ number, trailer, episodes }) => [number, trailer, episodes])).toEqual([
+      [1, true, []],
+    ]);
+  });
+
+  it('has a picture and its words for every trailer', () => {
+    const words = wordsFor('en');
+    for (const { number } of SEASONS.filter((season) => season.trailer)) {
+      expect(existsSync(join(PUBLIC, `video-thumbs/s${number}-trailer.webp`))).toBe(true);
+      for (const key of [`video.title.trailer-${number}`, `video.idea.trailer-${number}`])
+        expect(words(key as WordKey), key).not.toBe('');
+    }
   });
 });
 
