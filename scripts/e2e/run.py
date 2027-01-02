@@ -71,6 +71,7 @@ CHECKS = {
     "learn_colour_sensors": 80,
     "learn_draw": 145,
     "learn_find_unit": 22,
+    "learn_last_run": 75,
     "learn_level_tools": 34,
     "learn_low_window": 95,
     "learn_near_miss": 86,

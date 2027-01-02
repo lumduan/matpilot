@@ -24,6 +24,8 @@ import {
 } from '@/lib/ldraw/view-error';
 import type { Scene, Zone } from '@/lib/learn/scene';
 import { dustPicture } from '@/lib/learn/dust-picture';
+import type { LastRun } from '@/lib/learn/last-run';
+import { lastRunPicture } from '@/lib/learn/last-run-picture';
 import { paperTiles } from '@/lib/learn/paper-picture';
 import { visitedPicture } from '@/lib/learn/scene-picture';
 import type { LabelTexts } from '@/lib/learn/texts';
@@ -77,6 +79,8 @@ export interface LearnView {
   readonly floor?: Scene;
   /** The mat is paper (ADR 0059): the robot leaves a line, over the dots of a picture to try. */
   readonly paper?: true;
+  /** Where the robot went the last time, or each of a team's, laid on the mat in dashes. */
+  readonly last?: readonly LastRun[];
 }
 
 /** Each flag's faded picture, laid over it; none where the browser cannot draw them. */
@@ -125,6 +129,16 @@ function dustOverlay(
 function paperOverlays(mat: Mat, frames: readonly Frame[], now: () => number): MatOverlay[] {
   try {
     return paperTiles(mat, frames, now, paperNow);
+  } catch {
+    return [];
+  }
+}
+
+/** The last run, in dashes; none likewise. */
+function lastOverlay(last: LearnView['last'], robot: RobotProfile, mat: Mat): MatOverlay[] {
+  if (!last) return [];
+  try {
+    return [lastRunPicture(last, footprint(robot), mat)];
   } catch {
     return [];
   }
@@ -323,7 +337,7 @@ export function useRunView3d(
       flagsDrawn.current = flags.length;
       const areas = learn ? [] : areaOverlay(mat, (kind) => sayNow.current(`mats.kind.${kind}`));
       const paper = learn?.paper ? paperOverlays(mat, result.frames, () => drawnTime.current) : [];
-      const steady = [...dust, ...paper, ...areas];
+      const steady = [...dust, ...paper, ...areas, ...lastOverlay(learn?.last, robot, mat)];
       steadyDrawn.current = steady.length;
       view = await make(canvas, {
         mat: { widthMm: mat.widthMm, heightMm: mat.heightMm, walls: mat.walls, picture },

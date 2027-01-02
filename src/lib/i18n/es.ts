@@ -3708,6 +3708,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'level.skip': 'Ir al final',
   'level.pause': 'Pausa',
   'level.again': 'Ver otra vez',
+  'level.lastRun': 'la vez pasada',
   'level.steps': 'Paso a paso',
   'level.stepsLoading': 'Preparando los pasos…',
   'level.toStart': 'Robot al inicio',
