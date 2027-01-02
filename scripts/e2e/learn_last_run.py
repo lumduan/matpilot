@@ -37,9 +37,10 @@ def ink(picture):
 
 def run(page, name, skip=True):
     page.eval(f"{T('learn-run')}.click()")
-    page.until(f"!!{T('learn-skip')}", timeout=120)
+    # On a slow machine a short run may have been played to its end before this looks.
+    page.until(f"!!{T('learn-skip')} || !!{T('learn-banner')}", timeout=120)
     if skip:
-        page.eval(f"{T('learn-skip')}.click()")
+        page.eval(f"{T('learn-skip')}?.click()")
     page.until(f"!!{T('learn-banner')}", timeout=240)
     page.eval("document.querySelector('[data-testid=learn-banner-close]')?.click()")
     page.wait(0.6)
@@ -93,7 +94,7 @@ def flat(page):
     change(page, 200, 320)
     some, words = run(page, "flat-2-changed")
     check("without 3D: the dashes are there too, after a change only", none < 40 and some > 250, (none, some))
-    check("without 3D: and say what they are", words in ([WORD["en"]], []), words)
+    check("without 3D: and say what they are", words == [WORD["en"]], words)
 
 
 def draw(page):
@@ -102,8 +103,8 @@ def draw(page):
         if number == 2:
             change(page, 200, 120)
         page.eval(f"{T('learn-run')}.click()")
-        page.until(f"!!{T('learn-skip')}", timeout=120)
-        page.eval(f"{T('learn-skip')}.click()")
+        page.until(f"!!{T('learn-skip')} || !!{T('learn-again')}", timeout=120)
+        page.eval(f"{T('learn-skip')}?.click()")
         page.until(f"!{T('learn-skip')} && !!{T('learn-again')}", timeout=60)
         page.wait(0.6)
     _, words = view(page, "draw")

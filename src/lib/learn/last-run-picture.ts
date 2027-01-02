@@ -52,11 +52,20 @@ export function roomFor(runs: readonly LastRun[], outline: Box, mat: MatSize) {
   return { xMm, yMm, widthMm: Math.max(1, toX - xMm), heightMm: Math.max(1, toY - yMm) };
 }
 
-/** Where the word about them belongs: under the first robot's outline, which it must not cover. */
+/**
+ * Where the word about them belongs: under the first robot's outline, which it must not cover. Of a
+ * robot that stopped off the mat nothing is drawn there: then at the last place of its line on the mat,
+ * and nowhere (`null`) when there is none.
+ */
 export function wordPlace(runs: readonly LastRun[], outline: Box, mat: MatSize) {
   const first = runs[0]!;
-  const { xMm, yMm, widthMm } = roomFor([{ ...first, line: [] }], outline, mat);
-  return { xMm: xMm + widthMm / 2, yMm };
+  const on = ({ xMm, yMm }: { readonly xMm: number; readonly yMm: number }) =>
+    xMm > 0 && xMm < mat.widthMm && yMm > 0 && yMm < mat.heightMm;
+  const { xMm, yMm, widthMm, heightMm } = roomFor([{ ...first, line: [] }], outline, mat);
+  if (on({ xMm: xMm + widthMm / 2, yMm: yMm + heightMm / 2 }))
+    return { xMm: xMm + widthMm / 2, yMm };
+  const last = [...first.line].reverse().find(on);
+  return last ? { xMm: last.xMm, yMm: last.yMm } : null;
 }
 
 /** The picture of the last runs (one, or robot A's and B's), and where on the mat it lies. */

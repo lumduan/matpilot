@@ -101,7 +101,7 @@ describe('the room its picture takes', () => {
 
   it('has its word under the outline of the robot, on the mat', () => {
     const last = lastRunOf(run(SQUARE), run([[200, 200]]))!;
-    const place = wordPlace([last], outline, mat);
+    const place = wordPlace([last], outline, mat)!;
     // Looking up at (500, 500), the robot reaches 60 mm down from there.
     expect(place.xMm).toBeCloseTo(500, -1);
     expect(place.yMm).toBeLessThan(440);
@@ -113,7 +113,22 @@ describe('the room its picture takes', () => {
       ]),
       run([[200, 500]]),
     )!;
-    expect(wordPlace([low], outline, mat).yMm).toBe(0);
+    expect(wordPlace([low], outline, mat)!.yMm).toBe(0);
+  });
+
+  it('has its word on the mat when the robot stopped far off it, or none', () => {
+    const off = lastRunOf(
+      run([
+        [1000, 200],
+        [1500, 200],
+      ]),
+      run([[1000, 200]]),
+    )!;
+    const place = wordPlace([off], outline, mat)!;
+    expect(place.yMm).toBe(200);
+    expect(place.xMm).toBeGreaterThan(1100);
+    expect(place.xMm).toBeLessThan(1200);
+    expect(wordPlace([{ ...off, line: [] }], outline, mat)).toBeNull();
   });
 
   it('never goes past the mat, where a robot that fell off it was', () => {
