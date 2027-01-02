@@ -3616,6 +3616,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'check.busy':
     'El programa mantuvo ocupada la computadora sin esperar ni moverse (¿un bucle sin nada adentro?), así que se detuvo. Un bucle necesita un bloque que tome tiempo, como esperar o mover.',
   'check.noStart': 'Pon los bloques debajo de “cuando empieza el programa”.',
+  'check.noBlocks': 'Todavía no hay bloques debajo de “cuando empieza el programa”.',
   'check.looseOne': 'Un bloque no está unido al programa, así que no se ejecuta.',
   'check.looseMany': '{n} bloques no están unidos al programa, así que no se ejecutan.',
   'check.neverTouched': 'Los robots nunca se tocaron.',
@@ -3658,6 +3659,7 @@ export const ES: Readonly<Record<WordKey, string>> = {
   'result.bannerPar': 'Un programa corto para este nivel.',
   'result.bannerFewer': 'Se puede hacer con {best} bloques.',
   'result.changeAndRun': 'Cambia los bloques y presiona Ejecutar otra vez.',
+  'result.addAndRun': 'Agrega un bloque y presiona Ejecutar otra vez.',
   'result.point': '({n} punto)',
   'result.points': '({n} puntos)',
   'result.tryAgain': 'Inténtalo de nuevo.',

@@ -107,8 +107,12 @@ export default function ThinkingHelper({
   // After each step the focus goes to the first thing to press, unless the child is elsewhere,
   // and what is new comes into view: with as much of the robot over it as the window holds.
   const said = talk?.lines.length ?? 0;
+  // That the program was changed is news to nobody: on a phone the child is at the blocks, far below.
+  const byChange = talk?.lines.at(-1)?.key === 'changed';
   useEffect(() => {
     if (said === 0) return;
+    const under = window.matchMedia?.(ONE_COLUMN).matches;
+    if (under && byChange) return;
     const at = document.activeElement;
     if (at === null || at === document.body || panel.current?.contains(at)) {
       const first = controls.current?.querySelector<HTMLElement>('button') ?? panel.current;
@@ -118,11 +122,10 @@ export default function ThinkingHelper({
     // A conversation longer than there is room for shows its end: what is new, and the answers.
     const box = panel.current;
     const room = Math.min(window.innerHeight, box?.closest('.learn-brief')?.clientHeight ?? 0);
-    const under = window.matchMedia?.(ONE_COLUMN).matches;
     const block = under || (box && box.offsetHeight > room) ? 'end' : 'nearest';
     // On a phone the way to their own AI, the same in every step, waits just below: more robot.
     (under ? controls.current : box)?.scrollIntoView({ block, behavior });
-  }, [said]);
+  }, [said, byChange]);
 
   // Kept for this run by the page, so that Ask your own AI has it after the helper is closed too.
   const told = talk ? toldOf(talk, words, blocks) : '';

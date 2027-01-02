@@ -98,6 +98,9 @@ export function pickerRoom(field: Blockly.Field): number | null {
   return area ? Math.max(160, Math.floor(area.height - 16)) : null;
 }
 
+/** How wide the block area is, for a picker that puts its parts side by side in a low one. */
+export const pickerAcross = (field: Blockly.Field): number => blockArea(field)?.width ?? 0;
+
 /** The block area the drop-down is drawn in (Blockly puts it in the workspace's own div). */
 function blockArea(field: Blockly.Field): DOMRect | null {
   const workspace = field.getSourceBlock()?.workspace as Partial<Blockly.WorkspaceSvg> | undefined;
@@ -264,6 +267,14 @@ const CSS = `
   display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center;
   margin-top: 4px; font-size: 17px; font-weight: 700;
 }
+.mp-turn-low {
+  display: grid; grid-template-columns: auto 290px; grid-template-rows: auto auto;
+  gap: 0 40px; align-items: center; padding-left: 40px; max-width: min(94vw, 600px);
+}
+.mp-turn-low .mp-picker-title { margin: 0 -36px 4px; }
+.mp-turn-low .mp-turn-boxes { grid-column: 2; grid-row: 1 / span 2; }
+.mp-turn-low .mp-turn-word { display: none; }
+.mp-turn-low .mp-picker-row .mp-picker-button { padding: 2px 6px; }
 .mp-turn-way { display: inline-flex; gap: 4px; }
 .mp-turn-degrees {
   width: 4.2em; min-height: 34px; padding: 2px 6px; border-radius: 8px;

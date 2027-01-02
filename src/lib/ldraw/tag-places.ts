@@ -17,6 +17,8 @@ export interface ViewTag {
   /** The mat says the same itself, in letters this tall, mm: the word shows only while they are too
    * small in the view to be read. */
   readonly printedMm?: number;
+  /** From how tall the mat's own letters are read, CSS pixels (`READ_PX`). */
+  readonly readPx?: number;
 }
 
 /** Letters lying on the mat are read from this height in the view, CSS pixels: English from about 7,
@@ -66,7 +68,7 @@ export function tagWish(
   spot: (xMm: number, yMm: number) => Spot,
   view: Size,
 ): TagWish | null {
-  const { xMm, yMm, widthMm = 0, heightMm = 0, printedMm } = tag;
+  const { xMm, yMm, widthMm = 0, heightMm = 0, printedMm, readPx = READ_PX } = tag;
   const middle = top ?? spot(xMm, yMm);
   let wish = { ...size, x: middle.x, y: middle.y, drop: -size.height / 2 - 3 };
   if (!top) {
@@ -90,7 +92,7 @@ export function tagWish(
     // As tall as the letters look, across the view or up it, whichever is less.
     const seen = ({ x, y }: Spot) => Math.hypot(x - middle.x, y - middle.y);
     const letters = Math.min(seen(spot(xMm + printedMm, yMm)), seen(spot(xMm, yMm + printedMm)));
-    if (letters >= READ_PX) return null;
+    if (letters >= readPx) return null;
   }
   return wish;
 }
