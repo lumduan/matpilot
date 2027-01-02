@@ -8,6 +8,7 @@ import {
   type IncomingBlocks,
 } from '@/lib/blocks/incoming';
 import { FROM_LEARN_KEY, readFromLearn, type FromLearn } from '@/lib/learn/from-learn';
+import { setWithRoom } from '@/lib/storage/keep';
 
 /**
  * Blocks another page handed to the Blocks page (src/lib/blocks/incoming.ts): a path drawn on
@@ -52,7 +53,7 @@ export function useIncomingBlocks(): {
 export function useSendToBlocks(): (name: string, steps: IncomingBlocks['steps']) => boolean {
   return useCallback((name, steps) => {
     try {
-      window.localStorage.setItem(INCOMING_KEY, incomingData(name, steps));
+      setWithRoom(INCOMING_KEY, incomingData(name, steps));
       return true;
     } catch {
       return false;
@@ -89,7 +90,7 @@ export function useFromLearn(): { readonly handed: FromLearn | null; readonly cl
 /** Hands a program to the Blocks page (src/lib/learn/from-learn.ts): it offers it when it opens. */
 export function sendFromLearn(data: string): boolean {
   try {
-    window.localStorage.setItem(FROM_LEARN_KEY, data);
+    setWithRoom(FROM_LEARN_KEY, data);
     return true;
   } catch {
     return false;

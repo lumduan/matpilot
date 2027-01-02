@@ -31,10 +31,11 @@ import {
   type GitHubLink,
   type ProgramMeta,
 } from '@/lib/blocks/program-meta';
+import { putOnShelf } from '@/lib/blocks/last-programs';
 import { newProgramRobot, type PortMove, type PortUse } from '@/lib/blocks/program-robot';
 import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
-import { forgetText, keepText } from '@/lib/storage/keep';
+import { forgetText, keepText, setWithRoom } from '@/lib/storage/keep';
 import { KeptText } from '@/lib/storage/kept-text';
 import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { downloadTextFile } from './downloadFile';
@@ -120,6 +121,12 @@ export function keepBlocksProgram(file: Pick<ProgramFile, 'name' | 'tabs' | 'rob
   return kept;
 }
 
+/** Puts a program on the shelf of last ones (src/lib/blocks/last-programs.ts). */
+function shelve(program: SavedProgram, meta: ProgramMeta, visit = false): void {
+  const { name, robot } = meta;
+  putOnShelf({ at: new Date().toISOString(), name, tabs: program.tabs, robot, visit });
+}
+
 export type BlocksEditorStatus = 'loading' | 'ready' | 'failed';
 
 const STILL_LOADING: readonly PythonProblem[] = [
@@ -178,6 +185,8 @@ export interface BlocksEditor {
     tabId: string,
     state: object,
   ) => { readonly blocks: number; readonly attached: boolean } | null;
+  /** The program's tabs as they are saved now. */
+  readonly savedTabs: () => readonly ProgramTabState[];
   /** The program as the text of a file (ADR 0011). */
   readonly fileText: (name: string, savedBy: string) => string;
   /** Whether the open tab has no block at all. */
@@ -272,6 +281,7 @@ export function useBlocksEditor(
         ([{ createEditor }, language]) => {
           if (disposed) return;
           const savedMeta = readSavedMeta(kept);
+          const saved = readSavedProgram(kept);
           setMetaState(savedMeta);
           const handle = createEditor({
             host: element,
@@ -279,7 +289,7 @@ export function useBlocksEditor(
             // On a phone, the categories go along the top, as a Learn level's blocks do: at the
             // side, a category's blocks opened wider than the screen and covered the workspace.
             ...(window.matchMedia('(max-width: 599px)').matches ? { toolboxOnTop: true } : {}),
-            saved: readSavedProgram(kept),
+            saved,
             meta: savedMeta,
             // A new program starts with the robot last opened on the Robots page (ADR 0016,
             // amendment of 2026-12-18, decision 4).
@@ -308,6 +318,9 @@ export function useBlocksEditor(
           editor.current = handle;
           handle.setPortHints(latestHints.current);
           setRestoredStarter(handle.restoredStarter);
+          // As it was before this visit, whatever becomes of it now; and one this page cannot show,
+          // as it was kept.
+          if (saved) shelve(handle.restoredStarter ? saved : handle.save(), savedMeta, true);
           setLink(handle.link);
           setStatus('ready');
           stopTheme = subscribeTheme(onTheme);
@@ -349,12 +362,19 @@ export function useBlocksEditor(
 
   const undo = useCallback(() => editor.current?.undo(), []);
   const redo = useCallback(() => editor.current?.redo(), []);
-  const reset = useCallback(() => editor.current?.reset(), []);
+  const reset = useCallback(() => {
+    const handle = editor.current;
+    if (!handle) return;
+    shelve(handle.save(), handle.meta());
+    handle.reset();
+  }, []);
   const followNewest = useCallback(() => {
     const handle = editor.current;
     if (!handle || (kept.program.news() === null && kept.meta.news() === null)) return;
     const newest = readSavedProgram(kept);
     try {
+      // Nothing for the shelf: what was here is the same program a moment older, and the window where
+      // another one was opened has put it there.
       handle.follow(newest ?? handle.save(), readSavedMeta(kept));
     } catch (error) {
       // Blocks this page does not know, from a newer MatPilot in the other window: these stay, and
@@ -427,7 +447,7 @@ export function useBlocksEditor(
       robotId: meta.robot?.id ?? null,
     };
     try {
-      window.localStorage.setItem(HANDOFF_KEY, JSON.stringify(handoff));
+      setWithRoom(HANDOFF_KEY, JSON.stringify(handoff));
     } catch {
       // The Mats page then says it has no program.
     }
@@ -448,6 +468,7 @@ export function useBlocksEditor(
     [files, robot],
   );
 
+  const savedTabs = useCallback(() => editor.current?.save().tabs ?? [], []);
   const tabIsEmpty = useCallback(() => editor.current?.tabIsEmpty() ?? true, []);
   const drawBlocks = useCallback(async () => (await editor.current?.drawBlocks()) ?? [], []);
 
@@ -477,8 +498,10 @@ export function useBlocksEditor(
         robot: parsed.robot,
       };
       const meta: ProgramMeta = { name: file.name, github, robot: file.robot };
+      const before = [handle.save(), handle.meta()] as const;
       try {
         handle.open(file.tabs, meta);
+        shelve(...before);
       } catch (error) {
         console.warn('A program file could not be opened.', error);
         return refuse({ key: 'files.damaged' });
@@ -510,6 +533,7 @@ export function useBlocksEditor(
     closeTab,
     showBlock,
     addToTab,
+    savedTabs,
     fileText,
     tabIsEmpty,
     drawBlocks,

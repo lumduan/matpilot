@@ -16,6 +16,7 @@ import {
 } from '@/lib/learn/own-store';
 import { downloadTextFile } from './downloadFile';
 import { checkLoadedProof } from './useLearn';
+import { setWithRoom } from '@/lib/storage/keep';
 
 /**
  * The levels made on the Learn pages (ADR 0023), kept in this browser's local storage: the list,
@@ -76,7 +77,7 @@ function subscribe(listener: () => void): () => void {
 /** Keeps the list; false when this browser would not keep it (storage full or turned off). */
 function write(levels: readonly OwnLevel[]): boolean {
   try {
-    window.localStorage.setItem(OWN_LEVELS_KEY, ownLevelsText(levels));
+    setWithRoom(OWN_LEVELS_KEY, ownLevelsText(levels));
   } catch {
     return false;
   }

@@ -48,7 +48,7 @@ export const EN = {
   'blocks.count.many': '{n} blocks',
   'blocks.startOverTitle': 'Start a new program from the starter blocks',
   'blocks.startOverConfirm':
-    'Start a new program from the starter blocks? Every tab is replaced. (Undo, right after, brings yours back.)',
+    'Start a new program from the starter blocks? Every tab is replaced. (Undo, right after, brings yours back. Later, it is under Load.)',
   'blocks.startedOver': 'Started a new program from the starter blocks.',
   'blocks.stillLoading': 'The block editor is still loading.',
   'blocks.status.editing': 'Editing {file}. Update blocks to keep it, or Cancel.',
@@ -325,6 +325,11 @@ export const EN = {
   'files.checkingPrivate': 'Checking whether this repository is private…',
   'files.public': 'This repository is public: anyone can download what is saved in it.',
   'files.publicUnknown': 'MatPilot could not tell whether this repository is public.',
+  // The Load window's shelf (src/lib/blocks/last-programs.ts).
+  'files.last': 'Last programs on this computer',
+  'files.lastClear': 'Clear',
+  'files.lastClearConfirm':
+    'Take all of these programs away from this computer? The program on the page stays.',
   'files.loadReplaces': 'Loading replaces the blocks on the page. Changed your mind? Press {undo}.',
   'files.teamShelf': 'Your team’s place. Set it up first.',
   'files.choose': 'Choose a file…',

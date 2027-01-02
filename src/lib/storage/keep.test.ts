@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { KeepWatch, forgetText, keepText } from './keep';
+import { KeepWatch, forgetText, keepText, setWithRoom } from './keep';
 import { askToKeep } from './persist';
 
 const storage = (kept = false, granted = true) => ({
@@ -16,6 +16,53 @@ const full = () => ({
   setItem: () => {
     throw new DOMException('full', 'QuotaExceededError');
   },
+});
+
+describe('a full storage', () => {
+  /** A storage that is full until the older copies are gone. */
+  const crowded = (still = false) => {
+    const kept = new Map([['matpilot.blocks.last.v1', 'older programs']]);
+    return {
+      kept,
+      storage: () => ({
+        getItem: (key: string) => kept.get(key) ?? null,
+        removeItem: (key: string) => void kept.delete(key),
+        setItem: (key: string, text: string) => {
+          if (still || kept.has('matpilot.blocks.last.v1')) throw new DOMException('full');
+          kept.set(key, text);
+        },
+      }),
+    };
+  };
+
+  it('lets go of the older programs to keep the work of now, and says nothing', () => {
+    const { watch: keep } = watch();
+    const { kept, storage: local } = crowded();
+    expect(keepText('matpilot.learn.progress.v1', 'stars', 'progress', keep, local)).toBe(true);
+    expect([...kept]).toEqual([['matpilot.learn.progress.v1', 'stars']]);
+    expect(keep.shown).toEqual([]);
+  });
+
+  it('lets go of them for what has words of its own too, and throws when that is not enough', () => {
+    const { kept, storage: local } = crowded();
+    setWithRoom('matpilot.learn.own.v1', 'a level', local);
+    expect([...kept]).toEqual([['matpilot.learn.own.v1', 'a level']]);
+    expect(() => setWithRoom('k', 'v', crowded(true).storage)).toThrow('full');
+    const full = () => ({
+      getItem: () => null,
+      removeItem: () => undefined,
+      setItem: () => {
+        throw new DOMException('full');
+      },
+    });
+    expect(() => setWithRoom('k', 'v', full)).toThrow('full');
+  });
+
+  it('says so when even that is not enough', () => {
+    const { watch: keep } = watch();
+    expect(keepText('k', 'v', 'blocks', keep, crowded(true).storage)).toBe(false);
+    expect(keep.shown).toEqual(['blocks']);
+  });
 });
 
 describe('the notice for work the browser did not keep (ADR 0031, D2)', () => {

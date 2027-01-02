@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/privacy/page.tsx 1a743854665d
+// from: src/app/(site)/docs/privacy/page.tsx 777856346223
 
 import { PageLink as Link } from '@/components/PageLink';
 import { HOST, MATPILOT_SOURCE } from '@/lib/links';
@@ -50,6 +50,9 @@ export default function PrivacyDocsTh() {
         <h2 id="kept-title">อะไรอยู่ในเบราว์เซอร์นี้</h2>
         <ul className="doc-notes">
           <li>โปรแกรม หุ่นยนต์ และสนาม พร้อมรูป ไฟล์ PDF หรือโมเดล LEGO® ที่ใช้สร้าง</li>
+          <li>
+            โปรแกรมล่าสุดของหน้า<strong>บล็อก</strong> จนกว่าคุณจะล้างออกในหน้าต่าง “เปิด” ของหน้านั้น
+          </li>
           <li>ชื่อ ภาพวาดหน้า ดาว และโปรแกรมในด่านของผู้เรียนแต่ละคน สิ่งที่เขียนไว้ในผู้ช่วยคิด และด่านที่คุณสร้างเอง</li>
           <li>สิ่งที่เลือกไว้ เช่น ภาษา และผลการทดสอบฮาร์ดแวร์</li>
           <li>

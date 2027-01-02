@@ -51,6 +51,8 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
   'matpilot.in-app.told.v1': 'that this device was told once that the page is inside another app',
   'matpilot.blocks.fromVideo.v1': 'a copy on its way to the Blocks page',
   'matpilot.blocks.videoOpened.v1': 'the mark of the last video program opened',
+  'matpilot.blocks.last.v1':
+    'programs the Blocks page showed before: a second chance on this computer, which goes by itself',
   'matpilot.blocks.python.v1': 'made from the blocks, for the Mats page',
   'matpilot.program.example.v1': 'which example was loaded last',
   'matpilot.hardware-test.v1': 'a test of this computer and its hub, which has its own report',
